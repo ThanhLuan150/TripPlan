@@ -783,7 +783,8 @@
         "notesLong": "The note is too long (300 characters at most)"
       }
     },
-    "savedPosts": "Saved posts"
+    "savedPosts": "Saved posts",
+    "recentDestinations": "Recent destinations"
   },
   "videos": {
     "title": "Travel videos",
@@ -1697,6 +1698,21 @@
     "blocked": "This account is not available.",
     "loadFailed": "Could not load this profile.",
     "failed": "Could not update. Please try again."
+  },
+  "recent": {
+    "title": "Recent destinations",
+    "subtitle": "The destinations you opened lately, newest first. Only you can see this list.",
+    "viewedAt": "Viewed {{date}}",
+    "remove": "Remove {{place}} from history",
+    "clearAll": "Clear history",
+    "clearTitle": "Clear your history?",
+    "clearText": "All your recent destinations will be deleted. This cannot be undone.",
+    "clearAction": "Clear history",
+    "cleared": "History cleared",
+    "empty": "You have not viewed any destination lately.",
+    "goExplore": "Explore now",
+    "error": "Could not load your history.",
+    "deleteFailed": "Could not delete. Please try again."
   },
   "reviews": {
     "pageTitle": "Reviews of {{place}}",

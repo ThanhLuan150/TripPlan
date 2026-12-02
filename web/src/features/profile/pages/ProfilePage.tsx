@@ -18,6 +18,7 @@ import {
   IoSparklesOutline,
   IoShieldCheckmarkOutline,
   IoStar,
+  IoTimeOutline,
 } from 'react-icons/io5';
 import {adminRoutes, routes} from '@/app/routes';
 import {communityApi} from '@/features/community/api/communityApi';
@@ -123,6 +124,15 @@ export default function ProfilePage() {
             <IoBookmarkOutline size={22} />
           </span>
           <span className="font-semibold text-slate-800">{t('profile.savedPosts')}</span>
+          <IoChevronForward size={16} className="ml-auto text-slate-400" />
+        </Link>
+        <Link
+          to={routes.RecentDestinations}
+          className="card col-span-2 flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
+          <span className="grid size-11 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+            <IoTimeOutline size={22} />
+          </span>
+          <span className="font-semibold text-slate-800">{t('profile.recentDestinations')}</span>
           <IoChevronForward size={16} className="ml-auto text-slate-400" />
         </Link>
         <Link

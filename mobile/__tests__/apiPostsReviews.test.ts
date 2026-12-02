@@ -1,4 +1,4 @@
-import {reviewsApi, tripsApi} from '../src/api';
+import {recentApi, reviewsApi, tripsApi} from '../src/api';
 import {api} from '../src/lib/apiClient';
 
 const get = jest.spyOn(api, 'get');
@@ -71,5 +71,22 @@ describe('reviewsApi', () => {
     expect(post).toHaveBeenCalledWith('/destination-reviews', {destination: 'Hà Giang', rating: 4, content: 'Đẹp'});
     expect(put).toHaveBeenCalledWith('/destination-reviews/r1', {rating: 5, content: 'Rất đẹp'});
     expect(del).toHaveBeenCalledWith('/destination-reviews/r1');
+  });
+});
+
+describe('recentApi', () => {
+  it('records a visit with only the destination name, lists, removes and clears', async () => {
+    post.mockResolvedValue(reply({message: 'ok'}));
+    get.mockResolvedValue(reply({limit: 20, items: [{id: 'r1', destination: 'Hà Nội', viewedAt: '2026-03-01'}]}));
+    del.mockResolvedValue(reply({message: 'ok'}));
+
+    await recentApi.record('Hà Giang');
+    expect(post).toHaveBeenLastCalledWith('/recent-destinations', {destination: 'Hà Giang'});
+    await expect(recentApi.list()).resolves.toMatchObject({limit: 20});
+    expect(get).toHaveBeenLastCalledWith('/recent-destinations');
+    await recentApi.remove('r1');
+    expect(del).toHaveBeenLastCalledWith('/recent-destinations/r1');
+    await recentApi.clear();
+    expect(del).toHaveBeenLastCalledWith('/recent-destinations');
   });
 });

@@ -69,6 +69,7 @@ describe('Profile', () => {
       [t('profile.notifications'), 'Notifications'],
       [t('profile.plans'), 'Tabs', {screen: 'Assistant'}],
       [t('profile.savedPosts'), 'SavedPosts'],
+      [t('profile.recentDestinations'), 'RecentDestinations'],
       [t('profile.preferences.link'), 'Preferences'],
       [t('profile.whatIs'), 'WhatAloca'],
       [t('profile.genzTitle'), 'Benefit'],

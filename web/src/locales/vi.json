@@ -781,7 +781,8 @@
         "notesLong": "Ghi chú quá dài (tối đa 300 ký tự)"
       }
     },
-    "savedPosts": "Bài viết đã lưu"
+    "savedPosts": "Bài viết đã lưu",
+    "recentDestinations": "Địa điểm đã xem gần đây"
   },
   "videos": {
     "title": "Video du lịch",
@@ -1679,6 +1680,21 @@
     "blocked": "Tài khoản này hiện không khả dụng.",
     "loadFailed": "Không tải được hồ sơ này.",
     "failed": "Không cập nhật được. Vui lòng thử lại."
+  },
+  "recent": {
+    "title": "Địa điểm đã xem gần đây",
+    "subtitle": "Những địa điểm bạn mở gần đây, mới nhất ở trên cùng. Chỉ mình bạn thấy danh sách này.",
+    "viewedAt": "Xem lúc {{date}}",
+    "remove": "Xóa {{place}} khỏi lịch sử",
+    "clearAll": "Xóa lịch sử",
+    "clearTitle": "Xóa lịch sử đã xem?",
+    "clearText": "Toàn bộ địa điểm đã xem gần đây sẽ bị xóa. Việc này không hoàn tác được.",
+    "clearAction": "Xóa lịch sử",
+    "cleared": "Đã xóa lịch sử đã xem",
+    "empty": "Bạn chưa xem địa điểm nào gần đây.",
+    "goExplore": "Khám phá ngay",
+    "error": "Không tải được lịch sử đã xem.",
+    "deleteFailed": "Không xóa được. Vui lòng thử lại."
   },
   "reviews": {
     "pageTitle": "Đánh giá về {{place}}",

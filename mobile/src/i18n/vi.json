@@ -606,6 +606,7 @@
   },
   "profile": {
     "savedPosts": "Bài viết đã lưu",
+    "recentDestinations": "Địa điểm đã xem gần đây",
     "edit": "Chỉnh sửa",
     "notifications": "Thông báo",
     "plans": "Kế hoạch",
@@ -750,6 +751,21 @@
     "follow": "Theo dõi",
     "unfollow": "Bỏ theo dõi",
     "loadFailed": "Không tải được hồ sơ này."
+  },
+  "recent": {
+    "title": "Địa điểm đã xem gần đây",
+    "subtitle": "Những địa điểm bạn mở gần đây, mới nhất ở trên cùng. Chỉ mình bạn thấy danh sách này.",
+    "viewedAt": "Xem lúc {{date}}",
+    "remove": "Xóa {{place}} khỏi lịch sử",
+    "clearAll": "Xóa lịch sử",
+    "clearTitle": "Xóa lịch sử đã xem?",
+    "clearText": "Toàn bộ địa điểm đã xem gần đây sẽ bị xóa. Việc này không hoàn tác được.",
+    "clearAction": "Xóa lịch sử",
+    "cleared": "Đã xóa lịch sử đã xem",
+    "empty": "Bạn chưa xem địa điểm nào gần đây.",
+    "goExplore": "Khám phá ngay",
+    "error": "Không tải được lịch sử đã xem.",
+    "deleteFailed": "Không xóa được. Vui lòng thử lại."
   },
   "reviews": {
     "title": "Đánh giá về {{place}}",

@@ -1,6 +1,6 @@
 import {TextInput, TouchableOpacity} from 'react-native';
 import i18n from '../src/i18n';
-import {reviewsApi, Review, ReviewsPage} from '../src/api';
+import {recentApi, reviewsApi, Review, ReviewsPage} from '../src/api';
 import {subscribeAlert} from '../src/lib/alert';
 import {StarDisplay, StarInput} from '../src/components/StarRating';
 import DestinationReviews from '../src/screens/DestinationReviews';
@@ -11,6 +11,7 @@ jest.mock('@react-navigation/native', () => require('./helpers/nav').navModule);
 jest.mock('../src/api', () => ({
   ...jest.requireActual('../src/api'),
   reviewsApi: {list: jest.fn(), create: jest.fn(), update: jest.fn(), remove: jest.fn()},
+  recentApi: {record: jest.fn()},
 }));
 
 const t = (key: string, opts?: object) => (i18n.t as any)(key, opts) as string;
@@ -61,6 +62,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   resetNav({destination: DEST});
   alerts = [];
+  (recentApi.record as jest.Mock).mockResolvedValue({message: 'ok'});
   stop = subscribeAlert(a => alerts.push(a));
 });
 afterEach(() => stop());
@@ -317,5 +319,31 @@ describe('StarRating', () => {
     expect(radios[3].props.accessibilityState).toEqual({checked: false});
     press(radios[4]);
     expect(onChange).toHaveBeenCalledWith(5);
+  });
+});
+
+describe('DestinationReviews: recent destinations', () => {
+  it('records the visit once the destination has loaded', async () => {
+    api.list.mockResolvedValue(page());
+    await open();
+
+    expect(recentApi.record).toHaveBeenCalledWith(DEST);
+    expect(recentApi.record).toHaveBeenCalledTimes(1);
+  });
+
+  it('records nothing for a destination that does not exist', async () => {
+    api.list.mockRejectedValue(Object.assign(new Error('404'), {response: {status: 404}}));
+    await open();
+
+    expect(recentApi.record).not.toHaveBeenCalled();
+  });
+
+  it('still shows the screen when recording the visit fails', async () => {
+    api.list.mockResolvedValue(page());
+    (recentApi.record as jest.Mock).mockRejectedValue(new Error('500'));
+    const tree = await open();
+
+    expect(allText(tree)).toContain('Amazing loop');
+    expect(alerts).toHaveLength(0);
   });
 });

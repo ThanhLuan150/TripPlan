@@ -259,7 +259,7 @@ services/        logic nghiệp vụ (đăng ký/đăng nhập, gọi Gemini, l�
                  adminService: người dùng + số liệu, contentService: video / thông báo / cài đặt / báo cáo nội dung, activityLogService)
 repositories/    toàn bộ truy vấn Mongoose
 models/          schema Mongoose (User, TripPlan, TripDay, Challenge, UserChallengeProgress, ChatAi, Question, Response, Notification,
-                 ActivityLog, Announcement, ContentReport, Setting, Showcase, Video, FavoriteTrip, TripNote, TripAiProposal, Follow, PostLike, SavedPost, DestinationReview)
+                 ActivityLog, Announcement, ContentReport, Setting, Showcase, Video, FavoriteTrip, TripNote, TripAiProposal, Follow, PostLike, SavedPost, DestinationReview, DestinationView)
 middleware/      auth (JWT + tự cấp lại access token), requireRole, ownership (chủ sở hữu trip/chat/challenge), logActivity (ghi nhật ký), errorHandler
 seed/            seedAdmin, seedSampleData, index.js (chạy bằng npm run seed / seed:sample)
 utils/           jwt, mailer, gemini, geocode (HERE), HttpError, asyncHandler, ...
@@ -583,6 +583,24 @@ Ticket này **không** làm Admin Moderation (duyệt / xử lý báo cáo).
 - **UX:** web nút **Báo cáo** ở trang `/trip/:id` (`ReportPostButton`; khách chưa đăng nhập thấy đường dẫn đăng nhập) mở hộp thoại: danh sách lý do (radio), mô tả (tối đa 500, bắt buộc khi "Lý do khác"), thông báo gửi thành công, thông báo riêng cho 409 / 404 / bài của mình / mất mạng. Mobile: `ReportPostModal` mở từ `PublicTripDetail`.
 - **Test:** backend model `contentReportPost`, `services/postReportService`, `integration/postReport.test.js`, `contentService`; web `ReportPostButton`, `PublicTripPagePost`, `featureApis`, `adminUtils`; mobile `postShareReport.test.tsx`; Cypress `automation/backend/.../postReport.cy.ts` (kể cả việc admin thấy báo cáo, MongoDB thật) và `automation/web/.../community/report.cy.ts`.
 
+### Địa điểm đã xem gần đây (Recent Destinations, UX-001)
+
+- **Địa điểm = tỉnh / thành của app** (như Destination Review, `backend/src/utils/provinces.js`; app chưa có model Destination riêng). "Mở chi tiết địa điểm" = mở trang địa điểm (web `/destination/:name`, mobile màn `DestinationReviews`).
+- **Cách lưu lịch sử:** model `DestinationView` = `{ userId, destination, viewedAt }`, **một dòng cho mỗi (người dùng, địa điểm)**. Mở lại địa điểm đã xem **không tạo dòng mới**, chỉ đưa `viewedAt` về hiện tại (upsert; chỉ mục **unique** `(userId, destination)` chặn trùng kể cả khi hai request chạy song song, lỗi E11000 được bỏ qua). Chỉ mục `(userId, viewedAt)` cho danh sách mới xem trước. **Giới hạn 20 địa điểm** mỗi người: sau mỗi lần ghi, các dòng cũ hơn 20 dòng mới nhất bị xóa (`MAX_RECENT_DESTINATIONS`).
+- **Không làm chậm trang chi tiết:** việc ghi nhận là request riêng, client chỉ gửi **sau khi trang đã tải xong** (web `useEffect` sau khi có dữ liệu, mobile tương tự), không chờ kết quả và **bỏ qua mọi lỗi** (mất mạng, 5xx không hiện gì). Không ghi cho khách chưa đăng nhập và không ghi cho địa điểm không tồn tại. `GET /destination-reviews` không đổi.
+
+| Route | Quyền |
+| --- | --- |
+| `POST /recent-destinations` | user, admin: `{ destination }` tên tỉnh đúng chính xác, 200; địa điểm không có / sai kiểu / sai chữ -> **404**, không ghi gì |
+| `GET /recent-destinations` | user, admin: danh sách **của chính mình**, mới xem nhất trước (`Cache-Control: no-store`), `{ limit, items: [{ id, destination, viewedAt }] }` |
+| `DELETE /recent-destinations/:id` | user, admin: xóa **một** dòng của mình; id sai định dạng, không tồn tại hoặc **của người khác** -> **404** |
+| `DELETE /recent-destinations` | user, admin: xóa **toàn bộ** lịch sử của mình (idempotent) |
+
+- **Quyền truy cập dữ liệu:** người dùng luôn lấy từ token (không đọc `userId` từ body / query, thêm `?userId=` không có tác dụng); mọi truy vấn lọc theo `userId` nên **không thấy và không xóa được lịch sử của tài khoản khác**; chưa đăng nhập -> 401. Danh sách không trả `userId`.
+- **Admin:** không cần quản lý. Lịch sử xem là dữ liệu **riêng tư của từng người**, không ai khác nhìn thấy nên không có gì để gỡ / kiểm duyệt, và chưa có số liệu nào đáng theo dõi riêng; người dùng tự xóa từng dòng hoặc cả lịch sử.
+- **UX:** web trang `/recent-destinations` (`RecentDestinationsPage`, mở từ trang Tài khoản): thẻ từng địa điểm (mở lại trang địa điểm, ngày xem), nút **✕** xóa từng dòng, **Xóa lịch sử** có hộp xác nhận (không dùng `window.confirm`), trạng thái trống (nút sang Khám phá) và lỗi (nút Thử lại). Mobile màn `RecentDestinations` (mở từ Tài khoản) có cùng chức năng.
+- **Test:** backend model `destinationView`, repository, `services/destinationViewService`, controller, `integration/recentDestinations.test.js` (ghi nhận, không trùng, thứ tự, giới hạn 20, 401, 404, không thấy / không xóa được của người khác); web `recentApi`, `RecentDestinationsPage`, `DestinationPage` (ghi nhận sau khi tải, không ghi cho khách / địa điểm sai, lỗi ghi không ảnh hưởng trang), `App`, `profile`; mobile `recentDestinations.test.tsx`, `destinationReviews`, `apiPostsReviews`, `rootNavigator`, `screensProfile`; Cypress `automation/backend/.../recentDestinations.cy.ts` (MongoDB thật) và `automation/web/.../community/recentDestinations.cy.ts`.
+
 ### Quy ước khi triển khai một ticket mới
 
 Mỗi tính năng (ticket) làm đủ các lớp trong **cùng một lượt**, theo đúng các tính năng ở trên:
@@ -592,9 +610,10 @@ Mỗi tính năng (ticket) làm đủ các lớp trong **cùng một lượt**, 
 3. **Chuỗi giao diện** thêm vào cả `vi.json` và `en.json` (web và mobile); `usedKeys.test` kiểm tra thiếu key.
 4. **Test** (đủ mọi lớp): backend `__tests__/unit` + `integration` (vitest), web `src/__tests__` (vitest), mobile `__tests__` (jest), `automation/backend` (Cypress API) và `automation/web` (Cypress UI). Luôn có test cho request hợp lệ, input sai và lỗi (400 / 401 / 404 / 502 / 503).
 5. **Trước khi báo xong:** chạy `npx vitest run` (backend và web, web thêm `npx tsc -b` và `npx eslint src`), `npx jest` (mobile). Lỗi `tsc` / eslint có sẵn ở mobile `RootNavigator.tsx` và `TripDetail.tsx` không thuộc ticket.
-6. **Cập nhật README này:** thêm mục mô tả tính năng (endpoint, quyền, giới hạn, hành vi khi lỗi, nơi hiển thị trên web / mobile) và cập nhật danh sách model / bảng phân quyền.
+6. **Quản trị (admin):** xem tính năng có cần admin quản lý không và làm luôn trong cùng lượt nếu cần: nội dung người khác thấy thì admin phải gỡ được; báo cáo thì xử lý phải có tác dụng thật; số liệu đáng theo dõi thì thêm vào Dashboard / Báo cáo / chi tiết người dùng; link hay quyền thì admin thu hồi được. Dữ liệu riêng tư của từng người dùng chỉ hiện số tổng. Route `/admin/*`, hành động ghi nhật ký (thêm vào `LOG_ACTIONS` và nhãn web), trang / cột / nút ở `web/src/features/admin`, i18n vi + en, test và Cypress; xuất dữ liệu dùng PDF (`POST /admin/export/pdf`). Nếu không cần thì ghi rõ lý do khi báo xong.
+7. **Cập nhật README này:** thêm mục mô tả tính năng (endpoint, quyền, giới hạn, hành vi khi lỗi, nơi hiển thị trên web / mobile) và cập nhật danh sách model / bảng phân quyền.
 
-Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008).
+Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001).
 
 ### API quản trị — `/admin/*` (role admin)
 

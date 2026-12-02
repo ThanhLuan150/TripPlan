@@ -22,6 +22,7 @@ export const routes = {
   Destination: (name: string) => `/destination/${encodeURIComponent(name)}`, // public: reviews and average rating of a destination
   SharedTrip: (token: string) => `/shared/${token}`, // public, read only
   SavedPosts: '/saved', // the signed-in user's saved posts (private)
+  RecentDestinations: '/recent-destinations', // destinations the signed-in user opened lately (private)
   Ranking: '/ranking', // 'Xếp hạng'
   Profile: '/profile', // 'Tài khoản'
   UserProfile: (id: string) => `/user/${id}`, // public profile of another account (Follow)

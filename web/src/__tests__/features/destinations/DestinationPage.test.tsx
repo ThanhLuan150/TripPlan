@@ -4,11 +4,17 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {saveSession} from '@/features/auth/store/session';
 import {reviewsApi, type Review, type ReviewsPage} from '@/features/destinations/reviews';
 import DestinationPage from '@/features/destinations/pages/DestinationPage';
+import {recentApi} from '@/features/destinations/recent';
 import {httpError, networkError, renderWithProviders, t} from '../../utils/render';
 
 vi.mock('@/features/destinations/reviews', async importOriginal => ({
   ...(await importOriginal<typeof import('@/features/destinations/reviews')>()),
   reviewsApi: {list: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn()},
+}));
+
+vi.mock('@/features/destinations/recent', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/destinations/recent')>()),
+  recentApi: {record: vi.fn(), list: vi.fn(), remove: vi.fn(), clear: vi.fn()},
 }));
 
 const DEST = 'Hà Giang';
@@ -42,6 +48,7 @@ const stars = (n: number) => screen.getByRole('radio', {name: t('reviews.star', 
 beforeEach(() => {
   vi.resetAllMocks();
   localStorage.clear();
+  vi.mocked(recentApi.record).mockResolvedValue({message: 'ok'});
 });
 
 describe('DestinationPage: reading', () => {
@@ -280,5 +287,49 @@ describe('DestinationPage: writing', () => {
 
       expect(await screen.findByText(t('reviews.deleteFailed'))).toBeInTheDocument();
     });
+  });
+});
+
+describe('DestinationPage: recent destinations', () => {
+  it('records the visit of a signed-in user once the destination has loaded', async () => {
+    signIn();
+    vi.mocked(reviewsApi.list).mockResolvedValue(page());
+    vi.mocked(recentApi.record).mockResolvedValue({message: 'ok'});
+    renderPage();
+
+    await screen.findByText('Amazing loop');
+
+    await waitFor(() => expect(recentApi.record).toHaveBeenCalledWith(DEST));
+    expect(recentApi.record).toHaveBeenCalledTimes(1);
+  });
+
+  it('records nothing for a visitor who is not signed in', async () => {
+    vi.mocked(reviewsApi.list).mockResolvedValue(page());
+    renderPage();
+
+    await screen.findByText('Amazing loop');
+
+    expect(recentApi.record).not.toHaveBeenCalled();
+  });
+
+  it('records nothing for a destination that does not exist', async () => {
+    signIn();
+    vi.mocked(reviewsApi.list).mockRejectedValue(httpError(404));
+    renderPage();
+
+    await screen.findByText(t('reviews.notFoundTitle'));
+
+    expect(recentApi.record).not.toHaveBeenCalled();
+  });
+
+  it('still shows the page when recording the visit fails', async () => {
+    signIn();
+    vi.mocked(reviewsApi.list).mockResolvedValue(page());
+    vi.mocked(recentApi.record).mockRejectedValue(httpError(500));
+    renderPage();
+
+    expect(await screen.findByText('Amazing loop')).toBeInTheDocument();
+    await waitFor(() => expect(recentApi.record).toHaveBeenCalled());
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

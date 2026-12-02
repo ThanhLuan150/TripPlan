@@ -723,6 +723,30 @@ export const reviewsApi = {
     ).data,
 };
 
+export interface RecentDestination {
+  id: string;
+  destination: string;
+  viewedAt: string;
+}
+
+// Recent destinations: the places the user opened lately (private, newest visit first, one per place)
+export const recentApi = {
+  // records a visit (a repeat visit only moves the place to the top)
+  record: async (destination: string) =>
+    (await api.post<{message: string}>('/recent-destinations', {destination}))
+      .data,
+  list: async () =>
+    (
+      await api.get<{limit: number; items: RecentDestination[]}>(
+        '/recent-destinations',
+      )
+    ).data,
+  remove: async (id: string) =>
+    (await api.delete<{message: string}>(`/recent-destinations/${id}`)).data,
+  clear: async () =>
+    (await api.delete<{message: string}>('/recent-destinations')).data,
+};
+
 export const challengeApi = {
   checkProgress: async (chaId: string, lat: number, lng: number) =>
     (

@@ -6,6 +6,7 @@ import {
   contentApi,
   profileApi,
   rankingApi,
+  recentApi,
   reviewsApi,
   tripsApi,
 } from '../api';
@@ -29,6 +30,7 @@ export const queryKeys = {
   destinationReviews: (destination: string) =>
     ['destinationReviews', destination] as const,
   savedPosts: ['savedPosts'] as const,
+  recentDestinations: ['recentDestinations'] as const,
   destinationHistory: ['destinationHistory'] as const,
   publicTrip: (id: string) => ['publicTrip', id] as const,
   notifications: ['notifications'] as const,
@@ -96,6 +98,13 @@ export const usePublicTrips = (q = '') =>
     initialPageParam: 1,
     getNextPageParam: last =>
       last.page * last.limit < last.total ? last.page + 1 : undefined,
+  });
+
+// The destinations the user opened lately (private list), newest visit first
+export const useRecentDestinations = () =>
+  useQuery({
+    queryKey: queryKeys.recentDestinations,
+    queryFn: recentApi.list,
   });
 
 // The user's own saved posts (private list), newest save first
