@@ -663,7 +663,7 @@
     "preferences": {
       "link": "Sở thích du lịch cho AI",
       "title": "Sở thích du lịch",
-      "intro": "Cho AI biết bạn thích gì để cá nhân hóa gợi ý và lịch trình. Không bắt buộc: AI vẫn hoạt động bình thường nếu bạn không thiết lập.",
+      "intro": "Cho Aloca biết bạn thích gì để cá nhân hóa gợi ý và lịch trình của AI. Không bắt buộc: AI vẫn hoạt động bình thường và bạn có thể bỏ qua bước này.",
       "categories": "Bạn thích gì?",
       "category": {
         "nature": "Thiên nhiên",
@@ -683,9 +683,60 @@
       "deleteFailed": "Không xóa được sở thích",
       "loadFailed": "Không tải được sở thích.",
       "errors": {
-        "empty": "Chọn ít nhất một nhóm hoặc nhập ghi chú",
+        "empty": "Chọn ít nhất một lựa chọn hoặc nhập ghi chú",
         "notesLong": "Ghi chú quá dài (tối đa 300 ký tự)"
-      }
+      },
+      "groups": {
+        "categories": "Bạn thích gì?",
+        "travelStyles": "Loại hình du lịch yêu thích",
+        "cuisines": "Ẩm thực bạn thích",
+        "activities": "Hoạt động bạn thích",
+        "destinationTypes": "Điểm đến bạn thích"
+      },
+      "travelStyle": {
+        "relaxation": "Nghỉ dưỡng",
+        "adventure": "Phiêu lưu",
+        "cultural": "Du lịch văn hóa",
+        "family": "Gia đình",
+        "romantic": "Lãng mạn",
+        "backpacking": "Du lịch bụi",
+        "luxury": "Sang trọng",
+        "foodie": "Du lịch ẩm thực"
+      },
+      "cuisine": {
+        "vietnamese": "Món Việt",
+        "streetFood": "Đồ ăn đường phố",
+        "seafood": "Hải sản",
+        "vegetarian": "Món chay",
+        "cafe": "Cà phê",
+        "bbq": "Đồ nướng",
+        "asian": "Món châu Á",
+        "western": "Món Âu"
+      },
+      "activity": {
+        "swimming": "Tắm biển / bơi",
+        "hiking": "Đi bộ đường dài",
+        "camping": "Cắm trại",
+        "photography": "Chụp ảnh",
+        "sightseeing": "Tham quan",
+        "nightlife": "Cuộc sống về đêm",
+        "museums": "Bảo tàng",
+        "festivals": "Lễ hội",
+        "spa": "Spa & thư giãn"
+      },
+      "destinationType": {
+        "beach": "Bãi biển",
+        "mountain": "Núi",
+        "island": "Đảo",
+        "city": "Thành phố",
+        "countryside": "Làng quê",
+        "ancientTown": "Phố cổ",
+        "nationalPark": "Vườn quốc gia",
+        "waterfall": "Thác nước"
+      },
+      "skip": "Bỏ qua",
+      "skipFailed": "Không bỏ qua được bước này",
+      "setupIntro": "Chào mừng bạn đến với Aloca! Cho chúng tôi biết bạn thích gì để cá nhân hóa chuyến đi. Bạn có thể bỏ qua và thiết lập sau trong trang Tài khoản."
     }
   },
   "common": {

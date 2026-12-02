@@ -56,7 +56,7 @@ describe("/user/preferences", () => {
     it("returns an empty set when none was saved (preferences are optional)", async () => {
         const res = await request(app).get(url).set("Authorization", auth);
         expect(res.status).toBe(200);
-        expect(res.body.preferences).toEqual({ categories: [], notes: "", updatedAt: null });
+        expect(res.body.preferences).toEqual({ categories: [], travelStyles: [], cuisines: [], activities: [], destinationTypes: [], notes: "", updatedAt: null, skipped: false });
     });
 
     it("saves, reads back, updates and deletes the preferences", async () => {
@@ -76,7 +76,7 @@ describe("/user/preferences", () => {
         const removed = await request(app).delete(url).set("Authorization", auth);
         expect(removed.status).toBe(200);
         expect(userRepository.updateById).toHaveBeenLastCalledWith(USER, { $unset: { travelPreferences: 1 } });
-        expect(removed.body.preferences).toEqual({ categories: [], notes: "", updatedAt: null });
+        expect(removed.body.preferences).toEqual({ categories: [], travelStyles: [], cuisines: [], activities: [], destinationTypes: [], notes: "", updatedAt: null, skipped: false });
     });
 
     it.each([
@@ -86,10 +86,43 @@ describe("/user/preferences", () => {
         [{ notes: "x".repeat(301) }],
         [{ notes: 5 }],
         [{ categories: [] }],
+        [{ travelStyles: ["beach"] }],
+        [{ cuisines: ["sushi"] }],
+        [{ activities: "hiking" }],
+        [{ destinationTypes: [1] }],
     ])("answers 400 for %j and saves nothing", async (body) => {
         const res = await request(app).put(url).set("Authorization", auth).send(body);
         expect(res.status).toBe(400);
         expect(userRepository.updateById).not.toHaveBeenCalled();
+    });
+
+    it("saves travel styles, cuisines, activities and destinations without touching other account data", async () => {
+        const res = await request(app).put(url).set("Authorization", auth).send({
+            travelStyles: ["adventure"], cuisines: ["seafood", "cafe"], activities: ["hiking"], destinationTypes: ["island", "beach"],
+        });
+        expect(res.status).toBe(200);
+        expect(res.body.preferences).toMatchObject({
+            travelStyles: ["adventure"], cuisines: ["seafood", "cafe"], activities: ["hiking"], destinationTypes: ["beach", "island"],
+        });
+        // only travelPreferences is written: profile fields (name, phone, ...) are not part of the update
+        const update = userRepository.updateById.mock.calls[0][1];
+        expect(Object.keys(update)).toEqual(["travelPreferences"]);
+    });
+
+    it("lets the user skip the step, and saving afterwards ends the skip", async () => {
+        const skipped = await request(app).post(url + "/skip").set("Authorization", auth);
+        expect(skipped.status).toBe(200);
+        expect(skipped.body.preferences.skipped).toBe(true);
+        expect(userRepository.updateById).toHaveBeenCalledWith(USER, { preferencesSkippedAt: expect.any(Date) });
+
+        account.preferencesSkippedAt = new Date();
+        expect((await request(app).get(url).set("Authorization", auth)).body.preferences.skipped).toBe(true);
+        await request(app).put(url).set("Authorization", auth).send({ cuisines: ["cafe"] });
+        expect(userRepository.updateById.mock.calls.at(-1)[1]).toMatchObject({ preferencesSkippedAt: null });
+    });
+
+    it("requires sign-in to skip", async () => {
+        expect((await request(app).post(url + "/skip")).status).toBe(401);
     });
 
     it("only ever manages the caller's own preferences, whatever the client sends", async () => {

@@ -13,6 +13,8 @@ import AuthShell, {AuthLink} from '../components/AuthShell';
 import PasswordInput from '../components/PasswordInput';
 import {homeRouteFor, saveSession} from '../store/session';
 import {resetChatCache} from '@/features/assistant/store/chatCache';
+import {profileApi} from '@/features/profile/api/profileApi';
+import {needsPreferencesSetup} from '@/features/profile/preferences';
 import {loginSchema} from '../validation';
 import type {LoginInput} from '../types';
 
@@ -24,7 +26,7 @@ export default function LoginPage() {
 
   const login = useMutation({
     mutationFn: (data: LoginInput) => authApi.login(data),
-    onSuccess: session => {
+    onSuccess: async session => {
       // a different account may sign in on this browser without a logout: nothing cached for
       // the previous user (trips, favorites, chats...) may be shown to the new one
       queryClient.clear();
@@ -33,7 +35,18 @@ export default function LoginPage() {
       Toast.show({type: 'success', text1: t('common.success'), text2: t('auth.login.success')});
       const from = (location.state as {from?: {pathname: string}})?.from?.pathname;
       // back to the page the user wanted, else the admin panel / home page
-      navigate(from && from !== routes.Login ? from : homeRouteFor(session.data), {replace: true});
+      const target = from && from !== routes.Login ? from : homeRouteFor(session.data);
+      // an account without preferences is offered the (skippable) setup once; if that cannot be
+      // read, the user just goes on
+      let setup = false;
+      if (session.data.role !== 'admin') {
+        try {
+          setup = needsPreferencesSetup(await profileApi.preferences());
+        } catch {
+          setup = false;
+        }
+      }
+      navigate(setup ? routes.Preferences : target, {replace: true, state: setup ? {setup: true, next: target} : undefined});
     },
     onError: error => {
       const status = apiStatus(error);

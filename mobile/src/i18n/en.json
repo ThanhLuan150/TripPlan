@@ -664,7 +664,7 @@
     "preferences": {
       "link": "Travel preferences for AI",
       "title": "Travel preferences",
-      "intro": "Tell the AI what you enjoy and it will personalize its suggestions and itineraries. This is optional: the AI works without it.",
+      "intro": "Tell us what you enjoy and Aloca will personalize AI suggestions and itineraries. This is optional: the AI works without it, and you can skip this step.",
       "categories": "What do you like?",
       "category": {
         "nature": "Nature",
@@ -684,9 +684,60 @@
       "deleteFailed": "Could not delete your preferences",
       "loadFailed": "Could not load your preferences.",
       "errors": {
-        "empty": "Choose at least one group or write a note",
+        "empty": "Choose at least one option or write a note",
         "notesLong": "The note is too long (300 characters at most)"
-      }
+      },
+      "groups": {
+        "categories": "What do you like?",
+        "travelStyles": "Favorite travel types",
+        "cuisines": "Food you enjoy",
+        "activities": "Activities you like",
+        "destinationTypes": "Destinations you prefer"
+      },
+      "travelStyle": {
+        "relaxation": "Relaxation",
+        "adventure": "Adventure",
+        "cultural": "Cultural",
+        "family": "Family",
+        "romantic": "Romantic",
+        "backpacking": "Backpacking",
+        "luxury": "Luxury",
+        "foodie": "Food trip"
+      },
+      "cuisine": {
+        "vietnamese": "Vietnamese",
+        "streetFood": "Street food",
+        "seafood": "Seafood",
+        "vegetarian": "Vegetarian",
+        "cafe": "Cafes",
+        "bbq": "BBQ",
+        "asian": "Asian",
+        "western": "Western"
+      },
+      "activity": {
+        "swimming": "Swimming",
+        "hiking": "Hiking",
+        "camping": "Camping",
+        "photography": "Photography",
+        "sightseeing": "Sightseeing",
+        "nightlife": "Nightlife",
+        "museums": "Museums",
+        "festivals": "Festivals",
+        "spa": "Spa & wellness"
+      },
+      "destinationType": {
+        "beach": "Beach",
+        "mountain": "Mountain",
+        "island": "Island",
+        "city": "City",
+        "countryside": "Countryside",
+        "ancientTown": "Ancient town",
+        "nationalPark": "National park",
+        "waterfall": "Waterfall"
+      },
+      "skip": "Skip for now",
+      "skipFailed": "Could not skip this step",
+      "setupIntro": "Welcome to Aloca! Tell us what you enjoy so we can personalize your trips. You can skip this now and set it later in your account."
     }
   },
   "common": {

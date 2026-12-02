@@ -9,13 +9,20 @@ import {act, allText, flush, pressText, renderApp} from './helpers/render';
 jest.mock('@react-navigation/native', () => require('./helpers/nav').navModule);
 jest.mock('../src/api', () => ({
   ...jest.requireActual('../src/api'),
-  profileApi: {preferences: jest.fn(), savePreferences: jest.fn(), deletePreferences: jest.fn()},
+  profileApi: {
+    preferences: jest.fn(),
+    savePreferences: jest.fn(),
+    deletePreferences: jest.fn(),
+    skipPreferences: jest.fn(),
+  },
 }));
 
 const t = (key: string) => (i18n.t as any)(key) as string;
 const cat = (key: string) => t(`profile.preferences.category.${key}`);
-const empty = {categories: [], notes: '', updatedAt: null};
-const stored = {categories: ['nature', 'food'], notes: 'ít người', updatedAt: '2026-03-01'};
+const opt = (group: string, key: string) => t(`profile.preferences.${group}.${key}`);
+const none = {categories: [], travelStyles: [], cuisines: [], activities: [], destinationTypes: []};
+const empty = {...none, notes: '', updatedAt: null};
+const stored = {...none, categories: ['nature', 'food'], notes: 'ít người', updatedAt: '2026-03-01'};
 
 const mount = async (data: any = empty) => {
   (profileApi.preferences as jest.Mock).mockResolvedValue(data);
@@ -25,10 +32,11 @@ const mount = async (data: any = empty) => {
 };
 type Tree = Awaited<ReturnType<typeof mount>>;
 // a chip is the pressable that carries the selected state
-const chipOn = (tree: Tree, key: string) =>
+const labelOn = (tree: Tree, label: string) =>
   tree.root
     .findAll(n => n.props.accessibilityState && n.props.onPress)
-    .find(n => allText({root: n} as any) === cat(key))!.props.accessibilityState.selected;
+    .find(n => allText({root: n} as any) === label)!.props.accessibilityState.selected;
+const chipOn = (tree: Tree, key: string) => labelOn(tree, cat(key));
 const save = async (tree: Tree) => {
   await act(async () => pressText(tree, t('profile.save')));
   await flush();
@@ -46,10 +54,11 @@ afterEach(() => off());
 
 describe('preferencesErrorKey', () => {
   it('needs a group or a note, and a short note', () => {
-    expect(preferencesErrorKey([], '  ')).toBe('profile.preferences.errors.empty');
-    expect(preferencesErrorKey(['food'], '')).toBeNull();
-    expect(preferencesErrorKey([], 'x')).toBeNull();
-    expect(preferencesErrorKey(['food'], 'x'.repeat(301))).toBe('profile.preferences.errors.notesLong');
+    expect(preferencesErrorKey(none, '  ')).toBe('profile.preferences.errors.empty');
+    expect(preferencesErrorKey({...none, categories: ['food']}, '')).toBeNull();
+    expect(preferencesErrorKey({...none, cuisines: ['cafe']}, '')).toBeNull();
+    expect(preferencesErrorKey(none, 'x')).toBeNull();
+    expect(preferencesErrorKey({...none, categories: ['food']}, 'x'.repeat(301))).toBe('profile.preferences.errors.notesLong');
   });
 });
 
@@ -74,13 +83,13 @@ describe('Preferences screen', () => {
   it('saves the chosen groups and the note', async () => {
     (profileApi.savePreferences as jest.Mock).mockResolvedValue({
       message: 'ok',
-      preferences: {categories: ['culture'], notes: 'di tích', updatedAt: 'x'},
+      preferences: {...none, categories: ['culture'], notes: 'di tích', updatedAt: 'x'},
     });
     const tree = await mount();
     pressText(tree, cat('culture'));
     act(() => tree.root.findByType(TextInput).props.onChangeText('  di tích '));
     await save(tree);
-    expect(profileApi.savePreferences).toHaveBeenCalledWith({categories: ['culture'], notes: 'di tích'});
+    expect(profileApi.savePreferences).toHaveBeenCalledWith({...none, categories: ['culture'], notes: 'di tích'});
     expect(alerts.at(-1)).toMatchObject({type: 'success'});
     // once saved, the preferences can be deleted
     expect(allText(tree)).toContain(t('profile.preferences.delete'));
@@ -92,7 +101,94 @@ describe('Preferences screen', () => {
     pressText(tree, cat('food'));
     expect(chipOn(tree, 'food')).toBe(false);
     await save(tree);
-    expect(profileApi.savePreferences).toHaveBeenCalledWith({categories: ['nature'], notes: 'ít người'});
+    expect(profileApi.savePreferences).toHaveBeenCalledWith({...none, categories: ['nature'], notes: 'ít người'});
+  });
+
+  it('shows every group with its options', async () => {
+    const tree = await mount();
+    for (const group of ['categories', 'travelStyles', 'cuisines', 'activities', 'destinationTypes']) {
+      expect(allText(tree)).toContain(t(`profile.preferences.groups.${group}`));
+    }
+    expect(labelOn(tree, opt('travelStyle', 'adventure'))).toBe(false);
+    expect(labelOn(tree, opt('cuisine', 'seafood'))).toBe(false);
+    expect(labelOn(tree, opt('activity', 'hiking'))).toBe(false);
+    expect(labelOn(tree, opt('destinationType', 'island'))).toBe(false);
+  });
+
+  it('shows the saved travel type, food, activity and destination choices when opened', async () => {
+    const tree = await mount({
+      ...stored,
+      travelStyles: ['family'],
+      cuisines: ['streetFood'],
+      activities: ['photography'],
+      destinationTypes: ['beach'],
+    });
+    expect(labelOn(tree, opt('travelStyle', 'family'))).toBe(true);
+    expect(labelOn(tree, opt('cuisine', 'streetFood'))).toBe(true);
+    expect(labelOn(tree, opt('activity', 'photography'))).toBe(true);
+    expect(labelOn(tree, opt('destinationType', 'beach'))).toBe(true);
+    expect(labelOn(tree, opt('destinationType', 'island'))).toBe(false);
+  });
+
+  it('saves choices from the new groups', async () => {
+    (profileApi.savePreferences as jest.Mock).mockResolvedValue({message: 'ok', preferences: empty});
+    const tree = await mount();
+    pressText(tree, opt('travelStyle', 'adventure'));
+    pressText(tree, opt('cuisine', 'cafe'));
+    pressText(tree, opt('activity', 'hiking'));
+    pressText(tree, opt('destinationType', 'island'));
+    await save(tree);
+    expect(profileApi.savePreferences).toHaveBeenCalledWith({
+      categories: [],
+      travelStyles: ['adventure'],
+      cuisines: ['cafe'],
+      activities: ['hiking'],
+      destinationTypes: ['island'],
+      notes: '',
+    });
+  });
+
+  it('lets the user skip the step when nothing is saved, and goes back', async () => {
+    (profileApi.skipPreferences as jest.Mock).mockResolvedValue({message: 'ok', preferences: {...empty, skipped: true}});
+    const tree = await mount();
+    await act(async () => pressText(tree, t('profile.preferences.skip')));
+    await flush();
+    expect(profileApi.skipPreferences).toHaveBeenCalled();
+    expect(profileApi.savePreferences).not.toHaveBeenCalled();
+    expect(nav.goBack).toHaveBeenCalled();
+  });
+
+  it('in the first-time setup, saving closes the screen', async () => {
+    resetNav({setup: true});
+    (profileApi.savePreferences as jest.Mock).mockResolvedValue({message: 'ok', preferences: {...empty, cuisines: ['cafe']}});
+    const tree = await mount();
+    expect(allText(tree)).toContain(t('profile.preferences.setupIntro'));
+    pressText(tree, opt('cuisine', 'cafe'));
+    await save(tree);
+    expect(nav.goBack).toHaveBeenCalled();
+  });
+
+  it('outside the setup, saving stays on the screen', async () => {
+    (profileApi.savePreferences as jest.Mock).mockResolvedValue({message: 'ok', preferences: {...empty, cuisines: ['cafe']}});
+    const tree = await mount();
+    expect(allText(tree)).toContain(t('profile.preferences.intro'));
+    pressText(tree, opt('cuisine', 'cafe'));
+    await save(tree);
+    expect(nav.goBack).not.toHaveBeenCalled();
+  });
+
+  it('does not offer to skip once preferences are saved', async () => {
+    const tree = await mount(stored);
+    expect(allText(tree)).not.toContain(t('profile.preferences.skip'));
+  });
+
+  it('shows the error when skipping fails and stays on the screen', async () => {
+    (profileApi.skipPreferences as jest.Mock).mockRejectedValue({response: {data: {message: 'Cannot skip'}}});
+    const tree = await mount();
+    await act(async () => pressText(tree, t('profile.preferences.skip')));
+    await flush();
+    expect(allText(tree)).toContain('Cannot skip');
+    expect(nav.goBack).not.toHaveBeenCalled();
   });
 
   it('does not save an empty form', async () => {

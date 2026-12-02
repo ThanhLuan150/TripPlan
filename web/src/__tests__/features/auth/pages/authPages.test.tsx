@@ -2,6 +2,7 @@ import {screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {authApi} from '@/features/auth/api/authApi';
+import {profileApi} from '@/features/profile/api/profileApi';
 import LandingPage from '@/features/auth/pages/LandingPage';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import RegisterPage from '@/features/auth/pages/RegisterPage';
@@ -13,6 +14,7 @@ import {getSession, saveSession} from '@/features/auth/store/session';
 import {storage, StorageKeys} from '@/lib/storage';
 import {
   currentPath,
+  currentState,
   httpError,
   networkError,
   pending,
@@ -21,9 +23,15 @@ import {
 } from '../../../utils/render';
 
 vi.mock('@/features/auth/api/authApi');
+vi.mock('@/features/profile/api/profileApi');
+
+const none = {categories: [], travelStyles: [], cuisines: [], activities: [], destinationTypes: []};
+const hasPreferences = {...none, categories: ['food'], notes: '', updatedAt: 'x'};
 
 beforeEach(() => {
   vi.resetAllMocks();
+  // by default the account has preferences, so signing in goes straight on
+  vi.mocked(profileApi.preferences).mockResolvedValue(hasPreferences as never);
 });
 
 const session = {message: 'Login successfully', accessToken: 'token', data: {username: 'lan', email: 'lan@x.vn'}};
@@ -100,6 +108,47 @@ describe('LoginPage', () => {
     expect(authApi.login).toHaveBeenCalledWith({username: 'traveler', password: 'secret1'});
     expect(getSession()).toEqual(session);
     expect(screen.getByText(t('auth.login.success'))).toBeInTheDocument();
+  });
+
+  it('offers the skippable preferences setup once to an account that has none, then goes on', async () => {
+    vi.mocked(authApi.login).mockResolvedValue(session);
+    vi.mocked(profileApi.preferences).mockResolvedValue({...none, notes: '', updatedAt: null, skipped: false} as never);
+    renderWithProviders(<LoginPage />, {route: '/login', state: {from: {pathname: '/ranking'}}});
+
+    await fill();
+
+    expect(await currentPath()).toBe('/profile/preferences');
+    expect(await currentState()).toEqual({setup: true, next: '/ranking'});
+  });
+
+  it('does not ask again once the step was skipped', async () => {
+    vi.mocked(authApi.login).mockResolvedValue(session);
+    vi.mocked(profileApi.preferences).mockResolvedValue({...none, notes: '', updatedAt: null, skipped: true} as never);
+    renderWithProviders(<LoginPage />, {route: '/login'});
+
+    await fill();
+
+    expect(await currentPath()).toBe('/home');
+  });
+
+  it('does not ask an admin', async () => {
+    vi.mocked(authApi.login).mockResolvedValue({...session, data: {...session.data, role: 'admin'}});
+    renderWithProviders(<LoginPage />, {route: '/login'});
+
+    await fill();
+
+    expect(await currentPath()).toBe('/admin/dashboard');
+    expect(profileApi.preferences).not.toHaveBeenCalled();
+  });
+
+  it('just signs in when the preferences cannot be read', async () => {
+    vi.mocked(authApi.login).mockResolvedValue(session);
+    vi.mocked(profileApi.preferences).mockRejectedValue(networkError());
+    renderWithProviders(<LoginPage />, {route: '/login'});
+
+    await fill();
+
+    expect(await currentPath()).toBe('/home');
   });
 
   it('drops what the previous account had cached, so a new account never sees its trips', async () => {

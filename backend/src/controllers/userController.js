@@ -22,4 +22,8 @@ const clearPreferences = asyncHandler(async (req, res) => {
     res.status(200).json(await travelPreferenceService.clear(req.user._id));
 });
 
-export default { updateProfile, deleteAccount, getPreferences, savePreferences, clearPreferences };
+const skipPreferences = asyncHandler(async (req, res) => {
+    res.status(200).json(await travelPreferenceService.skip(req.user._id));
+});
+
+export default { updateProfile, deleteAccount, getPreferences, savePreferences, clearPreferences, skipPreferences };
