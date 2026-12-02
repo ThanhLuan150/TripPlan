@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
   ActivityIndicator,
@@ -12,7 +12,7 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import {useQueryClient} from '@tanstack/react-query';
-import {MAX_REVIEW_LENGTH, Review, reviewsApi} from '../api';
+import {MAX_REVIEW_LENGTH, Review, recentApi, reviewsApi} from '../api';
 import {BackPill, ConfirmModal, ErrorText} from '../components';
 import EmptyState from '../components/EmptyState';
 import FieldError from '../components/FieldError';
@@ -45,6 +45,21 @@ export default function DestinationReviews() {
 
   const refresh = () =>
     qc.invalidateQueries({queryKey: queryKeys.destinationReviews(destination)});
+
+  // Remember the visit once the destination has loaded (after the content, so the screen is never
+  // slowed down). A failure is ignored: the history is a convenience, not part of the screen.
+  const visited = first?.destination;
+  useEffect(() => {
+    if (!visited) {
+      return;
+    }
+    recentApi
+      .record(visited)
+      .then(() =>
+        qc.invalidateQueries({queryKey: queryKeys.recentDestinations}),
+      )
+      .catch(() => undefined);
+  }, [visited, qc]);
 
   // 409: already reviewed (one review per destination), 403: not the author, 404: it vanished
   const failureText = (e: unknown, fallback: string) => {

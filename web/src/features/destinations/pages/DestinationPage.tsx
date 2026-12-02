@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {Link, useParams} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
@@ -12,6 +12,7 @@ import {apiStatus, connectionErrorKey} from '@/lib/apiClient';
 import {formatDate} from '@/lib/date';
 import ReviewForm from '../components/ReviewForm';
 import {StarDisplay} from '../components/StarRating';
+import {RECENT_KEY, recentApi} from '../recent';
 import {reviewsApi, type Review} from '../reviews';
 
 // Public page of a destination: the average rating, the reviews of travelers and, for a signed-in
@@ -36,6 +37,19 @@ export default function DestinationPage() {
   });
 
   const refresh = () => queryClient.invalidateQueries({queryKey});
+
+  // Remember the visit once the page has loaded (after the content, so it never slows the page
+  // down). A failure is ignored: the history is a convenience, not part of the page.
+  const visited = data?.destination;
+  useEffect(() => {
+    if (!signedIn || !visited) {
+      return;
+    }
+    recentApi
+      .record(visited)
+      .then(() => queryClient.invalidateQueries({queryKey: RECENT_KEY}))
+      .catch(() => undefined);
+  }, [signedIn, visited, queryClient]);
 
   // 409: already reviewed (the server keeps one review per destination), 403: not the author
   const errorKey = (failure: unknown, fallback: string) => {

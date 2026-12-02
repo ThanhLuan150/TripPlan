@@ -132,6 +132,17 @@ export default function Profile() {
           onPress={() => navigation.navigate('SavedPosts')}
         />
         <Row
+          icon={
+            <Ionicons
+              name="time-outline"
+              size={20}
+              color={colors.primaryDark}
+            />
+          }
+          label={t('profile.recentDestinations')}
+          onPress={() => navigation.navigate('RecentDestinations')}
+        />
+        <Row
           icon={<Ionicons name="sparkles-outline" size={20} color={colors.primaryDark} />}
           label={t('profile.preferences.link')}
           onPress={() => navigation.navigate('Preferences')}

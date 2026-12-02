@@ -607,6 +607,7 @@
   },
   "profile": {
     "savedPosts": "Saved posts",
+    "recentDestinations": "Recent destinations",
     "edit": "Edit",
     "notifications": "Notifications",
     "plans": "Plans",
@@ -751,6 +752,21 @@
     "follow": "Follow",
     "unfollow": "Unfollow",
     "loadFailed": "Could not load this profile."
+  },
+  "recent": {
+    "title": "Recent destinations",
+    "subtitle": "The destinations you opened lately, newest first. Only you can see this list.",
+    "viewedAt": "Viewed {{date}}",
+    "remove": "Remove {{place}} from history",
+    "clearAll": "Clear history",
+    "clearTitle": "Clear your history?",
+    "clearText": "All your recent destinations will be deleted. This cannot be undone.",
+    "clearAction": "Clear history",
+    "cleared": "History cleared",
+    "empty": "You have not viewed any destination lately.",
+    "goExplore": "Explore now",
+    "error": "Could not load your history.",
+    "deleteFailed": "Could not delete. Please try again."
   },
   "reviews": {
     "title": "Reviews of {{place}}",

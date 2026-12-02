@@ -20,6 +20,7 @@ import TripDetailPage from '@/features/trips/pages/TripDetailPage';
 import TripMapPage from '@/features/trips/pages/TripMapPage';
 import ExplorePage from '@/features/trips/pages/ExplorePage';
 import SavedPostsPage from '@/features/trips/pages/SavedPostsPage';
+import RecentDestinationsPage from '@/features/destinations/pages/RecentDestinationsPage';
 import RecommendPage from '@/features/destinations/pages/RecommendPage';
 import DestinationPage from '@/features/destinations/pages/DestinationPage';
 import PublicTripPage from '@/features/trips/pages/PublicTripPage';
@@ -74,6 +75,7 @@ export default function AppRouter() {
             <Route path={routes.Explore} element={<ExplorePage />} />
             <Route path="/assistant/explore" element={<Navigate to={routes.Explore} replace />} />
             <Route path={routes.SavedPosts} element={<SavedPostsPage />} />
+            <Route path={routes.RecentDestinations} element={<RecentDestinationsPage />} />
             <Route path={routes.Ranking} element={<RankingPage />} />
             <Route path={routes.Profile} element={<ProfilePage />} />
             <Route path="/user/:id" element={<UserProfilePage />} />
