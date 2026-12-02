@@ -477,7 +477,18 @@
       "results": "Kết quả cho \"{{q}}\": {{count}}",
       "noResults": "Không tìm thấy kế hoạch nào cho \"{{q}}\".",
       "noResultsHint": "Hãy kiểm tra chính tả hoặc thử từ khóa khác.",
-      "searchFailed": "Không thể tìm kiếm kế hoạch."
+      "searchFailed": "Không thể tìm kiếm kế hoạch.",
+      "history": {
+        "title": "Tìm kiếm gần đây",
+        "clearAll": "Xóa tất cả",
+        "use": "Tìm lại: {{keyword}}",
+        "remove": "Xóa \"{{keyword}}\" khỏi lịch sử tìm kiếm",
+        "cleared": "Đã xóa lịch sử tìm kiếm",
+        "deleteFailed": "Không thể cập nhật lịch sử tìm kiếm.",
+        "clearTitle": "Xóa lịch sử tìm kiếm?",
+        "clearAction": "Xóa tất cả",
+        "clearText": "Toàn bộ từ khóa tìm kiếm gần đây sẽ bị xóa. Hành động này không thể hoàn tác."
+      }
     },
     "like": {
       "like": "Thích",

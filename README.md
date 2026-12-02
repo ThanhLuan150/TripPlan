@@ -259,7 +259,7 @@ services/        logic nghiệp vụ (đăng ký/đăng nhập, gọi Gemini, l�
                  adminService: người dùng + số liệu, contentService: video / thông báo / cài đặt / báo cáo nội dung, activityLogService)
 repositories/    toàn bộ truy vấn Mongoose
 models/          schema Mongoose (User, TripPlan, TripDay, Challenge, UserChallengeProgress, ChatAi, Question, Response, Notification,
-                 ActivityLog, Announcement, ContentReport, Setting, Showcase, Video, FavoriteTrip, TripNote, TripAiProposal, Follow, PostLike, SavedPost, DestinationReview, DestinationView)
+                 ActivityLog, Announcement, ContentReport, Setting, Showcase, Video, FavoriteTrip, TripNote, TripAiProposal, Follow, PostLike, SavedPost, DestinationReview, DestinationView, SearchHistory)
 middleware/      auth (JWT + tự cấp lại access token), requireRole, ownership (chủ sở hữu trip/chat/challenge), logActivity (ghi nhật ký), errorHandler
 seed/            seedAdmin, seedSampleData, index.js (chạy bằng npm run seed / seed:sample)
 utils/           jwt, mailer, gemini, geocode (HERE), HttpError, asyncHandler, ...
@@ -601,6 +601,25 @@ Ticket này **không** làm Admin Moderation (duyệt / xử lý báo cáo).
 - **UX:** web trang `/recent-destinations` (`RecentDestinationsPage`, mở từ trang Tài khoản): thẻ từng địa điểm (mở lại trang địa điểm, ngày xem), nút **✕** xóa từng dòng, **Xóa lịch sử** có hộp xác nhận (không dùng `window.confirm`), trạng thái trống (nút sang Khám phá) và lỗi (nút Thử lại). Mobile màn `RecentDestinations` (mở từ Tài khoản) có cùng chức năng.
 - **Test:** backend model `destinationView`, repository, `services/destinationViewService`, controller, `integration/recentDestinations.test.js` (ghi nhận, không trùng, thứ tự, giới hạn 20, 401, 404, không thấy / không xóa được của người khác); web `recentApi`, `RecentDestinationsPage`, `DestinationPage` (ghi nhận sau khi tải, không ghi cho khách / địa điểm sai, lỗi ghi không ảnh hưởng trang), `App`, `profile`; mobile `recentDestinations.test.tsx`, `destinationReviews`, `apiPostsReviews`, `rootNavigator`, `screensProfile`; Cypress `automation/backend/.../recentDestinations.cy.ts` (MongoDB thật) và `automation/web/.../community/recentDestinations.cy.ts`.
 
+### Lịch sử tìm kiếm (Search History, UX-002)
+
+- **Tìm kiếm nào được lưu:** ô tìm kiếm của trang **Khám phá** (web `/explore`, mobile tab Khám phá) - tìm kế hoạch công khai theo `?q=`. Đây là chỗ duy nhất trong app tìm bằng từ khóa tự gõ (các màn khác chọn từ danh sách). Từ khóa chỉ được ghi khi người dùng **chủ động chạy tìm** (nhấn **Enter** / nút tìm, hoặc bấm một từ khóa trong lịch sử), **không** ghi từng lần gõ dở (tìm tự động sau khi ngừng gõ không vào lịch sử, tránh các từ khóa "đà", "đà l"...).
+- **Cách lưu:** model `SearchHistory` = `{ userId, keyword, key, searchedAt }`, **một dòng cho mỗi (người dùng, từ khóa)**. `key` là từ khóa viết thường, bỏ dấu (dùng lại `stripAccents` của `utils/searchPattern.js`) nên "Đà Lạt", "da lat", "DA LAT" là **cùng một dòng**; tìm lại chỉ cập nhật `keyword` (cách viết mới nhất) và đưa `searchedAt` về hiện tại (upsert; chỉ mục **unique** `(userId, key)` chặn trùng kể cả hai request song song, E11000 được bỏ qua). Chỉ mục `(userId, searchedAt)` cho danh sách mới nhất trước. **Giới hạn 20 từ khóa** mỗi người (`MAX_SEARCH_HISTORY`): sau mỗi lần ghi, các dòng cũ hơn 20 dòng mới nhất bị xóa.
+- **Từ khóa không hợp lệ -> 400, không ghi gì:** rỗng / chỉ khoảng trắng hoặc ký tự điều khiển, **không có chữ cái hay chữ số** (ví dụ `@@@`, `!!!`), không phải chuỗi (số, object như `{"$ne":""}`), dài hơn 100 ký tự (cùng giới hạn của tìm kiếm bài). Khoảng trắng đầu / cuối / lặp được chuẩn hóa trước khi lưu. Client cũng không gửi các từ khóa này.
+- **Người chưa đăng nhập:** trang Khám phá của app nằm sau đăng nhập, và mọi route lịch sử **yêu cầu đăng nhập (401)** - khách không có lịch sử, không có gì được lưu ở máy hay server. Nếu lịch sử không tải / ghi được (mất mạng, 5xx) thì **bỏ qua im lặng**: khối lịch sử ẩn đi, tìm kiếm vẫn chạy bình thường.
+
+| Route | Quyền |
+| --- | --- |
+| `POST /search-history` | user, admin: `{ keyword }`, 200; rỗng / không hợp lệ / quá dài -> **400**, không ghi gì |
+| `GET /search-history` | user, admin: danh sách **của chính mình**, mới tìm nhất trước (`Cache-Control: no-store`), `{ limit, items: [{ id, keyword, searchedAt }] }` |
+| `DELETE /search-history/:id` | user, admin: xóa **một** từ khóa của mình; id sai định dạng, không tồn tại hoặc **của người khác** -> **404** |
+| `DELETE /search-history` | user, admin: xóa **toàn bộ** lịch sử của mình (idempotent) |
+
+- **Quyền truy cập dữ liệu:** người dùng luôn lấy từ token (không đọc `userId` từ body / query, thêm `?userId=` không có tác dụng); mọi truy vấn lọc theo `userId` nên **không thấy và không xóa được lịch sử của tài khoản khác**; chưa đăng nhập -> 401. Danh sách không trả `userId` / `key`.
+- **Admin:** không cần quản lý. Lịch sử tìm kiếm là dữ liệu **riêng tư của từng người**, không ai khác nhìn thấy (không hiện ở đâu cho người khác) nên không có gì để gỡ / kiểm duyệt / thu hồi; admin không xem được từ khóa của người dùng (bảo vệ riêng tư), người dùng tự xóa từng từ khóa hoặc cả lịch sử.
+- **UX:** web `SearchHistoryList` ngay dưới ô tìm kiếm ở trang Khám phá, mobile `RecentSearches` trong màn Khám phá (`PublicTrips`): các thẻ từ khóa mới nhất trước; bấm một thẻ -> điền vào ô, tìm ngay và đưa lên đầu; nút **✕** xóa từng từ khóa; **Xóa tất cả** có hộp xác nhận (không dùng `window.confirm`). Khối này ẩn khi chưa có lịch sử hoặc khi đang hiện kết quả tìm.
+- **Test:** backend model `searchHistory`, repository, `services/searchHistoryService`, controller, `integration/searchHistory.test.js` (ghi nhận, chuẩn hóa, không trùng, thứ tự, giới hạn 20, từ khóa không hợp lệ, 401, 404, không thấy / không xóa được của người khác); web `searchHistoryApi`, `ExplorePageHistory` (ghi khi Enter, không ghi từ khóa rỗng / ký hiệu / lúc đang gõ, dùng lại, xóa từng dòng, xóa tất cả có xác nhận, lỗi), `ExplorePage` / `ExplorePageSearch`; mobile `searchHistory.test.tsx`; Cypress `automation/backend/.../searchHistory.cy.ts` (MongoDB thật) và `automation/web/.../community/searchHistory.cy.ts`.
+
 ### Quy ước khi triển khai một ticket mới
 
 Mỗi tính năng (ticket) làm đủ các lớp trong **cùng một lượt**, theo đúng các tính năng ở trên:
@@ -613,7 +632,7 @@ Mỗi tính năng (ticket) làm đủ các lớp trong **cùng một lượt**, 
 6. **Quản trị (admin):** xem tính năng có cần admin quản lý không và làm luôn trong cùng lượt nếu cần: nội dung người khác thấy thì admin phải gỡ được; báo cáo thì xử lý phải có tác dụng thật; số liệu đáng theo dõi thì thêm vào Dashboard / Báo cáo / chi tiết người dùng; link hay quyền thì admin thu hồi được. Dữ liệu riêng tư của từng người dùng chỉ hiện số tổng. Route `/admin/*`, hành động ghi nhật ký (thêm vào `LOG_ACTIONS` và nhãn web), trang / cột / nút ở `web/src/features/admin`, i18n vi + en, test và Cypress; xuất dữ liệu dùng PDF (`POST /admin/export/pdf`). Nếu không cần thì ghi rõ lý do khi báo xong.
 7. **Cập nhật README này:** thêm mục mô tả tính năng (endpoint, quyền, giới hạn, hành vi khi lỗi, nơi hiển thị trên web / mobile) và cập nhật danh sách model / bảng phân quyền.
 
-Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001).
+Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002).
 
 ### API quản trị — `/admin/*` (role admin)
 

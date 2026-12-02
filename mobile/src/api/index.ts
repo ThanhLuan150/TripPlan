@@ -747,6 +747,30 @@ export const recentApi = {
     (await api.delete<{message: string}>('/recent-destinations')).data,
 };
 
+export interface SearchHistoryEntry {
+  id: string;
+  keyword: string;
+  searchedAt: string;
+}
+
+// Search history of the Explore search: the keywords the user searched lately (private, newest
+// first, one entry per keyword, at most 20 kept by the server)
+export const searchHistoryApi = {
+  // records a search (a repeat only moves the keyword to the top); 400 for an empty / invalid keyword
+  record: async (keyword: string) =>
+    (await api.post<{message: string}>('/search-history', {keyword})).data,
+  list: async () =>
+    (
+      await api.get<{limit: number; items: SearchHistoryEntry[]}>(
+        '/search-history',
+      )
+    ).data,
+  remove: async (id: string) =>
+    (await api.delete<{message: string}>(`/search-history/${id}`)).data,
+  clear: async () =>
+    (await api.delete<{message: string}>('/search-history')).data,
+};
+
 export const challengeApi = {
   checkProgress: async (chaId: string, lat: number, lng: number) =>
     (

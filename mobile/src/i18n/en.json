@@ -373,7 +373,16 @@
     "reportDuplicate": "You already reported this post.",
     "reportOwn": "You cannot report your own post.",
     "reportUnavailable": "This post is no longer available.",
-    "reportFailed": "Could not send the report."
+    "reportFailed": "Could not send the report.",
+    "searchHistoryTitle": "Recent searches",
+    "searchHistoryClearAll": "Clear all",
+    "searchHistoryUse": "Search again: {{keyword}}",
+    "searchHistoryRemove": "Remove \"{{keyword}}\" from your recent searches",
+    "searchHistoryCleared": "Search history cleared",
+    "searchHistoryFailed": "Could not update your search history.",
+    "searchHistoryClearTitle": "Clear search history?",
+    "searchHistoryClearAction": "Clear all",
+    "searchHistoryClearText": "All your recent searches will be deleted. This cannot be undone."
   },
   "recommend": {
     "open": "Get destination ideas from AI",
