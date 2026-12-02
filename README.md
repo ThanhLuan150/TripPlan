@@ -461,6 +461,18 @@ Sắp xếp lại thứ tự tham quan của **một ngày**. Không gợi ý đ
 - Dữ liệu: thêm `Challenge.order` (số, tùy chọn). Địa điểm có `order` xếp trước theo `order`, địa điểm chưa có xếp sau theo thời điểm tạo, nên chuyến đi cũ và địa điểm thêm sau vẫn đúng thứ tự.
 - **UX (web `RouteOptimizePanel`, mobile `RouteOptimizePanel`):** thẻ "Tối ưu tuyến đường" trong chi tiết chuyến đi: chọn ngày, bấm "Tối ưu tuyến đường", xem hai danh sách (hiện tại / đề xuất) với tổng quãng đường và thời gian, rồi **Chấp nhận** hoặc **Từ chối**.
 
+### Thống kê hồ sơ cá nhân (Profile Statistics, UX-004)
+
+Hiển thị số liệu hoạt động du lịch dưới tên người dùng ở trang hồ sơ. **Không thêm model hay endpoint mới**: mở rộng `GET /user/:id/profile` (`:id` hoặc `me`, role user|admin) với trường `user.stats`.
+
+- **Số liệu và nguồn dữ liệu (tính trực tiếp từ dữ liệu thật mỗi lần gọi, không lưu sẵn nên tự cập nhật khi tạo / xóa chuyến đi, đăng / gỡ bài, lưu / bỏ lưu, follow / unfollow):** `trips` = số chuyến đi chưa xóa của chính chủ (kể cả riêng tư), `posts` = số bài viết = chuyến đi `visibility: "public"` chưa xóa (Community), `favorites` = số chuyến đi yêu thích (`FavoriteTrip`) mà chuyến đi còn tồn tại, `followers` / `following` (`Follow`).
+- **Riêng tư:** người xem khác chỉ nhận `{ posts, followers, following }`; `trips` và `favorites` **chỉ chính chủ** mới có (khóa không xuất hiện, không phải 0) và server không truy vấn chúng khi xem người khác. Không trả email, số điện thoại, địa chỉ.
+- **Hiệu năng:** đếm bằng `countDocuments` song song (`Promise.all`), `favorites` = 1 truy vấn lấy id + 1 truy vấn đếm; không tải bản ghi, không N+1. Xem người khác chạy 1 truy vấn đếm bài viết.
+- **Tài khoản mới:** mọi số là 0, không lỗi. Client **chỉ hiện số > 0**; nếu chính chủ chưa có gì thì hiện lời nhắc "Chưa có hoạt động nào".
+- **Admin:** không cần quản lý. Đây là số liệu **chỉ đọc, suy ra** từ dữ liệu đã có (bài viết, follow, yêu thích đã có công cụ gỡ / kiểm duyệt riêng) nên không có gì để gỡ hay thu hồi.
+- **UX:** web `ProfileStats` (`features/community/components`) dùng ở `ProfilePage` và `UserProfilePage`; mobile `components/ProfileStats` dùng ở `Profile` và `UserProfile`. Followers / following lấy từ `followersCount` / `followingCount` (luôn mới sau khi follow / unfollow).
+- **Test:** backend `unit/services/followService` (người xem khác không lộ dữ liệu riêng, chính chủ đủ số, tài khoản mới), `unit/repositories` (`tripPlan`, `favoriteTrip`), `integration/userFollow.test.js` (số đúng, đổi theo dữ liệu, không lộ); web `__tests__/features/community/ProfileStats.test.tsx`; mobile `__tests__/profileStats.test.tsx`; automation `backend/.../profileStats.cy.ts`, `web/.../profile/profile.cy.ts`.
+
 ### Sở thích người dùng (User Preferences, UX-003; nền tảng từ AI-006)
 
 Người dùng tự thiết lập sở thích để AI cá nhân hóa gợi ý. **Không bắt buộc**: không thiết lập thì AI hoạt động đúng như trước.
@@ -634,7 +646,7 @@ Mỗi tính năng (ticket) làm đủ các lớp trong **cùng một lượt**, 
 6. **Quản trị (admin):** xem tính năng có cần admin quản lý không và làm luôn trong cùng lượt nếu cần: nội dung người khác thấy thì admin phải gỡ được; báo cáo thì xử lý phải có tác dụng thật; số liệu đáng theo dõi thì thêm vào Dashboard / Báo cáo / chi tiết người dùng; link hay quyền thì admin thu hồi được. Dữ liệu riêng tư của từng người dùng chỉ hiện số tổng. Route `/admin/*`, hành động ghi nhật ký (thêm vào `LOG_ACTIONS` và nhãn web), trang / cột / nút ở `web/src/features/admin`, i18n vi + en, test và Cypress; xuất dữ liệu dùng PDF (`POST /admin/export/pdf`). Nếu không cần thì ghi rõ lý do khi báo xong.
 7. **Cập nhật README này:** thêm mục mô tả tính năng (endpoint, quyền, giới hạn, hành vi khi lỗi, nơi hiển thị trên web / mobile) và cập nhật danh sách model / bảng phân quyền.
 
-Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002), User Preferences (UX-003).
+Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002), User Preferences (UX-003), Profile Statistics (UX-004).
 
 ### API quản trị — `/admin/*` (role admin)
 

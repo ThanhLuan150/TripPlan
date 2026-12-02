@@ -721,6 +721,14 @@ export interface CommunityUser {
   following: boolean;
   followersCount: number;
   followingCount: number;
+  // activity numbers computed by the server; trips / favorites only for the owner (private data)
+  stats?: {
+    trips?: number;
+    posts: number;
+    favorites?: number;
+    followers: number;
+    following: number;
+  };
 }
 export interface FollowState {
   message: string;

@@ -34,4 +34,14 @@ describe("favoriteTripRepository", () => {
         expect(sort).toHaveBeenCalledWith({ createdAt: -1 });
         expect(populate).toHaveBeenCalledWith("tripId");
     });
+
+    it("lists only the trip ids of the user without populating", async () => {
+        const lean = vi.fn().mockResolvedValue([{ tripId: "t1" }, { tripId: "t2" }]);
+        const select = vi.fn(() => ({ lean }));
+        FavoriteTrip.find.mockReturnValue({ select });
+
+        await expect(favoriteTripRepository.tripIdsByUser("u1")).resolves.toEqual(["t1", "t2"]);
+        expect(FavoriteTrip.find).toHaveBeenCalledWith({ userId: "u1" });
+        expect(select).toHaveBeenCalledWith("tripId");
+    });
 });

@@ -105,4 +105,19 @@ describe("tripPlanRepository: counts of posts for the admin panel", () => {
             [{ userId: "u1", visibility: "public", status: { $ne: "delete" } }],
         ]);
     });
+
+    it("counts the active trips of one user, and the still existing ones among some ids", () => {
+        repo.countActiveByUser("u1");
+        repo.countActiveIn(["t1", "t2"]);
+
+        expect(TripPlan.countDocuments.mock.calls).toEqual([
+            [{ userId: "u1", status: { $ne: "delete" } }],
+            [{ _id: { $in: ["t1", "t2"] }, status: { $ne: "delete" } }],
+        ]);
+    });
+
+    it("does not query when there are no ids to count", () => {
+        expect(repo.countActiveIn([])).toBe(0);
+        expect(TripPlan.countDocuments).not.toHaveBeenCalled();
+    });
 });

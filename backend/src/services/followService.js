@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import followRepository from "../repositories/followRepository.js";
 import userRepository from "../repositories/userRepository.js";
+import tripPlanRepository from "../repositories/tripPlanRepository.js";
+import favoriteTripRepository from "../repositories/favoriteTripRepository.js";
 import HttpError from "../utils/HttpError.js";
 
 // Follow relations between accounts. Every function takes the CALLER from the token
@@ -30,10 +32,26 @@ const state = async (actorId, targetId) => ({
     followingCount: await followRepository.countFollowing(targetId),
 });
 
+// Activity numbers computed from the real data on every request (never stored, so they follow
+// every create / delete / publish / follow at once). What anybody may see: the public posts.
+// Only the OWNER also gets the number of all their trips (private ones included) and of their
+// favorites, which are private. Those two keys are absent (not 0) for other viewers.
+const activityStats = async (userId, self) => {
+    const posts = tripPlanRepository.countPostsByUser(userId);
+    if (!self) {
+        return { posts: await posts };
+    }
+    const favorites = favoriteTripRepository.tripIdsByUser(userId).then((ids) => tripPlanRepository.countActiveIn(ids));
+    const [trips, postCount, favoriteCount] = await Promise.all([tripPlanRepository.countActiveByUser(userId), posts, favorites]);
+    return { trips, posts: postCount, favorites: favoriteCount };
+};
+
 // Public profile of another account: nothing private (no email, phone, address).
 // "me" is the signed-in user (the client does not store its own id).
 const getProfile = async (actor, targetId) => {
     const target = await findTarget(targetId === "me" ? actor._id : targetId);
+    const self = isSelf(actor._id, target._id);
+    const [followState, stats] = await Promise.all([state(actor._id, target._id), activityStats(target._id, self)]);
     return {
         user: {
             id: String(target._id),
@@ -41,8 +59,9 @@ const getProfile = async (actor, targetId) => {
             image: target.image,
             backgroundImage: target.backgroundImage,
             experience: target.experience ?? 0,
-            isSelf: isSelf(actor._id, target._id),
-            ...(await state(actor._id, target._id)),
+            isSelf: self,
+            ...followState,
+            stats: { ...stats, followers: followState.followersCount, following: followState.followingCount },
         },
     };
 };

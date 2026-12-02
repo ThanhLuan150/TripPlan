@@ -6,6 +6,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import {useQueryClient} from '@tanstack/react-query';
 import {CommunityUser, FollowState, communityApi} from '../api';
 import {BackHeader, Button, ErrorText} from '../components';
+import ProfileStats from '../components/ProfileStats';
 import {queryKeys, useCommunityUser} from '../hooks/queries';
 import {useApiMutation} from '../hooks/useApiMutation';
 import {imageSource} from '../lib/imageSource';
@@ -78,16 +79,7 @@ export default function UserProfile() {
                   ⭐ {t('profile.points', {count: user.experience})}
                 </Text>
               </View>
-              <View style={styles.counts}>
-                <Text style={styles.count} testID="followers-count">
-                  <Text style={styles.countValue}>{user.followersCount}</Text>{' '}
-                  {t('community.followers')}
-                </Text>
-                <Text style={styles.count}>
-                  <Text style={styles.countValue}>{user.followingCount}</Text>{' '}
-                  {t('community.following')}
-                </Text>
-              </View>
+              <ProfileStats user={user} />
               <View style={styles.action}>
                 {user.following ? (
                   <Button
@@ -150,8 +142,6 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   pointsText: {color: '#B45309', fontSize: 12, fontWeight: '700'},
-  counts: {flexDirection: 'row', gap: 20, marginTop: 8},
-  count: {color: colors.body, fontSize: 13},
   action: {alignSelf: 'stretch', marginTop: 14},
   info: {color: colors.muted, fontSize: 14},
   retry: {color: colors.primaryDark, fontWeight: '700', textAlign: 'center'},

@@ -21,6 +21,7 @@ import {
   IoTimeOutline,
 } from 'react-icons/io5';
 import {adminRoutes, routes} from '@/app/routes';
+import ProfileStats from '@/features/community/components/ProfileStats';
 import {communityApi} from '@/features/community/api/communityApi';
 import LanguageSwitcher from '@/components/layout/LanguageSwitcher';
 import {useProfile} from '@/hooks/useProfile';
@@ -81,16 +82,7 @@ export default function ProfilePage() {
                 {t('profile.points', {count: user.experience})}
               </span>
             )}
-            {community && (
-              <p className="mt-2 flex justify-center gap-4 text-sm text-slate-600 sm:justify-start">
-                <span data-testid="followers-count">
-                  <strong className="text-slate-900">{community.followersCount}</strong> {t('community.followers')}
-                </span>
-                <span data-testid="following-count">
-                  <strong className="text-slate-900">{community.followingCount}</strong> {t('community.following')}
-                </span>
-              </p>
-            )}
+            {community && <ProfileStats user={community} />}
           </div>
           <Link to={routes.Editprofile} className="btn btn-outline">
             <AiOutlineForm size={18} />

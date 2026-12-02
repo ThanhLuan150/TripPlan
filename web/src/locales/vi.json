@@ -1734,6 +1734,12 @@
   },
   "community": {
     "title": "Hồ sơ",
+    "stats": {
+      "trips": "chuyến đi",
+      "posts": "bài viết",
+      "favorites": "địa điểm đã lưu",
+      "empty": "Chưa có hoạt động nào. Hãy tạo chuyến đi để xem số liệu tại đây."
+    },
     "followers": "người theo dõi",
     "following": "đang theo dõi",
     "follow": "Theo dõi",

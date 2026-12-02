@@ -806,6 +806,12 @@
     "startNew": "Start new"
   },
   "community": {
+    "stats": {
+      "trips": "trips",
+      "posts": "posts",
+      "favorites": "favorites",
+      "empty": "No activity yet. Create a trip to see your numbers here."
+    },
     "title": "Profile",
     "followers": "followers",
     "following": "following",
