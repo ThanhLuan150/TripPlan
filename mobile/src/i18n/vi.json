@@ -372,7 +372,16 @@
     "reportDuplicate": "Bạn đã báo cáo bài viết này rồi.",
     "reportOwn": "Bạn không thể báo cáo bài viết của chính mình.",
     "reportUnavailable": "Bài viết này không còn khả dụng.",
-    "reportFailed": "Không thể gửi báo cáo."
+    "reportFailed": "Không thể gửi báo cáo.",
+    "searchHistoryTitle": "Tìm kiếm gần đây",
+    "searchHistoryClearAll": "Xóa tất cả",
+    "searchHistoryUse": "Tìm lại: {{keyword}}",
+    "searchHistoryRemove": "Xóa \"{{keyword}}\" khỏi lịch sử tìm kiếm",
+    "searchHistoryCleared": "Đã xóa lịch sử tìm kiếm",
+    "searchHistoryFailed": "Không thể cập nhật lịch sử tìm kiếm.",
+    "searchHistoryClearTitle": "Xóa lịch sử tìm kiếm?",
+    "searchHistoryClearAction": "Xóa tất cả",
+    "searchHistoryClearText": "Toàn bộ từ khóa tìm kiếm gần đây sẽ bị xóa. Hành động này không thể hoàn tác."
   },
   "recommend": {
     "open": "Gợi ý điểm đến bằng AI",

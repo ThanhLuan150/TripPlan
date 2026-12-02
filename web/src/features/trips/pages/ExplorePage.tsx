@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {useQuery} from '@tanstack/react-query';
+import {useQuery, useQueryClient} from '@tanstack/react-query';
 import {Link, useSearchParams} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {IoCalendarOutline, IoClose, IoCompassOutline, IoLocationSharp, IoSearch} from 'react-icons/io5';
@@ -7,14 +7,18 @@ import {routes} from '@/app/routes';
 import Spinner from '@/components/ui/Spinner';
 import {connectionErrorKey} from '@/lib/apiClient';
 import {addCommas, formatDate} from '@/lib/date';
+import {SEARCH_HISTORY_KEY, searchHistoryApi} from '../api/searchHistoryApi';
 import {tripsApi} from '../api/tripsApi';
 import LikeButton from '../components/LikeButton';
 import SaveButton from '../components/SaveButton';
+import SearchHistoryList from '../components/SearchHistoryList';
 
 // the backend rejects a longer keyword
 export const MAX_SEARCH_LENGTH = 100;
 // wait for the user to stop typing before asking the server
 const SEARCH_DELAY_MS = 350;
+// the server keeps only keywords with a letter or a digit
+const isRecordable = (keyword: string) => /[\p{L}\p{N}]/u.test(keyword);
 
 // Trips other people made public: browse them, search them, open one, keep a private copy.
 // Only the plan is listed (no owner, progress or photos). The keyword lives in the address
@@ -26,6 +30,19 @@ export default function ExplorePage() {
   const q = (params.get('q') ?? '').trim().slice(0, MAX_SEARCH_LENGTH);
   const [text, setText] = useState(q);
   const [page, setPage] = useState(1);
+  const queryClient = useQueryClient();
+
+  // a search the user chose to run (Enter, or a keyword picked from the history) goes into their
+  // history; it is a bonus, so a failure is ignored
+  const remember = (keyword: string) => {
+    const next = keyword.trim();
+    if (next && isRecordable(next)) {
+      searchHistoryApi
+        .record(next)
+        .then(() => queryClient.invalidateQueries({queryKey: SEARCH_HISTORY_KEY}))
+        .catch(() => undefined);
+    }
+  };
 
   const applyKeyword = (keyword: string) => {
     const next = keyword.trim();
@@ -80,6 +97,7 @@ export default function ExplorePage() {
         onSubmit={event => {
           event.preventDefault();
           applyKeyword(text);
+          remember(text);
         }}>
         <IoSearch size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400" aria-hidden />
         <input
@@ -101,6 +119,16 @@ export default function ExplorePage() {
           </button>
         )}
       </form>
+
+      {!searching && (
+        <SearchHistoryList
+          onPick={keyword => {
+            setText(keyword);
+            applyKeyword(keyword);
+            remember(keyword);
+          }}
+        />
+      )}
 
       {searching && data && data.items.length > 0 && (
         <p className="text-sm text-slate-600" role="status">

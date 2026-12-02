@@ -16,7 +16,7 @@ const VARIANTS = {
 
 const escapeRegex = (char) => char.replace(/[.*+?^${}()|[\]\\\-/]/g, "\\$&");
 
-const stripAccents = (value) =>
+export const stripAccents = (value) =>
     value.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
 
 // Keyword from the query string -> { keyword } (trimmed, "" means no search) or { error }.

@@ -8,6 +8,7 @@ import {
   rankingApi,
   recentApi,
   reviewsApi,
+  searchHistoryApi,
   tripsApi,
 } from '../api';
 
@@ -31,6 +32,7 @@ export const queryKeys = {
     ['destinationReviews', destination] as const,
   savedPosts: ['savedPosts'] as const,
   recentDestinations: ['recentDestinations'] as const,
+  searchHistory: ['searchHistory'] as const,
   destinationHistory: ['destinationHistory'] as const,
   publicTrip: (id: string) => ['publicTrip', id] as const,
   notifications: ['notifications'] as const,
@@ -105,6 +107,14 @@ export const useRecentDestinations = () =>
   useQuery({
     queryKey: queryKeys.recentDestinations,
     queryFn: recentApi.list,
+  });
+
+// The keywords the user searched lately in Explore (private list), newest first
+export const useSearchHistory = () =>
+  useQuery({
+    queryKey: queryKeys.searchHistory,
+    queryFn: searchHistoryApi.list,
+    retry: false,
   });
 
 // The user's own saved posts (private list), newest save first

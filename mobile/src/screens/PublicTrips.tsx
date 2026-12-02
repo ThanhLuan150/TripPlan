@@ -11,11 +11,14 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useNavigation} from '@react-navigation/native';
+import {useQueryClient} from '@tanstack/react-query';
+import {searchHistoryApi} from '../api';
 import EmptyState from '../components/EmptyState';
 import LikeButton from '../components/LikeButton';
+import RecentSearches from '../components/RecentSearches';
 import SaveButton from '../components/SaveButton';
 import ErrorText from '../components/ErrorText';
-import {usePublicTrips} from '../hooks/queries';
+import {queryKeys, usePublicTrips} from '../hooks/queries';
 import {formatDate} from '../lib/date';
 import {addCommas} from '../lib/money';
 import {colors, radius, shadow} from '../lib/theme';
@@ -24,6 +27,8 @@ import {colors, radius, shadow} from '../lib/theme';
 export const MAX_SEARCH_LENGTH = 100;
 // wait for the user to stop typing before asking the server
 const SEARCH_DELAY_MS = 350;
+// the server keeps only keywords with a letter or a digit
+const isRecordable = (keyword: string) => /[\p{L}\p{N}]/u.test(keyword);
 
 // The Explore tab: plans other people made public. Search them, open one to read it, like it and keep
 // a private copy. Only the plan is listed (no owner, progress or photos).
@@ -34,6 +39,7 @@ export default function PublicTrips() {
   const [text, setText] = useState('');
   const [q, setQ] = useState('');
   const query = usePublicTrips(q);
+  const qc = useQueryClient();
   const items = query.data?.pages.flatMap(page => page.items) ?? [];
   const total = query.data?.pages[0]?.total ?? 0;
   const searching = q !== '';
@@ -46,6 +52,18 @@ export default function PublicTrips() {
     const timer = setTimeout(() => setQ(next), SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
   }, [text, q]);
+
+  // a search the user chose to run (submit, or a keyword picked from the history) goes into their
+  // history; it is a bonus, so a failure is ignored
+  const remember = (keyword: string) => {
+    const next = keyword.trim();
+    if (next && isRecordable(next)) {
+      searchHistoryApi
+        .record(next)
+        .then(() => qc.invalidateQueries({queryKey: queryKeys.searchHistory}))
+        .catch(() => undefined);
+    }
+  };
 
   const clear = () => {
     setText('');
@@ -67,7 +85,10 @@ export default function PublicTrips() {
           autoCorrect={false}
           style={styles.searchInput}
           onChangeText={setText}
-          onSubmitEditing={() => setQ(text.trim())}
+          onSubmitEditing={() => {
+            setQ(text.trim());
+            remember(text);
+          }}
         />
         {text !== '' && (
           <TouchableOpacity
@@ -79,6 +100,15 @@ export default function PublicTrips() {
           </TouchableOpacity>
         )}
       </View>
+      {!searching && (
+        <RecentSearches
+          onPick={keyword => {
+            setText(keyword);
+            setQ(keyword);
+            remember(keyword);
+          }}
+        />
+      )}
       {searching && items.length > 0 && (
         <Text style={styles.results}>
           {t('trips.searchResults', {q, count: total})}

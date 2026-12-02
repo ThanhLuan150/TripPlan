@@ -6,6 +6,16 @@ import ExplorePage from '@/features/trips/pages/ExplorePage';
 import {httpError, renderWithProviders, t} from '../../../utils/render';
 
 vi.mock('@/features/trips/api/tripsApi');
+// the search history has its own tests (ExplorePageHistory); here it is just empty
+vi.mock('@/features/trips/api/searchHistoryApi', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/trips/api/searchHistoryApi')>()),
+  searchHistoryApi: {
+    record: vi.fn(async () => ({message: 'ok'})),
+    list: vi.fn(async () => ({limit: 20, items: []})),
+    remove: vi.fn(),
+    clear: vi.fn(),
+  },
+}));
 
 const card = (id: string, name: string) => ({
   _id: id,
