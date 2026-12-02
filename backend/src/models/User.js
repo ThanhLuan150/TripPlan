@@ -2,8 +2,17 @@ import mongoose from "mongoose";
 
 export const ROLES = ["user", "admin"];
 
-// Travel preference groups the AI can personalize with (see travelPreferenceService)
+// Travel preference options the AI can personalize with (see travelPreferenceService). One system:
+// "categories" are the broad interests; the other groups refine them.
 export const PREFERENCE_CATEGORIES = ["nature", "food", "culture", "shopping", "discovery"];
+// kind of trip
+export const PREFERENCE_TRAVEL_STYLES = ["relaxation", "adventure", "cultural", "family", "romantic", "backpacking", "luxury", "foodie"];
+// food
+export const PREFERENCE_CUISINES = ["vietnamese", "streetFood", "seafood", "vegetarian", "cafe", "bbq", "asian", "western"];
+// things to do
+export const PREFERENCE_ACTIVITIES = ["swimming", "hiking", "camping", "photography", "sightseeing", "nightlife", "museums", "festivals", "spa"];
+// kind of place
+export const PREFERENCE_DESTINATION_TYPES = ["beach", "mountain", "island", "city", "countryside", "ancientTown", "nationalPark", "waterfall"];
 
 const UserSchema = mongoose.Schema({
     username: {
@@ -58,12 +67,18 @@ const UserSchema = mongoose.Schema({
     travelPreferences: {
         type: {
             categories: { type: [String], enum: PREFERENCE_CATEGORIES, default: [] },
+            travelStyles: { type: [String], enum: PREFERENCE_TRAVEL_STYLES, default: [] },
+            cuisines: { type: [String], enum: PREFERENCE_CUISINES, default: [] },
+            activities: { type: [String], enum: PREFERENCE_ACTIVITIES, default: [] },
+            destinationTypes: { type: [String], enum: PREFERENCE_DESTINATION_TYPES, default: [] },
             notes: { type: String, default: "", maxlength: 300 },
             updatedAt: Date,
         },
         default: undefined,
         _id: false,
     },
+    // set when the user skipped the preferences step; cleared when they save preferences
+    preferencesSkippedAt: Date,
 });
 
 UserSchema.pre("save", function (next) {

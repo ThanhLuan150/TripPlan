@@ -1,6 +1,8 @@
 import {del, external, get, post, prompts, put, signIn, stored} from '../support/api';
 
 const url = '/user/preferences';
+const none = {categories: [], travelStyles: [], cuisines: [], activities: [], destinationTypes: []};
+const emptySet = {...none, notes: '', updatedAt: null, skipped: false};
 const form = {location: 'Lâm Đồng', numberOfPeople: 2, budget: '5.000.000 VND', interest: 'núi', numberOfDay: 2, userLocation: 'Hà Nội'};
 
 describe('AI travel preferences', () => {
@@ -14,7 +16,7 @@ describe('AI travel preferences', () => {
     signIn().then(({token}) => {
       get(url, token).then(res => {
         expect(res.status).to.eq(200);
-        expect(res.body.preferences).to.deep.eq({categories: [], notes: '', updatedAt: null});
+        expect(res.body.preferences).to.deep.eq(emptySet);
       });
     });
   });
@@ -37,15 +39,47 @@ describe('AI travel preferences', () => {
 
       del(url, token).then(res => {
         expect(res.status).to.eq(200);
-        expect(res.body.preferences).to.deep.eq({categories: [], notes: '', updatedAt: null});
+        expect(res.body.preferences).to.deep.eq(emptySet);
       });
       get(url, token).its('body.preferences.categories').should('deep.eq', []);
     });
   });
 
+  it('saves travel types, cuisines, activities and destinations without touching the profile', () => {
+    signIn().then(({token, user}) => {
+      put(url, token, {travelStyles: ['luxury', 'adventure'], cuisines: ['seafood'], activities: ['hiking'], destinationTypes: ['island', 'beach']}).then(res => {
+        expect(res.status).to.eq(200);
+        expect(res.body.preferences.travelStyles).to.deep.eq(['adventure', 'luxury']);
+        expect(res.body.preferences.destinationTypes).to.deep.eq(['beach', 'island']);
+      });
+      // an update of one group keeps the others
+      put(url, token, {cuisines: ['cafe']}).its('body.preferences.activities').should('deep.eq', ['hiking']);
+      stored(user.id).then(account => {
+        expect(account.email).to.eq(user.email);
+        expect(account.travelPreferences.cuisines).to.deep.eq(['cafe']);
+      });
+    });
+  });
+
+  it('lets the user skip the step, and saving ends the skip', () => {
+    signIn().then(({token}) => {
+      post(`${url}/skip`, token).then(res => {
+        expect(res.status).to.eq(200);
+        expect(res.body.preferences.skipped).to.eq(true);
+      });
+      get(url, token).its('body.preferences.skipped').should('eq', true);
+      put(url, token, {cuisines: ['cafe']}).its('body.preferences.skipped').should('eq', false);
+      get(url, token).its('body.preferences.skipped').should('eq', false);
+    });
+  });
+
+  it('requires sign-in to skip', () => {
+    post(`${url}/skip`).its('status').should('eq', 401);
+  });
+
   it('rejects invalid input and saves nothing', () => {
     signIn().then(({token}) => {
-      [{}, {categories: ['beach']}, {categories: 'nature'}, {categories: [1]}, {notes: 5}, {notes: 'x'.repeat(301)}, {categories: []}].forEach(body =>
+      [{}, {categories: ['beach']}, {categories: 'nature'}, {categories: [1]}, {notes: 5}, {notes: 'x'.repeat(301)}, {categories: []}, {travelStyles: ['beach']}, {cuisines: ['sushi']}, {activities: 'hiking'}, {destinationTypes: [1]}].forEach(body =>
         put(url, token, body).its('status').should('eq', 400),
       );
       get(url, token).its('body.preferences.categories').should('deep.eq', []);

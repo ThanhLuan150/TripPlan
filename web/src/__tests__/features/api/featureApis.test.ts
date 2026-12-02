@@ -140,17 +140,21 @@ describe('profileApi', () => {
   });
 
   it('reads, saves and deletes the travel preferences', async () => {
-    const preferences = {categories: ['food'], notes: 'x', updatedAt: null};
+    const none = {categories: [], travelStyles: [], cuisines: [], activities: [], destinationTypes: []};
+    const preferences = {...none, categories: ['food'], notes: 'x', updatedAt: null};
     const put = vi.spyOn(api, 'put').mockResolvedValue(reply({message: 'ok', preferences}));
     get.mockResolvedValue(reply({preferences}));
-    del.mockResolvedValue(reply({message: 'ok', preferences: {categories: [], notes: '', updatedAt: null}}));
+    del.mockResolvedValue(reply({message: 'ok', preferences: {...none, notes: '', updatedAt: null}}));
 
     await expect(profileApi.preferences()).resolves.toEqual(preferences);
     expect(get).toHaveBeenCalledWith('/user/preferences');
-    await profileApi.savePreferences({categories: ['food'], notes: 'x'});
-    expect(put).toHaveBeenCalledWith('/user/preferences', {categories: ['food'], notes: 'x'});
+    await profileApi.savePreferences({...none, categories: ['food'], cuisines: ['cafe'], notes: 'x'});
+    expect(put).toHaveBeenCalledWith('/user/preferences', {...none, categories: ['food'], cuisines: ['cafe'], notes: 'x'});
     await profileApi.deletePreferences();
     expect(del).toHaveBeenCalledWith('/user/preferences');
+    const post = vi.spyOn(api, 'post').mockResolvedValue(reply({message: 'ok', preferences: {...none, notes: '', updatedAt: null, skipped: true}}));
+    await profileApi.skipPreferences();
+    expect(post).toHaveBeenCalledWith('/user/preferences/skip');
   });
 
   it('notifications are the announcements the admin published', async () => {

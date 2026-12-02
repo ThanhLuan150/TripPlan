@@ -67,6 +67,28 @@ describe('login', () => {
     cy.window().its('localStorage').invoke('getItem', 'AccessToken').should('eq', 'tok');
   });
 
+  it('offers the skippable preferences setup to an account without preferences, then goes home', () => {
+    const none = {categories: [], travelStyles: [], cuisines: [], activities: [], destinationTypes: []};
+    const empty = {preferences: {...none, notes: '', updatedAt: null, skipped: false}};
+    const calls = mockApi({
+      'POST /auth/login': {accessToken: 'tok', data: {username: 'traveler', role: 'user'}},
+      'GET /user/preferences': empty,
+      'POST /user/preferences/skip': {message: 'ok', preferences: {...empty.preferences, skipped: true}},
+    });
+    visit('/login');
+
+    cy.get('#username').type('traveler');
+    cy.get('#password').type('secret1');
+    cy.findByRole('button', {name: t('auth.login.submit')}).click();
+
+    cy.location('pathname').should('eq', '/profile/preferences');
+    cy.findByText(t('profile.preferences.setupIntro')).should('be.visible');
+    cy.findByRole('button', {name: t('profile.preferences.skip')}).click();
+
+    expectCall(calls, 'POST', '/user/preferences/skip');
+    cy.location('pathname').should('eq', '/home');
+  });
+
   it('an admin lands in the admin panel', () => {
     mockApi({...adminData, 'POST /auth/login': {accessToken: 'tok', data: {username: 'boss', role: 'admin'}}});
     visit('/login');

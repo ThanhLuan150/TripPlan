@@ -1,5 +1,5 @@
 import {api} from '@/lib/apiClient';
-import type {PreferenceCategory, TravelPreferences} from '../preferences';
+import type {PreferenceSelection, TravelPreferences} from '../preferences';
 
 export interface ProfileUpdate {
   fullname: string;
@@ -23,11 +23,15 @@ export const profileApi = {
   // AI travel preferences of the signed-in user (optional)
   preferences: async () => (await api.get<{preferences: TravelPreferences}>('/user/preferences')).data.preferences,
 
-  savePreferences: async (data: {categories: PreferenceCategory[]; notes: string}) =>
+  savePreferences: async (data: PreferenceSelection & {notes: string}) =>
     (await api.put<{message: string; preferences: TravelPreferences}>('/user/preferences', data)).data,
 
   deletePreferences: async () =>
     (await api.delete<{message: string; preferences: TravelPreferences}>('/user/preferences')).data,
+
+  // "Skip for now" on the preferences step
+  skipPreferences: async () =>
+    (await api.post<{message: string; preferences: TravelPreferences}>('/user/preferences/skip')).data,
 
   // Notifications the admin published (GET /announcements)
   notifications: async (): Promise<NotificationItem[]> =>

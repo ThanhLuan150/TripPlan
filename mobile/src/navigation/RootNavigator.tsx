@@ -24,6 +24,7 @@ import Login from '../screens/Login';
 import NewPassword from '../screens/NewPassword';
 import Notifications from '../screens/Notifications';
 import Preferences from '../screens/Preferences';
+import PreferencesSetupGate from '../components/PreferencesSetupGate';
 import UserProfile from '../screens/UserProfile';
 import Profile from '../screens/Profile';
 import Ranking from '../screens/Ranking';
@@ -62,7 +63,7 @@ export type RootStackParams = {
   DestinationReviews: {destination: string};
   Notifications: undefined;
   EditProfile: undefined;
-  Preferences: undefined;
+  Preferences: {setup?: boolean} | undefined;
   UserProfile: {id: string};
   Videos: undefined;
   WhatAloca: undefined;
@@ -112,35 +113,46 @@ function Tabs() {
   // The bar floats (position: absolute) and would ride above the keyboard, so it is not rendered while the keyboard is open.
   const keyboard = useKeyboardVisible();
   return (
-    <Tab.Navigator
-      // not drawn at all while the keyboard is open
-      tabBar={props => (keyboard ? null : <BottomTabBar {...props} />)}
-      screenOptions={{
-        headerShown: false,
-        tabBarInactiveTintColor: '#000',
-        tabBarActiveTintColor: '#fff',
-        tabBarActiveBackgroundColor: colors.primary,
-        tabBarStyle: styles.tabBar,
-        tabBarItemStyle: styles.tabItem,
-        tabBarHideOnKeyboard: false,
-      }}>
-      {tabs.map(tab => (
-        <Tab.Screen
-          key={tab.name}
-          name={tab.name}
-          component={tab.component}
-          options={{
-            tabBarLabel: t(tab.label),
-            tabBarIcon: ({focused, color, size}) =>
-              tab.ant ? (
-                <AntDesign name={tab.icon(focused)} size={size} color={color} />
-              ) : (
-                <Ionicons name={tab.icon(focused)} size={size} color={color} />
-              ),
-          }}
-        />
-      ))}
-    </Tab.Navigator>
+    <>
+      <PreferencesSetupGate />
+      <Tab.Navigator
+        // not drawn at all while the keyboard is open
+        tabBar={props => (keyboard ? null : <BottomTabBar {...props} />)}
+        screenOptions={{
+          headerShown: false,
+          tabBarInactiveTintColor: '#000',
+          tabBarActiveTintColor: '#fff',
+          tabBarActiveBackgroundColor: colors.primary,
+          tabBarStyle: styles.tabBar,
+          tabBarItemStyle: styles.tabItem,
+          tabBarHideOnKeyboard: false,
+        }}>
+        {tabs.map(tab => (
+          <Tab.Screen
+            key={tab.name}
+            name={tab.name}
+            component={tab.component}
+            options={{
+              tabBarLabel: t(tab.label),
+              tabBarIcon: ({focused, color, size}) =>
+                tab.ant ? (
+                  <AntDesign
+                    name={tab.icon(focused)}
+                    size={size}
+                    color={color}
+                  />
+                ) : (
+                  <Ionicons
+                    name={tab.icon(focused)}
+                    size={size}
+                    color={color}
+                  />
+                ),
+            }}
+          />
+        ))}
+      </Tab.Navigator>
+    </>
   );
 }
 

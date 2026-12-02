@@ -53,6 +53,9 @@ describe("User", () => {
         expect(validUser({ travelPreferences: { categories: ["beach"] } }).validateSync()).toBeDefined();
         expect(validUser({ travelPreferences: { notes: "x".repeat(301) } }).validateSync()).toBeDefined();
         expect(validUser({ travelPreferences: { categories: ["food"] } }).travelPreferences.notes).toBe("");
+        expect(validUser({ travelPreferences: { travelStyles: ["adventure"], cuisines: ["cafe"], activities: ["hiking"], destinationTypes: ["island"] } }).validateSync()).toBeUndefined();
+        expect(validUser({ travelPreferences: { cuisines: ["sushi"] } }).validateSync()).toBeDefined();
+        expect(validUser({ travelPreferences: { destinationTypes: ["moon"] } }).validateSync()).toBeDefined();
     });
 
     it("only accepts the known roles", () => {

@@ -48,6 +48,7 @@ jest.mock('../src/screens/Landing', () => ({__esModule: true, default: () => nul
 jest.mock('../src/screens/Login', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/NewPassword', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/Notifications', () => ({__esModule: true, default: () => null}));
+jest.mock('../src/components/PreferencesSetupGate', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/Preferences', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/UserProfile', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/Profile', () => ({__esModule: true, default: () => null}));
