@@ -13,6 +13,10 @@ vi.mock("../../src/repositories/userRepository.js", () => ({ default: { findById
 vi.mock("../../src/repositories/followRepository.js", () => ({
     default: { add: vi.fn(), remove: vi.fn(), exists: vi.fn(), countFollowers: vi.fn(), countFollowing: vi.fn() },
 }));
+vi.mock("../../src/repositories/tripPlanRepository.js", () => ({
+    default: { countPostsByUser: vi.fn(), countActiveByUser: vi.fn(), countActiveIn: vi.fn() },
+}));
+vi.mock("../../src/repositories/favoriteTripRepository.js", () => ({ default: { tripIdsByUser: vi.fn() } }));
 vi.mock("../../src/repositories/contentRepository.js", () => ({ default: { listPublishedShowcase: vi.fn(), listPublishedVideos: vi.fn() } }));
 vi.mock("../../src/services/activityLogService.js", () => ({ default: { record: vi.fn() } }));
 
@@ -20,6 +24,8 @@ const { default: app } = await import("../../src/app.js");
 const db = await import("../../src/config/db.js");
 const { default: userRepository } = await import("../../src/repositories/userRepository.js");
 const { default: followRepository } = await import("../../src/repositories/followRepository.js");
+const { default: tripPlanRepository } = await import("../../src/repositories/tripPlanRepository.js");
+const { default: favoriteTripRepository } = await import("../../src/repositories/favoriteTripRepository.js");
 const { default: contentRepository } = await import("../../src/repositories/contentRepository.js");
 const { generateAccessToken, generateRefreshToken } = await import("../../src/utils/jwt.js");
 
@@ -29,6 +35,8 @@ const auth = `Bearer ${generateAccessToken({ _id: USER })}`;
 let accounts;
 // in-memory relation set standing in for the collection
 let relations;
+let trips;
+let favoriteIds;
 
 beforeEach(() => {
     vi.resetAllMocks();
@@ -43,6 +51,13 @@ beforeEach(() => {
     userRepository.findById.mockImplementation(async (id) => accounts[id] ?? null);
     userRepository.updateById.mockResolvedValue({});
     relations = new Set();
+    // in-memory trips standing in for the collection: { id, userId, visibility, status }
+    trips = [];
+    favoriteIds = {};
+    tripPlanRepository.countPostsByUser.mockImplementation(async (id) => trips.filter((t) => t.userId === id && t.visibility === "public" && t.status !== "delete").length);
+    tripPlanRepository.countActiveByUser.mockImplementation(async (id) => trips.filter((t) => t.userId === id && t.status !== "delete").length);
+    tripPlanRepository.countActiveIn.mockImplementation(async (ids) => trips.filter((t) => ids.includes(t.id) && t.status !== "delete").length);
+    favoriteTripRepository.tripIdsByUser.mockImplementation(async (id) => favoriteIds[id] ?? []);
     followRepository.add.mockImplementation(async (a, b) => relations.add(`${a}>${b}`));
     followRepository.remove.mockImplementation(async (a, b) => relations.delete(`${a}>${b}`));
     followRepository.exists.mockImplementation(async (a, b) => relations.has(`${a}>${b}`));
@@ -153,6 +168,49 @@ describe("follow endpoints", () => {
 
         expect(res.status).toBe(200);
         expect(res.body.user).toMatchObject({ id: USER, isSelf: true, followersCount: 1, followingCount: 1 });
+    });
+
+    it("returns the activity numbers of your own profile, computed from the real data", async () => {
+        trips = [
+            { id: "t1", userId: USER, visibility: "public" },
+            { id: "t2", userId: USER, visibility: "private" },
+            { id: "t3", userId: USER, visibility: "public", status: "delete" },
+            { id: "t4", userId: OTHER, visibility: "public" },
+        ];
+        favoriteIds[USER] = ["t1", "t3", "t4"]; // t3 was deleted since
+        relations.add(`${OTHER}>${USER}`);
+
+        const res = await request(app).get("/user/me/profile").set("Authorization", auth);
+
+        expect(res.body.user.stats).toEqual({ trips: 2, posts: 1, favorites: 2, followers: 1, following: 0 });
+    });
+
+    it("changes the numbers as soon as the data changes", async () => {
+        const read = async () => (await request(app).get("/user/me/profile").set("Authorization", auth)).body.user.stats;
+        expect(await read()).toEqual({ trips: 0, posts: 0, favorites: 0, followers: 0, following: 0 });
+
+        trips.push({ id: "t1", userId: USER, visibility: "private" });
+        expect(await read()).toMatchObject({ trips: 1, posts: 0 });
+        trips[0].visibility = "public";
+        expect(await read()).toMatchObject({ trips: 1, posts: 1 });
+        trips[0].status = "delete";
+        expect(await read()).toMatchObject({ trips: 0, posts: 0 });
+    });
+
+    it("shows another account only its public posts and followers, never its private trips or favorites", async () => {
+        trips = [
+            { id: "t1", userId: OTHER, visibility: "public" },
+            { id: "t2", userId: OTHER, visibility: "private" },
+            { id: "t3", userId: OTHER, visibility: "private" },
+        ];
+        favoriteIds[OTHER] = ["t1", "t2"];
+        relations.add(`${USER}>${OTHER}`);
+
+        const res = await request(app).get(`/user/${OTHER}/profile`).set("Authorization", auth);
+
+        expect(res.body.user.stats).toEqual({ posts: 1, followers: 1, following: 0 });
+        expect(favoriteTripRepository.tripIdsByUser).not.toHaveBeenCalled();
+        expect(JSON.stringify(res.body)).not.toContain("o@x.com");
     });
 
     it("refuses to follow yourself", async () => {

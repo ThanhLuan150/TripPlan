@@ -7,6 +7,7 @@ import {routes} from '@/app/routes';
 import Toast from '@/components/ui/Toast';
 import {apiStatus, connectionErrorKey} from '@/lib/apiClient';
 import {communityApi} from '../api/communityApi';
+import ProfileStats from '../components/ProfileStats';
 import type {CommunityUser, FollowState} from '../types';
 
 // i18n key of the message for a failed request
@@ -93,14 +94,7 @@ export default function UserProfilePage() {
                 <IoStar size={12} />
                 {t('profile.points', {count: user.experience})}
               </span>
-              <p className="mt-2 flex justify-center gap-4 text-sm text-slate-600 sm:justify-start">
-                <span data-testid="followers-count">
-                  <strong className="text-slate-900">{user.followersCount}</strong> {t('community.followers')}
-                </span>
-                <span>
-                  <strong className="text-slate-900">{user.followingCount}</strong> {t('community.following')}
-                </span>
-              </p>
+              <ProfileStats user={user} />
             </div>
             {user.following ? (
                 <button

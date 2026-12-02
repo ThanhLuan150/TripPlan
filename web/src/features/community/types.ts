@@ -10,6 +10,16 @@ export interface CommunityUser {
   following: boolean;
   followersCount: number;
   followingCount: number;
+  // activity numbers computed by the server; trips / favorites only for the owner (private data)
+  stats?: ProfileStatsData;
+}
+
+export interface ProfileStatsData {
+  trips?: number;
+  posts: number;
+  favorites?: number;
+  followers: number;
+  following: number;
 }
 
 // Answer of POST / DELETE /user/:id/follow

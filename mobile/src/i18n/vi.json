@@ -805,6 +805,12 @@
     "startNew": "Tạo mới"
   },
   "community": {
+    "stats": {
+      "trips": "chuyến đi",
+      "posts": "bài viết",
+      "favorites": "địa điểm đã lưu",
+      "empty": "Chưa có hoạt động nào. Hãy tạo chuyến đi để xem số liệu tại đây."
+    },
     "title": "Hồ sơ",
     "followers": "người theo dõi",
     "following": "đang theo dõi",

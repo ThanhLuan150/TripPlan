@@ -77,3 +77,30 @@ describe('profile', () => {
     cy.location('pathname').should('eq', '/');
   });
 });
+
+describe('profile statistics', () => {
+  const me = (stats: Record<string, number>, extra: Record<string, unknown> = {}) => ({
+    user: {id: 'me', fullname: 'Lan Nguyễn', experience: 40, isSelf: true, following: false, followersCount: stats.followers ?? 0, followingCount: stats.following ?? 0, stats, ...extra},
+  });
+
+  it('shows only the numbers that have data', () => {
+    signIn();
+    mockApi({'GET /user/me/profile': me({trips: 5, posts: 2, favorites: 0, followers: 7, following: 0})});
+    visit('/profile');
+
+    cy.findByTestId('stat-trips').should('contain.text', '5');
+    cy.findByTestId('stat-posts').should('contain.text', '2');
+    cy.findByTestId('followers-count').should('contain.text', '7');
+    cy.findByTestId('stat-favorites').should('not.exist');
+    cy.findByTestId('following-count').should('not.exist');
+  });
+
+  it('tells a new account that there is no activity yet', () => {
+    signIn();
+    mockApi({'GET /user/me/profile': me({trips: 0, posts: 0, favorites: 0, followers: 0, following: 0})});
+    visit('/profile');
+
+    cy.findByRole('heading', {name: 'Lan Nguyễn'}).should('be.visible');
+    cy.findByTestId('stats-empty').should('be.visible');
+  });
+});

@@ -2,11 +2,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import followService from "../../../src/services/followService.js";
 import followRepository from "../../../src/repositories/followRepository.js";
 import userRepository from "../../../src/repositories/userRepository.js";
+import tripPlanRepository from "../../../src/repositories/tripPlanRepository.js";
+import favoriteTripRepository from "../../../src/repositories/favoriteTripRepository.js";
 
 vi.mock("../../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn() } }));
 vi.mock("../../../src/repositories/followRepository.js", () => ({
     default: { add: vi.fn(), remove: vi.fn(), exists: vi.fn(), countFollowers: vi.fn(), countFollowing: vi.fn() },
 }));
+
+vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({
+    default: { countPostsByUser: vi.fn(), countActiveByUser: vi.fn(), countActiveIn: vi.fn() },
+}));
+vi.mock("../../../src/repositories/favoriteTripRepository.js", () => ({ default: { tripIdsByUser: vi.fn() } }));
 
 const ME = "64b000000000000000000001";
 const OTHER = "64b000000000000000000002";
@@ -19,6 +26,10 @@ beforeEach(() => {
     followRepository.exists.mockResolvedValue(false);
     followRepository.countFollowers.mockResolvedValue(0);
     followRepository.countFollowing.mockResolvedValue(0);
+    tripPlanRepository.countPostsByUser.mockResolvedValue(0);
+    tripPlanRepository.countActiveByUser.mockResolvedValue(0);
+    tripPlanRepository.countActiveIn.mockResolvedValue(0);
+    favoriteTripRepository.tripIdsByUser.mockResolvedValue([]);
 });
 
 describe("follow", () => {
@@ -166,5 +177,45 @@ describe("getProfile", () => {
         await expect(followService.getProfile(actor, OTHER)).rejects.toMatchObject({ status: 404 });
         userRepository.findById.mockResolvedValue(account({ isActive: "suspended" }));
         await expect(followService.getProfile(actor, OTHER)).rejects.toMatchObject({ status: 403 });
+    });
+});
+
+describe("getProfile stats", () => {
+    it("gives another viewer only the public numbers and never reads private data", async () => {
+        followRepository.countFollowers.mockResolvedValue(7);
+        followRepository.countFollowing.mockResolvedValue(2);
+        tripPlanRepository.countPostsByUser.mockResolvedValue(4);
+
+        const { user } = await followService.getProfile(actor, OTHER);
+
+        expect(user.stats).toEqual({ posts: 4, followers: 7, following: 2 });
+        expect(user.stats).not.toHaveProperty("trips");
+        expect(user.stats).not.toHaveProperty("favorites");
+        expect(tripPlanRepository.countPostsByUser).toHaveBeenCalledWith(OTHER);
+        expect(tripPlanRepository.countActiveByUser).not.toHaveBeenCalled();
+        expect(favoriteTripRepository.tripIdsByUser).not.toHaveBeenCalled();
+    });
+
+    it("gives the owner trips (private included), posts, favorites, followers and following", async () => {
+        userRepository.findById.mockResolvedValue(account({ _id: ME }));
+        tripPlanRepository.countActiveByUser.mockResolvedValue(9);
+        tripPlanRepository.countPostsByUser.mockResolvedValue(3);
+        favoriteTripRepository.tripIdsByUser.mockResolvedValue(["t1", "t2", "t3"]);
+        tripPlanRepository.countActiveIn.mockResolvedValue(2); // one favorite points to a deleted trip
+        followRepository.countFollowers.mockResolvedValue(5);
+        followRepository.countFollowing.mockResolvedValue(6);
+
+        const { user } = await followService.getProfile(actor, "me");
+
+        expect(user.stats).toEqual({ trips: 9, posts: 3, favorites: 2, followers: 5, following: 6 });
+        expect(tripPlanRepository.countActiveIn).toHaveBeenCalledWith(["t1", "t2", "t3"]);
+    });
+
+    it("returns zeros for a brand new account without failing", async () => {
+        userRepository.findById.mockResolvedValue(account({ _id: ME }));
+
+        const { user } = await followService.getProfile(actor, "me");
+
+        expect(user.stats).toEqual({ trips: 0, posts: 0, favorites: 0, followers: 0, following: 0 });
     });
 });

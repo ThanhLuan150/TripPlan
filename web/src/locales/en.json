@@ -1752,6 +1752,12 @@
   },
   "community": {
     "title": "Profile",
+    "stats": {
+      "trips": "trips",
+      "posts": "posts",
+      "favorites": "favorites",
+      "empty": "No activity yet. Create a trip to see your numbers here."
+    },
     "followers": "followers",
     "following": "following",
     "follow": "Follow",

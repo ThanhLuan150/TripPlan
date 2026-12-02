@@ -79,6 +79,12 @@ const countPostsBetween = (from, to) =>
 
 const countPostsByUser = (userId) => TripPlan.countDocuments({ userId, visibility: "public", ...ACTIVE });
 
+// Every trip the user created and has not deleted (private ones too: only for the owner's own numbers).
+const countActiveByUser = (userId) => TripPlan.countDocuments({ userId, ...ACTIVE });
+
+// How many of these trips still exist (not deleted): favorites pointing to a deleted trip do not count.
+const countActiveIn = (ids) => (ids.length === 0 ? 0 : TripPlan.countDocuments({ _id: { $in: ids }, ...ACTIVE }));
+
 const setVisibility = (id, visibility) =>
     TripPlan.findByIdAndUpdate(
         id,
@@ -101,6 +107,8 @@ export default {
     countPosts,
     countPostsBetween,
     countPostsByUser,
+    countActiveByUser,
+    countActiveIn,
     findSharedByToken,
     enableShare,
     disableShare,
