@@ -30,6 +30,7 @@ import ProfilePage from '@/features/profile/pages/ProfilePage';
 import EditProfilePage from '@/features/profile/pages/EditProfilePage';
 import UserProfilePage from '@/features/community/pages/UserProfilePage';
 import PreferencesPage from '@/features/profile/pages/PreferencesPage';
+import NotificationPreferencesPage from '@/features/profile/pages/NotificationPreferencesPage';
 import NotificationsPage from '@/features/profile/pages/NotificationsPage';
 import VideosPage from '@/features/videos/pages/VideosPage';
 import WhatAlocaPage from '@/features/about/pages/WhatAlocaPage';
@@ -83,6 +84,7 @@ export default function AppRouter() {
           <Route path={routes.Editprofile} element={<EditProfilePage />} />
           <Route path={routes.Preferences} element={<PreferencesPage />} />
           <Route path={routes.Notification} element={<NotificationsPage />} />
+          <Route path={routes.NotificationPreferences} element={<NotificationPreferencesPage />} />
           <Route path={routes.VideoTravel} element={<VideosPage />} />
           <Route path={routes.WhatAloca} element={<WhatAlocaPage />} />
           <Route path={routes.Benefit} element={<BenefitPage />} />

@@ -48,6 +48,12 @@ export default function NotificationsPage() {
       ),
     },
     {
+      key: 'category',
+      header: t('admin.notifications.fields.category'),
+      hideBelow: 'md',
+      cell: item => <span className="whitespace-nowrap">{t(`admin.notifications.categories.${item.category ?? 'system'}`)}</span>,
+    },
+    {
       key: 'time',
       header: t('admin.notifications.columns.time'),
       hideBelow: 'md',

@@ -1,4 +1,5 @@
 import {api} from '@/lib/apiClient';
+import type {NotificationPreferences, NotificationPreferencesState} from '../notificationPreferences';
 import type {PreferenceSelection, TravelPreferences} from '../preferences';
 
 export interface ProfileUpdate {
@@ -32,6 +33,13 @@ export const profileApi = {
   // "Skip for now" on the preferences step
   skipPreferences: async () =>
     (await api.post<{message: string; preferences: TravelPreferences}>('/user/preferences/skip')).data,
+
+  // Which optional notification types the account receives (system notices are always sent)
+  notificationPreferences: async () =>
+    (await api.get<NotificationPreferencesState>('/user/notification-preferences')).data,
+
+  saveNotificationPreferences: async (changes: Partial<NotificationPreferences>) =>
+    (await api.put<NotificationPreferencesState & {message: string}>('/user/notification-preferences', changes)).data,
 
   // Notifications the admin published (GET /announcements)
   notifications: async (): Promise<NotificationItem[]> =>

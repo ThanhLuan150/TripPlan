@@ -660,6 +660,24 @@
     "notificationsTitle": "Thông báo của bạn",
     "noNotifications": "Bạn chưa có thông báo nào.",
     "notificationsFailed": "Không tải được thông báo. Vui lòng thử lại.",
+    "notificationPreferences": {
+      "link": "Cài đặt thông báo",
+      "title": "Cài đặt thông báo",
+      "intro": "Chọn loại thông báo bạn muốn nhận. Lựa chọn được lưu theo tài khoản của bạn.",
+      "optional": "Thông báo tùy chọn",
+      "required": "Thông báo bắt buộc",
+      "requiredText": "Các thông báo quan trọng về dịch vụ (bảo trì, bảo mật, chính sách). Luôn được gửi và không thể tắt.",
+      "alwaysOn": "Luôn bật",
+      "types": {
+        "updates": {"title": "Cập nhật sản phẩm", "text": "Tính năng mới và cải tiến của Aloca."},
+        "tips": {"title": "Mẹo du lịch", "text": "Gợi ý và cảm hứng cho chuyến đi của bạn."},
+        "promotions": {"title": "Khuyến mãi", "text": "Ưu đãi, sự kiện và chương trình."},
+        "system": {"title": "Thông báo hệ thống", "text": "Bảo trì, bảo mật và thay đổi chính sách."}
+      },
+      "saved": "Đã lưu cài đặt thông báo",
+      "saveFailed": "Không thể lưu cài đặt thông báo. Vui lòng thử lại.",
+      "loadFailed": "Không thể tải cài đặt thông báo. Vui lòng thử lại."
+    },
     "preferences": {
       "link": "Sở thích du lịch cho AI",
       "title": "Sở thích du lịch",

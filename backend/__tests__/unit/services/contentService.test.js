@@ -200,10 +200,32 @@ describe("announcements", () => {
     it("gives the app the published ones that are due", async () => {
         contentRepository.listVisibleAnnouncements.mockResolvedValue([item({ status: "published", message: undefined })]);
 
-        const list = await contentService.listPublicAnnouncements();
+        const list = await contentService.listPublicAnnouncements({ _id: "u1" });
 
-        expect(list).toEqual([{ id: ID, title: "Bảo trì", message: "", publishAt: new Date("2026-01-01") }]);
-        expect(contentRepository.listVisibleAnnouncements).toHaveBeenCalledWith(expect.any(Date));
+        expect(list).toEqual([{ id: ID, title: "Bảo trì", message: "", category: "system", publishAt: new Date("2026-01-01") }]);
+        // a new account has every optional type on: nothing is excluded
+        expect(contentRepository.listVisibleAnnouncements).toHaveBeenCalledWith(expect.any(Date), []);
+    });
+
+    it("applies the reader's notification preferences, never excluding the mandatory system ones", async () => {
+        contentRepository.listVisibleAnnouncements.mockResolvedValue([]);
+
+        await contentService.listPublicAnnouncements({ notificationPreferences: { updates: true, tips: false, promotions: false } });
+        expect(contentRepository.listVisibleAnnouncements).toHaveBeenCalledWith(expect.any(Date), ["tips", "promotions"]);
+
+        await contentService.listPublicAnnouncements({ notificationPreferences: { updates: false, tips: false, promotions: false } });
+        expect(contentRepository.listVisibleAnnouncements).toHaveBeenLastCalledWith(expect.any(Date), ["updates", "tips", "promotions"]);
+    });
+
+    it.each(["system", "updates", "tips", "promotions"])("accepts the %s category when creating", async (category) => {
+        contentRepository.createAnnouncement.mockImplementation(async (data) => doc(item(data)));
+        const created = await contentService.createAnnouncement(admin, { title: "A", category });
+        expect(contentRepository.createAnnouncement).toHaveBeenCalledWith({ title: "A", category });
+        expect(created.category).toBe(category);
+    });
+
+    it("rejects an unknown category", async () => {
+        await expect(contentService.createAnnouncement(admin, { title: "A", category: "spam" })).rejects.toMatchObject({ status: 400, message: "category must be one of: system, updates, tips, promotions" });
     });
 });
 

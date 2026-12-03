@@ -149,7 +149,9 @@ describe("contentController", () => {
         contentService.listPublicAnnouncements.mockResolvedValue([{ id: "a" }]);
         contentService.getSettings.mockResolvedValue({ appName: "Aloca" });
 
-        const a = await callController(contentController.announcements, mockReq());
+        const user = { _id: "u1", notificationPreferences: { tips: false } };
+        const a = await callController(contentController.announcements, mockReq({ user }));
+        expect(contentService.listPublicAnnouncements).toHaveBeenCalledWith(user);
         const s = await callController(contentController.settings, mockReq());
 
         expect(a.res.json).toHaveBeenCalledWith([{ id: "a" }]);

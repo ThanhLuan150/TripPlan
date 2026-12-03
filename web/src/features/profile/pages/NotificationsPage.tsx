@@ -1,6 +1,8 @@
 import {useEffect} from 'react';
 import {useTranslation} from 'react-i18next';
-import {IoNotificationsOffOutline} from 'react-icons/io5';
+import {IoChevronForward, IoNotificationsOffOutline, IoSettingsOutline} from 'react-icons/io5';
+import {Link} from 'react-router-dom';
+import {routes} from '@/app/routes';
 import Page from '@/components/layout/Page';
 import {useAdminFormat} from '@/features/admin/hooks/useAdminFormat';
 import {useNotifications} from '../useNotifications';
@@ -21,6 +23,11 @@ export default function NotificationsPage() {
   return (
     <Page title={t('profile.notificationsTitle')}>
       <div className="space-y-3">
+        <Link to={routes.NotificationPreferences} className="card flex items-center gap-3 p-4 font-semibold text-slate-800 transition hover:shadow-md">
+          <IoSettingsOutline size={20} className="text-slate-500" />
+          {t('profile.notificationPreferences.link')}
+          <IoChevronForward size={16} className="ml-auto text-slate-400" />
+        </Link>
         {isLoading &&
           [0, 1, 2].map(i => (
             <div key={i} className="card flex animate-pulse items-center gap-4 p-4">

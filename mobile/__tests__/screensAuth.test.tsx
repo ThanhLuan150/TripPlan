@@ -327,6 +327,14 @@ describe('Notifications', () => {
     expect(nav.goBack).toHaveBeenCalled();
   });
 
+  it('opens the notification settings', async () => {
+    (profileApi.notifications as jest.Mock).mockResolvedValue([]);
+    const tree = renderApp(<Notifications />);
+    await flush();
+    pressText(tree, t('profile.notificationPreferences.link'));
+    expect(nav.navigate).toHaveBeenCalledWith('NotificationPreferences');
+  });
+
   it('shows the empty and the error states', async () => {
     (profileApi.notifications as jest.Mock).mockResolvedValue([]);
     const empty = renderApp(<Notifications />);

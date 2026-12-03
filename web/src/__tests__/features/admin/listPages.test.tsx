@@ -428,6 +428,9 @@ describe('NotificationsPage', () => {
     expect(summary(1, 8, 12)).toBeInTheDocument();
     expect(within(rows()[0]).getByText(item.title)).toBeInTheDocument();
     expect(within(rows()[0]).getByText(t('admin.status.scheduled'))).toBeInTheDocument();
+    // each row shows the type of the notification
+    expect(within(rows()[0]).getByText(t('admin.notifications.categories.system'))).toBeInTheDocument();
+    expect(within(rows()[1]).getByText(t('admin.notifications.categories.updates'))).toBeInTheDocument();
   });
 
   it('filters by status and searches', async () => {
@@ -460,11 +463,13 @@ describe('NotificationsPage', () => {
     await user.type(within(dialog).getByLabelText(t('admin.notifications.columns.title')), 'Bảo trì');
     await user.type(within(dialog).getByLabelText(t('admin.notifications.fields.message')), 'Tối nay 22h');
     await pickOption(user, within(dialog).getByLabelText(t('admin.common.status')), 'published');
+    // the type defaults to the required "system" one; an admin can pick an optional type instead
+    await pickOption(user, within(dialog).getByLabelText(t('admin.notifications.fields.category')), 'promotions');
     await user.click(within(dialog).getByRole('button', {name: t('admin.users.dialogs.saveChanges')}));
 
     await waitFor(() =>
       expect(adminApi.postAnnouncement).toHaveBeenCalledWith(
-        expect.objectContaining({title: 'Bảo trì', message: 'Tối nay 22h', status: 'published', publishAt: expect.any(String)}),
+        expect.objectContaining({title: 'Bảo trì', message: 'Tối nay 22h', category: 'promotions', status: 'published', publishAt: expect.any(String)}),
       ),
     );
     expect(await screen.findByText(t('admin.notifications.created'))).toBeInTheDocument();

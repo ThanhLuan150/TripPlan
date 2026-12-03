@@ -219,16 +219,21 @@ export type AnnouncementStatus = 'draft' | 'published';
 // what the admin sees: a published announcement with a future date is "scheduled"
 export type CampaignStatus = 'sent' | 'scheduled' | 'draft';
 
+// "system" is required: every user gets it; the other types can be turned off by each user
+export type AnnouncementCategory = 'system' | 'updates' | 'tips' | 'promotions';
+export const ANNOUNCEMENT_CATEGORIES: AnnouncementCategory[] = ['system', 'updates', 'tips', 'promotions'];
+
 export interface AdminAnnouncement {
   id: string;
   title: string;
   message: string;
+  category: AnnouncementCategory;
   status: AnnouncementStatus;
   publishAt: string;
   createdAt: string;
 }
 
-export type AdminAnnouncementInput = Partial<Pick<AdminAnnouncement, 'title' | 'message' | 'status' | 'publishAt'>>;
+export type AdminAnnouncementInput = Partial<Pick<AdminAnnouncement, 'title' | 'message' | 'category' | 'status' | 'publishAt'>>;
 
 export type LogLevel = 'info' | 'warning' | 'error';
 export type LogAction =

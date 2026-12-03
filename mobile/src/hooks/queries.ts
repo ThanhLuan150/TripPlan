@@ -37,6 +37,7 @@ export const queryKeys = {
   publicTrip: (id: string) => ['publicTrip', id] as const,
   notifications: ['notifications'] as const,
   preferences: ['travelPreferences'] as const,
+  notificationPreferences: ['notificationPreferences'] as const,
   communityUser: (id: string) => ['communityUser', id] as const,
   chats: ['chats'] as const,
   generate: (params: GenerateParams) => ['generate', params] as const,
@@ -139,6 +140,12 @@ export const useTrip = (id: string) =>
 
 export const usePreferences = () =>
   useQuery({queryKey: queryKeys.preferences, queryFn: profileApi.preferences});
+
+export const useNotificationPreferences = () =>
+  useQuery({
+    queryKey: queryKeys.notificationPreferences,
+    queryFn: profileApi.notificationPreferences,
+  });
 
 export const useNotifications = () =>
   useQuery({

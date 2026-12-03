@@ -48,8 +48,9 @@ const countShowcase = () => Showcase.countDocuments({});
 const listAnnouncements = (limit) => Announcement.find({}).sort({ publishAt: -1 }).limit(limit).lean();
 
 // what the app shows: published and already due
-const listVisibleAnnouncements = (now) =>
-    Announcement.find({ status: "published", publishAt: { $lte: now } })
+// `excluded`: categories the reader turned off (never includes the mandatory "system")
+const listVisibleAnnouncements = (now, excluded = []) =>
+    Announcement.find({ status: "published", publishAt: { $lte: now }, ...(excluded.length ? { category: { $nin: excluded } } : {}) })
         .sort({ publishAt: -1 })
         .limit(100)
         .lean();

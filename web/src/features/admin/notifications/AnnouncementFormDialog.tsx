@@ -11,7 +11,8 @@ import {useAdminToast} from '../hooks/useAdminToast';
 import {toLocalInput} from './state';
 import FormField from '../users/FormField';
 import {invalidInput} from '../users/userForm';
-import type {AdminAnnouncement, AdminAnnouncementInput, AnnouncementStatus} from '../types';
+import {ANNOUNCEMENT_CATEGORIES} from '../types';
+import type {AdminAnnouncement, AdminAnnouncementInput, AnnouncementCategory, AnnouncementStatus} from '../types';
 import {announcementSchema} from '../validation';
 
 // Write (`item` missing) or edit a notification of the app. A published one
@@ -26,6 +27,7 @@ export default function AnnouncementFormDialog({item, onClose}: {item?: AdminAnn
     initialValues: {
       title: item?.title ?? '',
       message: item?.message ?? '',
+      category: (item?.category ?? 'system') as AnnouncementCategory,
       status: (item?.status ?? 'draft') as AnnouncementStatus,
       publishAt: toLocalInput(item?.publishAt ?? new Date().toISOString()),
     },
@@ -34,6 +36,7 @@ export default function AnnouncementFormDialog({item, onClose}: {item?: AdminAnn
       const input: AdminAnnouncementInput = {
         title: values.title.trim(),
         message: values.message.trim(),
+        category: values.category,
         status: values.status,
         publishAt: new Date(values.publishAt).toISOString(),
       };
@@ -93,6 +96,16 @@ export default function AnnouncementFormDialog({item, onClose}: {item?: AdminAnn
           <FormField label={t('admin.notifications.fields.message')}>
             {props => (
               <textarea {...props} rows={4} maxLength={2000} className={`${adminInput} h-auto resize-none py-2`} {...bind('message')} />
+            )}
+          </FormField>
+          <FormField label={t('admin.notifications.fields.category')}>
+            {props => (
+              <AdminSelect
+                id={props.id}
+                value={values.category}
+                onChange={value => formik.setFieldValue('category', value)}
+                options={ANNOUNCEMENT_CATEGORIES.map(category => ({value: category, label: t(`admin.notifications.categories.${category}`)}))}
+              />
             )}
           </FormField>
           <div className="grid gap-4 sm:grid-cols-2">

@@ -83,7 +83,7 @@ describe('challengeSchema', () => {
 });
 
 describe('announcementSchema', () => {
-  const valid = {title: 'Hello', message: '', status: 'draft', publishAt: '2026-03-02T09:00'};
+  const valid = {title: 'Hello', message: '', category: 'system', status: 'draft', publishAt: '2026-03-02T09:00'};
 
   it('accepts a valid announcement', () => {
     expect(errors(announcementSchema, valid)).toEqual({});
@@ -103,6 +103,14 @@ describe('announcementSchema', () => {
 
   it('only knows draft and published', () => {
     expect(errors(announcementSchema, {...valid, status: 'archived'})).toHaveProperty('status');
+  });
+
+  it.each(['system', 'updates', 'tips', 'promotions'])('accepts the %s type', category => {
+    expect(errors(announcementSchema, {...valid, category})).toEqual({});
+  });
+
+  it('refuses an unknown type', () => {
+    expect(errors(announcementSchema, {...valid, category: 'spam'})).toHaveProperty('category');
   });
 });
 
