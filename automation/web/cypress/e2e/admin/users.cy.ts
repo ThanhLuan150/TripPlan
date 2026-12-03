@@ -268,7 +268,7 @@ describe('admin: one account', () => {
   });
 
   it('changes the role', () => {
-    const calls = openAdmin('/admin/users', {[`PATCH /admin/users/${second.id}`]: {...second, role: 'admin'}});
+    const calls = openAdmin('/admin/users', {[`PATCH /admin/users/${second.id}/role`]: {...second, role: 'admin'}});
 
     menuOf(second.fullname);
     menuItem('admin.users.changeRole').click();
@@ -278,7 +278,7 @@ describe('admin: one account', () => {
       .click();
 
     cy.findByText(t('admin.users.toasts.roleChanged')).should('be.visible');
-    expectCall(calls, 'PATCH', `/admin/users/${second.id}`).its('body').should('deep.equal', {role: 'admin'});
+    expectCall(calls, 'PATCH', `/admin/users/${second.id}/role`).its('body').should('deep.equal', {role: 'admin'});
   });
 });
 

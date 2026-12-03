@@ -1,3 +1,4 @@
+import type {Role} from '@/features/auth/types';
 import {api} from '@/lib/apiClient';
 import type {AdminTripDetail, AdminUser, AdminUserCreate, AdminUserDetail, AdminUserUpdate} from '../types';
 
@@ -13,6 +14,10 @@ export const fetchTrip = async (id: string) => (await api.get<AdminTripDetail>(`
 
 export const patchUser = async (id: string, update: AdminUserUpdate) =>
   (await api.patch<AdminUser>(`/admin/users/${id}`, update)).data;
+
+// Role only: a dedicated route (403 for your own account, 409 when nothing changes).
+export const patchUserRole = async (id: string, role: Role) =>
+  (await api.patch<AdminUser>(`/admin/users/${id}/role`, {role})).data;
 
 export type UserStatusChange = 'active' | 'suspended' | 'delete';
 

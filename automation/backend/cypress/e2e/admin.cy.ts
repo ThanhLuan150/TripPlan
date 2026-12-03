@@ -24,6 +24,7 @@ describe('admin access', () => {
       const id = '64b000000000000000000001';
       post('/admin/users', token, {}).its('status').should('eq', 403);
       patch(`/admin/users/${id}`, token, {}).its('status').should('eq', 403);
+      patch(`/admin/users/${id}/role`, token, {role: 'admin'}).its('status').should('eq', 403);
       del(`/admin/users/${id}`, token).its('status').should('eq', 403);
       del(`/admin/trips/${id}`, token).its('status').should('eq', 403);
       put('/admin/settings', token, {}).its('status').should('eq', 403);
@@ -76,6 +77,38 @@ describe('admin: users', () => {
   it('does not let an admin change their own account', () => {
     signInAdmin().then(admin => {
       patch(`/admin/users/${admin.user.id}`, admin.token, {role: 'user'}).its('status').should('eq', 400);
+    });
+  });
+
+  it('changes a role on its own route: refuses yourself, a normal user, unknown roles and no-ops', () => {
+    signInAdmin().then(admin => {
+      signIn().then(user => {
+        const role = (id: string, token: string | undefined, value: unknown) => patch(`/admin/users/${id}/role`, token, {role: value});
+        // nobody raises their own rights
+        role(user.user.id, user.token, 'admin').its('status').should('eq', 403);
+        role(admin.user.id, admin.token, 'user').its('status').should('eq', 403);
+        role(user.user.id, undefined, 'admin').its('status').should('eq', 401);
+        stored(user.user.id).its('role').should('eq', 'user');
+
+        role(user.user.id, admin.token, 'root').its('status').should('eq', 400);
+        role(user.user.id, admin.token, undefined).its('status').should('eq', 400);
+        role(user.user.id, admin.token, 'user').its('status').should('eq', 409);
+        role('64b0000000000000000000ff', admin.token, 'admin').its('status').should('eq', 404);
+
+        role(user.user.id, admin.token, 'admin').then(res => {
+          expect(res.status).to.eq(200);
+          expect(res.body.role).to.eq('admin');
+        });
+        stored(user.user.id).its('role').should('eq', 'admin');
+        // the new admin works at once; the history keeps who changed what
+        get('/admin/users', user.token).its('status').should('eq', 200);
+        get('/admin/logs', admin.token).then(res => {
+          expect(JSON.stringify(res.body)).to.contain('changeRole');
+        });
+
+        role(user.user.id, admin.token, 'user').its('status').should('eq', 200);
+        get('/admin/users', user.token).its('status').should('eq', 403);
+      });
     });
   });
 

@@ -68,7 +68,7 @@ Module admin (`web/src/features/admin`) được tải riêng, sau lớp chặn 
 | Cài đặt | `/admin/settings` | tên app, email hỗ trợ, hotline |
 | Nhật ký hoạt động | `/admin/activity-logs` | đăng nhập, tạo kế hoạch, dùng AI, thao tác của admin…; xuất PDF |
 | Kiểm duyệt | `/admin/moderation` | duyệt / từ chối nội dung bị báo cáo (từ chối báo cáo bài viết sẽ gỡ bài) |
-| Vai trò & quyền | `/admin/roles` | số thành viên mỗi vai trò, ma trận quyền (chỉ xem) |
+| Vai trò & quyền | `/admin/roles` | số thành viên mỗi vai trò, ma trận quyền (chỉ xem); đổi vai trò từng tài khoản ở `/admin/users` |
 
 ### Quản trị các tính năng cộng đồng
 
@@ -473,6 +473,17 @@ Cho người dùng chọn loại thông báo muốn nhận. Thông báo của ap
 - **UX:** web `/profile/notification-preferences` (`NotificationPreferencesPage`, công tắc lưu ngay, hoàn lại khi lỗi), link từ màn Thông báo; mobile màn `NotificationPreferences` (cùng cách hoạt động), link từ màn Thông báo. Thông báo bắt buộc hiện là "Luôn bật", không có công tắc.
 - **Test:** backend `unit/services/notificationPreferenceService`, `contentService`, `contentRepository`, `models`, `integration/notificationPreferences.test.js`; web `__tests__/features/profile/NotificationPreferencesPage.test.tsx` (+ admin `listPages`, `validation`, `featureApis`); mobile `__tests__/notificationPreferences.test.tsx` (+ `screensAuth`, `apiModule`, `rootNavigator`); automation `backend/.../notificationPreferences.cy.ts`, `web/.../profile/notification-preferences.cy.ts`.
 
+### Quản lý vai trò người dùng (Manage User Roles, ADMIN-001)
+
+Admin đổi vai trò của tài khoản. **Hệ thống role đã có sẵn và được giữ nguyên**: `User.role` ∈ `ROLES = ["user", "admin"]` (`backend/src/models/User.js`), mặc định `user`; **không thêm role mới** (xác minh trong source: `requireRole("user", "admin")` và `requireRole("admin")` chỉ biết hai role này). Ticket chỉ thêm route riêng và siết quy tắc.
+
+- **Ai được đổi:** chỉ role `admin` (`router.use(authenticate, requireRole("admin"))` cho cả `/admin/*`). Role đọc từ database ở **mỗi request** (`authenticate`), nên người bị hạ quyền mất quyền admin ngay, người được nâng quyền dùng được ngay, không cần đăng nhập lại. Người dùng thường: 403 (token thiếu: 401).
+- `PATCH /admin/users/:id/role` body `{ role: "user" | "admin" }` → trả tài khoản sau khi đổi. Lỗi: **400** role không thuộc danh sách (`Role must be one of: user, admin`) hoặc id sai định dạng → 404; **403** đổi role của **chính mình** (không ai tự nâng hay tự hạ quyền; vì vậy admin cuối cùng không bao giờ bị hạ: người thao tác luôn là một admin khác); **404** tài khoản không có / đã xóa; **409** tài khoản đã có role đó (không ghi gì, không ghi nhật ký). `PATCH /admin/users/:id` với `role` dùng chung các quy tắc (kiểm tra role, đã xóa, trùng role).
+- `GET /admin/roles` trả thêm `roles` (danh sách role hợp lệ) cùng `members` và `permissions`.
+- **Nhật ký:** mỗi lần đổi ghi `ActivityLog` `changeRole` mức `warning`, `target` = `@username: cũ → mới` (ai đổi = `actor`), xem ở `/admin/activity-logs`.
+- **UX (web `UserRoleDialog`):** menu hàng người dùng → **Đổi vai trò** (vô hiệu với tài khoản của chính mình): hiện vai trò hiện tại, danh sách vai trò kèm mô tả tác động, nút **Đổi vai trò** chỉ bật khi chọn role khác, cần bấm xác nhận trong hộp thoại; thành công thì đóng, hiện thông báo và làm mới danh sách, số thành viên ở trang Vai trò và nhật ký; lỗi thì hộp thoại ở lại kèm thông báo của backend. Mobile không có khu vực admin nên không đổi.
+- **Test:** backend `unit/services/adminUsers.test.js` (`changeUserRole`: nâng / hạ, tự đổi, role sai, tài khoản không có / đã xóa, trùng role, ghi nhật ký), `unit/controllers/adminContentControllers.test.js`, `integration/app.test.js` (401 / 403 người dùng thường / tự đổi / role sai); web `__tests__/features/admin/users.test.tsx`, `features/api/adminApis.test.ts`; automation `backend/.../admin.cy.ts`, `web/.../admin/users.cy.ts`.
+
 ### Thống kê hồ sơ cá nhân (Profile Statistics, UX-004)
 
 Hiển thị số liệu hoạt động du lịch dưới tên người dùng ở trang hồ sơ. **Không thêm model hay endpoint mới**: mở rộng `GET /user/:id/profile` (`:id` hoặc `me`, role user|admin) với trường `user.stats`.
@@ -658,14 +669,14 @@ Mỗi tính năng (ticket) làm đủ các lớp trong **cùng một lượt**, 
 6. **Quản trị (admin):** xem tính năng có cần admin quản lý không và làm luôn trong cùng lượt nếu cần: nội dung người khác thấy thì admin phải gỡ được; báo cáo thì xử lý phải có tác dụng thật; số liệu đáng theo dõi thì thêm vào Dashboard / Báo cáo / chi tiết người dùng; link hay quyền thì admin thu hồi được. Dữ liệu riêng tư của từng người dùng chỉ hiện số tổng. Route `/admin/*`, hành động ghi nhật ký (thêm vào `LOG_ACTIONS` và nhãn web), trang / cột / nút ở `web/src/features/admin`, i18n vi + en, test và Cypress; xuất dữ liệu dùng PDF (`POST /admin/export/pdf`). Nếu không cần thì ghi rõ lý do khi báo xong.
 7. **Cập nhật README này:** thêm mục mô tả tính năng (endpoint, quyền, giới hạn, hành vi khi lỗi, nơi hiển thị trên web / mobile) và cập nhật danh sách model / bảng phân quyền.
 
-Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005).
+Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005), Manage User Roles (ADMIN-001).
 
 ### API quản trị — `/admin/*` (role admin)
 
 | Nhóm | Endpoint |
 | --- | --- |
 | Tổng quan | `GET /dashboard`, `GET /alerts`, `GET /reports?period=7d\|30d\|90d`, `GET /ai`, `GET /logs`, `GET /roles` |
-| Người dùng | `GET /users`, `POST /users`, `GET /users/:id`, `PATCH /users/:id` (`fullname`, `email`, `phone`, `image`, `role`, `status`, `suspendReason`), `DELETE /users/:id` (xóa mềm), `POST /users/bulk-status` |
+| Người dùng | `GET /users`, `POST /users`, `GET /users/:id`, `PATCH /users/:id` (`fullname`, `email`, `phone`, `image`, `role`, `status`, `suspendReason`), `PATCH /users/:id/role` (`role`; không đổi được của chính mình), `DELETE /users/:id` (xóa mềm), `POST /users/bulk-status` |
 | Chuyến đi | `GET /trips` (kèm `visibility`, `likes`, `saves`), `GET /trips/:id`, `POST /trips/:id/unpublish` (gỡ bài viết), `DELETE /trips/:id` (xóa mềm) |
 | Đánh giá | `GET /reviews`, `DELETE /reviews/:id` |
 | Thử thách | `GET /challenges`, `PATCH /challenges/:id`, `DELETE /challenges/:id` |

@@ -363,6 +363,8 @@ export interface AdminSettings {
 
 // GET /admin/roles
 export interface AdminRoles {
+  // valid roles, as the backend lists them
+  roles: Role[];
   members: Record<Role, number>;
   permissions: {permission: Permission; roles: Role[]}[];
 }

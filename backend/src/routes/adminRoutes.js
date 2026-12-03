@@ -20,7 +20,8 @@ router.post("/users", adminController.createUser);                      // { ful
 router.post("/users/bulk-status", adminController.bulkUpdateUsers);   // { ids, status, suspendReason? }: skips what cannot change
 router.get("/users/:id", adminController.getUser);                     // account + trips, challenges, activity
 router.patch("/users/:id", adminController.updateUser);                // { fullname?, email?, phone?, role?, status?, suspendReason? } — not your own account
-router.delete("/users/:id", adminController.deleteUser);               // soft delete: the account can no longer sign in
+router.patch("/users/:id/role", adminController.changeUserRole);       // { role: "user" | "admin" } — never your own account (403), same role 409, logged "old → new"
+router.delete("/users/:id",adminController.deleteUser);               // soft delete: the account can no longer sign in
 
 router.get("/trips", adminController.listTrips);
 router.get("/trips/:id", adminController.getTrip);                      // trip + its days
@@ -35,7 +36,7 @@ router.get("/challenges", adminController.listChallenges);
 router.patch("/challenges/:id", adminController.updateChallenge);      // { nameLocation?, challengeSummary?, points? }
 
 router.delete("/challenges/:id", adminController.deleteChallenge);    // removes the challenge and its progress
-router.get("/roles", adminController.roles);                          // { members: { user, admin }, permissions }
+router.get("/roles", adminController.roles);                          // { roles, members: { user, admin }, permissions }
 router.get("/ai", adminController.aiOverview);
 router.get("/reports", adminController.reports);                       // ?period=7d|30d|90d
 router.get("/logs", adminController.listLogs);

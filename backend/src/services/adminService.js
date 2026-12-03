@@ -266,6 +266,43 @@ const logStatus = (actor, user, status, reason) => {
 // Edit an account: profile (name, email, phone), role and / or state. Password
 // and tokens are never touched. Admins cannot change their own account (no
 // lock-out). A deleted or suspended account can no longer sign in.
+// Rules of a role change, shared by PATCH /users/:id and PATCH /users/:id/role.
+const checkRoleValue = (role) => {
+    if (typeof role !== "string" || !ROLES.includes(role)) {
+        throw new HttpError(400, `Role must be one of: ${ROLES.join(", ")}`);
+    }
+};
+
+const checkRoleChange = (target, role) => {
+    if (target.isActive === "delete") {
+        throw new HttpError(404, "User not found");
+    }
+    if (role === target.role) {
+        throw new HttpError(409, `The account already has the role "${role}"`);
+    }
+};
+
+// Change only the role of an account (admin only, never your own: nobody can
+// raise or lower their own rights). Logged as "@user: old → new". The role is
+// read from the database on every request, so it applies at once. The last
+// admin cannot be demoted: the actor is another admin, so one always remains.
+const changeUserRole = async (actor, id, role) => {
+    validId(id, "User not found");
+    if (String(actor._id) === String(id)) {
+        throw new HttpError(403, "You cannot change your own role");
+    }
+    checkRoleValue(role);
+    const target = await userRepository.findById(id);
+    if (!target) {
+        throw new HttpError(404, "User not found");
+    }
+    checkRoleChange(target, role);
+    const user = await userRepository.updateById(id, { role, updatedAt: new Date() });
+    await activityLogService.record({ actor, action: "changeRole", target: `@${user.username}: ${target.role} → ${role}`, level: "warning" });
+    const stats = await statsOfUsers();
+    return toUser(user.toObject(), stats.get(String(user._id)));
+};
+
 const updateUser = async (actor, id, body = {}) => {
     validId(id, "User not found");
     if (String(actor._id) === String(id)) {
@@ -307,9 +344,8 @@ const updateUser = async (actor, id, body = {}) => {
         update.image = checkImage(image);
     }
     if (role !== undefined) {
-        if (!ROLES.includes(role)) {
-            throw new HttpError(400, `Role must be one of: ${ROLES.join(", ")}`);
-        }
+        checkRoleValue(role);
+        checkRoleChange(target, role);
         update.role = role;
     }
     if (status !== undefined) {
@@ -326,7 +362,7 @@ const updateUser = async (actor, id, body = {}) => {
     const user = await userRepository.updateById(id, { ...update, updatedAt: new Date() });
     const label = `@${user.username}`;
     if (update.role && update.role !== target.role) {
-        await activityLogService.record({ actor, action: "changeRole", target: `${label} → ${role}`, level: "warning" });
+        await activityLogService.record({ actor, action: "changeRole", target: `${label}: ${target.role} → ${role}`, level: "warning" });
     }
     if (status !== undefined) {
         await logStatus(actor, user, status, suspendReason);
@@ -732,7 +768,7 @@ export const PERMISSIONS = [
 const roles = async () => {
     const rows = await adminRepository.countUsersByRole();
     const members = Object.fromEntries(ROLES.map((role) => [role, rows.find((row) => (row._id || "user") === role)?.members ?? 0]));
-    return { members, permissions: PERMISSIONS };
+    return { roles: ROLES, members, permissions: PERMISSIONS };
 };
 
 // ---- reports ------------------------------------------------------------------------
@@ -857,6 +893,7 @@ export default {
     listUsers,
     getUser,
     updateUser,
+    changeUserRole,
     bulkUpdateUsers,
     createUser,
     getTrip,

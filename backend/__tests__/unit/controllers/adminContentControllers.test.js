@@ -11,7 +11,7 @@ const { fns } = vi.hoisted(() => ({ fns: (...names) => Object.fromEntries(names.
 
 vi.mock("../../../src/services/adminService.js", () => ({
     default: fns(
-        "dashboard", "alerts", "listUsers", "getUser", "createUser", "updateUser", "bulkUpdateUsers",
+        "dashboard", "alerts", "listUsers", "getUser", "createUser", "updateUser", "changeUserRole", "bulkUpdateUsers",
         "listTrips", "getTrip", "deleteTrip", "unpublishTrip", "revokeShare", "listReviews", "deleteReview", "listChallenges", "updateChallenge", "deleteChallenge",
         "roles", "aiOverview", "reports", "listLogs", "listReports", "decideReport",
     ),
@@ -36,6 +36,7 @@ describe("adminController", () => {
         ["getUser", "getUser", { params: { id: "u1" } }, ["u1"]],
         ["createUser", "createUser", { body: { username: "x" } }, [admin, { username: "x" }]],
         ["updateUser", "updateUser", { params: { id: "u1" }, body: { role: "admin" } }, [admin, "u1", { role: "admin" }]],
+        ["changeUserRole", "changeUserRole", { params: { id: "u1" }, body: { role: "admin" } }, [admin, "u1", "admin"]],
         ["bulkUpdateUsers", "bulkUpdateUsers", { body: { ids: ["u1"] } }, [admin, { ids: ["u1"] }]],
         ["listTrips", "listTrips", {}, []],
         ["getTrip", "getTrip", { params: { id: "t1" } }, ["t1"]],

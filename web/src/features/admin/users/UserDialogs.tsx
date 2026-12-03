@@ -4,7 +4,7 @@ import Toast from '@/components/ui/Toast';
 import {apiMessage} from '@/lib/apiClient';
 import type {AdminUser, AdminUserUpdate} from '../types';
 import type {UserStatusChange} from './api';
-import {useBulkUserStatus, useUpdateUser} from './hooks';
+import {useBulkUserStatus, useChangeUserRole, useUpdateUser} from './hooks';
 import UserEditDialog from './UserEditDialog';
 import UserRoleDialog from './UserRoleDialog';
 import {UserDeleteDialog, UserReactivateDialog, UserSuspendDialog} from './UserStatusDialogs';
@@ -31,17 +31,19 @@ export default function UserDialogs({
   const {t} = useTranslation();
   const update = useUpdateUser();
   const bulk = useBulkUserStatus();
+  const roleChange = useChangeUserRole();
   const [error, setError] = useState<string>();
 
   if (!dialog) {
     return null;
   }
   const {kind, users} = dialog;
-  const busy = update.isPending || bulk.isPending;
+  const busy = update.isPending || bulk.isPending || roleChange.isPending;
   const close = () => {
     setError(undefined);
     update.reset();
     bulk.reset();
+    roleChange.reset();
     onClose();
   };
   const failed = (e: unknown) => setError(apiMessage(e) ?? t('admin.users.errors.generic'));
@@ -93,7 +95,12 @@ export default function UserDialogs({
         <UserRoleDialog
           {...common}
           user={users[0]}
-          onSubmit={role => change(users[0].id, {role}, t('admin.users.toasts.roleChanged'))}
+          onSubmit={role =>
+            roleChange.mutate(
+              {id: users[0].id, role},
+              {onSuccess: () => done([users[0].id], t('admin.users.toasts.roleChanged')), onError: failed},
+            )
+          }
         />
       );
     case 'suspend':

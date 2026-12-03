@@ -428,6 +428,7 @@ const permissionRows: {permission: Permission; roles: Role[]}[] = [
 ];
 
 export const mockRoles: AdminRoles = {
+  roles: ['user', 'admin'],
   members: {
     admin: mockUsers.filter(user => user.role === 'admin' && user.status !== 'delete').length,
     user: mockUsers.filter(user => user.role === 'user' && user.status !== 'delete').length,
