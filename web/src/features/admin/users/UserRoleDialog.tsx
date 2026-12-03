@@ -2,13 +2,15 @@ import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import type {Role} from '@/features/auth/types';
 import AdminModal from '../components/AdminModal';
+import {useAdminRoles} from '../hooks/useAdminData';
 import AdminStatusBadge from '../components/AdminStatusBadge';
 import {adminButton} from '../components/styles';
 import {roleBadge} from '../status';
 import type {AdminUser} from '../types';
 import {UserSummaryList} from './UserSummary';
 
-const ROLES: Role[] = ['user', 'admin'];
+// used until the backend answers with its own list (GET /admin/roles)
+const FALLBACK_ROLES: Role[] = ['user', 'admin'];
 
 // Change the role of an account: current role, new role and what changes.
 export default function UserRoleDialog({
@@ -25,6 +27,8 @@ export default function UserRoleDialog({
   onClose: () => void;
 }) {
   const {t} = useTranslation();
+  const {data} = useAdminRoles();
+  const roles = data?.roles?.length ? data.roles.filter(value => value in roleBadge) : FALLBACK_ROLES;
   const [role, setRole] = useState<Role>(user.role === 'admin' ? 'user' : 'admin');
   const changed = role !== user.role;
 
@@ -58,7 +62,7 @@ export default function UserRoleDialog({
         <fieldset>
           <legend className="mb-2 text-sm font-medium text-slate-700">{t('admin.users.dialogs.newRole')}</legend>
           <div className="space-y-2">
-            {ROLES.map(value => (
+            {roles.map(value => (
               <label
                 key={value}
                 className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition ${

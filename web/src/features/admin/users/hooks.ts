@@ -1,6 +1,7 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
+import type {Role} from '@/features/auth/types';
 import type {AdminUserCreate, AdminUserUpdate} from '../types';
-import {fetchTrip, fetchUser, fetchUsers, patchUser, postUser, patchUsersStatus, type UserStatusChange} from './api';
+import {fetchTrip, fetchUser, fetchUsers, patchUser, patchUserRole, postUser, patchUsersStatus, type UserStatusChange} from './api';
 
 export const usersKey = ['admin', 'users'] as const;
 
@@ -20,6 +21,20 @@ export const useUpdateUser = () => {
   return useMutation({
     mutationFn: ({id, update}: {id: string; update: AdminUserUpdate}) => patchUser(id, update),
     onSuccess: refresh,
+  });
+};
+
+export const useChangeUserRole = () => {
+  const refresh = useRefresh();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({id, role}: {id: string; role: Role}) => patchUserRole(id, role),
+    onSuccess: () => {
+      // the role counts of the Roles page and the activity log change too
+      client.invalidateQueries({queryKey: ['admin', 'roles']});
+      client.invalidateQueries({queryKey: ['admin', 'logs']});
+      return refresh();
+    },
   });
 };
 

@@ -24,6 +24,7 @@ export default {
     getUser: ok((req) => adminService.getUser(req.params.id)),
     createUser: ok((req) => adminService.createUser(req.user, req.body)),
     updateUser: ok((req) => adminService.updateUser(req.user, req.params.id, req.body)),
+    changeUserRole: ok((req) => adminService.changeUserRole(req.user, req.params.id, req.body?.role)),
     bulkUpdateUsers: ok((req) => adminService.bulkUpdateUsers(req.user, req.body)),
     deleteUser: ok((req) => adminService.updateUser(req.user, req.params.id, { status: "delete" })),
 

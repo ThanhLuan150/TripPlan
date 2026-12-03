@@ -178,6 +178,64 @@ describe("updateUser", () => {
     });
 });
 
+describe("changeUserRole", () => {
+    beforeEach(() => {
+        userRepository.findById.mockResolvedValue(account());
+        userRepository.updateById.mockImplementation(async (id, update) => doc(account(update)));
+    });
+
+    it("promotes an account and logs old → new", async () => {
+        const saved = await adminService.changeUserRole(ADMIN, ID, "admin");
+
+        expect(userRepository.updateById).toHaveBeenCalledWith(ID, expect.objectContaining({ role: "admin" }));
+        expect(saved).toMatchObject({ id: ID, role: "admin" });
+        expect(activityLogService.record).toHaveBeenCalledWith(
+            expect.objectContaining({ actor: ADMIN, action: "changeRole", level: "warning", target: "@traveler: user → admin" }),
+        );
+    });
+
+    it("demotes another admin", async () => {
+        userRepository.findById.mockResolvedValue(account({ role: "admin" }));
+
+        await adminService.changeUserRole(ADMIN, ID, "user");
+
+        expect(userRepository.updateById).toHaveBeenCalledWith(ID, expect.objectContaining({ role: "user" }));
+        expect(activityLogService.record).toHaveBeenCalledWith(expect.objectContaining({ target: "@traveler: admin → user" }));
+    });
+
+    it("never changes your own role (no self-promotion, no self-demotion)", async () => {
+        await expect(adminService.changeUserRole(ADMIN, ADMIN._id, "admin")).rejects.toMatchObject({ status: 403 });
+        await expect(adminService.changeUserRole(ADMIN, ADMIN._id, "user")).rejects.toMatchObject({ status: 403 });
+        expect(userRepository.updateById).not.toHaveBeenCalled();
+    });
+
+    it.each([["owner"], [""], [undefined], [null], [1], [["admin"]]])("rejects the role %j", async (role) => {
+        await expect(adminService.changeUserRole(ADMIN, ID, role)).rejects.toMatchObject({ status: 400 });
+        expect(userRepository.updateById).not.toHaveBeenCalled();
+    });
+
+    it("rejects an unknown, malformed or deleted account", async () => {
+        await expect(adminService.changeUserRole(ADMIN, "bad-id", "admin")).rejects.toMatchObject({ status: 404 });
+        userRepository.findById.mockResolvedValue(null);
+        await expect(adminService.changeUserRole(ADMIN, ID, "admin")).rejects.toMatchObject({ status: 404 });
+        userRepository.findById.mockResolvedValue(account({ isActive: "delete" }));
+        await expect(adminService.changeUserRole(ADMIN, ID, "admin")).rejects.toMatchObject({ status: 404 });
+        expect(userRepository.updateById).not.toHaveBeenCalled();
+    });
+
+    it("rejects a role the account already has (409, nothing logged)", async () => {
+        await expect(adminService.changeUserRole(ADMIN, ID, "user")).rejects.toMatchObject({ status: 409 });
+        expect(userRepository.updateById).not.toHaveBeenCalled();
+        expect(activityLogService.record).not.toHaveBeenCalled();
+    });
+
+    it("PATCH /users/:id with a role follows the same rules", async () => {
+        await expect(adminService.updateUser(ADMIN, ID, { role: "user" })).rejects.toMatchObject({ status: 409 });
+        userRepository.findById.mockResolvedValue(account({ isActive: "delete" }));
+        await expect(adminService.updateUser(ADMIN, ID, { role: "admin" })).rejects.toMatchObject({ status: 404 });
+    });
+});
+
 describe("bulkUpdateUsers", () => {
     it("validates the request", async () => {
         await expect(adminService.bulkUpdateUsers(ADMIN, { ids: [], status: "active" })).rejects.toMatchObject({ status: 400 });
@@ -295,6 +353,7 @@ describe("roles", () => {
 
         const result = await adminService.roles();
 
+        expect(result.roles).toEqual(["user", "admin"]);
         expect(result.members).toEqual({ user: 5, admin: 2 });
         expect(result.permissions.find((row) => row.permission === "moderate").roles).toEqual(["admin"]);
     });

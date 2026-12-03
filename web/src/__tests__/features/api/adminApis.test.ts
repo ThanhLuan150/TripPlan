@@ -105,10 +105,12 @@ describe('admin users API', () => {
   it('creates, edits and changes the state of accounts', async () => {
     await users.postUser({fullname: 'An', username: 'an', email: 'a@b.vn', role: 'user', password: '12345678'});
     await users.patchUser('u1', {role: 'admin'});
+    await users.patchUserRole('u1', 'user');
     await expect(users.patchUsersStatus(['u1', 'u2'], 'suspended', 'Spam')).resolves.toEqual({ok: true});
 
     expect(post).toHaveBeenCalledWith('/admin/users', expect.objectContaining({username: 'an'}));
     expect(patch).toHaveBeenCalledWith('/admin/users/u1', {role: 'admin'});
+    expect(patch).toHaveBeenCalledWith('/admin/users/u1/role', {role: 'user'});
     expect(post).toHaveBeenCalledWith('/admin/users/bulk-status', {ids: ['u1', 'u2'], status: 'suspended', suspendReason: 'Spam'});
   });
 });

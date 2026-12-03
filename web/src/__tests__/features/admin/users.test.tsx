@@ -28,6 +28,7 @@ vi.mock('@/features/admin/users/api', () => ({
   fetchUsers: vi.fn(),
   fetchUser: vi.fn(),
   patchUser: vi.fn(),
+  patchUserRole: vi.fn(),
   patchUsersStatus: vi.fn(),
   postUser: vi.fn(),
   fetchTrip: vi.fn(),
@@ -39,6 +40,7 @@ const fetchTrip = vi.mocked(api.fetchTrip);
 const fetchUsers = vi.mocked(api.fetchUsers);
 const fetchUser = vi.mocked(api.fetchUser);
 const patchUser = vi.mocked(api.patchUser);
+const patchUserRole = vi.mocked(api.patchUserRole);
 const patchUsersStatus = vi.mocked(api.patchUsersStatus);
 
 // by position in the (newest first) list: 0 and 9 are admins, 4 is suspended,
@@ -394,6 +396,29 @@ describe('UsersPage', () => {
     await waitFor(() => expect(patchUser).toHaveBeenCalledWith(second.id, {status: 'suspended', suspendReason: 'Vi phạm'}));
   });
 
+  it('shows the current role and the valid roles, and keeps the dialog open when the backend refuses', async () => {
+    patchUserRole.mockRejectedValueOnce(httpError(403, {message: 'You cannot change your own role'}));
+    const user = userEvent.setup();
+    page();
+    await screen.findByText(mockUsers[0].fullname);
+
+    await user.click(screen.getByRole('button', {name: t('admin.users.moreActions', {name: second.fullname})}));
+    await user.click(screen.getByRole('menuitem', {name: t('admin.users.changeRole')}));
+    const dialog = screen.getByRole('dialog', {name: t('admin.users.changeRole')});
+    expect(within(dialog).getByText(t('admin.users.dialogs.currentRole'))).toBeInTheDocument();
+    expect(within(dialog).getAllByRole('radio')).toHaveLength(2);
+    // nothing changes until the admin confirms: the same role cannot be sent
+    await user.click(within(dialog).getByRole('radio', {name: new RegExp(t('admin.roles.user'))}));
+    expect(within(dialog).getByRole('button', {name: t('admin.users.dialogs.confirmRole')})).toBeDisabled();
+    expect(patchUserRole).not.toHaveBeenCalled();
+
+    await user.click(within(dialog).getByRole('radio', {name: new RegExp(t('admin.roles.admin'))}));
+    await user.click(within(dialog).getByRole('button', {name: t('admin.users.dialogs.confirmRole')}));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('You cannot change your own role');
+    expect(screen.getByRole('dialog', {name: t('admin.users.changeRole')})).toBeInTheDocument();
+    expect(screen.queryByText(t('admin.users.toasts.roleChanged'))).toBeNull();
+  });
+
   it('deletes an account after the warning, and keeps the dialog open on an error', async () => {
     patchUser.mockRejectedValueOnce(httpError(409, {message: 'Change the role first'}));
     patchUser.mockResolvedValueOnce({...second, status: 'delete'});
@@ -499,7 +524,7 @@ describe('UsersPage', () => {
   });
 
   it('changes the role', async () => {
-    patchUser.mockResolvedValue({...second, role: 'admin'});
+    patchUserRole.mockResolvedValue({...second, role: 'admin'});
     const user = userEvent.setup();
     page();
     await screen.findByText(mockUsers[0].fullname);
@@ -510,7 +535,8 @@ describe('UsersPage', () => {
     expect(within(dialog).getByText(t('admin.users.dialogs.roleImpact.admin'))).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', {name: t('admin.users.dialogs.confirmRole')}));
 
-    await waitFor(() => expect(patchUser).toHaveBeenCalledWith(second.id, {role: 'admin'}));
+    await waitFor(() => expect(patchUserRole).toHaveBeenCalledWith(second.id, 'admin'));
+    expect(patchUser).not.toHaveBeenCalled();
     expect(await screen.findByText(t('admin.users.toasts.roleChanged'))).toBeInTheDocument();
   });
 

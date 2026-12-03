@@ -188,6 +188,43 @@ describe("protected routes", () => {
     });
 });
 
+describe("PATCH /admin/users/:id/role", () => {
+    const ADMIN_ID = "64b0000000000000000000a1";
+    const TARGET_ID = "64b0000000000000000000b2";
+    const asAdmin = () =>
+        userRepository.findById.mockImplementation(async (id) =>
+            String(id) === ADMIN_ID ? user({ _id: ADMIN_ID, role: "admin", refreshToken: generateRefreshToken({ _id: ADMIN_ID }) }) : null,
+        );
+
+    it("needs a token", async () => {
+        await request(app).patch(`/admin/users/${TARGET_ID}/role`).send({ role: "admin" }).expect(401);
+    });
+
+    it("is forbidden for a normal user: nobody can promote themselves or others", async () => {
+        await request(app).patch(`/admin/users/${USER_ID}/role`).set("Authorization", auth()).send({ role: "admin" }).expect(403, { message: "Permission denied" });
+        await request(app).patch(`/admin/users/${TARGET_ID}/role`).set("Authorization", auth()).send({ role: "admin" }).expect(403);
+        await request(app).patch(`/admin/users/${TARGET_ID}`).set("Authorization", auth()).send({ role: "admin" }).expect(403);
+        expect(userRepository.updateById).not.toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ role: "admin" }));
+    });
+
+    it("an admin cannot change their own role", async () => {
+        asAdmin();
+
+        await request(app)
+            .patch(`/admin/users/${ADMIN_ID}/role`)
+            .set("Authorization", auth(ADMIN_ID))
+            .send({ role: "user" })
+            .expect(403, { message: "You cannot change your own role" });
+    });
+
+    it("an admin gets 400 for a role that does not exist", async () => {
+        asAdmin();
+
+        const res = await request(app).patch(`/admin/users/${TARGET_ID}/role`).set("Authorization", auth(ADMIN_ID)).send({ role: "root" }).expect(400);
+        expect(res.body.message).toMatch(/user, admin/);
+    });
+});
+
 describe("public rankings", () => {
     it("GET /rankings/* need no token", async () => {
         challengeProgressRepository.rankingThisWeek.mockResolvedValue([{ fullname: "Lan", points: 90 }]);
