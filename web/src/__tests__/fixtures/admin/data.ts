@@ -264,6 +264,7 @@ export const mockAnnouncements: AdminAnnouncement[] = campaignTitles.map((title,
   id: mockId('n', i),
   title,
   message: `Nội dung: ${title}`,
+  category: (['system', 'updates', 'tips', 'promotions'] as const)[i % 4],
   // the first three are published for a later date (scheduled), every fifth is a draft
   status: i % 5 === 4 ? 'draft' : 'published',
   publishAt: ago(i < 3 ? -(i + 1) : i * 3),

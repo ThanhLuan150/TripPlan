@@ -1,5 +1,13 @@
 import {useTranslation} from 'react-i18next';
-import {FlatList, Image, StyleSheet, Text, View} from 'react-native';
+import {
+  FlatList,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useNavigation} from '@react-navigation/native';
 import {BackHeader, Loading} from '../components';
 import EmptyState from '../components/EmptyState';
@@ -24,6 +32,17 @@ export default function Notifications() {
           contentContainerStyle={styles.list}
           data={list.data ?? []}
           showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <TouchableOpacity
+              style={[styles.settings, shadow]}
+              onPress={() => navigation.navigate('NotificationPreferences')}>
+              <Ionicons name="settings-outline" size={20} color={colors.body} />
+              <Text style={styles.settingsText}>
+                {t('profile.notificationPreferences.link')}
+              </Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+            </TouchableOpacity>
+          }
           keyExtractor={item => String(item.id)}
           ListEmptyComponent={
             <EmptyState
@@ -63,6 +82,15 @@ export default function Notifications() {
 const styles = StyleSheet.create({
   container: {flex: 1, backgroundColor: colors.surface},
   list: {padding: 16, paddingBottom: 40, gap: 12},
+  settings: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#fff',
+    borderRadius: radius.lg,
+    padding: 14,
+  },
+  settingsText: {flex: 1, color: colors.text, fontSize: 15, fontWeight: '600'},
   card: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -23,6 +23,7 @@ import Landing from '../screens/Landing';
 import Login from '../screens/Login';
 import NewPassword from '../screens/NewPassword';
 import Notifications from '../screens/Notifications';
+import NotificationPreferences from '../screens/NotificationPreferences';
 import Preferences from '../screens/Preferences';
 import PreferencesSetupGate from '../components/PreferencesSetupGate';
 import UserProfile from '../screens/UserProfile';
@@ -62,6 +63,7 @@ export type RootStackParams = {
   RecentDestinations: undefined;
   DestinationReviews: {destination: string};
   Notifications: undefined;
+  NotificationPreferences: undefined;
   EditProfile: undefined;
   Preferences: {setup?: boolean} | undefined;
   UserProfile: {id: string};
@@ -179,6 +181,10 @@ export default function RootNavigator() {
             component={DestinationReviews}
           />
           <Stack.Screen name="Notifications" component={Notifications} />
+          <Stack.Screen
+            name="NotificationPreferences"
+            component={NotificationPreferences}
+          />
           <Stack.Screen name="EditProfile" component={EditProfile} />
           <Stack.Screen name="Preferences" component={Preferences} />
           <Stack.Screen name="UserProfile" component={UserProfile} />

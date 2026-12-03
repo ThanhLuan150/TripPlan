@@ -98,6 +98,15 @@ describe("announcements", () => {
         expect(Announcement.find).toHaveBeenNthCalledWith(2, { status: "published", publishAt: { $lte: now } });
     });
 
+    it("leaves out the categories the reader turned off (announcements without a category stay)", async () => {
+        Announcement.find.mockReturnValue(query(["a"]));
+        const now = new Date();
+
+        await repo.listVisibleAnnouncements(now, ["tips", "promotions"]);
+
+        expect(Announcement.find).toHaveBeenLastCalledWith({ status: "published", publishAt: { $lte: now }, category: { $nin: ["tips", "promotions"] } });
+    });
+
     it("creates, edits and deletes", async () => {
         Announcement.create.mockResolvedValue({});
         Announcement.findByIdAndUpdate.mockReturnValue(query({}));

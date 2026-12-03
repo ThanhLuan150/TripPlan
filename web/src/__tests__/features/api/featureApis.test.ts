@@ -157,6 +157,17 @@ describe('profileApi', () => {
     expect(post).toHaveBeenCalledWith('/user/preferences/skip');
   });
 
+  it('reads and saves the notification preferences', async () => {
+    const state = {preferences: {updates: true, tips: false, promotions: true}, mandatory: ['system']};
+    get.mockResolvedValue(reply(state));
+    const put = vi.spyOn(api, 'put').mockResolvedValue(reply({message: 'ok', ...state}));
+
+    await expect(profileApi.notificationPreferences()).resolves.toEqual(state);
+    expect(get).toHaveBeenCalledWith('/user/notification-preferences');
+    await profileApi.saveNotificationPreferences({tips: false});
+    expect(put).toHaveBeenCalledWith('/user/notification-preferences', {tips: false});
+  });
+
   it('notifications are the announcements the admin published', async () => {
     get.mockResolvedValue(reply([{id: 'a1', title: 'Bảo trì', message: 'Tối nay 22h', publishAt: '2026-01-01'}]));
 

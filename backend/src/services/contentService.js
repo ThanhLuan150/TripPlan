@@ -2,7 +2,8 @@ import mongoose from "mongoose";
 import contentRepository from "../repositories/contentRepository.js";
 import { VIDEO_STATUSES } from "../models/Video.js";
 import { SHOWCASE_KINDS, SHOWCASE_STATUSES } from "../models/Showcase.js";
-import { ANNOUNCEMENT_STATUSES } from "../models/Announcement.js";
+import { ANNOUNCEMENT_CATEGORIES, ANNOUNCEMENT_STATUSES } from "../models/Announcement.js";
+import notificationPreferenceService from "./notificationPreferenceService.js";
 import { REPORT_REASONS, REPORT_TYPES } from "../models/ContentReport.js";
 import HttpError from "../utils/HttpError.js";
 import { isEmail } from "../utils/validators.js";
@@ -222,6 +223,7 @@ const toAnnouncement = (item) => ({
     id: String(item._id),
     title: item.title,
     message: item.message || "",
+    category: item.category || "system",
     status: item.status,
     publishAt: item.publishAt,
     createdAt: item.createdAt,
@@ -232,6 +234,12 @@ const cleanAnnouncement = (body = {}, { create }) => {
         title: text(body, "title", { required: create }),
         message: text(body, "message", { max: 2000 }),
     });
+    if (body.category !== undefined) {
+        if (!ANNOUNCEMENT_CATEGORIES.includes(body.category)) {
+            throw bad(`category must be one of: ${ANNOUNCEMENT_CATEGORIES.join(", ")}`);
+        }
+        data.category = body.category;
+    }
     if (body.status !== undefined) {
         if (!ANNOUNCEMENT_STATUSES.includes(body.status)) {
             throw bad(`status must be one of: ${ANNOUNCEMENT_STATUSES.join(", ")}`);
@@ -279,12 +287,14 @@ const deleteAnnouncement = async (actor, id) => {
     return { message: "Delete announcement successfully" };
 };
 
-// What the app shows: published and already due, newest first.
-const listPublicAnnouncements = async () =>
-    (await contentRepository.listVisibleAnnouncements(new Date())).map((item) => ({
+// What the app shows: published and already due, newest first, without the optional categories the
+// reader turned off. Mandatory ("system") announcements are always included.
+const listPublicAnnouncements = async (user) =>
+    (await contentRepository.listVisibleAnnouncements(new Date(), notificationPreferenceService.disabledCategories(user))).map((item) => ({
         id: String(item._id),
         title: item.title,
         message: item.message || "",
+        category: item.category || "system",
         publishAt: item.publishAt,
     }));
 

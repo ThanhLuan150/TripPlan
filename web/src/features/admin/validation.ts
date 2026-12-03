@@ -51,6 +51,7 @@ export const challengeSchema = Yup.object({
 export const announcementSchema = Yup.object({
   title: Yup.string().trim().required('admin.notifications.errors.titleRequired'),
   message: Yup.string(),
+  category: Yup.string().oneOf(['system', 'updates', 'tips', 'promotions']).required(),
   status: Yup.string().oneOf(['draft', 'published']).required(),
   publishAt: Yup.string().test(
     'date',

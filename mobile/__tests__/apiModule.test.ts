@@ -262,6 +262,19 @@ describe('contentApi / profileApi', () => {
   });
 });
 
+describe('notification preferences api', () => {
+  it('reads and saves the notification preferences', async () => {
+    const state = {preferences: {updates: true, tips: false, promotions: true}, mandatory: ['system']};
+    get.mockResolvedValueOnce(reply(state));
+    await expect(profileApi.notificationPreferences()).resolves.toEqual(state);
+    expect(get).toHaveBeenLastCalledWith('/user/notification-preferences');
+    const put = jest.spyOn(api, 'put').mockResolvedValue(reply({message: 'ok', ...state}));
+    await profileApi.saveNotificationPreferences({tips: false});
+    expect(put).toHaveBeenCalledWith('/user/notification-preferences', {tips: false});
+    put.mockRestore();
+  });
+});
+
 describe('challengeApi', () => {
   it('checks and completes a challenge', async () => {
     post.mockResolvedValue(reply({distance: 5}));

@@ -12,7 +12,7 @@ const home = asyncHandler(async (req, res) => {
 });
 
 const announcements = asyncHandler(async (req, res) => {
-    res.status(200).json(await contentService.listPublicAnnouncements());
+    res.status(200).json(await contentService.listPublicAnnouncements(req.user));
 });
 
 const settings = asyncHandler(async (req, res) => {

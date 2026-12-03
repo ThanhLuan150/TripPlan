@@ -1,5 +1,6 @@
 import userService from "../services/userService.js";
 import travelPreferenceService from "../services/travelPreferenceService.js";
+import notificationPreferenceService from "../services/notificationPreferenceService.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
 const updateProfile = asyncHandler(async (req, res) => {
@@ -26,4 +27,12 @@ const skipPreferences = asyncHandler(async (req, res) => {
     res.status(200).json(await travelPreferenceService.skip(req.user._id));
 });
 
-export default { updateProfile, deleteAccount, getPreferences, savePreferences, clearPreferences, skipPreferences };
+const getNotificationPreferences = asyncHandler(async (req, res) => {
+    res.status(200).json(await notificationPreferenceService.get(req.user._id));
+});
+
+const saveNotificationPreferences = asyncHandler(async (req, res) => {
+    res.status(200).json(await notificationPreferenceService.save(req.user._id, req.body));
+});
+
+export default { getNotificationPreferences, saveNotificationPreferences, updateProfile, deleteAccount, getPreferences, savePreferences, clearPreferences, skipPreferences };

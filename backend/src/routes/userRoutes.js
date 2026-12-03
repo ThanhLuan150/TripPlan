@@ -17,6 +17,8 @@ router.get("/preferences", authenticate, requireRole("user", "admin"), userContr
 router.put("/preferences", authenticate, requireRole("user", "admin"), logActivity("updateProfile"), userController.savePreferences); // role: user|admin — { categories?, travelStyles?, cuisines?, activities?, destinationTypes?, notes? }, own only
 router.delete("/preferences", authenticate, requireRole("user", "admin"), logActivity("updateProfile"), userController.clearPreferences); // role: user|admin — clears own preferences
 router.post("/preferences/skip", authenticate, requireRole("user", "admin"), userController.skipPreferences); // role: user|admin — "skip for now" on the setup step (own only; no-op when preferences exist)
+router.get("/notification-preferences", authenticate, requireRole("user", "admin"), userController.getNotificationPreferences); // role: user|admin — own notification types (on/off) + the mandatory ones
+router.put("/notification-preferences", authenticate, requireRole("user", "admin"), logActivity("updateProfile"), userController.saveNotificationPreferences); // role: user|admin — { updates?, tips?, promotions? } booleans, own only
 router.get("/saved-posts", authenticate, requireRole("user", "admin"), savedPostController.listSaved); // role: user|admin — OWN saved public posts (private list, ?page&limit; deleted / no longer public are left out)
 router.get("/:id/profile", authenticate, requireRole("user", "admin"), followController.getProfile);   // role: user|admin — public profile of an account (:id or "me") + followers count + isFollowing
 router.post("/:id/follow", authenticate, requireRole("user", "admin"), followController.follow);   // role: user|admin — follow :id (not yourself, no duplicate)

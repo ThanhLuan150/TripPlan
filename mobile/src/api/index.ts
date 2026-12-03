@@ -634,7 +634,19 @@ export interface Announcement {
   id: string;
   title: string;
   message: string;
+  // system = required notice; the other types can be turned off per account
+  category?: 'system' | 'updates' | 'tips' | 'promotions';
   publishAt?: string;
+}
+
+// Optional notification types of an account (same as the backend). "system" notices are required:
+// always sent, never switchable.
+export const OPTIONAL_NOTIFICATION_TYPES = ['updates', 'tips', 'promotions'] as const;
+export type NotificationType = (typeof OPTIONAL_NOTIFICATION_TYPES)[number];
+export type NotificationPreferences = Record<NotificationType, boolean>;
+export interface NotificationPreferencesState {
+  preferences: NotificationPreferences;
+  mandatory: string[];
 }
 
 // Travel preferences the AI personalizes with (same groups, options and limits as the backend)
@@ -709,6 +721,11 @@ export const profileApi = {
     (await api.post<{message: string; preferences: TravelPreferences}>('/user/preferences/skip')).data,
   notifications: async () =>
     (await api.get<Announcement[]>('/announcements')).data ?? [],
+  // which optional notification types the account receives
+  notificationPreferences: async () =>
+    (await api.get<NotificationPreferencesState>('/user/notification-preferences')).data,
+  saveNotificationPreferences: async (changes: Partial<NotificationPreferences>) =>
+    (await api.put<NotificationPreferencesState & {message: string}>('/user/notification-preferences', changes)).data,
 };
 
 // Public profile of another account and the follow state of the signed-in user

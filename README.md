@@ -461,6 +461,18 @@ Sắp xếp lại thứ tự tham quan của **một ngày**. Không gợi ý đ
 - Dữ liệu: thêm `Challenge.order` (số, tùy chọn). Địa điểm có `order` xếp trước theo `order`, địa điểm chưa có xếp sau theo thời điểm tạo, nên chuyến đi cũ và địa điểm thêm sau vẫn đúng thứ tự.
 - **UX (web `RouteOptimizePanel`, mobile `RouteOptimizePanel`):** thẻ "Tối ưu tuyến đường" trong chi tiết chuyến đi: chọn ngày, bấm "Tối ưu tuyến đường", xem hai danh sách (hiện tại / đề xuất) với tổng quãng đường và thời gian, rồi **Chấp nhận** hoặc **Từ chối**.
 
+### Tùy chỉnh thông báo (Notification Preferences, UX-005)
+
+Cho người dùng chọn loại thông báo muốn nhận. Thông báo của app là **announcement** (admin soạn, hiện ở màn Thông báo); **không có Push Notification** trong ticket này. Model `Notification` cũ (nhắc lịch theo ngày) chưa được dùng ở đâu nên không đụng tới.
+
+- **Loại thông báo:** `Announcement.category` = `system` (mặc định, **bắt buộc**: bảo trì, bảo mật, chính sách), `updates` (cập nhật sản phẩm), `tips` (mẹo du lịch), `promotions` (khuyến mãi). Announcement cũ chưa có `category` được coi là `system` nên vẫn gửi cho mọi người.
+- **Lưu theo tài khoản:** `User.notificationPreferences = { updates, tips, promotions }` (boolean). **Mặc định cho tài khoản mới:** chưa có giá trị lưu thì mọi loại tùy chọn đều **bật**; trường thiếu cũng lấy mặc định bật.
+- **API (role user|admin, chỉ của chính mình):** `GET /user/notification-preferences` → `{ preferences, mandatory: ["system"] }`; `PUT /user/notification-preferences` body `{ updates?, tips?, promotions? }` (chỉ đổi các loại được gửi). Gửi `system` (tắt hay bật), loại lạ, giá trị không phải boolean hoặc body rỗng → 400 và không lưu gì.
+- **Áp dụng khi tạo / trả thông báo:** `GET /announcements` loại các category người dùng đã tắt (`category: { $nin }` ở `contentRepository.listVisibleAnnouncements`), nên loại đã tắt **không bao giờ được gửi**; `system` không bao giờ nằm trong danh sách loại. Logic ở `services/notificationPreferenceService.js` (`disabledCategories`, `isEnabled`).
+- **Admin:** form thông báo (web) có thêm chọn **Loại**, bảng hiện cột Loại; API `/admin/announcements` nhận `category` (sai → 400). Admin vẫn xóa / sửa / lên lịch như trước; thông báo `system` luôn tới mọi người dùng.
+- **UX:** web `/profile/notification-preferences` (`NotificationPreferencesPage`, công tắc lưu ngay, hoàn lại khi lỗi), link từ màn Thông báo; mobile màn `NotificationPreferences` (cùng cách hoạt động), link từ màn Thông báo. Thông báo bắt buộc hiện là "Luôn bật", không có công tắc.
+- **Test:** backend `unit/services/notificationPreferenceService`, `contentService`, `contentRepository`, `models`, `integration/notificationPreferences.test.js`; web `__tests__/features/profile/NotificationPreferencesPage.test.tsx` (+ admin `listPages`, `validation`, `featureApis`); mobile `__tests__/notificationPreferences.test.tsx` (+ `screensAuth`, `apiModule`, `rootNavigator`); automation `backend/.../notificationPreferences.cy.ts`, `web/.../profile/notification-preferences.cy.ts`.
+
 ### Thống kê hồ sơ cá nhân (Profile Statistics, UX-004)
 
 Hiển thị số liệu hoạt động du lịch dưới tên người dùng ở trang hồ sơ. **Không thêm model hay endpoint mới**: mở rộng `GET /user/:id/profile` (`:id` hoặc `me`, role user|admin) với trường `user.stats`.
@@ -646,7 +658,7 @@ Mỗi tính năng (ticket) làm đủ các lớp trong **cùng một lượt**, 
 6. **Quản trị (admin):** xem tính năng có cần admin quản lý không và làm luôn trong cùng lượt nếu cần: nội dung người khác thấy thì admin phải gỡ được; báo cáo thì xử lý phải có tác dụng thật; số liệu đáng theo dõi thì thêm vào Dashboard / Báo cáo / chi tiết người dùng; link hay quyền thì admin thu hồi được. Dữ liệu riêng tư của từng người dùng chỉ hiện số tổng. Route `/admin/*`, hành động ghi nhật ký (thêm vào `LOG_ACTIONS` và nhãn web), trang / cột / nút ở `web/src/features/admin`, i18n vi + en, test và Cypress; xuất dữ liệu dùng PDF (`POST /admin/export/pdf`). Nếu không cần thì ghi rõ lý do khi báo xong.
 7. **Cập nhật README này:** thêm mục mô tả tính năng (endpoint, quyền, giới hạn, hành vi khi lỗi, nơi hiển thị trên web / mobile) và cập nhật danh sách model / bảng phân quyền.
 
-Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002), User Preferences (UX-003), Profile Statistics (UX-004).
+Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005).
 
 ### API quản trị — `/admin/*` (role admin)
 

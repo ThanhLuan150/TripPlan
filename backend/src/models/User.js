@@ -77,6 +77,16 @@ const UserSchema = mongoose.Schema({
         default: undefined,
         _id: false,
     },
+    // which optional notification types the account wants (UX-005); a missing value = the default (on)
+    notificationPreferences: {
+        type: {
+            updates: { type: Boolean, default: true },
+            tips: { type: Boolean, default: true },
+            promotions: { type: Boolean, default: true },
+        },
+        default: undefined,
+        _id: false,
+    },
     // set when the user skipped the preferences step; cleared when they save preferences
     preferencesSkippedAt: Date,
 });

@@ -49,6 +49,9 @@ describe("User", () => {
 
     it("has no travel preferences until the user sets them, and checks them when set", () => {
         expect(validUser().travelPreferences).toBeUndefined();
+        // notification preferences: absent until set; unset types default to on
+        expect(validUser().notificationPreferences).toBeUndefined();
+        expect(validUser({ notificationPreferences: { tips: false } }).notificationPreferences.toObject()).toEqual({ updates: true, tips: false, promotions: true });
         expect(validUser({ travelPreferences: { categories: ["nature", "food"], notes: "ok" } }).validateSync()).toBeUndefined();
         expect(validUser({ travelPreferences: { categories: ["beach"] } }).validateSync()).toBeDefined();
         expect(validUser({ travelPreferences: { notes: "x".repeat(301) } }).validateSync()).toBeDefined();

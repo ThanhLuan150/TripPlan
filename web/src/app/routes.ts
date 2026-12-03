@@ -29,6 +29,7 @@ export const routes = {
   // stack screens without the tab bar
   Editprofile: '/profile/edit',
   Preferences: '/profile/preferences', // AI travel preferences
+  NotificationPreferences: '/profile/notification-preferences', // which notification types to receive
   Notification: '/notification',
   VideoTravel: '/videos',
   WhatAloca: '/what-aloca',

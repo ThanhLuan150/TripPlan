@@ -767,6 +767,24 @@
     "notificationsTitle": "Your notifications",
     "noNotifications": "You have no notifications yet.",
     "notificationsFailed": "Could not load the notifications. Please try again.",
+    "notificationPreferences": {
+      "link": "Notification settings",
+      "title": "Notification settings",
+      "intro": "Choose which notifications you want to receive. Your choice is saved to your account.",
+      "optional": "Optional notifications",
+      "required": "Required notifications",
+      "requiredText": "Important notices about the service (maintenance, security, policies). These are always sent and cannot be turned off.",
+      "alwaysOn": "Always on",
+      "types": {
+        "updates": {"title": "Product updates", "text": "New features and improvements in Aloca."},
+        "tips": {"title": "Travel tips", "text": "Suggestions and inspiration for your trips."},
+        "promotions": {"title": "Promotions", "text": "Offers, events and campaigns."},
+        "system": {"title": "System notices", "text": "Maintenance, security and policy changes."}
+      },
+      "saved": "Notification settings saved",
+      "saveFailed": "Could not save the notification settings. Please try again.",
+      "loadFailed": "Could not load the notification settings. Please try again."
+    },
     "preferences": {
       "link": "Travel preferences for AI",
       "title": "Travel preferences",
@@ -1431,7 +1449,14 @@
       "formText": "A published notification shows to every user in the app from the chosen time.",
       "publish": "Publish",
       "fields": {
-        "message": "Message"
+        "message": "Message",
+        "category": "Type"
+      },
+      "categories": {
+        "system": "System (required)",
+        "updates": "Product updates",
+        "tips": "Travel tips",
+        "promotions": "Promotions"
       },
       "errors": {
         "titleRequired": "Please enter the title.",
