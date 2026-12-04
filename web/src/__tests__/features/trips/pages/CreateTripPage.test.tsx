@@ -1,6 +1,8 @@
 import {fireEvent, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {abroadDestinations} from '@/features/trips/data/abroad';
+import {provices} from '@/features/trips/data/provinces';
 import CreateTripPage from '@/features/trips/pages/CreateTripPage';
 import {storage, StorageKeys} from '@/lib/storage';
 import {currentPath, currentState, renderWithProviders, t} from '../../../utils/render';
@@ -150,7 +152,7 @@ describe('destination', () => {
 
     await user.click(arrow);
     expect(province()).toHaveValue('');
-    expect(options()).toHaveLength(63);
+    expect(options()).toHaveLength(provices.length + abroadDestinations.length);
 
     await user.click(arrow);
     expect(screen.queryByRole('listbox')).toBeNull();
@@ -447,14 +449,68 @@ describe('custom fields', () => {
 });
 
 describe('submit', () => {
-  it('needs a province from the list', async () => {
+  it('needs a destination (at least 2 characters)', async () => {
     const user = userEvent.setup();
     render();
 
-    await user.type(province(), 'Sài Gòn');
+    await user.type(province(), 'S');
     submit();
 
     expect(await screen.findByText(t('trips.create.errorProvince'))).toBeInTheDocument();
+  });
+
+  it('needs a destination of at most 100 characters', async () => {
+    render({location: 'x'.repeat(101)});
+    fireEvent.click(screen.getByRole('radio', {name: new RegExp(t('trips.create.budgetLow'))}));
+
+    submit();
+
+    expect(await screen.findByText(t('trips.create.errorDestinationLong'))).toBeInTheDocument();
+  });
+
+  it('suggests the places abroad too, marked as abroad, when typing a country', async () => {
+    const user = userEvent.setup();
+    render();
+
+    await user.type(province(), 'nhat ban');
+
+    const option = within(screen.getByRole('listbox')).getByRole('button', {name: new RegExp('Nhật Bản')});
+    expect(option).toHaveTextContent(t('trips.create.abroad'));
+  });
+
+  it('plans a trip abroad: a listed country is picked like a province', async () => {
+    const user = userEvent.setup();
+    render();
+    await user.type(province(), 'tokyo');
+    await user.click(within(screen.getByRole('listbox')).getByRole('button', {name: new RegExp('Tokyo')}));
+    await user.click(screen.getByRole('radio', {name: new RegExp(t('trips.create.budgetMid'))}));
+    await user.click(screen.getByRole('button', {name: t('trips.create.areaOutdoor')}));
+
+    submit();
+
+    expect(await currentPath()).toBe('/assistant/trips/generate');
+    expect((await currentState()).location).toBe('Tokyo');
+  });
+
+  it('keeps a place abroad that is not in the lists (trimmed) and does not turn it into a province', async () => {
+    const user = userEvent.setup();
+    render();
+    await user.type(province(), '  Hallstatt, Áo  ');
+    expect(province()).toHaveValue('  Hallstatt, Áo  ');
+    await user.click(screen.getByRole('radio', {name: new RegExp(t('trips.create.budgetMid'))}));
+    await user.click(screen.getByRole('button', {name: t('trips.create.areaOutdoor')}));
+
+    submit();
+
+    expect(await currentPath()).toBe('/assistant/trips/generate');
+    expect((await currentState()).location).toBe('Hallstatt, Áo');
+  });
+
+  it('opens already filled with a destination abroad from the chat', () => {
+    render({location: 'Seoul', days: 4, people: 2, note: 'Cung Gyeongbokgung', fromChat: true});
+
+    expect(province()).toHaveValue('Seoul');
+    expect(screen.queryByText(t('trips.create.errorProvince'))).toBeNull();
   });
 
   it('needs a budget', async () => {

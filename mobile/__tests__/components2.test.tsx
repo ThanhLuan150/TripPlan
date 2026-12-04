@@ -156,6 +156,11 @@ describe('TripHero', () => {
     expect(onMap).toHaveBeenCalled();
     render(<TripHero onMap={onMap} />);
   });
+
+  it('has no photo (and does not break) for a destination abroad', () => {
+    const tree = render(<TripHero location="Nhật Bản" startDate="2026-03-05" endDate="2026-03-07" onMap={jest.fn()} />);
+    expect(allText(tree)).toContain('Nhật Bản');
+  });
 });
 
 describe('OtpInput', () => {

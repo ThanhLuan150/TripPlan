@@ -35,9 +35,9 @@ describe("backfillLocations", () => {
 
         const [filter] = mocks.Challenge.find.mock.calls[0];
         expect(filter.$or).toContainEqual({ latitude: { $exists: false } });
-        expect(mocks.geocode).toHaveBeenNthCalledWith(1, "Hồ Xuân Hương", "Lâm Đồng");
+        expect(mocks.geocode).toHaveBeenNthCalledWith(1, "Hồ Xuân Hương", "Lâm Đồng", true);
         // a challenge whose day is gone is looked up without a province
-        expect(mocks.geocode).toHaveBeenNthCalledWith(2, "Nơi không có", "");
+        expect(mocks.geocode).toHaveBeenNthCalledWith(2, "Nơi không có", "", true);
         expect(mocks.Challenge.updateOne).toHaveBeenCalledTimes(2);
         expect(mocks.Challenge.updateOne).toHaveBeenCalledWith({ _id: "c1" }, { $set: { latitude: 11.94, longitude: 108.44 } });
         expect(console.log).toHaveBeenCalledWith(expect.stringContaining("2 of 3"));

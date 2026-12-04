@@ -82,6 +82,21 @@ describe("generatePlans", () => {
         expect(prompt).not.toContain("Ghi chú");
     });
 
+    it("plans a trip abroad: the prompt allows places abroad, names the map name and asks for VND", async () => {
+        getResponseText.mockReturnValue("{}");
+
+        await tripService.generatePlans(USER, { ...form, location: "Nhật Bản" });
+
+        const prompt = sendMessage.mock.calls[0][0];
+        expect(prompt).toContain("Địa điểm:Nhật Bản");
+        expect(prompt).toContain("TRONG PHẠM VI Nhật Bản");
+        expect(prompt).toContain("NƯỚC NGOÀI");
+        expect(prompt).toContain("Tokyo, Nhật Bản");
+        expect(prompt).toContain("VND");
+        // the places are no longer forced to be Vietnamese
+        expect(prompt).not.toContain("VIETNAMESE,");
+    });
+
     it("adds the saved travel preferences of the caller to the prompt", async () => {
         getResponseText.mockReturnValue("{}");
         travelPreferenceService.promptSection.mockResolvedValue("\n        - Sở thích du lịch đã lưu: thiên nhiên");
@@ -198,6 +213,24 @@ describe("saveTrip", () => {
         expect(days[0]).toMatchObject({ tripId: "trip1", day: 0, title: "Trung tâm Đà Lạt", dayOfWeek: "Thứ 2", transportCost: 100000 });
         expect(days[1]).toMatchObject({ day: 1, title: "Langbiang", dayOfWeek: "Thứ 3", transportCost: 0, foodCost: 0, otherCost: 0 });
         expect(days[1].date.getDate()).toBe(3);
+    });
+
+    it("looks the places of a trip in Việt Nam up in Việt Nam, and the places of a trip abroad on the whole map", async () => {
+        await tripService.saveTrip(USER, body);
+        expect(getLocationFromNameLocation).toHaveBeenCalledWith("Hồ Xuân Hương", "Lâm Đồng", true);
+
+        getLocationFromNameLocation.mockClear();
+        await tripService.saveTrip(USER, {
+            ...body,
+            location: "Nhật Bản",
+            jsonTrip: { day1: { title: "Tokyo", activities: [{ challenge_summary: "Ngắm thành phố", name_location: "Tokyo Skytree", province: "Tokyo, Nhật Bản", level_of_difficult: 30 }] } },
+        });
+        expect(getLocationFromNameLocation).toHaveBeenCalledTimes(1);
+        expect(getLocationFromNameLocation).toHaveBeenCalledWith("Tokyo Skytree", "Tokyo, Nhật Bản", false);
+        // not found: still saved with a readable location
+        expect(challengeRepository.create).toHaveBeenLastCalledWith(
+            expect.objectContaining({ nameLocation: "Tokyo Skytree", location: "Tokyo Skytree, Tokyo, Nhật Bản" }),
+        );
     });
 
     it("creates a challenge (with coordinates when found) and a progress per activity", async () => {

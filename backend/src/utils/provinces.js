@@ -65,6 +65,11 @@ export const PROVINCES = [
     "Yên Bái",
 ];
 
+// A trip is domestic when its destination is a province of the app (or unknown, as in the first
+// trips); anything else (a country, a city abroad...) is a trip abroad: its places are searched on
+// the whole map, not only in Việt Nam.
+export const isDomesticLocation = (location) => !String(location ?? "").trim() || findProvince(location) !== null;
+
 // Exact province name from what a client sent (trimmed; capitals and accents must match), else null.
 export const findProvince = (value) => {
     if (typeof value !== "string") {

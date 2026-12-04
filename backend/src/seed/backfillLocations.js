@@ -2,6 +2,7 @@ import Challenge from "../models/Challenge.js";
 import TripDay from "../models/TripDay.js";
 import TripPlan from "../models/TripPlan.js";
 import { getLocationFromNameLocation } from "../utils/geocode.js";
+import { isDomesticLocation } from "../utils/provinces.js";
 
 // Gives coordinates to the challenges saved without them (the place lookup
 // failed at the time, e.g. an invalid HERE key): without coordinates a user
@@ -18,7 +19,7 @@ export default async function backfillLocations({ delayMs = 1100 } = {}) {
     for (const challenge of challenges) {
         const day = await TripDay.findById(challenge.tripDayId).select("tripId").lean();
         const trip = day ? await TripPlan.findById(day.tripId).select("location").lean() : null;
-        const place = await getLocationFromNameLocation(challenge.nameLocation, trip?.location ?? "");
+        const place = await getLocationFromNameLocation(challenge.nameLocation, trip?.location ?? "", !trip || isDomesticLocation(trip.location));
         if (place) {
             await Challenge.updateOne({ _id: challenge._id }, { $set: { latitude: place.latitude, longitude: place.longitude } });
             fixed += 1;

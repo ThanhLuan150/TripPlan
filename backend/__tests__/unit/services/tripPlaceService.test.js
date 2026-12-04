@@ -35,7 +35,7 @@ describe("addPlace", () => {
     it("adds a located place to the chosen day, with fresh progress", async () => {
         const result = await tripPlaceService.addPlace(trip, USER, body());
 
-        expect(getLocationFromNameLocation).toHaveBeenCalledWith("Thác Datanla", "Lâm Đồng");
+        expect(getLocationFromNameLocation).toHaveBeenCalledWith("Thác Datanla", "Lâm Đồng", true);
         expect(challengeRepository.create).toHaveBeenCalledWith({
             tripDayId: D2,
             challengeSummary: "Thác nước",

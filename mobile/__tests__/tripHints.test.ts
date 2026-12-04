@@ -1,6 +1,31 @@
 import {extractTripHints} from '../src/lib/tripHints';
 
 describe('extractTripHints', () => {
+  it('finds a country or a city abroad, and maps other spellings to the form name', () => {
+    expect(extractTripHints('Lịch trình Tokyo 5 ngày cho 2 người')).toEqual({
+      location: 'Tokyo',
+      days: 5,
+      people: 2,
+    });
+    expect(extractTripHints('Đi Nhật Bản mùa hoa anh đào').location).toBe(
+      'Nhật Bản',
+    );
+    expect(extractTripHints('A trip to Japan').location).toBe('Nhật Bản');
+    expect(extractTripHints('Hong Kong 3 days').location).toBe('Hồng Kông');
+    expect(extractTripHints('Du lịch Nước Pháp').location).toBe('Pháp');
+  });
+
+  it('does not take everyday words for a country', () => {
+    expect(
+      extractTripHints('Anh ơi, my plan: ý tưởng lao động, đức tính, pháp luật'),
+    ).toEqual({});
+  });
+
+  it('keeps the first place mentioned, in Việt Nam or abroad', () => {
+    expect(extractTripHints('Bay từ Hà Nội sang Tokyo').location).toBe('Hà Nội');
+    expect(extractTripHints('Tokyo rồi về Hà Nội').location).toBe('Tokyo');
+  });
+
   it('returns nothing for empty input', () => {
     expect(extractTripHints()).toEqual({});
     expect(extractTripHints(undefined, '')).toEqual({});

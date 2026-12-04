@@ -44,7 +44,7 @@ export default function CreateTripPage() {
     onSubmit: values => {
       const budget = budgetOptions(values.quantity).find(b => b.tier === values.budgetTier)!;
       const params: GenerateTripParams = {
-        location: values.location,
+        location: values.location.trim(),
         quantity: values.quantity,
         budget: budget.value,
         budgetTier: budget.tier,

@@ -87,6 +87,44 @@ describe("getLocationFromNameLocation", () => {
         expect(axios.get.mock.calls.find(([url]) => url === OSM)[1].params.q).toBe("Nhà thờ Đức Bà, Hồ Chí Minh");
     });
 
+    describe("a trip abroad (domestic = false)", () => {
+        it("asks HERE for the place and its city/country without the Vietnam view", async () => {
+            axios.get.mockResolvedValue({ data: { items: [{ position: { lat: 35.71, lng: 139.81 }, address: { label: "Tokyo Skytree, Sumida, Nhật Bản" } }] } });
+
+            await expect(getLocationFromNameLocation("Tokyo Skytree", "Tokyo, Nhật Bản", false)).resolves.toEqual({
+                latitude: 35.71,
+                longitude: 139.81,
+                location: "Tokyo Skytree, Sumida, Nhật Bản",
+            });
+
+            const [, options] = axios.get.mock.calls[0];
+            expect(options.params).toEqual(expect.objectContaining({ q: "Tokyo Skytree,Tokyo, Nhật Bản", at: "20,0" }));
+            expect(options.params).not.toHaveProperty("politicalView");
+        });
+
+        it("does not limit OpenStreetMap to Việt Nam", async () => {
+            axios.get.mockImplementation(async (url) =>
+                url === HERE ? { data: { items: [] } } : { data: [{ lat: "48.85", lon: "2.29", display_name: "Tour Eiffel, Paris" }] },
+            );
+
+            await expect(getLocationFromNameLocation("Eiffel Tower", "Paris, Pháp", false)).resolves.toMatchObject({ latitude: 48.85, longitude: 2.29 });
+
+            const [, options] = axios.get.mock.calls.find(([url]) => url === OSM);
+            expect(options.params.q).toBe("Eiffel Tower, Paris, Pháp");
+            expect(options.params).not.toHaveProperty("countrycodes");
+        });
+
+        it("keeps the Vietnam limits by default", async () => {
+            axios.get.mockImplementation(async (url) => (url === HERE ? { data: { items: [] } } : { data: [] }));
+
+            await getLocationFromNameLocation("Hồ Xuân Hương", "Lâm Đồng");
+
+            const [hereCall, osmCall] = [axios.get.mock.calls.find(([url]) => url === HERE), axios.get.mock.calls.find(([url]) => url === OSM)];
+            expect(hereCall[1].params).toEqual(expect.objectContaining({ at: "16.0583,105.7772", politicalView: "VNM" }));
+            expect(osmCall[1].params).toEqual(expect.objectContaining({ countrycodes: "vn" }));
+        });
+    });
+
     it("returns undefined when nobody knows the place", async () => {
         axios.get.mockResolvedValue({ data: {} });
         await expect(getLocationFromNameLocation("???", "")).resolves.toBeUndefined();

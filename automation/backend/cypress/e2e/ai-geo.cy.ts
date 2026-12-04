@@ -105,6 +105,44 @@ describe('trip generation', () => {
     });
   });
 
+  it('plans a trip abroad: the destination and the abroad rules are in the prompt', () => {
+    signIn().then(({token}) => {
+      external({ai: {text: JSON.stringify(plans)}});
+      post('/trip-plan', token, {...body, location: 'Nhật Bản'}).its('status').should('eq', 200);
+      prompts().then(sent => {
+        expect(sent[0]).to.contain('Địa điểm:Nhật Bản');
+        expect(sent[0]).to.contain('NƯỚC NGOÀI');
+        expect(sent[0]).to.contain('VND');
+      });
+    });
+  });
+
+  it('saves a trip abroad with its places (any destination, not only a province)', () => {
+    signIn().then(({token}) => {
+      post('/trip-plan/save-trip', token, {
+        nameTrip: `Tokyo ${Date.now()}`,
+        location: 'Nhật Bản',
+        startDate: '2027-04-01',
+        endDate: '2027-04-01',
+        jsonTrip: [
+          {
+            title: 'Tokyo',
+            transportCost: 300000,
+            foodCost: 500000,
+            otherCost: 100000,
+            activities: [{challenge_summary: 'Ngắm thành phố', name_location: 'Tokyo Skytree', province: 'Tokyo, Nhật Bản', level_of_difficult: 30}],
+          },
+        ],
+      }).then(res => {
+        expect(res.status).to.eq(200);
+        get(`/trip-plan/get-trip/${res.body.tripId}`, token).then(detail => {
+          expect(detail.body.tripDatas.location).to.eq('Nhật Bản');
+          expect(detail.body.tripDatas.dataTripDays[0].challenges[0].nameLocation).to.eq('Tokyo Skytree');
+        });
+      });
+    });
+  });
+
   it('puts the user\'s note in the prompt', () => {
     signIn().then(({token}) => {
       external({ai: {text: JSON.stringify(plans)}});

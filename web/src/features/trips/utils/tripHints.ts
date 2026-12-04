@@ -1,4 +1,5 @@
 import {removeVietnameseTones} from '@/lib/text';
+import {abroadAliases, abroadAmbiguous, abroadDestinations} from '../data/abroad';
 import {provices} from '../data/provinces';
 
 // Well-known destinations -> the province the trip form uses
@@ -60,6 +61,11 @@ const normalize = (text: string) =>
 const candidates = [
   ...provices.map(p => ({name: p, province: p})),
   ...Object.entries(placeAliases).map(([name, province]) => ({name, province})),
+  // places abroad (the name is the destination itself, not a province)
+  ...abroadDestinations
+    .filter(name => !abroadAmbiguous.includes(name))
+    .map(name => ({name, province: name})),
+  ...Object.entries(abroadAliases).map(([name, province]) => ({name, province})),
 ]
   .map(c => ({...c, key: normalize(c.name)}))
   // longer names first: "Bà Rịa Vũng Tàu" before "Vũng Tàu", "Hà Giang" before "Giang"...

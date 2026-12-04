@@ -5,6 +5,7 @@ import userRepository from "../repositories/userRepository.js";
 import tripDayRepository from "../repositories/tripDayRepository.js";
 import tripPlanRepository from "../repositories/tripPlanRepository.js";
 import { getLocationFromNameLocation } from "../utils/geocode.js";
+import { isDomesticLocation } from "../utils/provinces.js";
 import HttpError from "../utils/HttpError.js";
 
 export const MAX_DISTANCE_METERS = 250;
@@ -18,9 +19,10 @@ const locate = async (challenge) => {
     }
     const day = await tripDayRepository.findById(challenge.tripDayId);
     const trip = day ? await tripPlanRepository.findById(day.tripId) : null;
+    const domestic = !trip || isDomesticLocation(trip.location);
     const place =
-        (await getLocationFromNameLocation(challenge.nameLocation, trip?.location ?? "")) ??
-        (challenge.location ? await getLocationFromNameLocation(challenge.location, "") : undefined);
+        (await getLocationFromNameLocation(challenge.nameLocation, trip?.location ?? "", domestic)) ??
+        (challenge.location ? await getLocationFromNameLocation(challenge.location, "", domestic) : undefined);
     if (!place) {
         return null;
     }

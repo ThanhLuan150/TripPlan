@@ -712,6 +712,34 @@ describe('CreateTrip', () => {
     expect(nav.navigate).not.toHaveBeenCalled();
   });
 
+  it('suggests the places abroad too and plans a trip abroad (typed or picked)', async () => {
+    resetNav({});
+    const tree = renderApp(<CreateTrip />);
+    act(() => dropdowns(tree)[0].props.onToggle());
+    act(() => dropdowns(tree)[0].props.onChangeText('nhat ban'));
+    expect(dropdowns(tree)[0].props.options).toEqual(['Nhật Bản']);
+
+    // a place that is in no list is kept as it is typed (trimmed when sent)
+    act(() => dropdowns(tree)[0].props.onChangeText('  Hallstatt, Áo  '));
+    expect(dropdowns(tree)[0].props.options).toEqual([]);
+    act(() => tree.root.findByType(QuantityInput).props.onChange(2));
+    act(() => dropdowns(tree)[1].props.onPick(dropdowns(tree)[1].props.options[1]));
+    act(() => tree.root.findByType(AreaTypeGrid).props.onToggle(areaTypes[0].value));
+    await flush(2);
+    await next(tree);
+    expect(nav.navigate).toHaveBeenCalledWith('GenerateTrips', {
+      params: expect.objectContaining({location: 'Hallstatt, Áo'}),
+    });
+  });
+
+  it('opens already filled with a destination abroad from the chat', () => {
+    resetNav({location: 'Seoul', days: 4, people: 2, note: 'Cung Gyeongbokgung'});
+    const tree = renderApp(<CreateTrip />);
+    expect(dropdowns(tree)[0].props.value).toBe('Seoul');
+    // not in the provinces but in the lists: the suggestions stay closed
+    expect(dropdowns(tree)[0].props.open).toBe(false);
+  });
+
   it('filters provinces while typing, toggles lists, deselects an interest', async () => {
     resetNav({});
     const tree = renderApp(<CreateTrip />);

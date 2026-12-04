@@ -10,6 +10,8 @@ import { startChat, getResponseText } from "../utils/gemini.js";
 import parseJsonObject from "../utils/parseJsonObject.js";
 import { getDayOfWeek } from "../utils/date.js";
 import { getLocationFromNameLocation } from "../utils/geocode.js";
+import { isDomesticLocation } from "../utils/provinces.js";
+import { PLACE_NAME_RULE, PROVINCE_RULE, ABROAD_RULE } from "../utils/tripPromptRules.js";
 
 const MAX_NOTE_LENGTH = 1500;
 
@@ -37,13 +39,14 @@ const buildPrompt = ({ location, numberOfPeople, budget, interest, numberOfDay, 
         title:"biggest location",
         "activities": [
             {"challenge_summary": string,
-            "name_location":(string) VIETNAMESE,
-            "province":(string),
+            "name_location":(string) ${PLACE_NAME_RULE},
+            "province":(string) ${PROVINCE_RULE},
             "level_of_difficult":number (from 10 to 100)}],
         "transportCost": money(NUMBER)(MUST BE GREATER THAN 0),
         "foodCost": money(NUMBER)(MUST BE GREATER THAN 0),
         "otherCost":money(NUMBER)(MUST BE GREATER THAN 0),
         }}
+        ${ABROAD_RULE}
         THERE IS NO TEXT IN THE REPLY, ONLY JSON AND USING VIETNAMESE AND COMBINE TWO PLAN JSON STRINGS INTO A SINGLE JSON STRING`;
 
 // Ask Gemini for (at least) two plans. Nothing is saved yet.
@@ -78,6 +81,8 @@ const saveTrip = async (userId, { jsonTrip, location, startDate, endDate, nameTr
         throw new HttpError(400, "A trip with the same name already exists");
     }
     const tripPlan = await tripPlanRepository.create({ userId, startDate, endDate, location, nameTrip });
+    // a trip abroad is searched on the whole map, not only in Việt Nam
+    const domestic = isDomesticLocation(location);
 
     let transportCostTotal = 0;
     let foodCostTotal = 0;
@@ -106,7 +111,7 @@ const saveTrip = async (userId, { jsonTrip, location, startDate, endDate, nameTr
 
         for (const activity of dayData.activities || []) {
             const { challenge_summary, level_of_difficult, name_location, province } = activity;
-            const place = await getLocationFromNameLocation(name_location, province);
+            const place = await getLocationFromNameLocation(name_location, province, domestic);
             const challenge = await challengeRepository.create({
                 tripDayId: tripDay._id,
                 challengeSummary: challenge_summary,

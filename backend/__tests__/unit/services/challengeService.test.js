@@ -37,7 +37,7 @@ describe("checkProgress", () => {
 
         const result = await challengeService.checkProgress(progress(), { lat: 11.9401, lng: 108.44 });
 
-        expect(getLocationFromNameLocation).toHaveBeenCalledWith("Hồ Xuân Hương", "Lâm Đồng");
+        expect(getLocationFromNameLocation).toHaveBeenCalledWith("Hồ Xuân Hương", "Lâm Đồng", true);
         expect(challengeRepository.setCoordinates).toHaveBeenCalledWith("cha1", 11.94, 108.44);
         expect(result.message).toBe("Complete the challenge");
     });
@@ -49,8 +49,8 @@ describe("checkProgress", () => {
 
         await challengeService.checkProgress(progress(), { lat: 11.94, lng: 108.44 });
 
-        expect(getLocationFromNameLocation).toHaveBeenNthCalledWith(1, "Hồ Xuân Hương", "");
-        expect(getLocationFromNameLocation).toHaveBeenNthCalledWith(2, "Hồ Xuân Hương, Lâm Đồng", "");
+        expect(getLocationFromNameLocation).toHaveBeenNthCalledWith(1, "Hồ Xuân Hương", "", true);
+        expect(getLocationFromNameLocation).toHaveBeenNthCalledWith(2, "Hồ Xuân Hương, Lâm Đồng", "", true);
     });
 
     it("answers 400 when the challenge has no coordinates", async () => {

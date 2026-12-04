@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import vi from '@/locales/vi.json';
 import en from '@/locales/en.json';
+import {abroadAliases, abroadAmbiguous, abroadDestinations} from '@/features/trips/data/abroad';
 import {areaTypes} from '@/features/trips/data/areaTypes';
 import {images} from '@/features/trips/data/provinceImages';
 import {provices} from '@/features/trips/data/provinces';
@@ -35,3 +36,21 @@ describe('area types', () => {
   });
 });
 
+
+describe('places abroad', () => {
+  it('are listed once each and none is a province', () => {
+    expect(new Set(abroadDestinations).size).toBe(abroadDestinations.length);
+    for (const name of abroadDestinations) {
+      expect(provices, name).not.toContain(name);
+    }
+  });
+
+  it('every alias and every ambiguous name points at a listed destination', () => {
+    for (const [alias, name] of Object.entries(abroadAliases)) {
+      expect(abroadDestinations, alias).toContain(name);
+    }
+    for (const name of abroadAmbiguous) {
+      expect(abroadDestinations, name).toContain(name);
+    }
+  });
+});

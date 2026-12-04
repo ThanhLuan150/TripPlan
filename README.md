@@ -389,6 +389,17 @@ Người dùng mô tả thay đổi bằng lời, AI **đề xuất** lịch tr�
 - Đề xuất lưu ở `TripAiProposal` và tự xoá sau 1 giờ (TTL). Địa điểm đã hoàn thành (đã có ảnh, điểm) không bao giờ bị AI bỏ: được đặt lại và đánh dấu `kept`.
 - Chấp nhận giữ nguyên thử thách của địa điểm còn lại (giữ tiến độ), tạo thử thách mới cho địa điểm mới, xoá địa điểm bị bỏ và cập nhật tổng chi phí.
 
+### Lập kế hoạch đi nước ngoài (Trips Abroad)
+
+Trước đây form tạo kế hoạch chỉ nhận 63 tỉnh của Việt Nam nên một câu trả lời của chat AI về nước ngoài ("Lịch trình Tokyo 5 ngày") không chuyển được sang kế hoạch (không tìm được điểm đến, form báo lỗi, địa điểm không có toạ độ). Nay điểm đến có thể là **tỉnh trong nước, một quốc gia hoặc một thành phố nước ngoài**.
+
+- **Form tạo kế hoạch (web `ProvinceField`, mobile `DropdownInput`):** vẫn gợi ý khi gõ (63 tỉnh, rồi các điểm đến nước ngoài phổ biến có nhãn "Nước ngoài": `web/src/features/trips/data/abroad.ts`, `mobile/src/lib/abroad.ts`), nhưng danh sách chỉ là gợi ý: **mọi điểm đến 2-100 ký tự đều hợp lệ** (ví dụ "Hallstatt, Áo"). Lỗi: `errorProvince` (rỗng / dưới 2 ký tự), `errorDestinationLong` (trên 100 ký tự). Trang Gợi ý điểm đến (AI-002) vẫn chỉ trong nước (`domesticOnly`).
+- **Từ chat sang kế hoạch (`extractTripHints`):** nhận cả tên nước / thành phố nước ngoài (Tokyo, Nhật Bản, Singapore, Paris...) và cách viết khác (Japan, South Korea, Hong Kong, "Nước Pháp"...). Các tên trùng từ thường ngày sau khi bỏ dấu ("Anh", "Mỹ", "Ý", "Úc", "Lào", "Đức", "Pháp", "Séc") có trong danh sách để chọn nhưng **không tự đoán** từ câu chat (chỉ nhận khi viết "Nước Pháp", "Hoa Kỳ"...). Nhắc tới nhiều nơi thì lấy nơi nhắc đầu tiên.
+- **Backend:** prompt tạo kế hoạch, sửa kế hoạch bằng AI và tạo lại một ngày (`backend/src/utils/tripPromptRules.js`) không còn ép địa điểm "tiếng Việt": ở nước ngoài `name_location` là tên gốc / quốc tế dễ tìm trên bản đồ, `province` là "thành phố, quốc gia", chi phí luôn tính bằng VND. Một chuyến là **trong nước** khi `location` đúng tên một tỉnh (hoặc trống, như các chuyến đầu tiên), còn lại là **nước ngoài** (`isDomesticLocation`, `utils/provinces.js`).
+- **Tra toạ độ (`getLocationFromNameLocation(name, province, domestic = true)`):** chuyến trong nước giữ nguyên giới hạn Việt Nam (HERE `politicalView=VNM`, OSM `countrycodes=vn`); chuyến nước ngoài **không giới hạn / không lệch về Việt Nam**, nên địa điểm có toạ độ, hiện trên bản đồ, tối ưu tuyến đường và check-in được. Dùng cho lưu chuyến, áp dụng sửa bằng AI, tạo lại ngày, thêm địa điểm và check-in bù toạ độ.
+- **Giới hạn:** đánh giá điểm đến, lượt xem gần đây và ảnh bìa vẫn theo 63 tỉnh (chuyến nước ngoài không có ảnh bìa, giao diện ẩn ảnh); thống kê admin theo điểm đến hiện tên nước ngoài như một điểm đến riêng.
+- **Kiểm thử:** backend (`geocode`, `provinces`, `tripService`, `tripAiEditService`, `tripDayRegenerateService` + `ai-geo.cy.ts`), web (`validation`, `tripHints`, `CreateTripPage`, `staticData` + `create.cy.ts`), mobile (`validation`, `tripHints`, `screensTrips`).
+
 ### Gợi ý địa điểm bằng AI (AI Destination Recommendation, AI-002)
 
 `POST /destinations/recommend` (user, admin, có rate limit, ghi nhật ký `useAi`). Không đụng tới chuyến đi nào; thứ duy nhất được ghi là **một bản lưu của câu trả lời** trong lịch sử gợi ý (mục dưới).

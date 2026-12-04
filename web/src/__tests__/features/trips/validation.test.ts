@@ -48,8 +48,17 @@ describe('createTripSchema', () => {
     expect(errors({endDate: '2026-03-08'})).toEqual({});
   });
 
-  it.each(['', 'Sài Gòn', 'lâm đồng'])('needs a province of the list (%j)', location => {
+  it.each(['', ' ', 'A', '  x  '])('needs a destination of at least 2 characters (%j)', location => {
     expect(errors({location})).toEqual({location: 'trips.create.errorProvince'});
+  });
+
+  it.each(['Tokyo', 'Nhật Bản', 'Sài Gòn', 'Paris, Pháp', 'AB'])('accepts a place abroad or any place (%j)', location => {
+    expect(errors({location})).toEqual({});
+  });
+
+  it('refuses a destination over 100 characters', () => {
+    expect(errors({location: 'x'.repeat(100)})).toEqual({});
+    expect(errors({location: 'x'.repeat(101)})).toEqual({location: 'trips.create.errorDestinationLong'});
   });
 
   it('refuses a start date in the past', () => {

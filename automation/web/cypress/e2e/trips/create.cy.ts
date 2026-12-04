@@ -41,11 +41,29 @@ describe('create trip', () => {
     cy.findAllByRole('alert').should('have.length', 0);
   });
 
-  it('a destination that is not a province is refused', () => {
-    cy.get('#province').type('Sài Gòn');
+  it('a destination of one character is refused', () => {
+    cy.get('#province').type('S');
     submit();
 
     cy.findByText(t('trips.create.errorProvince')).should('be.visible');
+  });
+
+  it('a country abroad can be picked from the list, marked as abroad', () => {
+    cy.get('#province').type('nhat ban');
+    cy.findByRole('listbox').findByRole('button', {name: /Nhật Bản/}).should('contain.text', t('trips.create.abroad')).click();
+
+    cy.get('#province').should('have.value', 'Nhật Bản');
+    cy.findByText(t('trips.create.errorProvince')).should('not.exist');
+  });
+
+  it('a place that is in no list is accepted as typed', () => {
+    cy.get('#province').type('Hallstatt, Áo');
+    cy.findByRole('radio', {name: new RegExp(t('trips.create.budgetLow'))}).click();
+    cy.findByRole('button', {name: t('trips.create.areaHistory')}).click();
+    submit();
+
+    cy.findByText(t('trips.create.errorProvince')).should('not.exist');
+    cy.location('pathname').should('eq', '/assistant/trips/generate');
   });
 
   it('the dates use a calendar, not the browser date input', () => {

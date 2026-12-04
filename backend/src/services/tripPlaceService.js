@@ -4,6 +4,7 @@ import challengeRepository from "../repositories/challengeRepository.js";
 import challengeProgressRepository from "../repositories/challengeProgressRepository.js";
 import HttpError from "../utils/HttpError.js";
 import { getLocationFromNameLocation } from "../utils/geocode.js";
+import { isDomesticLocation } from "../utils/provinces.js";
 
 // Adds one place (e.g. a destination the AI recommended) to a day of one of the user's own trips.
 // The place becomes a normal challenge of that day with fresh progress; nothing else is touched.
@@ -42,7 +43,7 @@ const addPlace = async (trip, userId, body = {}) => {
     }
 
     // looked up before writing: slow and may find nothing, the trip is still intact
-    const place = await getLocationFromNameLocation(name, province);
+    const place = await getLocationFromNameLocation(name, province, isDomesticLocation(trip.location));
     const challenge = await challengeRepository.create({
         tripDayId: day._id,
         challengeSummary: summary,

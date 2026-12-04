@@ -5,19 +5,22 @@ import env from "../config/env.js";
 // HERE_API_KEY is set and valid); when HERE has no answer or refuses the key,
 // OpenStreetMap Nominatim (free, no key; its usage policy allows 1 request per
 // second, see backfillLocations.js) is used instead.
+// `domestic` (default true) is false for a trip abroad: results are then neither limited to
+// nor biased to Việt Nam.
 // Returns { latitude, longitude, location } or undefined when nothing matches.
 
-const fromHere = async (nameLocation, province) => {
+const fromHere = async (nameLocation, province, domestic) => {
     const res = await axios.get("https://autosuggest.search.hereapi.com/v1/autosuggest", {
         params: {
             xnlp: "CL_JSMv3.1.51.0",
             apikey: env.hereApiKey,
-            // bias results to Vietnam (the old code used HERE's Berlin example point)
-            at: "16.0583,105.7772",
+            // bias results to Vietnam (the old code used HERE's Berlin example point); abroad the
+            // query (place + city/country) decides, the point only has to be there
+            at: domestic ? "16.0583,105.7772" : "20,0",
             lang: "vi-VN",
-            politicalView: "VNM",
+            ...(domestic && { politicalView: "VNM" }),
             limit: 5,
-            q: `${nameLocation},${province}`,
+            q: domestic ? `${nameLocation},${province}` : [nameLocation, province].filter(Boolean).join(","),
         },
     });
     const item = res.data.items?.find((i) => i.position) ?? res.data.items?.[0];
@@ -27,9 +30,9 @@ const fromHere = async (nameLocation, province) => {
     return undefined;
 };
 
-const search = async (q) => {
+const search = async (q, domestic) => {
     const res = await axios.get("https://nominatim.openstreetmap.org/search", {
-        params: { q, format: "jsonv2", limit: 1, countrycodes: "vn", "accept-language": "vi" },
+        params: { q, format: "jsonv2", limit: 1, ...(domestic && { countrycodes: "vn" }), "accept-language": "vi" },
         headers: { "User-Agent": "Aloca-backend/1.0 (trip planner)" },
         timeout: 10000,
     });
@@ -45,15 +48,15 @@ const cleanProvince = (province) => String(province ?? "").replace(/^(TP\.?|Thà
 
 // The place in its province first, then the name alone (many places are on an
 // island or in a district the province name does not find).
-const fromNominatim = async (nameLocation, province) => {
+const fromNominatim = async (nameLocation, province, domestic) => {
     const inProvince = [nameLocation, cleanProvince(province)].filter(Boolean).join(", ");
-    return (await search(inProvince)) ?? (inProvince === nameLocation ? undefined : await search(nameLocation));
+    return (await search(inProvince, domestic)) ?? (inProvince === nameLocation ? undefined : await search(nameLocation, domestic));
 };
 
-const getLocationFromNameLocation = async (nameLocation, province) => {
+const getLocationFromNameLocation = async (nameLocation, province, domestic = true) => {
     if (env.hereApiKey) {
         try {
-            const place = await fromHere(nameLocation, province);
+            const place = await fromHere(nameLocation, province, domestic);
             if (place) {
                 return place;
             }
@@ -65,7 +68,7 @@ const getLocationFromNameLocation = async (nameLocation, province) => {
         }
     }
     try {
-        return await fromNominatim(nameLocation, province);
+        return await fromNominatim(nameLocation, province, domestic);
     } catch (err) {
         console.log(err.message);
         return undefined;

@@ -206,10 +206,29 @@ describe('createTripSchema', () => {
     expect(at(17)).toBeNull();
   });
 
-  it.each(['', 'Sài Gòn'])('needs a province of the list (%j)', location => {
-    expect(firstError(createTripSchema, {...valid, location})).toBe(
-      'trips.create.errorProvince',
-    );
+  it.each(['', ' ', 'A'])(
+    'needs a destination of at least 2 characters (%j)',
+    location => {
+      expect(firstError(createTripSchema, {...valid, location})).toBe(
+        'trips.create.errorProvince',
+      );
+    },
+  );
+
+  it.each(['Tokyo', 'Nhật Bản', 'Sài Gòn', 'Paris, Pháp'])(
+    'accepts a place abroad or any place (%j)',
+    location => {
+      expect(firstError(createTripSchema, {...valid, location})).toBeNull();
+    },
+  );
+
+  it('refuses a destination over 100 characters', () => {
+    expect(
+      firstError(createTripSchema, {...valid, location: 'x'.repeat(100)}),
+    ).toBeNull();
+    expect(
+      firstError(createTripSchema, {...valid, location: 'x'.repeat(101)}),
+    ).toBe('trips.create.errorDestinationLong');
   });
 
   it('needs at least one kind of place', () => {
@@ -254,6 +273,7 @@ describe('error keys', () => {
       'trips.generate.nameRequired',
       'trips.generate.nameLong',
       'trips.create.errorProvince',
+      'trips.create.errorDestinationLong',
       'trips.create.errorMaxDays',
       'trips.create.errorMissing',
       'trips.create.errorPeople',

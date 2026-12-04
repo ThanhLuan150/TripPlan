@@ -29,7 +29,7 @@ export default function TripHero({location, startDate, endDate, onMap}: Props) {
     <ImageBackground
       style={styles.background}
       resizeMode="cover"
-      source={{uri: images[location ?? '']}}>
+      source={images[location ?? ''] ? {uri: images[location ?? '']} : undefined}>
       <TouchableOpacity style={styles.map} onPress={onMap}>
         <Text style={styles.mapText}>{t('trips.viewMap')}</Text>
         <Ionicons name="map" size={20} color="#fff" />

@@ -291,6 +291,7 @@ export default function RecommendPage() {
 
         <ProvinceField
             value={region}
+            domesticOnly
             onChange={setRegion}
             error={errors.region ? String(t(errors.region)) : undefined}
             title={t('destinations.region')}

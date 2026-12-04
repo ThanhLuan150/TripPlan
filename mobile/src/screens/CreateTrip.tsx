@@ -22,12 +22,15 @@ import DropdownInput from '../components/DropdownInput';
 import {useDraft} from '../hooks/useDraft';
 import {DraftNames} from '../lib/drafts';
 import QuantityInput from '../components/QuantityInput';
+import {abroadDestinations} from '../lib/abroad';
 import {provices} from '../lib/provinces';
 import {money, stripTones} from '../lib/text';
 import {colors} from '../lib/theme';
 import {countDays, createTripSchema} from '../lib/validation';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+// provinces first, then the places abroad (suggestions: any other place can be typed)
+const destinations = [...provices, ...abroadDestinations];
 const tiers = ['low', 'mid', 'high'] as const;
 
 // Step 1 of a new plan: place, dates, people, budget and the kinds of places -> AI suggestions.
@@ -43,7 +46,7 @@ export default function CreateTrip() {
   };
 
   const [provinceOpen, setProvinceOpen] = useState(
-    !!prefill.location && !provices.includes(prefill.location),
+    !!prefill.location && !destinations.includes(prefill.location),
   );
   const [budgetOpen, setBudgetOpen] = useState(false);
 
@@ -66,7 +69,7 @@ export default function CreateTrip() {
         return helpers.setFieldError('budget', 'trips.create.errorMissing');
       }
       const params: GenerateParams = {
-        location: values.location,
+        location: values.location.trim(),
         quantity: values.quantity,
         budget: budgetValues[budgetIndex],
         budgetTier: tiers[budgetIndex],
@@ -110,8 +113,8 @@ export default function CreateTrip() {
   };
 
   const provinces = useMemo(() => {
-    const q = stripTones(location);
-    return provices.filter(p => stripTones(p).includes(q));
+    const q = stripTones(location.trim());
+    return destinations.filter(p => stripTones(p).includes(q));
   }, [location]);
   const budgets = [
     t('trips.create.budgetUnder', {max: money(1000000 * quantity)}),

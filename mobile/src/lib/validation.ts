@@ -1,5 +1,6 @@
 import * as Yup from 'yup';
-import {provices} from './provinces';
+export const MIN_DESTINATION = 2;
+export const MAX_DESTINATION = 100;
 
 // Messages are i18n keys; forms show them with t(error).
 
@@ -86,9 +87,12 @@ export const countDays = (start: Date, end: Date) =>
   Math.round((dayStart(end) - dayStart(start)) / DAY_MS) + 1;
 
 export const createTripSchema = Yup.object({
+  // a province or any place abroad (the lists are only suggestions)
   location: Yup.string()
+    .trim()
     .required('trips.create.errorProvince')
-    .oneOf(provices, 'trips.create.errorProvince'),
+    .min(MIN_DESTINATION, 'trips.create.errorProvince')
+    .max(MAX_DESTINATION, 'trips.create.errorDestinationLong'),
   startDate: Yup.date()
     .required('trips.create.errorPickDates')
     .test(

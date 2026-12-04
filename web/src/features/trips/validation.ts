@@ -1,6 +1,5 @@
 import * as Yup from 'yup';
 import {DAY_MS, fromInputDate, startOfDay} from '@/lib/date';
-import {provices} from './data/provinces';
 
 // Yup schemas of the trip forms. Messages are i18n keys: forms show them with
 // t(error).
@@ -9,6 +8,8 @@ export const MAX_TRIP_DAYS = 7;
 export const MAX_PEOPLE = 10;
 export const MAX_PLAN_NAME = 35;
 export const MAX_NOTE = 1500;
+export const MIN_DESTINATION = 2;
+export const MAX_DESTINATION = 100;
 // a trip cannot start today after this hour
 export const LAST_START_HOUR = 18;
 
@@ -19,7 +20,12 @@ export const countDays = (start: string, end: string) =>
 const dateInput = Yup.string().required('trips.create.errorPickDates');
 
 export const createTripSchema = Yup.object({
-  location: Yup.string().required('trips.create.errorProvince').oneOf(provices, 'trips.create.errorProvince'),
+  // a province or any place abroad (the lists are only suggestions)
+  location: Yup.string()
+    .trim()
+    .required('trips.create.errorProvince')
+    .min(MIN_DESTINATION, 'trips.create.errorProvince')
+    .max(MAX_DESTINATION, 'trips.create.errorDestinationLong'),
   startDate: dateInput
     .test('not-past', 'trips.create.errorPastDate', value => {
       return !value || startOfDay(fromInputDate(value)) >= startOfDay(new Date());

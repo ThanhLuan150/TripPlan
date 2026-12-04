@@ -75,6 +75,9 @@ describe("proposeEdit", () => {
         const prompt = sendMessage.mock.calls[0][0];
         expect(prompt).toContain("Thêm quán cà phê");
         expect(prompt).toContain("Hồ Xuân Hương");
+        // places abroad are allowed and found on the map by their international name
+        expect(prompt).toContain("NƯỚC NGOÀI");
+        expect(prompt).not.toContain("VIETNAMESE");
         expectNothingWritten();
     });
 
@@ -163,7 +166,7 @@ describe("applyEdit (Accept)", () => {
         // "Hồ Xuân Hương" stays: same challenge (keeps progress), only its text is updated
         expect(challengeRepository.updateById).toHaveBeenCalledWith("c1", expect.objectContaining({ nameLocation: "Hồ Xuân Hương", tripDayId: "d1" }));
         // new place: geocoded, challenge + progress created
-        expect(getLocationFromNameLocation).toHaveBeenCalledWith("Đồi Mộng Mơ", "Lâm Đồng");
+        expect(getLocationFromNameLocation).toHaveBeenCalledWith("Đồi Mộng Mơ", "Lâm Đồng", true);
         expect(challengeRepository.create).toHaveBeenCalledWith(expect.objectContaining({ tripDayId: "d2", location: "Đồi Mộng Mơ, Đà Lạt", latitude: 1 }));
         expect(challengeProgressRepository.create).toHaveBeenCalledWith(USER, "new");
         // dropped place is removed together with its progress

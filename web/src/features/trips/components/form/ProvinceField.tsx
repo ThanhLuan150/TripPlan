@@ -3,19 +3,23 @@ import {useTranslation} from 'react-i18next';
 import {IoChevronDown, IoCheckmark, IoClose, IoLocationOutline} from 'react-icons/io5';
 import {useClickOutside} from '@/hooks/useClickOutside';
 import {removeVietnameseTones} from '@/lib/text';
+import {abroadDestinations} from '../../data/abroad';
 import {provices} from '../../data/provinces';
 import FormSection from './FormSection';
 import {controlClass} from './styles';
 
-const search = (text: string) =>
-  provices.filter(
-    value =>
-      removeVietnameseTones(value.toLowerCase()).includes(text.toLowerCase()) ||
-      value.toLowerCase().includes(text.toLowerCase()),
-  );
+const withAbroad = [...provices, ...abroadDestinations];
 
-// Destination: type to filter the provinces, pick one from the list. Only a
-// province of the list is valid (the error comes from the form).
+const search = (list: string[], text: string) => {
+  const query = text.trim().toLowerCase();
+  const plain = removeVietnameseTones(query);
+  return list.filter(
+    value => removeVietnameseTones(value.toLowerCase()).includes(plain) || value.toLowerCase().includes(query),
+  );
+};
+
+// Destination: type to filter the provinces and the places abroad, pick one from the list, or
+// keep what was typed (any other place, e.g. a city abroad). The error comes from the form.
 export default function ProvinceField({
   value,
   onChange,
@@ -23,6 +27,7 @@ export default function ProvinceField({
   error,
   title,
   placeholder,
+  domesticOnly = false,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -31,13 +36,17 @@ export default function ProvinceField({
   // default: the destination of a new plan
   title?: string;
   placeholder?: string;
+  // only the provinces of Việt Nam (a region filter): no place abroad, no free text
+  domesticOnly?: boolean;
 }) {
   const {t} = useTranslation();
-  // a destination from the chat that is not a province opens the suggestions
-  const [open, setOpen] = useState(!!value && !provices.includes(value));
+  const destinations = domesticOnly ? provices : withAbroad;
+  // a destination from the chat that is not in the lists opens the suggestions
+  const [open, setOpen] = useState(!!value && !destinations.includes(value));
   const ref = useClickOutside(() => setOpen(false));
-  const matches = search(value);
-  const valid = provices.includes(value);
+  const matches = search(destinations, value);
+  // one of the lists: checked; anything else typed (a place abroad...) can be cleared
+  const listed = destinations.includes(value);
 
   return (
     <FormSection
@@ -64,7 +73,7 @@ export default function ProvinceField({
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={e => {
-            if (e.key === 'Enter' && matches.length > 0) {
+            if (e.key === 'Enter' && matches.length > 0 && !listed) {
               e.preventDefault();
               onChange(matches[0]);
               setOpen(false);
@@ -74,8 +83,8 @@ export default function ProvinceField({
           }}
         />
         <div className="absolute top-1 right-1 flex items-center">
-          {valid && <IoCheckmark size={18} className="mr-1 text-brand-500" aria-hidden />}
-          {value && !valid && (
+          {listed && <IoCheckmark size={18} className="mr-1 text-brand-500" aria-hidden />}
+          {value && !listed && (
             <button
               type="button"
               aria-label={t('common.clear')}
@@ -110,7 +119,14 @@ export default function ProvinceField({
                   className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition hover:bg-brand-50 ${
                     item === value ? 'font-semibold text-brand-700' : 'text-slate-700'
                   }`}>
-                  {item}
+                  <span>
+                    {item}
+                    {abroadDestinations.includes(item) && (
+                      <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">
+                        {t('trips.create.abroad')}
+                      </span>
+                    )}
+                  </span>
                   {item === value && <IoCheckmark size={16} />}
                 </button>
               </li>

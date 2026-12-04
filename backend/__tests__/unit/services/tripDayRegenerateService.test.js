@@ -76,6 +76,8 @@ describe("proposeDay", () => {
         expect(prompt).toContain("Hồ Xuân Hương");
         expect(prompt).toContain("Thêm chợ");
         expect(prompt).not.toContain("Thung lũng Tình Yêu"); // the other day is never sent
+        expect(prompt).toContain("NƯỚC NGOÀI");
+        expect(prompt).not.toContain("VIETNAMESE");
         expect(result.proposal).toMatchObject({ id: PROPOSAL_ID, dayId: D1 });
         expect(result.proposal.day.activities[0].name_location).toBe("Chợ Đà Lạt");
         expect(result.current).toMatchObject({ id: D1, day: 1, title: "Ngày 1" });
