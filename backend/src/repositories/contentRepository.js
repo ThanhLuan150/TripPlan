@@ -103,11 +103,13 @@ const decideReport = (id, status, adminId) =>
 
 // ---- moderation history (reports an admin already decided) ---------------------
 
-const DECIDED = { $in: ["approved", "rejected"] };
+const DECISIONS = ["approved", "rejected"];
+const DECIDED = { $in: DECISIONS };
 
 // Decided reports, newest decision first. `status`: approved | rejected; `from` / `to`: bounds of decidedAt.
 const listDecidedReports = ({ status, from, to, limit }) => {
-    const filter = { status: status ?? DECIDED };
+    // only a literal of DECISIONS reaches the query, never the caller's value itself (no operator injection)
+    const filter = { status: DECISIONS.find((decision) => decision === status) ?? DECIDED };
     if (from || to) {
         filter.decidedAt = { ...(from ? { $gte: from } : {}), ...(to ? { $lte: to } : {}) };
     }
@@ -119,7 +121,7 @@ const listDecidedReports = ({ status, from, to, limit }) => {
 };
 
 const findDecidedReport = (id) =>
-    ContentReport.findOne({ _id: id, status: DECIDED }).populate("decidedBy", "fullname username").lean();
+    ContentReport.findOne({ _id: String(id), status: DECIDED }).populate("decidedBy", "fullname username").lean();
 
 // What the admin's decision wrote to the activity log (moderate / removePost), from `from` for `ms` milliseconds.
 const listDecisionLogs = (actorId, actions, from, ms) =>

@@ -203,3 +203,20 @@ describe("activity log and reports", () => {
         });
     });
 });
+
+describe("moderation history: values from the request never become query operators", () => {
+    it("ignores a status that is not exactly approved / rejected, and stringifies the id", async () => {
+        const q = query(["r"]);
+        q.populate = vi.fn().mockReturnValue(q);
+        ContentReport.find.mockReturnValue(q);
+        ContentReport.findOne = vi.fn().mockReturnValue(q);
+
+        await repo.listDecidedReports({ status: { $ne: "x" }, limit: 5 });
+        await repo.listDecidedReports({ status: ["approved"], limit: 5 });
+        await repo.findDecidedReport({ $ne: null });
+
+        expect(ContentReport.find).toHaveBeenNthCalledWith(1, { status: { $in: ["approved", "rejected"] } });
+        expect(ContentReport.find).toHaveBeenNthCalledWith(2, { status: { $in: ["approved", "rejected"] } });
+        expect(ContentReport.findOne).toHaveBeenCalledWith({ _id: "[object Object]", status: { $in: ["approved", "rejected"] } });
+    });
+});
