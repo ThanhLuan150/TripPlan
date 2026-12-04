@@ -24,9 +24,11 @@ export function PleaseWait() {
 // Sad picture with "Something went wrong" and a retry button.
 export function GenerateError({
   overlap,
+  denied = false,
   onRetry,
 }: {
   overlap: boolean;
+  denied?: boolean;
   onRetry: () => void;
 }) {
   const {t} = useTranslation();
@@ -42,7 +44,10 @@ export function GenerateError({
       {overlap && (
         <Text style={styles.errorText}>{t('trips.generate.overlap')}</Text>
       )}
-      {!overlap && (
+      {denied && (
+        <Text style={styles.errorText}>{t('common.permissionDenied')}</Text>
+      )}
+      {!overlap && !denied && (
         <TouchableOpacity onPress={onRetry}>
           <Text style={styles.retry}>{t('trips.retry')}</Text>
         </TouchableOpacity>

@@ -3,6 +3,7 @@ import {
   api,
   apiMessage,
   errorText,
+  isPermissionDenied,
   setOnUnauthorized,
 } from '../src/lib/apiClient';
 import {clearSession, getAccessToken, saveSession} from '../src/store/session';
@@ -113,6 +114,19 @@ describe('error helpers', () => {
 
   it('errorText prefers the backend message', () => {
     expect(errorText({response: {data: {message: 'Nope'}}})).toBe('Nope');
+  });
+
+  it('a 403 is a revoked permission: translated text instead of the English one of the backend', () => {
+    const denied = {response: {status: 403, data: {message: 'Permission denied'}}};
+    expect(isPermissionDenied(denied)).toBe(true);
+    expect(isPermissionDenied({response: {status: 401}})).toBe(false);
+    expect(isPermissionDenied(new Error('Network Error'))).toBe(false);
+    // another 403 keeps its own message
+    const suspended = {response: {status: 403, data: {message: 'This account is suspended'}}};
+    expect(isPermissionDenied(suspended)).toBe(false);
+    expect(errorText(suspended)).toBe('This account is suspended');
+    expect(errorText(denied)).not.toBe('Permission denied');
+    expect(errorText(denied)).toBeTruthy();
   });
 
   it('errorText falls back to a generic or a network message', () => {

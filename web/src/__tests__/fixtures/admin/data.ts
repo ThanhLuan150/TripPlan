@@ -414,17 +414,17 @@ export const mockReports: Record<ReportPeriod, AdminReport> = {
 };
 
 // What each role may do (roles are User.role on the backend)
-const permissionRows: {permission: Permission; roles: Role[]}[] = [
-  {permission: 'planTrips', roles: ['user', 'admin']},
-  {permission: 'chatAi', roles: ['user', 'admin']},
-  {permission: 'completeChallenges', roles: ['user', 'admin']},
-  {permission: 'viewRanking', roles: ['user', 'admin']},
-  {permission: 'deleteOwnAccount', roles: ['user', 'admin']},
-  {permission: 'deleteAnyAccount', roles: ['admin']},
-  {permission: 'manageContent', roles: ['admin']},
-  {permission: 'moderate', roles: ['admin']},
-  {permission: 'viewReports', roles: ['admin']},
-  {permission: 'manageSettings', roles: ['admin']},
+const permissionRows: {permission: Permission; roles: Role[]; editable: boolean}[] = [
+  {permission: 'planTrips', roles: ['user', 'admin'], editable: true},
+  {permission: 'chatAi', roles: ['user', 'admin'], editable: true},
+  {permission: 'completeChallenges', roles: ['user', 'admin'], editable: true},
+  {permission: 'viewRanking', roles: ['user', 'admin'], editable: false},
+  {permission: 'deleteOwnAccount', roles: ['user', 'admin'], editable: false},
+  {permission: 'deleteAnyAccount', roles: ['admin'], editable: false},
+  {permission: 'manageContent', roles: ['admin'], editable: false},
+  {permission: 'moderate', roles: ['admin'], editable: false},
+  {permission: 'viewReports', roles: ['admin'], editable: false},
+  {permission: 'manageSettings', roles: ['admin'], editable: false},
 ];
 
 export const mockRoles: AdminRoles = {

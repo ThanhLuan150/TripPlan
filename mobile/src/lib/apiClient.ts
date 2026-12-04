@@ -55,8 +55,13 @@ export const apiMessage = (e: unknown): string | undefined =>
 export const apiStatus = (e: unknown): number | undefined =>
   (e as {response?: {status?: number}})?.response?.status;
 
+// An admin took the permission away from the role: 403 "Permission denied" (the backend text is
+// English only). Other 403s ("This account is suspended"...) keep their own message.
+export const isPermissionDenied = (e: unknown) =>
+  apiStatus(e) === 403 && apiMessage(e) === 'Permission denied';
+
 export const errorText = (e: unknown) =>
-  apiMessage(e) ??
+  (isPermissionDenied(e) ? i18n.t('common.permissionDenied') : apiMessage(e)) ??
   i18n.t(
     (e as {response?: unknown})?.response ? 'common.error' : 'common.network',
   );

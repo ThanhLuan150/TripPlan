@@ -14,6 +14,7 @@ export const LOG_ACTIONS = [
     "suspendUser",
     "updateUser",
     "changeRole",
+    "updatePermissions",
     "updateChallenge",
     "manageVideo",
     "manageShowcase",

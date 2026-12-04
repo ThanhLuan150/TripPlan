@@ -83,6 +83,7 @@ export const logActionLabel: Record<LogAction, string> = {
   suspendUser: 'admin.activityLogs.actions.suspendUser',
   updateUser: 'admin.activityLogs.actions.updateUser',
   changeRole: 'admin.activityLogs.actions.changeRole',
+  updatePermissions: 'admin.activityLogs.actions.updatePermissions',
   updateChallenge: 'admin.activityLogs.actions.updateChallenge',
   manageVideo: 'admin.activityLogs.actions.manageVideo',
   manageShowcase: 'admin.activityLogs.actions.manageShowcase',

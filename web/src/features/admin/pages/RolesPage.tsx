@@ -1,31 +1,81 @@
+import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {IoCheckmarkCircle, IoInformationCircleOutline, IoPeopleOutline, IoRemoveCircleOutline, IoShieldCheckmarkOutline} from 'react-icons/io5';
 import type {Role} from '@/features/auth/types';
+import {apiBody, apiStatus} from '@/lib/apiClient';
 import AdminCard from '../components/AdminCard';
+import AdminConfirmDialog from '../components/AdminConfirmDialog';
 import AdminDataTable, {type AdminColumn} from '../components/AdminDataTable';
 import AdminPageHeader from '../components/AdminPageHeader';
 import AdminStatusBadge from '../components/AdminStatusBadge';
-import {useAdminRoles} from '../hooks/useAdminData';
+import {adminButton} from '../components/styles';
+import {useAdminRoles, useSaveRolePermissions} from '../hooks/useAdminData';
+import {useAdminToast} from '../hooks/useAdminToast';
 import {useAdminFormat} from '../hooks/useAdminFormat';
 import {permissionLabel, roleBadge} from '../status';
-import type {Permission} from '../types';
+import type {Permission, PermissionImpact} from '../types';
 
-type PermissionRow = {permission: Permission; roles: Role[]};
+type PermissionRow = {permission: Permission; roles: Role[]; editable: boolean};
 
 const roles: {role: Role; descriptionKey: string; icon: typeof IoPeopleOutline}[] = [
   {role: 'admin', descriptionKey: 'admin.rolesPage.adminDescription', icon: IoShieldCheckmarkOutline},
   {role: 'user', descriptionKey: 'admin.rolesPage.userDescription', icon: IoPeopleOutline},
 ];
 
-// Roles are fixed on the backend (User.role: "user" | "admin"): read-only view.
+const sameSet = (a: Permission[], b: Permission[]) => a.length === b.length && a.every(item => b.includes(item));
+
+// Roles are fixed on the backend (User.role: "user" | "admin"). The admin role always keeps
+// every permission; for "user" the permissions the backend marks `editable` can be switched
+// on / off. The backend checks the admin again and asks for a confirmation (409) when the
+// change takes rights from existing accounts: the page only shows what the backend decides.
 export default function RolesPage() {
   const {t} = useTranslation();
   const format = useAdminFormat();
+  const toast = useAdminToast();
   const {data: roleData, isLoading} = useAdminRoles();
   const data = roleData?.permissions;
+  const save = useSaveRolePermissions();
+  const [draft, setDraft] = useState<Permission[] | null>(null);
+  const [impact, setImpact] = useState<PermissionImpact | null>(null);
+
+  const saved = (data ?? []).filter(row => row.roles.includes('user')).map(row => row.permission);
+  const selected = draft ?? saved;
+  const toggle = (permission: Permission) => {
+    const next = selected.includes(permission) ? selected.filter(item => item !== permission) : [...selected, permission];
+    setDraft(sameSet(next, saved) ? null : next);
+  };
+  const submit = (confirm: boolean) =>
+    save.mutate(
+      {role: 'user', permissions: selected, confirm},
+      {
+        onSuccess: () => {
+          setDraft(null);
+          setImpact(null);
+          toast.done(t('admin.rolesPage.saved'));
+        },
+        onError: error => {
+          const body = apiBody<{code?: string; impact?: PermissionImpact}>(error);
+          if (apiStatus(error) === 409 && body?.code === 'CONFIRMATION_REQUIRED' && body.impact) {
+            setImpact(body.impact);
+          } else {
+            setImpact(null);
+            toast.failed(error);
+          }
+        },
+      },
+    );
 
   const allowed = (row: PermissionRow, role: Role) =>
-    row.roles.includes(role) ? (
+    role === 'user' && row.editable ? (
+      <input
+        type="checkbox"
+        className="size-4 accent-brand-700"
+        checked={selected.includes(row.permission)}
+        disabled={save.isPending}
+        onChange={() => toggle(row.permission)}
+        aria-label={t('admin.rolesPage.toggle', {permission: t(permissionLabel[row.permission])})}
+      />
+    ) : row.roles.includes(role) ? (
       <span className="inline-flex items-center gap-1.5 text-emerald-700">
         <IoCheckmarkCircle size={18} aria-hidden />
         <span className="sr-only">{t('admin.rolesPage.allowed')}</span>
@@ -57,7 +107,7 @@ export default function RolesPage() {
 
       <div className="mb-6 flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
         <IoInformationCircleOutline size={18} aria-hidden className="mt-0.5 shrink-0" />
-        <p>{t('admin.rolesPage.readOnly')}</p>
+        <p>{t('admin.rolesPage.editHint')}</p>
       </div>
 
       <div className="mb-6 grid gap-4 md:grid-cols-2">
@@ -95,7 +145,22 @@ export default function RolesPage() {
         ))}
       </div>
 
-      <AdminCard title={t('admin.rolesPage.matrix')} description={t('admin.rolesPage.matrixHint')}>
+      <AdminCard
+        title={t('admin.rolesPage.matrix')}
+        description={t('admin.rolesPage.matrixHint')}
+        actions={
+          draft && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-amber-700">{t('admin.rolesPage.unsaved')}</span>
+              <button type="button" className={adminButton.secondary} disabled={save.isPending} onClick={() => setDraft(null)}>
+                {t('admin.rolesPage.undo')}
+              </button>
+              <button type="button" className={adminButton.primary} disabled={save.isPending} onClick={() => submit(false)}>
+                {save.isPending ? t('admin.rolesPage.saving') : t('admin.rolesPage.save')}
+              </button>
+            </div>
+          )
+        }>
         <AdminDataTable
           caption={t('admin.rolesPage.matrix')}
           columns={columns}
@@ -105,6 +170,18 @@ export default function RolesPage() {
           empty={null}
         />
       </AdminCard>
+
+      <AdminConfirmDialog
+        open={!!impact}
+        title={t('admin.rolesPage.confirmTitle')}
+        description={t('admin.rolesPage.confirmText', {
+          count: impact?.members ?? 0,
+          permissions: (impact?.removed ?? []).map(item => t(permissionLabel[item])).join(', '),
+        })}
+        confirmLabel={t('admin.rolesPage.confirmSave')}
+        onCancel={() => setImpact(null)}
+        onConfirm={() => submit(true)}
+      />
     </>
   );
 }

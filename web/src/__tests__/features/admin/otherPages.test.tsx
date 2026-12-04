@@ -362,7 +362,7 @@ describe('RolesPage', () => {
     expect(cards[0]).toHaveTextContent(t('admin.roles.admin'));
     expect(cards[1]).toHaveTextContent(t('admin.roles.user'));
     expect(screen.getByText('admin')).toBeInTheDocument();
-    expect(screen.getByText(t('admin.rolesPage.readOnly'))).toBeInTheDocument();
+    expect(screen.getByText(t('admin.rolesPage.editHint'))).toBeInTheDocument();
   });
 
   it('shows dashes until the counts are known', () => {
@@ -377,12 +377,126 @@ describe('RolesPage', () => {
 
     expect(within(table).getAllByRole('row')).toHaveLength(11);
     expect(within(table).getByText(t('admin.rolesPage.permissions.moderate'))).toBeInTheDocument();
-    // admin: 10 permissions, user: 5
-    expect(within(table).getAllByText(t('admin.rolesPage.allowed'))).toHaveLength(15);
+    // admin: 10 permissions, user: 5 (3 of them editable: a checkbox instead of an icon)
+    expect(within(table).getAllByText(t('admin.rolesPage.allowed'))).toHaveLength(12);
+    expect(within(table).getAllByRole('checkbox')).toHaveLength(3);
     expect(within(table).getAllByText(t('admin.rolesPage.notAllowed'))).toHaveLength(5);
     const moderate = within(table).getByText(t('admin.rolesPage.permissions.moderate')).closest('tr')!;
     expect(within(moderate).getAllByRole('cell')[1]).toHaveTextContent(t('admin.rolesPage.allowed'));
     expect(within(moderate).getAllByRole('cell')[2]).toHaveTextContent(t('admin.rolesPage.notAllowed'));
+  });
+});
+
+describe('RolesPage: edit permissions', () => {
+  const toggle = (permission: string) =>
+    screen.getByRole('checkbox', {name: t('admin.rolesPage.toggle', {permission: t(`admin.rolesPage.permissions.${permission}`)})});
+  const saveButton = () => screen.getByRole('button', {name: t('admin.rolesPage.save')});
+  const open = async () => {
+    renderWithProviders(<RolesPage />, {route: '/admin/roles'});
+    await screen.findByRole('table', {name: t('admin.rolesPage.matrix')});
+  };
+
+  it('shows the checkboxes as the backend has them, and no Save until something changes', async () => {
+    await open();
+
+    expect(toggle('chatAi')).toBeChecked();
+    expect(screen.queryByRole('button', {name: t('admin.rolesPage.save')})).not.toBeInTheDocument();
+  });
+
+  it('only the editable permissions of users have a checkbox: the fixed ones and the admin column do not', async () => {
+    await open();
+
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+    expect(screen.queryByRole('checkbox', {name: /ranking|settings/i})).not.toBeInTheDocument();
+  });
+
+  it('unticking offers Save and Undo; ticking it back hides them', async () => {
+    const user = userEvent.setup();
+    await open();
+
+    await user.click(toggle('chatAi'));
+    expect(toggle('chatAi')).not.toBeChecked();
+    expect(screen.getByText(t('admin.rolesPage.unsaved'))).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', {name: t('admin.rolesPage.undo')}));
+    expect(toggle('chatAi')).toBeChecked();
+    expect(screen.queryByText(t('admin.rolesPage.unsaved'))).not.toBeInTheDocument();
+
+    await user.click(toggle('chatAi'));
+    await user.click(toggle('chatAi'));
+    expect(screen.queryByText(t('admin.rolesPage.unsaved'))).not.toBeInTheDocument();
+  });
+
+  it('saves what is left ticked, and asks nothing when the backend does not', async () => {
+    vi.mocked(adminApi.putRolePermissions).mockResolvedValue({role: 'user', members: 3, permissions: []});
+    const user = userEvent.setup();
+    await open();
+
+    await user.click(toggle('chatAi'));
+    await user.click(saveButton());
+
+    await waitFor(() =>
+      expect(adminApi.putRolePermissions).toHaveBeenCalledWith('user', ['planTrips', 'completeChallenges', 'viewRanking', 'deleteOwnAccount'], false),
+    );
+    expect(await screen.findByText(t('admin.rolesPage.saved'))).toBeInTheDocument();
+    act(() => Toast.hide());
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.queryByText(t('admin.rolesPage.unsaved'))).not.toBeInTheDocument();
+  });
+
+  it('warns first when the backend says the change affects accounts, and saves only after the admin agrees', async () => {
+    vi.mocked(adminApi.putRolePermissions)
+      .mockRejectedValueOnce(
+        httpError(409, {code: 'CONFIRMATION_REQUIRED', impact: {role: 'user', members: 12, removed: ['chatAi']}}),
+      )
+      .mockResolvedValueOnce({role: 'user', members: 12, permissions: []});
+    const user = userEvent.setup();
+    await open();
+
+    await user.click(toggle('chatAi'));
+    await user.click(saveButton());
+
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveTextContent(t('admin.rolesPage.confirmTitle'));
+    expect(dialog).toHaveTextContent(t('admin.rolesPage.permissions.chatAi'));
+    expect(dialog).toHaveTextContent('12');
+    expect(adminApi.putRolePermissions).toHaveBeenCalledTimes(1);
+
+    await user.click(within(dialog).getByRole('button', {name: t('admin.rolesPage.confirmSave')}));
+
+    await waitFor(() => expect(adminApi.putRolePermissions).toHaveBeenLastCalledWith('user', expect.any(Array), true));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    act(() => Toast.hide());
+  });
+
+  it('cancelling the warning saves nothing and keeps the draft', async () => {
+    vi.mocked(adminApi.putRolePermissions).mockRejectedValueOnce(
+      httpError(409, {code: 'CONFIRMATION_REQUIRED', impact: {role: 'user', members: 2, removed: ['chatAi']}}),
+    );
+    const user = userEvent.setup();
+    await open();
+
+    await user.click(toggle('chatAi'));
+    await user.click(saveButton());
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', {name: t('common.cancel')}));
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(adminApi.putRolePermissions).toHaveBeenCalledTimes(1);
+    expect(toggle('chatAi')).not.toBeChecked();
+  });
+
+  it('shows the message of the backend when it refuses (no admin rights, fixed permission...)', async () => {
+    vi.mocked(adminApi.putRolePermissions).mockRejectedValue(httpError(403, {message: 'Permission denied'}));
+    const user = userEvent.setup();
+    await open();
+
+    await user.click(toggle('planTrips'));
+    await user.click(saveButton());
+
+    expect(await screen.findByText('Permission denied')).toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(toggle('planTrips')).not.toBeChecked();
+    act(() => Toast.hide());
   });
 });
 

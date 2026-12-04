@@ -759,6 +759,7 @@
     }
   },
   "common": {
+    "permissionDenied": "An administrator has turned this feature off for your account.",
     "success": "Success",
     "failed": "Failed",
     "notice": "Notice",

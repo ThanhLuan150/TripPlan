@@ -7,6 +7,7 @@ import tripRouteController from "../controllers/tripRouteController.js";
 import tripDayRegenerateController from "../controllers/tripDayRegenerateController.js";
 import authenticate from "../middleware/auth.js";
 import requireRole from "../middleware/requireRole.js";
+import requirePermission from "../middleware/requirePermission.js";
 import logActivity from "../middleware/logActivity.js";
 import { ownNote, ownTrip, validTripId } from "../middleware/ownership.js";
 import { apiLimiter } from "../middleware/rateLimit.js";
@@ -16,7 +17,7 @@ const router = Router();
 // rate limited before anything else (sign-in checks, database access)
 router.use(apiLimiter);
 
-router.use(authenticate, requireRole("user", "admin"));
+router.use(authenticate, requireRole("user", "admin"), requirePermission("planTrips")); // an admin can switch this permission off for "user"
 
 router.post("/", tripPlanController.generatePlans);                      // role: user|admin — AI suggestions, nothing saved
 router.post("/save-trip", logActivity("createTrip", (req) => req.body?.nameTrip), tripPlanController.saveTrip);                  // role: user|admin — saves the chosen plan for req.user

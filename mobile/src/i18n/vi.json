@@ -758,6 +758,7 @@
     }
   },
   "common": {
+    "permissionDenied": "Quản trị viên đã tắt tính năng này với tài khoản của bạn.",
     "success": "Thành công",
     "failed": "Thất bại",
     "notice": "Thông báo",

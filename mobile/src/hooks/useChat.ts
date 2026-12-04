@@ -2,6 +2,7 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useQueryClient} from '@tanstack/react-query';
 import {CHAT_ERROR, CHAT_SUCCESS, chatApi} from '../api';
+import {isPermissionDenied} from '../lib/apiClient';
 import {useAuth} from '../store/session';
 import {queryKeys} from './queries';
 import {useApiMutation} from './useApiMutation';
@@ -64,10 +65,13 @@ export function useChat() {
           ]);
         }
       },
-      onError: () =>
+      // 403: an admin turned the AI chat off for this account, retrying is useless
+      onError: e =>
         setMessages(p => [
           ...p,
-          {type: 'bot', i18nKey: 'assistant.error', error: true},
+          isPermissionDenied(e)
+            ? {type: 'bot', i18nKey: 'common.permissionDenied', error: false}
+            : {type: 'bot', i18nKey: 'assistant.error', error: true},
         ]),
     },
   );

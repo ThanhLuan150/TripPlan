@@ -11,8 +11,10 @@ import type {
   AdminModerationItem,
   AdminReport,
   AdminReview,
+  AdminRolePermissions,
   AdminRoles,
   AdminSettings,
+  Permission,
   AdminShowcase,
   AdminShowcaseInput,
   AdminTrip,
@@ -40,6 +42,9 @@ export const fetchAnnouncements = () => get<AdminAnnouncement[]>('/admin/announc
 export const fetchShowcase = () => get<AdminShowcase[]>('/admin/showcase');
 export const fetchSettings = () => get<AdminSettings>('/admin/settings');
 export const fetchRoles = () => get<AdminRoles>('/admin/roles');
+// PUT: the role "user" only; without `confirm` a change that takes rights from members answers 409 (see PermissionImpact)
+export const putRolePermissions = async (role: string, permissions: Permission[], confirm = false) =>
+  (await api.put<AdminRolePermissions>(`/admin/roles/${role}/permissions`, {permissions, confirm})).data;
 
 export const deleteTrip = async (id: string) => (await api.delete(`/admin/trips/${id}`)).data;
 // takes a community post down: the trip goes back to private (kept for its owner)
