@@ -963,6 +963,7 @@
       "videos": "Video",
       "notifications": "Thông báo",
       "moderation": "Kiểm duyệt",
+      "moderationHistory": "Lịch sử kiểm duyệt",
       "activityLogs": "Nhật ký hoạt động",
       "roles": "Vai trò & quyền",
       "settings": "Cài đặt",
@@ -1471,6 +1472,33 @@
         "completed": "Thử thách hoàn thành",
         "avgCost": "Chi phí TB"
       }
+    },
+    "moderationHistory": {
+      "title": "Lịch sử kiểm duyệt",
+      "description": "Các báo cáo quản trị viên đã xử lý: nội dung bị báo cáo, lý do, quyết định, người xử lý và thời gian.",
+      "search": "Tìm theo nội dung, tác giả, quản trị viên",
+      "allStatuses": "Đã duyệt và đã từ chối",
+      "from": "Xử lý từ ngày",
+      "to": "Xử lý đến ngày",
+      "columns": {
+        "content": "Nội dung bị báo cáo",
+        "reason": "Lý do",
+        "status": "Quyết định",
+        "admin": "Quản trị viên",
+        "decidedAt": "Thời gian xử lý"
+      },
+      "unknownAdmin": "Không có ghi nhận",
+      "unknownTime": "Không có ghi nhận",
+      "open": "Mở chi tiết {{name}}",
+      "detailTitle": "Chi tiết báo cáo",
+      "type": "Loại nội dung",
+      "reportedAt": "Thời gian báo cáo",
+      "reporterNote": "Ghi chú của người báo cáo",
+      "author": "Tác giả của nội dung",
+      "openPost": "Mở bài viết",
+      "activity": "Nhật ký của quyết định",
+      "noActivity": "Quyết định này không còn mục nhật ký nào được lưu.",
+      "loadFailed": "Không tải được báo cáo này."
     },
     "moderation": {
       "title": "Kiểm duyệt",

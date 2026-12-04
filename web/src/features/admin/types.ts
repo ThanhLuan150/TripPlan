@@ -384,3 +384,23 @@ export interface PermissionImpact {
   members: number;
   removed: Permission[];
 }
+
+// A decided report of the moderation history (GET /admin/moderation/history). `decidedBy` / `decidedAt` are
+// null for reports decided before they were stored: nothing is made up for them.
+export interface AdminModerationHistoryItem extends Omit<AdminModerationItem, 'status' | 'postRemoved'> {
+  status: Exclude<ModerationStatus, 'pending'>;
+  decidedAt: string | null;
+  decidedBy: {id: string; name: string} | null;
+}
+
+// What the decision wrote to the activity log (GET /admin/moderation/history/:id)
+export interface AdminModerationHistoryDetail extends AdminModerationHistoryItem {
+  activity: {at: string; action: LogAction; target: string; level: LogLevel}[];
+}
+
+export interface ModerationHistoryFilters {
+  status: '' | 'approved' | 'rejected';
+  // yyyy-mm-dd, the day of the decision
+  from: string;
+  to: string;
+}

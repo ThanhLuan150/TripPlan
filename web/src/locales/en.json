@@ -965,6 +965,7 @@
       "videos": "Videos",
       "notifications": "Notifications",
       "moderation": "Moderation",
+      "moderationHistory": "Moderation history",
       "activityLogs": "Activity logs",
       "roles": "Roles & permissions",
       "settings": "Settings",
@@ -1488,6 +1489,33 @@
         "completed": "Challenges completed",
         "avgCost": "Avg. cost"
       }
+    },
+    "moderationHistory": {
+      "title": "Moderation history",
+      "description": "Reports an administrator already decided: what was reported, why, the decision, who made it and when.",
+      "search": "Search by content, author, administrator",
+      "allStatuses": "Approved and rejected",
+      "from": "Decided from",
+      "to": "Decided until",
+      "columns": {
+        "content": "Reported content",
+        "reason": "Reason",
+        "status": "Decision",
+        "admin": "Administrator",
+        "decidedAt": "Decided at"
+      },
+      "unknownAdmin": "Not recorded",
+      "unknownTime": "Not recorded",
+      "open": "Open details of {{name}}",
+      "detailTitle": "Report details",
+      "type": "Content type",
+      "reportedAt": "Reported at",
+      "reporterNote": "Reporter's note",
+      "author": "Author of the content",
+      "openPost": "Open the post",
+      "activity": "Activity log of the decision",
+      "noActivity": "No activity log entry was kept for this decision.",
+      "loadFailed": "Could not load this report."
     },
     "moderation": {
       "title": "Moderation",

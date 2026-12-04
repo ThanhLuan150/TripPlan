@@ -6,6 +6,7 @@ import type {
   AdminAnnouncement,
   AdminChallenge,
   AdminDashboard,
+  AdminModerationHistoryItem,
   AdminModerationItem,
   AdminReport,
   AdminReview,
@@ -467,4 +468,32 @@ export const mockShowcase: AdminShowcase[] = [
       createdAt: ago(n),
     }),
   ),
+];
+
+// Decided reports of the moderation history: one with an admin and a time, one decided before they were stored
+export const mockModerationHistory: AdminModerationHistoryItem[] = [
+  {
+    id: 'h1',
+    type: 'post',
+    reason: 'misinformation',
+    content: 'Hà Giang 4 ngày - Hà Giang',
+    author: 'an',
+    reportedAt: ago(3),
+    status: 'rejected',
+    details: 'Thông tin sai về đường đi',
+    targetId: 'trip-9',
+    decidedAt: ago(2),
+    decidedBy: {id: 'a1', name: 'Quản trị An'},
+  },
+  {
+    id: 'h2',
+    type: 'video',
+    reason: 'spam',
+    content: 'Video lặp lại nhiều lần',
+    author: 'Bình',
+    reportedAt: ago(9),
+    status: 'approved',
+    decidedAt: null,
+    decidedBy: null,
+  },
 ];

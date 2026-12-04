@@ -201,10 +201,10 @@ describe('status maps', () => {
 });
 
 describe('navigation', () => {
-  it('lists the 14 admin pages once each', () => {
+  it('lists the 15 admin pages once each', () => {
     const items = adminNav.flatMap(group => group.items);
-    expect(items).toHaveLength(14);
-    expect(new Set(items.map(item => item.to)).size).toBe(14);
+    expect(items).toHaveLength(15);
+    expect(new Set(items.map(item => item.to)).size).toBe(15);
     expect(items.every(item => item.to.startsWith('/admin/'))).toBe(true);
   });
 

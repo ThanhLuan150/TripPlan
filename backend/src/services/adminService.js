@@ -873,7 +873,74 @@ const decideReport = async (actor, id, status) => {
     return { ...toReport(report), postRemoved };
 };
 
+// ---- moderation history ---------------------------------------------------------------
+// Reports an admin already decided. Everything comes from what ContentReport stored (status, decidedBy,
+// decidedAt) and from the activity log; reports decided before decidedBy / decidedAt existed show those as
+// null: nothing is invented for them.
+
+const HISTORY_STATUSES = ["approved", "rejected"];
+const DECISION_LOG_WINDOW_MS = 60_000;
+
+const parseDate = (value, name, { endOfDay = false } = {}) => {
+    if (value === undefined || value === "") {
+        return undefined;
+    }
+    const date = typeof value === "string" ? new Date(value) : new Date(NaN);
+    if (Number.isNaN(date.getTime())) {
+        throw new HttpError(400, `Invalid ${name}`);
+    }
+    // a bare date ("2026-12-04") as the end bound means the whole day
+    if (endOfDay && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        date.setUTCHours(23, 59, 59, 999);
+    }
+    return date;
+};
+
+const toHistoryItem = (report) => ({
+    ...toReport(report),
+    decidedBy: report.decidedBy?._id
+        ? { id: String(report.decidedBy._id), name: report.decidedBy.fullname || report.decidedBy.username || "" }
+        : null,
+});
+
+// query: { status?: approved | rejected, from?, to? } (dates of the decision, ISO)
+const listModerationHistory = async (query = {}) => {
+    const { status } = query;
+    if (status !== undefined && status !== "" && !HISTORY_STATUSES.includes(status)) {
+        throw new HttpError(400, "Status must be approved or rejected");
+    }
+    const from = parseDate(query.from, "from");
+    const to = parseDate(query.to, "to", { endOfDay: true });
+    if (from && to && from > to) {
+        throw new HttpError(400, "from must not be after to");
+    }
+    const reports = await contentRepository.listDecidedReports({ status: status || undefined, from, to, limit: LIST_LIMIT });
+    return reports.map(toHistoryItem);
+};
+
+// One decided report with the entries its decision left in the activity log (none for old decisions).
+const getModerationHistoryItem = async (id) => {
+    validId(id, "Report not found");
+    const report = await contentRepository.findDecidedReport(id);
+    if (!report) {
+        throw new HttpError(404, "Report not found");
+    }
+    const item = toHistoryItem(report);
+    let activity = [];
+    if (report.decidedBy?._id && report.decidedAt) {
+        const actions = report.type === "post" && report.status === "rejected" ? ["moderate", "removePost"] : ["moderate"];
+        const logs = await contentRepository.listDecisionLogs(report.decidedBy._id, actions, report.decidedAt, DECISION_LOG_WINDOW_MS);
+        const expected = `${report.status}: ${report.content}`.slice(0, 200);
+        activity = logs
+            .filter((log) => log.action !== "moderate" || log.target === expected)
+            .map((log) => ({ at: log.createdAt, action: log.action, target: log.target, level: log.level }));
+    }
+    return { ...item, activity };
+};
+
 export default {
+    listModerationHistory,
+    getModerationHistoryItem,
     dashboard,
     alerts,
     listUsers,

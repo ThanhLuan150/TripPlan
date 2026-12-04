@@ -4,6 +4,7 @@ import {
   IoGridOutline,
   IoImagesOutline,
   IoKeyOutline,
+  IoTimeOutline,
   IoMapOutline,
   IoNotificationsOutline,
   IoPeopleOutline,
@@ -55,6 +56,7 @@ export const adminNav: AdminNavGroup[] = [
     labelKey: 'admin.nav.groups.system',
     items: [
       {to: adminRoutes.moderation, labelKey: 'admin.nav.moderation', icon: IoShieldCheckmarkOutline},
+      {to: adminRoutes.moderationHistory, labelKey: 'admin.nav.moderationHistory', icon: IoTimeOutline},
       {to: adminRoutes.activityLogs, labelKey: 'admin.nav.activityLogs', icon: IoReceiptOutline},
       {to: adminRoutes.roles, labelKey: 'admin.nav.roles', icon: IoKeyOutline},
       {to: adminRoutes.settings, labelKey: 'admin.nav.settings', icon: IoSettingsOutline},

@@ -50,6 +50,8 @@ export default {
     listLogs: ok(() => adminService.listLogs()),
 
     listModeration: ok(() => adminService.listReports()),
+    listModerationHistory: ok((req) => adminService.listModerationHistory(req.query)),
+    getModerationHistoryItem: ok((req) => adminService.getModerationHistoryItem(req.params.id)),
     decideModeration: ok((req) => adminService.decideReport(req.user, req.params.id, req.body?.status)),
 
     listVideos: ok(() => contentService.listVideos()),

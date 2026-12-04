@@ -8,12 +8,15 @@ import type {
   AdminAnnouncementInput,
   AdminChallenge,
   AdminDashboard,
+  AdminModerationHistoryDetail,
+  AdminModerationHistoryItem,
   AdminModerationItem,
   AdminReport,
   AdminReview,
   AdminRolePermissions,
   AdminRoles,
   AdminSettings,
+  ModerationHistoryFilters,
   Permission,
   AdminShowcase,
   AdminShowcaseInput,
@@ -36,6 +39,16 @@ export const fetchAi = () => get<AdminAiOverview>('/admin/ai');
 export const fetchReport = (period: ReportPeriod) => get<AdminReport>('/admin/reports', {period});
 export const fetchLogs = () => get<AdminActivityLog[]>('/admin/logs');
 export const fetchModeration = () => get<AdminModerationItem[]>('/admin/moderation');
+// reports an admin already decided; empty filters are not sent. The days are the admin's own days (local time),
+// sent as exact instants so a decision at 03:00 on the 1st is found by "from the 1st" in any time zone.
+export const fetchModerationHistory = ({status, from, to}: ModerationHistoryFilters) =>
+  get<AdminModerationHistoryItem[]>('/admin/moderation/history', {
+    ...(status && {status}),
+    ...(from && {from: new Date(`${from}T00:00:00`).toISOString()}),
+    ...(to && {to: new Date(`${to}T23:59:59.999`).toISOString()}),
+  });
+export const fetchModerationHistoryItem = (id: string) =>
+  get<AdminModerationHistoryDetail>(`/admin/moderation/history/${id}`);
 export const fetchReviews = () => get<AdminReview[]>('/admin/reviews');
 export const fetchVideos = () => get<AdminVideo[]>('/admin/videos');
 export const fetchAnnouncements = () => get<AdminAnnouncement[]>('/admin/announcements');

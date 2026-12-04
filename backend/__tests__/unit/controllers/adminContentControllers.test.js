@@ -13,7 +13,7 @@ vi.mock("../../../src/services/adminService.js", () => ({
     default: fns(
         "dashboard", "alerts", "listUsers", "getUser", "createUser", "updateUser", "changeUserRole", "bulkUpdateUsers",
         "listTrips", "getTrip", "deleteTrip", "unpublishTrip", "revokeShare", "listReviews", "deleteReview", "listChallenges", "updateChallenge", "deleteChallenge",
-        "roles", "aiOverview", "reports", "listLogs", "listReports", "decideReport",
+        "roles", "aiOverview", "reports", "listLogs", "listReports", "decideReport", "listModerationHistory", "getModerationHistoryItem",
     ),
 }));
 vi.mock("../../../src/services/contentService.js", () => ({
@@ -52,6 +52,8 @@ describe("adminController", () => {
         ["aiOverview", "aiOverview", {}, []],
         ["listLogs", "listLogs", {}, []],
         ["listModeration", "listReports", {}, []],
+        ["listModerationHistory", "listModerationHistory", { query: { status: "approved" } }, [{ status: "approved" }]],
+        ["getModerationHistoryItem", "getModerationHistoryItem", { params: { id: "r1" } }, ["r1"]],
         ["decideModeration", "decideReport", { params: { id: "r1" }, body: { status: "approved" } }, [admin, "r1", "approved"]],
     ])("%s -> adminService.%s", async (action, method, request, args) => {
         adminService[method].mockResolvedValue({ ok: true });
