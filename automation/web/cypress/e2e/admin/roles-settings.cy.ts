@@ -9,7 +9,7 @@ describe('admin: roles', () => {
     cy.findAllByRole('heading', {level: 2}).first().should('contain.text', t('admin.roles.admin'));
     cy.findAllByRole('heading', {level: 2}).eq(1).should('contain.text', t('admin.roles.user'));
     cy.findAllByText(String(mockRoles.members.user)).first().should('be.visible');
-    cy.findByText(t('admin.rolesPage.readOnly')).should('be.visible');
+    cy.findByText(t('admin.rolesPage.editHint')).should('be.visible');
   });
 
   it('draws the permission matrix', () => {
@@ -17,10 +17,57 @@ describe('admin: roles', () => {
 
     cy.findByRole('table', {name: t('admin.rolesPage.matrix')}).within(() => {
       cy.findAllByRole('row').should('have.length', 11);
-      // admin: 10 permissions, user: 5
-      cy.findAllByText(t('admin.rolesPage.allowed')).should('have.length', 15);
+      // admin: 10 permissions, user: 5 (3 of them editable: a checkbox instead of an icon)
+      cy.findAllByText(t('admin.rolesPage.allowed')).should('have.length', 12);
+      cy.findAllByRole('checkbox').should('have.length', 3);
       cy.findAllByText(t('admin.rolesPage.notAllowed')).should('have.length', 5);
     });
+  });
+});
+
+describe('admin: edit permissions', () => {
+  const toggle = (permission: string) =>
+    cy.findByRole('checkbox', {name: t('admin.rolesPage.toggle', {permission: t(`admin.rolesPage.permissions.${permission}`)})});
+  const save = () => cy.findByRole('button', {name: t('admin.rolesPage.save')});
+
+  it('shows Save only after a change, and Undo puts it back', () => {
+    openAdmin('/admin/roles');
+
+    cy.findByRole('button', {name: t('admin.rolesPage.save')}).should('not.exist');
+    toggle('chatAi').uncheck();
+    save().should('be.visible');
+    cy.findByRole('button', {name: t('admin.rolesPage.undo')}).click();
+    toggle('chatAi').should('be.checked');
+  });
+
+  it('warns before taking a permission away from users, then saves with the confirmation', () => {
+    let first = true;
+    const calls = openAdmin('/admin/roles', {
+      'PUT /admin/roles/user/permissions': () => {
+        if (first) {
+          first = false;
+          return reply(409, {code: 'CONFIRMATION_REQUIRED', impact: {role: 'user', members: 12, removed: ['chatAi']}});
+        }
+        return {role: 'user', members: 12, permissions: []};
+      },
+    });
+
+    toggle('chatAi').uncheck();
+    save().click();
+
+    cy.findByRole('alertdialog').should('contain.text', t('admin.rolesPage.confirmTitle'));
+    cy.findByRole('button', {name: t('admin.rolesPage.confirmSave')}).click();
+    cy.findByText(t('admin.rolesPage.saved')).should('be.visible');
+    cy.then(() => expect(callsTo(calls, 'PUT', '/admin/roles/user/permissions')).to.have.length(2));
+  });
+
+  it('shows the refusal of the backend', () => {
+    openAdmin('/admin/roles', {'PUT /admin/roles/user/permissions': reply(403, {message: 'Permission denied'})});
+
+    toggle('planTrips').uncheck();
+    save().click();
+
+    cy.findByText('Permission denied').should('be.visible');
   });
 });
 

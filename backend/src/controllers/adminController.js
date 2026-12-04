@@ -1,4 +1,5 @@
 import adminService from "../services/adminService.js";
+import permissionService from "../services/permissionService.js";
 import contentService from "../services/contentService.js";
 import adminPdfService from "../services/adminPdfService.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -42,6 +43,8 @@ export default {
 
     deleteChallenge: ok((req) => adminService.deleteChallenge(req.user, req.params.id)),
     roles: ok(() => adminService.roles()),
+    getRolePermissions: ok((req) => permissionService.ofRole(req.params.role)),
+    updateRolePermissions: ok((req) => permissionService.update(req.user, req.params.role, req.body?.permissions, { confirm: req.body?.confirm })),
     aiOverview: ok(() => adminService.aiOverview()),
     reports: ok((req) => adminService.reports(req.query.period ?? "30d")),
     listLogs: ok(() => adminService.listLogs()),

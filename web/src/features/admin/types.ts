@@ -250,6 +250,7 @@ export type LogAction =
   | 'suspendUser'
   | 'updateUser'
   | 'changeRole'
+  | 'updatePermissions'
   | 'updateChallenge'
   | 'manageVideo'
   | 'manageShowcase'
@@ -366,5 +367,20 @@ export interface AdminRoles {
   // valid roles, as the backend lists them
   roles: Role[];
   members: Record<Role, number>;
-  permissions: {permission: Permission; roles: Role[]}[];
+  // `editable`: an admin can switch it on / off for the role "user"
+  permissions: {permission: Permission; roles: Role[]; editable: boolean}[];
+}
+
+// GET / PUT /admin/roles/:role/permissions
+export interface AdminRolePermissions {
+  role: Role;
+  members: number;
+  permissions: {permission: Permission; editable: boolean; allowed: boolean}[];
+}
+
+// 409 of PUT when the change takes rights from existing accounts and was not confirmed
+export interface PermissionImpact {
+  role: Role;
+  members: number;
+  removed: Permission[];
 }

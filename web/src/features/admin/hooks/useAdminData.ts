@@ -1,6 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import * as api from '../api';
-import type {AdminAnnouncementInput, AdminSettings, AdminShowcaseInput, AdminVideoInput, ReportPeriod} from '../types';
+import type {AdminAnnouncementInput, Permission, AdminSettings, AdminShowcaseInput, AdminVideoInput, ReportPeriod} from '../types';
 
 // Data of the admin pages, from the admin API (api.ts). Every query lives
 // under ['admin', ...] so a change refetches what it affects.
@@ -24,6 +24,15 @@ export const useAdminAnnouncements = () =>
 export const useAdminShowcase = () => useQuery({queryKey: ['admin', 'showcase'], queryFn: api.fetchShowcase});
 export const useAdminSettings = () => useQuery({queryKey: ['admin', 'settings'], queryFn: api.fetchSettings});
 export const useAdminRoles = () => useQuery({queryKey: ['admin', 'roles'], queryFn: api.fetchRoles});
+
+export const useSaveRolePermissions = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({role, permissions, confirm}: {role: string; permissions: Permission[]; confirm: boolean}) =>
+      api.putRolePermissions(role, permissions, confirm),
+    onSuccess: () => Promise.all(['roles', 'logs'].map(key => client.invalidateQueries({queryKey: ['admin', key]}))),
+  });
+};
 
 // A change: refetch the lists it touches and the dashboard / alerts / log it feeds.
 const useChange = <V, R>(fn: (variables: V) => Promise<R>, keys: string[]) => {

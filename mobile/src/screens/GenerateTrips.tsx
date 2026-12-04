@@ -13,7 +13,7 @@ import PlanCard from '../components/PlanCard';
 import {queryKeys, useGeneratedPlans} from '../hooks/queries';
 import {useApiMutation} from '../hooks/useApiMutation';
 import {alert} from '../lib/alert';
-import {apiMessage} from '../lib/apiClient';
+import {apiMessage, isPermissionDenied} from '../lib/apiClient';
 
 // Step 2: the AI's suggested plans; pick one, name it, save it.
 export default function GenerateTrips() {
@@ -68,6 +68,7 @@ export default function GenerateTrips() {
           overlap={
             !!apiMessage(plans.error)?.startsWith('Please choose another day')
           }
+          denied={isPermissionDenied(plans.error)}
           onRetry={() => plans.refetch()}
         />
       ) : (

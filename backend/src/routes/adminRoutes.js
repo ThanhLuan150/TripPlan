@@ -36,7 +36,9 @@ router.get("/challenges", adminController.listChallenges);
 router.patch("/challenges/:id", adminController.updateChallenge);      // { nameLocation?, challengeSummary?, points? }
 
 router.delete("/challenges/:id", adminController.deleteChallenge);    // removes the challenge and its progress
-router.get("/roles", adminController.roles);                          // { roles, members: { user, admin }, permissions }
+router.get("/roles", adminController.roles);                          // { roles, members: { user, admin }, permissions: [{ permission, roles, editable }] }
+router.get("/roles/:role/permissions", adminController.getRolePermissions); // { role, members, permissions: [{ permission, editable, allowed }] }
+router.put("/roles/:role/permissions", adminController.updateRolePermissions); // { permissions: [...], confirm? } — "user" only, editable ones only; 409 CONFIRMATION_REQUIRED + impact when it takes rights from members
 router.get("/ai", adminController.aiOverview);
 router.get("/reports", adminController.reports);                       // ?period=7d|30d|90d
 router.get("/logs", adminController.listLogs);

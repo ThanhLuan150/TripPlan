@@ -22,6 +22,7 @@ export default defineConfig({
             USERNAME_MAIL: "noreply@example.com",
             PASSWORD_MAIL: "test",
         },
+        setupFiles: ["__tests__/helpers/setup.js"],
         clearMocks: true,
         coverage: {
             provider: "v8",

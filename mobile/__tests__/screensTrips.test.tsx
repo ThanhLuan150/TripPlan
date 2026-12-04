@@ -650,6 +650,14 @@ describe('GenerateTrips', () => {
     expect(nav.goBack).toHaveBeenCalled();
   });
 
+  it('a 403 says an admin turned planning off, with no Retry', async () => {
+    const tree = await mount(async () => {
+      throw {response: {status: 403, data: {message: 'Permission denied'}}};
+    });
+    expect(allText(tree)).toContain(t('common.permissionDenied'));
+    expect(allText(tree)).not.toContain(t('trips.retry'));
+  });
+
   it('shows the error screen when nothing came back', async () => {
     const tree = await mount(async () => null);
     expect(allText(tree)).toContain(t('trips.retry'));

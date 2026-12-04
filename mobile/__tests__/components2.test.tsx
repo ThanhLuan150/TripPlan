@@ -15,6 +15,7 @@ import TripHero from '../src/components/TripHero';
 import TripItem from '../src/components/TripItem';
 import TypingDots from '../src/components/TypingDots';
 import VideoRail from '../src/components/VideoRail';
+import i18n from '../src/i18n';
 import {areaTypes} from '../src/lib/areaTypes';
 import {act, allText, press, pressText, render} from './helpers/render';
 
@@ -242,6 +243,10 @@ describe('GenerateStatus', () => {
     expect(onRetry).toHaveBeenCalled();
     const overlap = render(<GenerateError overlap onRetry={onRetry} />);
     expect(touchables(overlap)).toHaveLength(0);
+    // 403: the feature was turned off for the account, no retry
+    const denied = render(<GenerateError overlap={false} denied onRetry={onRetry} />);
+    expect(touchables(denied)).toHaveLength(0);
+    expect(allText(denied)).toContain(i18n.t('common.permissionDenied'));
   });
 });
 

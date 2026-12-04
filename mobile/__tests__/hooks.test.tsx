@@ -206,6 +206,14 @@ describe('useChat', () => {
     expect(out.current.messages.some(m => m.error)).toBe(false);
   });
 
+  it('a 403 (an admin turned the AI chat off) explains it instead of inviting a retry', async () => {
+    (chatApi.send as jest.Mock).mockRejectedValueOnce({response: {status: 403, data: {message: 'Permission denied'}}});
+    const {out} = mount();
+    await send(out, 'q');
+    expect(out.current.messages.at(-1)).toMatchObject({error: false, i18nKey: 'common.permissionDenied'});
+    expect(out.current.messages.some(m => m.error)).toBe(false);
+  });
+
   it('opens a saved conversation, and starts over from it', async () => {
     (chatApi.messages as jest.Mock).mockResolvedValue([
       {role: 'user', text: 'q', createdAt: ''},

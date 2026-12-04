@@ -259,8 +259,8 @@ services/        logic nghiệp vụ (đăng ký/đăng nhập, gọi Gemini, l�
                  adminService: người dùng + số liệu, contentService: video / thông báo / cài đặt / báo cáo nội dung, activityLogService)
 repositories/    toàn bộ truy vấn Mongoose
 models/          schema Mongoose (User, TripPlan, TripDay, Challenge, UserChallengeProgress, ChatAi, Question, Response, Notification,
-                 ActivityLog, Announcement, ContentReport, Setting, Showcase, Video, FavoriteTrip, TripNote, TripAiProposal, Follow, PostLike, SavedPost, DestinationReview, DestinationView, SearchHistory)
-middleware/      auth (JWT + tự cấp lại access token), requireRole, ownership (chủ sở hữu trip/chat/challenge), logActivity (ghi nhật ký), errorHandler
+                 ActivityLog, Announcement, ContentReport, Setting, Showcase, Video, FavoriteTrip, TripNote, TripAiProposal, Follow, PostLike, SavedPost, DestinationReview, DestinationView, SearchHistory, RolePermission)
+middleware/      auth (JWT + tự cấp lại access token), requireRole, requirePermission (quyền admin có thể tắt cho user), ownership (chủ sở hữu trip/chat/challenge), logActivity (ghi nhật ký), errorHandler
 seed/            seedAdmin, seedSampleData, index.js (chạy bằng npm run seed / seed:sample)
 utils/           jwt, mailer, gemini, geocode (HERE), HttpError, asyncHandler, ...
 ```
@@ -282,7 +282,7 @@ Role là chuỗi trên User: `user` (mặc định) hoặc `admin`.
 | `POST /user/profile` | user, admin |
 | `GET /user/:id/profile`, `POST|DELETE /user/:id/follow` | user, admin; theo dõi bằng chính tài khoản đăng nhập (không tự theo dõi mình) |
 | `POST /user/:id` (xoá tài khoản) | user: chỉ tài khoản của mình · admin: bất kỳ `:id` |
-| `/chat/*` | user, admin; `/:id` phải là cuộc trò chuyện của mình |
+| `/chat/*` | user, admin (+ quyền `chatAi`, admin có thể tắt cho user); `/:id` phải là cuộc trò chuyện của mình |
 | `/trip-plan/*` | user, admin; `/:id` phải là kế hoạch của mình |
 | `POST /destinations/recommend`, `GET|PATCH|DELETE /destinations/history[/:id]` | user, admin; chỉ đọc / sửa / xóa gợi ý của chính mình (người khác 404) |
 | `POST /trip-plan/:id/places` | user, admin; `:id` phải là kế hoạch của mình (thêm một địa điểm vào một ngày) |
@@ -484,6 +484,19 @@ Admin đổi vai trò của tài khoản. **Hệ thống role đã có sẵn và
 - **UX (web `UserRoleDialog`):** menu hàng người dùng → **Đổi vai trò** (vô hiệu với tài khoản của chính mình): hiện vai trò hiện tại, danh sách vai trò kèm mô tả tác động, nút **Đổi vai trò** chỉ bật khi chọn role khác, cần bấm xác nhận trong hộp thoại; thành công thì đóng, hiện thông báo và làm mới danh sách, số thành viên ở trang Vai trò và nhật ký; lỗi thì hộp thoại ở lại kèm thông báo của backend. Mobile không có khu vực admin nên không đổi.
 - **Test:** backend `unit/services/adminUsers.test.js` (`changeUserRole`: nâng / hạ, tự đổi, role sai, tài khoản không có / đã xóa, trùng role, ghi nhật ký), `unit/controllers/adminContentControllers.test.js`, `integration/app.test.js` (401 / 403 người dùng thường / tự đổi / role sai); web `__tests__/features/admin/users.test.tsx`, `features/api/adminApis.test.ts`; automation `backend/.../admin.cy.ts`, `web/.../admin/users.cy.ts`.
 
+### Quản lý quyền truy cập (Manage Permissions, ADMIN-002)
+
+Admin xem và chỉnh quyền của từng role. **Cơ chế phân quyền cũ được giữ nguyên**: role cố định `user` | `admin`, các route vẫn có `authenticate` + `requireRole(...)`. Ticket chỉ thêm một lớp `requirePermission(name)` đặt **sau** `requireRole` ở 3 router mà quyền có thể tắt: `/trip-plan/*` (`planTrips`), `/chat/*` (`chatAi`), `/challenge/*` (`completeChallenges`). Kiểm tra nằm ở backend, ẩn nút trên web không thay thế được.
+
+- **Danh mục quyền** (`services/permissionService.js`, `PERMISSIONS`): 10 quyền, mỗi quyền có role mặc định và cờ `editable`. Chỉ 3 quyền trên (`editable: true`) và chỉ cho role `user` mới đổi được; các quyền còn lại (xem bảng xếp hạng, xóa tài khoản của mình, các quyền chỉ của admin) là cố định. **Role `admin` luôn giữ mọi quyền** (không tự khóa mình), và không ai cấp được quyền chỉ của admin cho user (chống leo thang đặc quyền).
+- **Lưu trữ:** model `RolePermission` { role (unique), denied[], updatedBy, updatedAt } chỉ lưu những quyền **đã bị thu hồi**; không có bản ghi = dùng mặc định, nên không cần migrate. Quyền được đọc từ database ở **mỗi request** (admin luôn qua, không đọc DB), nên đổi xong có hiệu lực ngay.
+- `GET /admin/roles` → `{ roles, members, permissions: [{ permission, roles, editable }] }` (ma trận hiện hành). `GET /admin/roles/:role/permissions` → `{ role, members, permissions: [{ permission, editable, allowed }] }` (404 role lạ).
+- `PUT /admin/roles/:role/permissions` body `{ permissions: string[], confirm?: boolean }` (danh sách đầy đủ quyền role đó được có). Trả như GET theo role. Lỗi: **401** không token; **403** người dùng thường (kiểm tra ở route `requireRole("admin")` **và** lại trong service), đổi role `admin`, hoặc đổi quyền cố định / cấp quyền chỉ của admin; **400** `permissions` không phải mảng hoặc có tên lạ; **404** role lạ; **409** không có gì đổi.
+- **Cảnh báo thay đổi lớn:** thu hồi quyền của role đang có thành viên mà thiếu `confirm: true` → **409** `{ code: "CONFIRMATION_REQUIRED", impact: { role, members, removed } }`, chưa ghi gì. Cấp thêm quyền không cần xác nhận.
+- **Nhật ký:** `ActivityLog` `updatePermissions`, `target` = `user: -chatAi +planTrips`, mức `warning` khi có thu hồi.
+- **UX (web `RolesPage`):** cột Người dùng của ma trận có ô chọn cho các quyền `editable`; quyền cố định và cột Quản trị chỉ hiện biểu tượng. Có thay đổi thì hiện **Lưu thay đổi / Hoàn tác**; khi backend trả 409 hiện hộp thoại xác nhận (số tài khoản bị ảnh hưởng, quyền bị thu hồi), đồng ý mới gửi lại với `confirm: true`; lỗi khác hiện thông báo của backend. Mobile không có khu vực admin, nhưng xử lý 403 `Permission denied` (`isPermissionDenied` trong `lib/apiClient.ts`; 403 khác như tài khoản bị khóa giữ nguyên thông báo riêng): `errorText` trả câu đã dịch "Quản trị viên đã tắt tính năng này…" (`common.permissionDenied`), chat hiện câu đó thay vì thông báo lỗi chung, màn hình kế hoạch AI hiện câu đó và ẩn nút Thử lại.
+- **Test:** backend `integration/permissions.test.js` (401 / 403 người dùng thường, đọc, cấp / thu hồi, xác nhận, quyền cố định, role admin, route bị chặn thật sự và admin luôn qua), `unit/middleware/requirePermission.test.js`, `unit/repositories/permissionRepository.test.js`, `unit/models/rolePermission.test.js` (+ `helpers/setup.js`: mặc định không thu hồi quyền nào); web `__tests__/features/admin/otherPages.test.tsx` (`RolesPage`), `features/api/adminApis.test.ts`; automation `backend/.../admin.cy.ts`, `web/.../admin/roles-settings.cy.ts`; mobile `__tests__/apiClient.test.ts`, `hooks.test.tsx` (`useChat`), `components2.test.tsx` (`GenerateError`), `screensTrips.test.tsx` (`GenerateTrips`).
+
 ### Thống kê hồ sơ cá nhân (Profile Statistics, UX-004)
 
 Hiển thị số liệu hoạt động du lịch dưới tên người dùng ở trang hồ sơ. **Không thêm model hay endpoint mới**: mở rộng `GET /user/:id/profile` (`:id` hoặc `me`, role user|admin) với trường `user.stats`.
@@ -669,13 +682,13 @@ Mỗi tính năng (ticket) làm đủ các lớp trong **cùng một lượt**, 
 6. **Quản trị (admin):** xem tính năng có cần admin quản lý không và làm luôn trong cùng lượt nếu cần: nội dung người khác thấy thì admin phải gỡ được; báo cáo thì xử lý phải có tác dụng thật; số liệu đáng theo dõi thì thêm vào Dashboard / Báo cáo / chi tiết người dùng; link hay quyền thì admin thu hồi được. Dữ liệu riêng tư của từng người dùng chỉ hiện số tổng. Route `/admin/*`, hành động ghi nhật ký (thêm vào `LOG_ACTIONS` và nhãn web), trang / cột / nút ở `web/src/features/admin`, i18n vi + en, test và Cypress; xuất dữ liệu dùng PDF (`POST /admin/export/pdf`). Nếu không cần thì ghi rõ lý do khi báo xong.
 7. **Cập nhật README này:** thêm mục mô tả tính năng (endpoint, quyền, giới hạn, hành vi khi lỗi, nơi hiển thị trên web / mobile) và cập nhật danh sách model / bảng phân quyền.
 
-Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005), Manage User Roles (ADMIN-001).
+Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005), Manage User Roles (ADMIN-001), Manage Permissions (ADMIN-002).
 
 ### API quản trị — `/admin/*` (role admin)
 
 | Nhóm | Endpoint |
 | --- | --- |
-| Tổng quan | `GET /dashboard`, `GET /alerts`, `GET /reports?period=7d\|30d\|90d`, `GET /ai`, `GET /logs`, `GET /roles` |
+| Tổng quan | `GET /dashboard`, `GET /alerts`, `GET /reports?period=7d\|30d\|90d`, `GET /ai`, `GET /logs`, `GET /roles`, `GET|PUT /roles/:role/permissions` |
 | Người dùng | `GET /users`, `POST /users`, `GET /users/:id`, `PATCH /users/:id` (`fullname`, `email`, `phone`, `image`, `role`, `status`, `suspendReason`), `PATCH /users/:id/role` (`role`; không đổi được của chính mình), `DELETE /users/:id` (xóa mềm), `POST /users/bulk-status` |
 | Chuyến đi | `GET /trips` (kèm `visibility`, `likes`, `saves`), `GET /trips/:id`, `POST /trips/:id/unpublish` (gỡ bài viết), `DELETE /trips/:id` (xóa mềm) |
 | Đánh giá | `GET /reviews`, `DELETE /reviews/:id` |

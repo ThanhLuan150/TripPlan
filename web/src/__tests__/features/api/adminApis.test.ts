@@ -75,6 +75,14 @@ describe('admin API', () => {
     expect(put).toHaveBeenCalledWith('/admin/settings', {hotline: '1900'});
   });
 
+  it('saves the permissions of a role, confirmed or not', async () => {
+    await admin.putRolePermissions('user', ['planTrips']);
+    await admin.putRolePermissions('user', ['planTrips'], true);
+
+    expect(put).toHaveBeenNthCalledWith(1, '/admin/roles/user/permissions', {permissions: ['planTrips'], confirm: false});
+    expect(put).toHaveBeenNthCalledWith(2, '/admin/roles/user/permissions', {permissions: ['planTrips'], confirm: true});
+  });
+
   it('creates and edits videos and announcements', async () => {
     await admin.postVideo({title: 'A'});
     await admin.patchVideo('v1', {title: 'B'});

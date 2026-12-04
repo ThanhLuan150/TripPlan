@@ -33,6 +33,47 @@ describe('admin access', () => {
   });
 });
 
+describe('admin: permissions', () => {
+  const USER_PERMISSIONS = ['planTrips', 'chatAi', 'completeChallenges', 'viewRanking', 'deleteOwnAccount'];
+  const without = (name: string) => USER_PERMISSIONS.filter(item => item !== name);
+
+  it('refuses a user and no token, and changes nothing', () => {
+    signIn().then(({token}) => {
+      put('/admin/roles/user/permissions', undefined, {permissions: without('chatAi'), confirm: true}).its('status').should('eq', 401);
+      put('/admin/roles/user/permissions', token, {permissions: without('chatAi'), confirm: true}).its('status').should('eq', 403);
+      get('/admin/roles/user/permissions', token).its('status').should('eq', 403);
+    });
+  });
+
+  it('asks for a confirmation, then really blocks the permission on the backend, and gives it back', () => {
+    signInAdmin().then(admin => {
+      signIn().then(user => {
+        const url = '/admin/roles/user/permissions';
+        put(url, admin.token, {permissions: without('chatAi')}).then(res => {
+          expect(res.status).to.eq(409);
+          expect(res.body.code).to.eq('CONFIRMATION_REQUIRED');
+        });
+        put(url, admin.token, {permissions: without('chatAi'), confirm: true}).its('status').should('eq', 200);
+        get('/chat', user.token).its('status').should('eq', 403);
+        get('/chat', admin.token).its('status').should('eq', 200);
+        put(url, admin.token, {permissions: USER_PERMISSIONS}).its('status').should('eq', 200);
+        get('/chat', user.token).its('status').should('eq', 200);
+      });
+    });
+  });
+
+  it('refuses to grant an admin-only permission, to change the admin role or to send bad data', () => {
+    signInAdmin().then(admin => {
+      const body = (permissions: unknown) => ({permissions, confirm: true});
+      put('/admin/roles/user/permissions', admin.token, body([...USER_PERMISSIONS, 'manageSettings'])).its('status').should('eq', 403);
+      put('/admin/roles/admin/permissions', admin.token, body([])).its('status').should('eq', 403);
+      put('/admin/roles/user/permissions', admin.token, body(['fly'])).its('status').should('eq', 400);
+      put('/admin/roles/root/permissions', admin.token, body([])).its('status').should('eq', 404);
+      put('/admin/roles/user/permissions', admin.token, body(USER_PERMISSIONS)).its('status').should('eq', 409);
+    });
+  });
+});
+
 describe('admin: users', () => {
   it('creates an account that can sign in, and lists it', () => {
     signInAdmin().then(admin => {

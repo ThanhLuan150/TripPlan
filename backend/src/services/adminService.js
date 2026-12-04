@@ -15,6 +15,7 @@ import { ROLES } from "../models/User.js";
 import HttpError from "../utils/HttpError.js";
 import { isEmail } from "../utils/validators.js";
 import activityLogService from "./activityLogService.js";
+import permissionService from "./permissionService.js";
 
 // Data of the admin panel, shaped for the web app (ids as strings, dates as
 // ISO strings). Lists are the 1000 newest records.
@@ -750,25 +751,10 @@ const aiOverview = async () => {
 
 // ---- roles -------------------------------------------------------------------------
 
-// What each role may do. Roles are fixed (User.role: "user" | "admin"); this is
-// what the routes of the API enforce.
-export const PERMISSIONS = [
-    { permission: "planTrips", roles: ["user", "admin"] },
-    { permission: "chatAi", roles: ["user", "admin"] },
-    { permission: "completeChallenges", roles: ["user", "admin"] },
-    { permission: "viewRanking", roles: ["user", "admin"] },
-    { permission: "deleteOwnAccount", roles: ["user", "admin"] },
-    { permission: "deleteAnyAccount", roles: ["admin"] },
-    { permission: "manageContent", roles: ["admin"] },
-    { permission: "moderate", roles: ["admin"] },
-    { permission: "viewReports", roles: ["admin"] },
-    { permission: "manageSettings", roles: ["admin"] },
-];
-
 const roles = async () => {
     const rows = await adminRepository.countUsersByRole();
     const members = Object.fromEntries(ROLES.map((role) => [role, rows.find((row) => (row._id || "user") === role)?.members ?? 0]));
-    return { roles: ROLES, members, permissions: PERMISSIONS };
+    return { roles: ROLES, members, permissions: await permissionService.effective() };
 };
 
 // ---- reports ------------------------------------------------------------------------
