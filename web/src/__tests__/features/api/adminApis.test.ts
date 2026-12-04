@@ -75,6 +75,16 @@ describe('admin API', () => {
     expect(put).toHaveBeenCalledWith('/admin/settings', {hotline: '1900'});
   });
 
+  it('reads the moderation history: only the filters that are set (days as local-time instants), and one report by id', async () => {
+    await admin.fetchModerationHistory({status: '', from: '', to: ''});
+    await admin.fetchModerationHistory({status: 'rejected', from: '2026-12-01', to: ''});
+    await admin.fetchModerationHistoryItem('h1');
+
+    expect(get).toHaveBeenNthCalledWith(1, '/admin/moderation/history', {params: {}});
+    expect(get).toHaveBeenNthCalledWith(2, '/admin/moderation/history', {params: {status: 'rejected', from: new Date('2026-12-01T00:00:00').toISOString()}});
+    expect(get).toHaveBeenNthCalledWith(3, '/admin/moderation/history/h1', {params: undefined});
+  });
+
   it('saves the permissions of a role, confirmed or not', async () => {
     await admin.putRolePermissions('user', ['planTrips']);
     await admin.putRolePermissions('user', ['planTrips'], true);

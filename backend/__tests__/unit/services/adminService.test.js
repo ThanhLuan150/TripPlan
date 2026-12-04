@@ -27,7 +27,10 @@ vi.mock("../../../src/repositories/adminRepository.js", () => ({
     ),
 }));
 vi.mock("../../../src/repositories/contentRepository.js", () => ({
-    default: { countPendingReports: vi.fn(), listLogs: vi.fn(), listReports: vi.fn(), decideReport: vi.fn() },
+    default: {
+        countPendingReports: vi.fn(), listLogs: vi.fn(), listReports: vi.fn(), decideReport: vi.fn(),
+        listDecidedReports: vi.fn(), findDecidedReport: vi.fn(), listDecisionLogs: vi.fn(),
+    },
 }));
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({
     default: { softDelete: vi.fn(), findById: vi.fn(), disableShare: vi.fn(), countPosts: vi.fn(), countPostsBetween: vi.fn(), countPostsByUser: vi.fn() },
@@ -497,5 +500,80 @@ describe("activity log and moderation", () => {
         await expect(adminService.decideReport(admin, "bad", "approved")).rejects.toMatchObject({ status: 404 });
         contentRepository.decideReport.mockResolvedValue(null);
         await expect(adminService.decideReport(admin, ID, "approved")).rejects.toMatchObject({ status: 404 });
+    });
+});
+
+describe("moderation history", () => {
+    const decided = (extra = {}) => ({
+        _id: ID,
+        type: "video",
+        reason: "spam",
+        content: "Clip lạ",
+        authorName: "Bình",
+        createdAt: new Date("2026-12-01"),
+        status: "rejected",
+        decidedAt: new Date("2026-12-02T09:30:00Z"),
+        decidedBy: { _id: "a1", fullname: "Admin An", username: "admin" },
+        ...extra,
+    });
+
+    it("lists decided reports with the admin and time, and null (not invented) for old decisions", async () => {
+        contentRepository.listDecidedReports.mockResolvedValue([decided(), decided({ decidedBy: undefined, decidedAt: undefined })]);
+
+        const [item, old] = await adminService.listModerationHistory({ status: "rejected", from: "2026-12-01", to: "2026-12-03" });
+
+        expect(contentRepository.listDecidedReports).toHaveBeenCalledWith({
+            status: "rejected",
+            from: new Date("2026-12-01"),
+            to: new Date("2026-12-03T23:59:59.999Z"),
+            limit: 1000,
+        });
+        expect(item).toMatchObject({ id: ID, status: "rejected", decidedBy: { id: "a1", name: "Admin An" }, decidedAt: new Date("2026-12-02T09:30:00Z") });
+        expect(old).toMatchObject({ decidedBy: null, decidedAt: null });
+    });
+
+    it("falls back to the username when the admin has no full name", async () => {
+        contentRepository.listDecidedReports.mockResolvedValue([decided({ decidedBy: { _id: "a1", username: "boss" } })]);
+
+        const [item] = await adminService.listModerationHistory();
+
+        expect(item.decidedBy).toEqual({ id: "a1", name: "boss" });
+    });
+
+    it("refuses pending as a status, bad dates and a reversed range", async () => {
+        await expect(adminService.listModerationHistory({ status: "pending" })).rejects.toMatchObject({ status: 400 });
+        await expect(adminService.listModerationHistory({ from: "nope" })).rejects.toMatchObject({ status: 400 });
+        await expect(adminService.listModerationHistory({ to: 5 })).rejects.toMatchObject({ status: 400 });
+        await expect(adminService.listModerationHistory({ from: "2026-12-05", to: "2026-12-01" })).rejects.toMatchObject({ status: 400 });
+        expect(contentRepository.listDecidedReports).not.toHaveBeenCalled();
+    });
+
+    it("opens a report with the log entries of its own decision", async () => {
+        contentRepository.findDecidedReport.mockResolvedValue(decided({ type: "post", targetId: "t1" }));
+        contentRepository.listDecisionLogs.mockResolvedValue([
+            { createdAt: new Date("2026-12-02T09:30:01Z"), action: "moderate", target: "rejected: Clip lạ", level: "info" },
+            { createdAt: new Date("2026-12-02T09:30:02Z"), action: "removePost", target: "Huế", level: "warning" },
+            { createdAt: new Date("2026-12-02T09:30:03Z"), action: "moderate", target: "approved: someone else", level: "info" },
+        ]);
+
+        const item = await adminService.getModerationHistoryItem(ID);
+
+        expect(contentRepository.listDecisionLogs).toHaveBeenCalledWith("a1", ["moderate", "removePost"], new Date("2026-12-02T09:30:00Z"), 60000);
+        expect(item.targetId).toBe("t1");
+        expect(item.activity.map((log) => log.action)).toEqual(["moderate", "removePost"]);
+    });
+
+    it("an old decision without admin / time has no activity and the log is not read", async () => {
+        contentRepository.findDecidedReport.mockResolvedValue(decided({ decidedBy: undefined, decidedAt: undefined }));
+
+        await expect(adminService.getModerationHistoryItem(ID)).resolves.toMatchObject({ decidedBy: null, activity: [] });
+        expect(contentRepository.listDecisionLogs).not.toHaveBeenCalled();
+    });
+
+    it("404 for an unknown, pending or malformed id", async () => {
+        contentRepository.findDecidedReport.mockResolvedValue(null);
+
+        await expect(adminService.getModerationHistoryItem(ID)).rejects.toMatchObject({ status: 404 });
+        await expect(adminService.getModerationHistoryItem("bad")).rejects.toMatchObject({ status: 404 });
     });
 });

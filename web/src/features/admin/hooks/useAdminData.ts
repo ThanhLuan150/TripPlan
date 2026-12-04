@@ -1,6 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import * as api from '../api';
-import type {AdminAnnouncementInput, Permission, AdminSettings, AdminShowcaseInput, AdminVideoInput, ReportPeriod} from '../types';
+import type {AdminAnnouncementInput, ModerationHistoryFilters, Permission, AdminSettings, AdminShowcaseInput, AdminVideoInput, ReportPeriod} from '../types';
 
 // Data of the admin pages, from the admin API (api.ts). Every query lives
 // under ['admin', ...] so a change refetches what it affects.
@@ -17,6 +17,10 @@ export const useAdminReports = (period: ReportPeriod) =>
   useQuery({queryKey: ['admin', 'reports', period], queryFn: () => api.fetchReport(period)});
 export const useAdminActivityLogs = () => useQuery({queryKey: ['admin', 'logs'], queryFn: api.fetchLogs});
 export const useAdminModeration = () => useQuery({queryKey: ['admin', 'moderation'], queryFn: api.fetchModeration});
+export const useAdminModerationHistory = (filters: ModerationHistoryFilters) =>
+  useQuery({queryKey: ['admin', 'moderation', 'history', filters], queryFn: () => api.fetchModerationHistory(filters)});
+export const useAdminModerationHistoryItem = (id: string) =>
+  useQuery({queryKey: ['admin', 'moderation', 'history', 'item', id], queryFn: () => api.fetchModerationHistoryItem(id)});
 export const useAdminReviews = () => useQuery({queryKey: ['admin', 'reviews'], queryFn: api.fetchReviews});
 export const useAdminVideos = () => useQuery({queryKey: ['admin', 'videos'], queryFn: api.fetchVideos});
 export const useAdminAnnouncements = () =>

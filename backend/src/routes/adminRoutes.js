@@ -44,6 +44,8 @@ router.get("/reports", adminController.reports);                       // ?perio
 router.get("/logs", adminController.listLogs);
 
 router.get("/moderation", adminController.listModeration);
+router.get("/moderation/history", adminController.listModerationHistory);     // ?status=approved|rejected&from=&to= (date of the decision): decided reports, who decided and when
+router.get("/moderation/history/:id", adminController.getModerationHistoryItem); // one decided report + what its decision wrote to the activity log
 router.patch("/moderation/:id", adminController.decideModeration);     // { status: "approved" | "rejected" }
 
 router.get("/videos", adminController.listVideos);

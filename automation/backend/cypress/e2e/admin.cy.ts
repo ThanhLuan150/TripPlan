@@ -4,7 +4,7 @@ describe('admin access', () => {
   const pages = [
     '/admin/dashboard', '/admin/users', '/admin/trips', '/admin/challenges', '/admin/roles', '/admin/logs', '/admin/settings',
     '/admin/alerts', '/admin/ai', '/admin/reports', '/admin/reports?period=7d', '/admin/reports?period=90d',
-    '/admin/moderation', '/admin/videos', '/admin/showcase', '/admin/announcements',
+    '/admin/moderation', '/admin/moderation/history', '/admin/videos', '/admin/showcase', '/admin/announcements',
   ];
 
   pages.forEach(path => {
@@ -307,6 +307,42 @@ describe('admin: announcements, settings, videos', () => {
     signInAdmin().then(admin => {
       post('/admin/users', admin.token, {fullname: 'Logged', username: 'logged.user', email: 'logged.user@example.com', password: 'longenough1'});
       get('/admin/logs', admin.token).then(logs => expect(JSON.stringify(logs.body)).to.contain('createUser'));
+    });
+  });
+});
+
+describe('admin: moderation history', () => {
+  it('a decided report appears in the history with its admin and time; a user cannot read it', () => {
+    signInAdmin().then(admin => {
+      signIn().then(user => {
+        post('/reports', user.token, {type: 'video', reason: 'spam', content: 'history check!!!', authorName: 'Bot'}).its('status').should('eq', 201);
+        get('/admin/moderation', admin.token).then(list => {
+          const id = idOf((list.body as any[]).find(r => JSON.stringify(r).includes('history check!!!')));
+          // still pending: not in the history yet
+          get(`/admin/moderation/history/${id}`, admin.token).its('status').should('eq', 404);
+          patch(`/admin/moderation/${id}`, admin.token, {status: 'rejected'}).its('status').should('eq', 200);
+
+          get('/admin/moderation/history?status=rejected', admin.token).then(history => {
+            const item = (history.body as any[]).find(r => JSON.stringify(r).includes('history check!!!'));
+            expect(item, 'the decided report').to.exist;
+            expect(item.status).to.eq('rejected');
+            expect(item.decidedBy.name, 'who decided').to.be.a('string').and.not.be.empty;
+            expect(item.decidedAt, 'when').to.be.a('string');
+            expect(JSON.stringify(item)).not.to.contain('reporterId');
+          });
+          get('/admin/moderation/history?status=approved', admin.token).then(history => {
+            expect(JSON.stringify(history.body)).not.to.contain('history check!!!');
+          });
+          get(`/admin/moderation/history/${id}`, admin.token).then(detail => {
+            expect(detail.status).to.eq(200);
+            expect((detail.body as any).activity.some((log: any) => log.action === 'moderate')).to.eq(true);
+          });
+          get('/admin/moderation/history', user.token).its('status').should('eq', 403);
+          get(`/admin/moderation/history/${id}`, user.token).its('status').should('eq', 403);
+          get('/admin/moderation/history?status=pending', admin.token).its('status').should('eq', 400);
+          get('/admin/moderation/history?from=nope', admin.token).its('status').should('eq', 400);
+        });
+      });
     });
   });
 });

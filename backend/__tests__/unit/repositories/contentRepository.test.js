@@ -166,4 +166,40 @@ describe("activity log and reports", () => {
         expect(update.$set).toMatchObject({ status: "approved", decidedBy: "admin1", decidedAt: expect.any(Date) });
         expect(options).toEqual({ new: true });
     });
+
+    it("moderation history: decided reports only, filtered by status and decision date, newest decision first", async () => {
+        const q = query(["r"]);
+        q.populate = vi.fn().mockReturnValue(q);
+        ContentReport.find.mockReturnValue(q);
+        const from = new Date("2026-12-01");
+        const to = new Date("2026-12-03");
+
+        await repo.listDecidedReports({ limit: 5 });
+        await repo.listDecidedReports({ status: "rejected", from, to, limit: 5 });
+        await repo.listDecidedReports({ from, limit: 5 });
+
+        expect(ContentReport.find).toHaveBeenNthCalledWith(1, { status: { $in: ["approved", "rejected"] } });
+        expect(ContentReport.find).toHaveBeenNthCalledWith(2, { status: "rejected", decidedAt: { $gte: from, $lte: to } });
+        expect(ContentReport.find).toHaveBeenNthCalledWith(3, { status: { $in: ["approved", "rejected"] }, decidedAt: { $gte: from } });
+        expect(q.sort).toHaveBeenCalledWith({ decidedAt: -1, createdAt: -1 });
+        expect(q.populate).toHaveBeenCalledWith("decidedBy", "fullname username");
+    });
+
+    it("moderation history: opens only a decided report and reads the log of its decision", async () => {
+        const q = query({ _id: ID });
+        q.populate = vi.fn().mockReturnValue(q);
+        ContentReport.findOne = vi.fn().mockReturnValue(q);
+        ActivityLog.find.mockReturnValue(query(["log"]));
+        const at = new Date("2026-12-02T09:30:00Z");
+
+        await repo.findDecidedReport(ID);
+        await expect(repo.listDecisionLogs("a1", ["moderate"], at, 60000)).resolves.toEqual(["log"]);
+
+        expect(ContentReport.findOne).toHaveBeenCalledWith({ _id: ID, status: { $in: ["approved", "rejected"] } });
+        expect(ActivityLog.find).toHaveBeenCalledWith({
+            actorId: "a1",
+            action: { $in: ["moderate"] },
+            createdAt: { $gte: at, $lte: new Date(at.getTime() + 60000) },
+        });
+    });
 });

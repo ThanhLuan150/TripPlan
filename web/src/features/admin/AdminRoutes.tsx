@@ -6,6 +6,7 @@ import AiPage from './pages/AiPage';
 import ChallengesPage from './pages/ChallengesPage';
 import DashboardPage from './pages/DashboardPage';
 import HomeContentPage from './pages/HomeContentPage';
+import ModerationHistoryPage from './pages/ModerationHistoryPage';
 import ModerationPage from './pages/ModerationPage';
 import NotificationsPage from './pages/NotificationsPage';
 import ReportsPage from './pages/ReportsPage';
@@ -39,6 +40,7 @@ export default function AdminRoutes() {
         <Route path="settings" element={<SettingsPage />} />
         <Route path="activity-logs" element={<ActivityLogsPage />} />
         <Route path="moderation" element={<ModerationPage />} />
+        <Route path="moderation-history" element={<ModerationHistoryPage />} />
         <Route path="roles" element={<RolesPage />} />
         <Route path="*" element={<Navigate to={adminRoutes.dashboard} replace />} />
       </Route>
