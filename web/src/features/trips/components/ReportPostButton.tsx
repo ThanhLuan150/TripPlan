@@ -44,7 +44,7 @@ export default function ReportPostButton({tripId, className = ''}: Props) {
   );
 }
 
-function ReportPostDialog({tripId, onClose}: {tripId: string; onClose: () => void}) {
+export function ReportPostDialog({tripId, onClose}: {tripId: string; onClose: () => void}) {
   const {t} = useTranslation();
   const [reason, setReason] = useState<ReportReason>('spam');
   const [description, setDescription] = useState('');

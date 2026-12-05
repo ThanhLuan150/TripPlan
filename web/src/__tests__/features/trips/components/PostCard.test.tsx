@@ -46,6 +46,19 @@ describe('PostCard', () => {
         expect(document.querySelector('time')).toBeInTheDocument();
   });
 
+  it.each([1, 2, 4, 5, 7])('lays out %i photo(s) in a grid (at most five are shown)', count => {
+    const images = Array.from({length: count}, (_, i) => `https://api/files/${i}`);
+    const {container} = renderWithProviders(<PostCard item={post({postImages: images})} />);
+
+    expect(container.querySelectorAll('img[src^="https://api/files/"]')).toHaveLength(Math.min(count, 5));
+  });
+
+  it('names the trip card after the place when the trip has no name', () => {
+    renderWithProviders(<PostCard item={post({nameTrip: undefined, postImages: ['https://api/files/a']})} />);
+
+    expect(screen.getByRole('link', {name: 'Lâm Đồng'})).toHaveAttribute('href', '/trip/p1');
+  });
+
   it('shows the author photo, or a neutral name when the account is gone', () => {
     const {container, unmount} = renderWithProviders(<PostCard item={post({author: {id: 'u9', fullname: 'Lan Anh', image: 'https://img/a.png'}})} />);
     expect(container.querySelector('img')).toHaveAttribute('src', 'https://img/a.png');

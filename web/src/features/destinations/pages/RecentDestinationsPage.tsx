@@ -65,7 +65,7 @@ export default function RecentDestinationsPage() {
       </div>
 
       {isLoading && (
-        <div className="grid place-items-center py-16">
+        <div className="grid min-h-[60dvh] place-items-center">
           <Spinner size={32} />
         </div>
       )}

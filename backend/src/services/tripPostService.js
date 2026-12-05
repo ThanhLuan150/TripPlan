@@ -2,6 +2,7 @@ import tripPlanRepository from "../repositories/tripPlanRepository.js";
 import tripDayRepository from "../repositories/tripDayRepository.js";
 import tripVisibilityService, { publicUrlOf, visibilityOf } from "./tripVisibilityService.js";
 import imageRepository from "../repositories/imageRepository.js";
+import postAccessService, { audienceOf } from "./postAccessService.js";
 import HttpError from "../utils/HttpError.js";
 
 // Share a trip as a post of the Travel Community. The post IS the public trip: it is linked by
@@ -19,6 +20,7 @@ const statusOf = (trip) => {
         tripId: trip._id,
         isPosted: posted,
         visibility: visibilityOf(trip),
+        audience: posted ? audienceOf(trip) : null,
         content: posted ? trip.postContent ?? "" : "",
         images: posted ? trip.postImages ?? [] : [],
         postedAt: posted ? trip.postedAt ?? null : null,
@@ -75,14 +77,16 @@ const cleanImages = async (trip, value, baseUrl) => {
 
 const sharePost = async (trip, body = {}, baseUrl = "") => {
     const content = cleanContent(body.content);
+    // undefined keeps the audience the post has (a new post is public)
+    const audience = body.audience === undefined ? undefined : postAccessService.cleanAudience(body.audience);
     const images = await cleanImages(trip, body.images, baseUrl);
     if ((await tripDayRepository.findByTripId(trip._id)).length === 0) {
         throw new HttpError(400, "Add at least one day to the trip before sharing it");
     }
     const alreadyPosted = visibilityOf(trip) === "public";
     const postedAt = alreadyPosted && trip.postedAt ? trip.postedAt : new Date();
-    const updated = await tripPlanRepository.setPost(trip._id, content, postedAt, images);
-    return { message: alreadyPosted ? "Post updated" : "Trip shared as a post", ...statusOf(updated ?? { ...trip, visibility: "public", postContent: content, postedAt, postImages: images ?? trip.postImages }) };
+    const updated = await tripPlanRepository.setPost(trip._id, content, postedAt, images, audience);
+    return { message: alreadyPosted ? "Post updated" : "Trip shared as a post", ...statusOf(updated ?? { ...trip, visibility: "public", postContent: content, postedAt, postImages: images ?? trip.postImages, postAudience: audience }) };
 };
 
 // Removes the post: the trip goes back to private (and its share link is revoked, exactly like
@@ -93,4 +97,14 @@ const removePost = async (trip) => {
     return { message: "Post removed", ...statusOf({ _id: trip._id, visibility: "private" }) };
 };
 
-export default { getPost, sharePost, removePost };
+// Changes who sees the post without touching its text or photos. The trip must already be a post.
+const setAudience = async (trip, body = {}) => {
+    const audience = postAccessService.cleanAudience(body.audience);
+    if (visibilityOf(trip) !== "public") {
+        throw new HttpError(400, "Share the trip as a post first");
+    }
+    const updated = await tripPlanRepository.setPostAudience(trip._id, audience);
+    return { message: "Post audience updated", ...statusOf(updated ?? { ...trip, postAudience: audience }) };
+};
+
+export default { getPost, sharePost, removePost, setAudience };

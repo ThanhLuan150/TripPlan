@@ -40,7 +40,7 @@ export default function FollowListPage({kind}: {kind: FollowKind}) {
   );
 
   return (
-    <div className="min-h-full bg-slate-100 shadow-[0_0_0_100vmax_rgb(241_245_249)] [clip-path:inset(0_-100vmax)]">
+    <div className="min-h-dvh bg-slate-100 shadow-[0_0_0_100vmax_rgb(241_245_249)] [clip-path:inset(0_-100vmax)]">
       <div className="mx-auto w-full max-w-[680px] space-y-3 px-3 py-5 sm:px-4">
         <div className="flex items-center gap-2">
           <button
@@ -60,7 +60,7 @@ export default function FollowListPage({kind}: {kind: FollowKind}) {
             {tab('followers', routes.UserFollowers(id))}
             {tab('following', routes.UserFollowing(id))}
           </div>
-          {query.isLoading && <Spinner />}
+          {query.isLoading && (<div className="grid min-h-[40dvh] place-items-center"><Spinner /></div>)}
           {query.isError && (
             <div className="p-5 text-center text-slate-600">
               <p>

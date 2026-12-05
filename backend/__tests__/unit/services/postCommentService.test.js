@@ -1,14 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../src/repositories/postCommentRepository.js", () => ({
-    default: { create: vi.fn(), findById: vi.fn(), listByTrip: vi.fn(), countByTrip: vi.fn(), countByTrips: vi.fn(), deleteById: vi.fn() },
+    default: {
+        create: vi.fn(), findById: vi.fn(), listByTrip: vi.fn(), listReplies: vi.fn(), countTopByTrip: vi.fn(), countReplies: vi.fn(), repliesCounts: vi.fn(),
+        countByTrip: vi.fn(), countByTrips: vi.fn(), updateContent: vi.fn(), setReaction: vi.fn(), removeLike: vi.fn(), deleteById: vi.fn(),
+    },
 }));
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({ default: { findPublicById: vi.fn() } }));
+vi.mock("../../../src/repositories/followRepository.js", () => ({ default: { exists: vi.fn() } }));
 vi.mock("../../../src/repositories/userRepository.js", () => ({ default: { findCardsByIds: vi.fn() } }));
 vi.mock("../../../src/services/activityLogService.js", () => ({ default: { record: vi.fn() } }));
 
 const { default: repo } = await import("../../../src/repositories/postCommentRepository.js");
 const { default: tripPlanRepository } = await import("../../../src/repositories/tripPlanRepository.js");
+const { default: followRepository } = await import("../../../src/repositories/followRepository.js");
 const { default: userRepository } = await import("../../../src/repositories/userRepository.js");
 const { default: activityLogService } = await import("../../../src/services/activityLogService.js");
 const { default: service } = await import("../../../src/services/postCommentService.js");
@@ -25,6 +30,8 @@ beforeEach(() => {
     tripPlanRepository.findPublicById.mockResolvedValue({ _id: POST, userId: AUTHOR, nameTrip: "Da Lat" });
     userRepository.findCardsByIds.mockResolvedValue([{ _id: WRITER, fullname: "Lan Anh", image: "i.png" }]);
     repo.countByTrip.mockResolvedValue(1);
+    repo.countTopByTrip.mockResolvedValue(1);
+    repo.repliesCounts.mockResolvedValue({});
 });
 
 describe("list", () => {
@@ -33,9 +40,13 @@ describe("list", () => {
 
         const result = await service.list(null, POST, { page: "2", limit: "500" });
 
-        expect(repo.listByTrip).toHaveBeenCalledWith(POST, 50, 50);
+        expect(repo.listByTrip).toHaveBeenCalledWith(POST, 50, 50, "oldest");
         expect(result).toMatchObject({ page: 2, limit: 50, total: 1 });
-        expect(result.items[0]).toEqual({ _id: COMMENT, content: "Hay quá", createdAt: new Date(0), author: { id: WRITER, fullname: "Lan Anh", image: "i.png" }, canDelete: false });
+        expect(result).toMatchObject({ commentsCount: 1 });
+        expect(result.items[0]).toEqual({
+            _id: COMMENT, parentId: null, content: "Hay quá", createdAt: new Date(0), editedAt: null, author: { id: WRITER, fullname: "Lan Anh", image: "i.png" },
+            likesCount: 0, liked: false, reaction: null, reactions: {}, repliesCount: 0, canEdit: false, canDelete: false,
+        });
         expect(JSON.stringify(result)).not.toContain("userId");
     });
 
@@ -63,7 +74,7 @@ describe("add", () => {
 
         const result = await service.add({ _id: WRITER, role: "user" }, POST, { content: "  Hay quá  " });
 
-        expect(repo.create).toHaveBeenCalledWith(POST, WRITER, "Hay quá");
+        expect(repo.create).toHaveBeenCalledWith(POST, WRITER, "Hay quá", null);
         expect(result).toMatchObject({ message: "Comment added", commentsCount: 4, item: { content: "Hay quá", canDelete: true } });
     });
 
@@ -108,6 +119,137 @@ describe("remove", () => {
         await expect(service.remove({ _id: WRITER }, POST, COMMENT)).rejects.toMatchObject({ status: 404 });
         await expect(service.remove({ _id: WRITER }, POST, COMMENT)).rejects.toMatchObject({ status: 404 });
         await expect(service.remove({ _id: WRITER }, POST, "nope")).rejects.toMatchObject({ status: 404 });
+    });
+});
+
+describe("Facebook-style comments", () => {
+    const writer = { _id: WRITER, role: "user" };
+
+    it("sorts by the chosen order and ignores an unknown one", async () => {
+        repo.listByTrip.mockResolvedValue([]);
+
+        await service.list(null, POST, { sort: "relevant" });
+        await service.list(null, POST, { sort: "newest" });
+        await service.list(null, POST, { sort: "random" });
+
+        expect(repo.listByTrip.mock.calls.map((call) => call[3])).toEqual(["relevant", "newest", "oldest"]);
+    });
+
+    it("shows likes, the replies count, the edited time and what the viewer may do", async () => {
+        const editedAt = new Date(5);
+        repo.listByTrip.mockResolvedValue([comment({ likedBy: [OTHER], likesCount: 2, editedAt })]);
+        repo.repliesCounts.mockResolvedValue({ [COMMENT]: 3 });
+
+        const [item] = (await service.list({ _id: OTHER, role: "user" }, POST)).items;
+
+        expect(item).toMatchObject({ likesCount: 2, liked: true, repliesCount: 3, editedAt, canEdit: false, canDelete: false });
+        expect((await service.list(writer, POST)).items[0]).toMatchObject({ liked: false, canEdit: true, canDelete: true });
+    });
+
+    it("lists the replies of a comment of this post, oldest first", async () => {
+        repo.findById.mockResolvedValue(comment());
+        repo.listReplies.mockResolvedValue([comment({ _id: "64b0000000000000000000c2", parentId: COMMENT })]);
+        repo.countReplies.mockResolvedValue(1);
+
+        const result = await service.listReplies(null, POST, COMMENT, { page: "1", limit: "5" });
+
+        expect(repo.listReplies).toHaveBeenCalledWith(COMMENT, 0, 5);
+        expect(result).toMatchObject({ total: 1, items: [{ parentId: COMMENT }] });
+    });
+
+    it("replies to a comment, and a reply to a reply goes under the same comment", async () => {
+        repo.findById.mockResolvedValueOnce(comment()).mockResolvedValueOnce(comment({ _id: "64b0000000000000000000c2", parentId: COMMENT }));
+        repo.create.mockResolvedValue(comment({ userId: WRITER, parentId: COMMENT }));
+
+        const first = await service.add(writer, POST, { content: "Đồng ý", parentId: COMMENT });
+        await service.add(writer, POST, { content: "Ok", parentId: "64b0000000000000000000c2" });
+
+        expect(repo.create).toHaveBeenNthCalledWith(1, POST, WRITER, "Đồng ý", COMMENT);
+        expect(repo.create).toHaveBeenNthCalledWith(2, POST, WRITER, "Ok", COMMENT);
+        expect(first.message).toBe("Reply added");
+    });
+
+    it("cannot reply to a comment that is missing or of another post", async () => {
+        repo.findById.mockResolvedValue(comment({ tripId: "64b0000000000000000000b2" }));
+
+        await expect(service.add(writer, POST, { content: "x", parentId: COMMENT })).rejects.toMatchObject({ status: 404 });
+        expect(repo.create).not.toHaveBeenCalled();
+    });
+
+    it("only the writer edits a comment, with the same rules as a new one", async () => {
+        repo.findById.mockResolvedValue(comment());
+        repo.updateContent.mockResolvedValue(comment({ content: "Mới", editedAt: new Date(9) }));
+
+        const result = await service.edit(writer, POST, COMMENT, { content: "  Mới " });
+
+        expect(repo.updateContent).toHaveBeenCalledWith(COMMENT, "Mới");
+        expect(result).toMatchObject({ message: "Comment updated", item: { content: "Mới", canEdit: true } });
+        await expect(service.edit({ _id: AUTHOR, role: "user" }, POST, COMMENT, { content: "x" })).rejects.toMatchObject({ status: 403 });
+        await expect(service.edit({ _id: OTHER, role: "admin" }, POST, COMMENT, { content: "x" })).rejects.toMatchObject({ status: 403 });
+        await expect(service.edit(writer, POST, COMMENT, { content: " " })).rejects.toMatchObject({ status: 400 });
+        expect(repo.updateContent).toHaveBeenCalledTimes(1);
+    });
+
+    it("answers an edit even when the store returns nothing", async () => {
+        repo.findById.mockResolvedValue(comment());
+        repo.updateContent.mockResolvedValue(null);
+
+        expect((await service.edit(writer, POST, COMMENT, { content: "Mới" })).item).toMatchObject({ content: "Mới" });
+    });
+
+    it("likes and unlikes a comment (idempotent) and answers the count", async () => {
+        repo.findById.mockResolvedValueOnce(comment()).mockResolvedValueOnce(comment({ likesCount: 1 })).mockResolvedValueOnce(comment()).mockResolvedValueOnce(comment({ likesCount: 0 }));
+
+        expect(await service.like({ _id: OTHER }, POST, COMMENT)).toMatchObject({ message: "Liked", liked: true, likesCount: 1 });
+        expect(await service.unlike({ _id: OTHER }, POST, COMMENT)).toMatchObject({ message: "Unliked", liked: false, likesCount: 0, reaction: null });
+        expect(repo.setReaction).toHaveBeenCalledWith(COMMENT, OTHER, "like");
+        expect(repo.removeLike).toHaveBeenCalledWith(COMMENT, OTHER);
+    });
+
+    it("reacts with a type, counts every type and shows the viewer's own; a type that does not exist is a 400", async () => {
+        repo.findById.mockResolvedValue(comment({ likesCount: 3, likedBy: [OTHER, AUTHOR, "64b0000000000000000000ff"], reactions: [{ userId: OTHER, type: "love" }, { userId: AUTHOR, type: "love" }] }));
+
+        const answer = await service.like({ _id: OTHER }, POST, COMMENT, { type: "love" });
+
+        expect(repo.setReaction).toHaveBeenCalledWith(COMMENT, OTHER, "love");
+        expect(answer).toMatchObject({ liked: true, reaction: "love", reactions: { love: 2, like: 1 } });
+        await expect(service.like({ _id: OTHER }, POST, COMMENT, { type: "boo" })).rejects.toMatchObject({ status: 400 });
+        await expect(service.like({ _id: OTHER }, POST, COMMENT, { type: 5 })).rejects.toMatchObject({ status: 400 });
+        await service.like({ _id: OTHER }, POST, COMMENT, { type: null });
+        expect(repo.setReaction).toHaveBeenLastCalledWith(COMMENT, OTHER, "like");
+    });
+
+    it("a like made before reactions existed is a plain like of its owner", async () => {
+        repo.findById.mockResolvedValue(comment({ likesCount: 1, likedBy: [OTHER] }));
+
+        expect(await service.like({ _id: OTHER }, POST, COMMENT)).toMatchObject({ reaction: "like", reactions: { like: 1 } });
+    });
+
+    it("a comment cannot be liked on a post the viewer may not read, nor a missing comment", async () => {
+        repo.findById.mockResolvedValue(null);
+        await expect(service.like({ _id: OTHER }, POST, COMMENT)).rejects.toMatchObject({ status: 404 });
+
+        tripPlanRepository.findPublicById.mockResolvedValue({ _id: POST, userId: AUTHOR, postAudience: "followers" });
+        followRepository.exists.mockResolvedValue(false);
+        await expect(service.like({ _id: OTHER }, POST, COMMENT)).rejects.toMatchObject({ status: 404 });
+        await expect(service.list(null, POST)).rejects.toMatchObject({ status: 404 });
+        expect(repo.setReaction).not.toHaveBeenCalled();
+    });
+
+    it("a follower reads and comments on a followers-only post", async () => {
+        tripPlanRepository.findPublicById.mockResolvedValue({ _id: POST, userId: AUTHOR, postAudience: "followers" });
+        followRepository.exists.mockResolvedValue(true);
+        repo.listByTrip.mockResolvedValue([]);
+
+        await expect(service.list({ _id: OTHER, role: "user" }, POST)).resolves.toMatchObject({ total: 1 });
+    });
+
+    it("removing a comment removes its replies too (the repository does it)", async () => {
+        repo.findById.mockResolvedValue(comment());
+
+        await service.remove(writer, POST, COMMENT);
+
+        expect(repo.deleteById).toHaveBeenCalledWith(COMMENT);
     });
 });
 

@@ -74,7 +74,7 @@ export default function PeopleSearchPage() {
   };
 
   return (
-    <div className="min-h-full bg-slate-100 shadow-[0_0_0_100vmax_rgb(241_245_249)] [clip-path:inset(0_-100vmax)]">
+    <div className="min-h-dvh bg-slate-100 shadow-[0_0_0_100vmax_rgb(241_245_249)] [clip-path:inset(0_-100vmax)]">
       <div className="mx-auto w-full max-w-[680px] space-y-3 px-3 py-4 sm:px-4">
         <h1 className="sr-only">{t('community.people.title')}</h1>
 
@@ -173,7 +173,7 @@ export default function PeopleSearchPage() {
           <p className="py-6 text-center text-sm text-slate-500">{t('community.people.hint')}</p>
         )}
 
-        {searching && query.isLoading && <Spinner />}
+        {searching && query.isLoading && (<div className="grid min-h-[40dvh] place-items-center"><Spinner /></div>)}
         {searching && query.isError && (
           <div className="card p-5 text-center text-slate-600">
             <p>{t(connectionErrorKey(query.error) ?? 'community.people.failed')}</p>

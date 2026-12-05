@@ -7,7 +7,8 @@ vi.mock("../../../src/config/env.js", () => ({ default: { webUrl: "https://aloca
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({
     default: { setVisibility: vi.fn(), disableShare: vi.fn(), findPublicById: vi.fn(), listPublic: vi.fn(), countPublic: vi.fn() },
 }));
-vi.mock("../../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn() } }));
+vi.mock("../../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn(), findCardsByIds: vi.fn().mockResolvedValue([]) } }));
+vi.mock("../../../src/repositories/followRepository.js", () => ({ default: { followingIds: async () => [], exists: async () => false } }));
 vi.mock("../../../src/services/tripService.js", () => ({ default: { duplicateTrip: vi.fn() } }));
 vi.mock("../../../src/repositories/postLikeRepository.js", () => ({
     default: {
@@ -67,11 +68,21 @@ describe("trip visibility service", () => {
         expect(tripPlanRepository.findPublicById).not.toHaveBeenCalled();
     });
 
+    it("marks the posts of the viewer as mine", async () => {
+        userRepository.findCardsByIds.mockResolvedValue([{ _id: "64b0000000000000000000b1", fullname: "Lan" }, { _id: "64b0000000000000000000b2", fullname: "Mi" }]);
+        tripPlanRepository.listPublic.mockResolvedValue([{ _id: ID, userId: "64b0000000000000000000b1" }, { _id: ID, userId: "64b0000000000000000000b2" }]);
+        tripPlanRepository.countPublic.mockResolvedValue(2);
+
+        const res = await tripVisibilityService.listPublicTrips({}, { _id: "64b0000000000000000000b1" });
+
+        expect(res.items.map((item) => item.mine)).toEqual([true, false]);
+    });
+
     it("lists public trips with safe paging, whatever the query holds", async () => {
         tripPlanRepository.listPublic.mockResolvedValue([{ _id: ID }]);
         tripPlanRepository.countPublic.mockResolvedValue(30);
         expect(await tripVisibilityService.listPublicTrips({ page: "3", limit: "10" })).toMatchObject({ page: 3, limit: 10, total: 30, items: [{ _id: ID }] });
-        expect(tripPlanRepository.listPublic).toHaveBeenLastCalledWith(20, 10, "");
+        expect(tripPlanRepository.listPublic).toHaveBeenLastCalledWith(20, 10, "", null, expect.anything());
         for (const query of [undefined, {}, { page: { $gt: 1 }, limit: ["x"] }, { page: "0", limit: "-5" }]) {
             const res = await tripVisibilityService.listPublicTrips(query);
             expect(res.page).toBeGreaterThanOrEqual(1);
@@ -96,16 +107,16 @@ describe("search of public trips", () => {
     it("passes the cleaned keyword to the list AND to the count, and answers it back", async () => {
         const res = await tripVisibilityService.listPublicTrips({ q: "  Đà   Lạt ", page: "2", limit: "5" });
 
-        expect(tripPlanRepository.listPublic).toHaveBeenLastCalledWith(5, 5, "Đà Lạt");
-        expect(tripPlanRepository.countPublic).toHaveBeenLastCalledWith("Đà Lạt");
+        expect(tripPlanRepository.listPublic).toHaveBeenLastCalledWith(5, 5, "Đà Lạt", null, expect.anything());
+        expect(tripPlanRepository.countPublic).toHaveBeenLastCalledWith("Đà Lạt", null, expect.anything());
         expect(res).toMatchObject({ q: "Đà Lạt", page: 2, limit: 5, total: 0, items: [] });
     });
 
     it("a missing or blank keyword is a plain list", async () => {
         await tripVisibilityService.listPublicTrips({ q: "   " });
-        expect(tripPlanRepository.listPublic).toHaveBeenLastCalledWith(0, 12, "");
+        expect(tripPlanRepository.listPublic).toHaveBeenLastCalledWith(0, 12, "", null, expect.anything());
         await tripVisibilityService.listPublicTrips({});
-        expect(tripPlanRepository.countPublic).toHaveBeenLastCalledWith("");
+        expect(tripPlanRepository.countPublic).toHaveBeenLastCalledWith("", null, expect.anything());
     });
 
     it.each([[["a", "b"]], [{ $ne: "x" }], ["a".repeat(101)]])("rejects the keyword %j with 400 before any query", async (q) => {
@@ -130,8 +141,8 @@ describe("posts of one account", () => {
     it("lists only that account's public posts, with the usual paging", async () => {
         const res = await tripVisibilityService.listUserPosts(viewer, AUTHOR, { page: "2", limit: "5", q: "ignored" });
 
-        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(5, 5, "", AUTHOR);
-        expect(tripPlanRepository.countPublic).toHaveBeenCalledWith("", AUTHOR);
+        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(5, 5, "", AUTHOR, expect.anything());
+        expect(tripPlanRepository.countPublic).toHaveBeenCalledWith("", AUTHOR, expect.anything());
         expect(res).toMatchObject({ page: 2, limit: 5, total: 1, items: [{ _id: ID }] });
     });
 
@@ -141,7 +152,7 @@ describe("posts of one account", () => {
         await tripVisibilityService.listUserPosts(viewer, "me");
 
         expect(userRepository.findById).toHaveBeenCalledWith(viewer._id);
-        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 12, "", viewer._id);
+        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 12, "", viewer._id, expect.anything());
     });
 
     it.each([[null], [{ isActive: "delete" }], [{ isActive: "notActive" }]])("404 for the account %j", async (account) => {

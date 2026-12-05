@@ -3,6 +3,7 @@ import contentRepository from "../repositories/contentRepository.js";
 import tripPlanRepository from "../repositories/tripPlanRepository.js";
 import userRepository from "../repositories/userRepository.js";
 import { MAX_REPORT_DETAILS, REPORT_REASONS } from "../models/ContentReport.js";
+import postAccessService from "./postAccessService.js";
 import HttpError from "../utils/HttpError.js";
 
 // Reports of posts (public trips) go to the same ContentReport collection as every other
@@ -40,6 +41,7 @@ const report = async (actor, postId, body = {}) => {
     if (!post) {
         throw new HttpError(404, "Post not found");
     }
+    await postAccessService.assertCanView(post, actor);
     if (!REPORT_REASONS.includes(body.reason)) {
         throw new HttpError(400, `reason must be one of: ${REPORT_REASONS.join(", ")}`);
     }

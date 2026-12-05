@@ -29,6 +29,9 @@ const TripPlanSchema = mongoose.Schema({
     postedAt: Date,
     // up to MAX_POST_IMAGES photos the owner chose for the post (urls of the owner's own uploads)
     postImages: { type: [String], default: undefined },
+    // Who sees the post (only while visibility is "public", i.e. while the trip is a post): everybody,
+    // the owner's followers, or only the owner. Old posts have no value and count as "public".
+    postAudience: { type: String, enum: ["public", "followers", "only_me"], default: undefined },
 });
 
 // Model name kept as "Tripplan" so the existing "tripplans" collection is used.

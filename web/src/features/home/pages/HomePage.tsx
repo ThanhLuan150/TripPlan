@@ -128,7 +128,7 @@ export default function HomePage() {
 
       <section>
         <SectionHeader title={t('home.suggestions')} />
-        <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
+        <div className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 after:w-1 after:shrink-0 after:content-[''] md:mx-0 md:px-0 md:after:hidden">
           {contentLoading &&
             [0, 1, 2].map(i => (
               <div key={i} className="aspect-[4/3] w-56 shrink-0 animate-pulse rounded-2xl bg-slate-200 md:w-64" />
@@ -164,7 +164,7 @@ export default function HomePage() {
 
       <section>
         <SectionHeader title={t('home.videos')} to={routes.VideoTravel} />
-        <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
+        <div className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 after:w-1 after:shrink-0 after:content-[''] md:mx-0 md:px-0 md:after:hidden">
           {videosLoading &&
             [0, 1, 2, 3].map(i => <div key={i} className="aspect-[9/16] w-32 shrink-0 animate-pulse rounded-2xl bg-slate-200 md:w-40" />)}
           {videos?.map(item => (

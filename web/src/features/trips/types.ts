@@ -40,6 +40,8 @@ export interface TripDetail {
 
 export interface PublicTripCard {
   _id: string;
+  // true when the signed-in viewer wrote the post
+  mine?: boolean;
   // likes of the post and whether the signed-in viewer liked it
   likesCount?: number;
   liked?: boolean;
@@ -59,6 +61,8 @@ export interface PublicTripCard {
   postContent?: string;
   postedAt?: string;
   postImages?: string[];
+  // who sees the post (missing: everybody)
+  postAudience?: PostAudience;
   commentsCount?: number;
   // who posted it (name and photo of the public profile); null when the account is gone
   author?: PostAuthor | null;
@@ -106,6 +110,10 @@ export interface SaveState {
 
 export type TripVisibility = 'public' | 'private';
 
+// Who sees a post: everybody, the owner's followers, or only the owner
+export const AUDIENCES = ['public', 'followers', 'only_me'] as const;
+export type PostAudience = (typeof AUDIENCES)[number];
+
 // A plan shared as a post of the Travel Community (the post is the public plan itself)
 export const MAX_POST_LENGTH = 1000;
 export const MAX_POST_IMAGES = 5;
@@ -114,6 +122,8 @@ export const MAX_COMMENT_LENGTH = 500;
 export interface TripPost {
   isPosted: boolean;
   visibility: TripVisibility;
+  // who sees the post; null while the plan is not a post
+  audience?: PostAudience | null;
   content: string;
   // photos chosen for the post (urls of the owner's own uploads)
   images?: string[];
@@ -135,19 +145,39 @@ export interface ReactionsPage {
   items: ReactionPerson[];
 }
 
-// A comment on a post; canDelete: the signed-in viewer is its writer, the post's owner or an admin
+// A comment on a post, or a reply to one (parentId). canEdit: the viewer wrote it; canDelete: the viewer is its
+// writer, the post's owner or an admin
 export interface PostComment {
   _id: string;
+  parentId?: string | null;
   content: string;
   createdAt: string;
+  editedAt?: string | null;
   author: PostAuthor | null;
+  likesCount?: number;
+  liked?: boolean;
+  // what the viewer reacted with, and how many of each reaction the comment has
+  reaction?: ReactionType | null;
+  reactions?: ReactionCounts;
+  repliesCount?: number;
+  canEdit?: boolean;
   canDelete: boolean;
+}
+
+export type CommentSort = 'relevant' | 'newest' | 'oldest';
+export interface CommentLikeState {
+  liked: boolean;
+  likesCount: number;
+  reaction?: ReactionType | null;
+  reactions?: ReactionCounts;
 }
 
 export interface PostCommentsPage {
   page: number;
   limit: number;
   total: number;
+  // comments and replies together (the number shown on the post)
+  commentsCount?: number;
   items: PostComment[];
 }
 

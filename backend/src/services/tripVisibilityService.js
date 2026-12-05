@@ -8,6 +8,7 @@ import postAuthorService from "./postAuthorService.js";
 import postCommentService from "./postCommentService.js";
 import savedPostService from "./savedPostService.js";
 import userRepository from "../repositories/userRepository.js";
+import postAccessService from "./postAccessService.js";
 import HttpError from "../utils/HttpError.js";
 import { cleanKeyword } from "../utils/searchPattern.js";
 
@@ -51,6 +52,7 @@ const getPublicTrip = async (id, viewer = null) => {
     if (!trip) {
         throw new HttpError(404, "Data Trip not found!");
     }
+    await postAccessService.assertCanView(trip, viewer, "Data Trip not found!");
     return {
         message: "Get public trip successfully",
         tripDatas: await buildPublicTripView(trip),
@@ -80,22 +82,24 @@ const listPublicTrips = async ({ page, limit, q } = {}, viewer = null, authorId 
     const size = intOr(limit, DEFAULT_LIMIT, 1, MAX_LIMIT);
     const current = intOr(page, 1, 1, 100000);
     // the author is only passed on when there is one (the plain list keeps its two-argument shape)
-    const author = authorId ? [authorId] : [];
+    const author = authorId ? [authorId] : [null];
+    const access = await postAccessService.accessFor(viewer);
     const [items, total] = await Promise.all([
-        tripPlanRepository.listPublic((current - 1) * size, size, keyword, ...author),
-        tripPlanRepository.countPublic(keyword, ...author),
+        tripPlanRepository.listPublic((current - 1) * size, size, keyword, ...author, access),
+        tripPlanRepository.countPublic(keyword, ...author, access),
     ]);
-    return { message: "Get public trips successfully", q: keyword, page: current, limit: size, total, items: await savedPostService.decorate(viewer, await postLikeService.decorate(viewer, await postCommentService.decorate(await postAuthorService.decorate(items)))) };
+    return { message: "Get public trips successfully", q: keyword, page: current, limit: size, total, items: postAuthorService.markMine(viewer, await savedPostService.decorate(viewer, await postLikeService.decorate(viewer, await postCommentService.decorate(await postAuthorService.decorate(items))))) };
 };
 
 // A signed-in user keeps a copy of a public trip: the copy is theirs and private, the
 // original is only read. Private, deleted, unknown or malformed ids give the usual 404.
-const copyPublicTrip = async (id, userId) => {
+const copyPublicTrip = async (id, user) => {
     const trip = mongoose.isValidObjectId(id) ? await tripPlanRepository.findPublicById(String(id)) : null;
     if (!trip) {
         throw new HttpError(404, "Data Trip not found!");
     }
-    return tripService.duplicateTrip(trip, userId);
+    await postAccessService.assertCanView(trip, user, "Data Trip not found!");
+    return tripService.duplicateTrip(trip, user._id);
 };
 
 // The public posts of one account (:id or "me"), newest first, same cards and paging as the

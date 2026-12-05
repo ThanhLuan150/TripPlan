@@ -128,6 +128,14 @@ Bài viết cộng đồng (Khám phá, Bài viết đã lưu) hiển thị như
 - **Admin:** admin xóa được mọi bình luận qua cùng API; việc admin gỡ bình luận của người khác được ghi vào nhật ký hoạt động (`removeComment`, mức cảnh báo, hiện trong trang Nhật ký).
 - **Test:** backend `postCommentService.test.js`, `integration/postComment.test.js`, `tripPostService.test.js` (ảnh); web `CommentSection.test.tsx`, `PostCard.test.tsx`, `SharePostDialog.test.tsx` (ảnh), `PublicTripPagePost.test.tsx`; mobile `postCommentsPhotos.test.tsx`.
 
+### Bình luận và thao tác bài viết kiểu Facebook
+
+- **Đối tượng bài viết (`postAudience`):** `public` (mọi người) / `followers` (chỉ người theo dõi chủ bài) / `only_me` (chỉ mình tôi). Đặt khi đăng (`POST /trip-plan/:id/post` nhận `audience`) hoặc đổi riêng bằng `PUT /trip-plan/:id/post/audience`. Người không có quyền xem nhận 404 như bài không tồn tại; danh sách, tìm kiếm, đã lưu, like, bình luận đều lọc theo đối tượng (`postAccessService`). Bấm **biểu tượng thế giới** cạnh thời gian (chủ bài) hoặc menu **⋯** → *Chỉnh sửa đối tượng* để đổi.
+- **Menu ⋯ của bài:** chủ bài: chỉnh sửa, đối tượng, xóa; người khác: lưu/bỏ lưu, sao chép liên kết (web), báo cáo. Chủ bài do server báo qua `mine`.
+- **Bình luận:** trả lời (1 cấp), **reaction** (like, love, care, haha, wow, sad, angry; `POST /public-trip/:id/comments/:commentId/like` nhận `{type}`), sửa (chỉ người viết, hiện "Đã chỉnh sửa"), xóa (có hỏi lại), sắp xếp phù hợp nhất / mới nhất / cũ nhất. Web: rê chuột vào *Thích*; mobile: nhấn giữ *Thích*.
+- **Admin:** admin vẫn gỡ được bài và bình luận; danh sách admin có cột đối tượng.
+- **Test:** backend `postAccessService`, `postCommentService`, `postCommentRepository`, `integration/tripPost` + `postComment`; web `CommentSectionFacebook`, `PostMenu`, `tripsApiPosts`; mobile `postFacebook`; automation `community/postFacebook.cy.ts`.
+
 ### Cảm xúc (Like, Yêu thích, Thương thương, Haha, Wow, Buồn, Phẫn nộ)
 
 - Giống Facebook: mỗi người có **một** cảm xúc cho mỗi bài, đổi cảm xúc thì thay thế cái cũ. Backend: `POST /public-trip/:id/like` nhận `{ type? }` (`like|love|care|haha|wow|sad|angry`, mặc định `like`, loại khác 400; gọi lại với loại khác thì đổi, vẫn idempotent), `DELETE` gỡ cảm xúc. Mọi câu trả lời và thẻ bài có thêm `reaction` (cảm xúc của người xem, `null` nếu chưa) và `reactions` (số lượng từng loại); `liked` / `likesCount` (tổng) giữ nguyên nên client cũ vẫn chạy, dòng cũ chưa có `type` tính là `like`.

@@ -58,6 +58,19 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    /* everything is sized in rem: phones and tablets read a little smaller than desktop */
+    font-size: 15px;
+  }
+  @media (min-width: 640px) {
+    html {
+      font-size: 15.5px;
+    }
+  }
+  @media (min-width: 1024px) {
+    html {
+      font-size: 16px;
+    }
   }
   body {
     @apply bg-slate-50 font-sans text-slate-800 antialiased;
@@ -124,4 +137,14 @@ select[aria-invalid='true']:focus,
 [data-invalid='true'] .field:focus {
   border-color: #f43f5e;
   box-shadow: 0 0 0 4px #ffe4e6;
+}
+
+/* iOS Safari zooms the page when a focused field has a font size under 16px;
+   phones and tablets keep every field at 16px (desktop keeps its size). */
+@media (max-width: 1023px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }

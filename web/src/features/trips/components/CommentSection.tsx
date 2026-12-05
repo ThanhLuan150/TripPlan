@@ -1,74 +1,431 @@
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useInfiniteQuery, useMutation, useQueryClient} from '@tanstack/react-query';
 import {Link, useLocation} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {IoSend, IoTrashOutline} from 'react-icons/io5';
+import {IoEllipsisHorizontal, IoPencilOutline, IoSend, IoTrashOutline} from 'react-icons/io5';
 import {routes} from '@/app/routes';
+import ConfirmModal from '@/components/ui/ConfirmModal';
+import DropdownSelect from '@/components/ui/DropdownSelect';
 import Spinner from '@/components/ui/Spinner';
 import Toast from '@/components/ui/Toast';
 import {getUser} from '@/features/auth/store/session';
+import {useClickOutside} from '@/hooks/useClickOutside';
 import {connectionErrorKey} from '@/lib/apiClient';
 import {timeAgo} from '@/lib/date';
 import {intlLocale} from '@/lib/i18n';
 import {tripsApi} from '../api/tripsApi';
+import {REACTION_COLOR, REACTION_EMOJI, REACTIONS, topReactions} from '../reactions';
+import type {ReactionType} from '../reactions';
 import {MAX_COMMENT_LENGTH} from '../types';
-import type {PostComment} from '../types';
+import type {CommentSort, PostComment} from '../types';
 
-function Avatar({name, image}: {name: string; image?: string}) {
+const SORTS: CommentSort[] = ['relevant', 'newest', 'oldest'];
+
+function Avatar({name, image, small = false}: {name: string; image?: string; small?: boolean}) {
+  const size = small ? 'size-7' : 'size-8';
   return image ? (
-    <img src={image} alt="" className="size-8 shrink-0 rounded-full object-cover" />
+    <img src={image} alt="" className={`${size} shrink-0 rounded-full object-cover`} />
   ) : (
-    <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
+    <span
+      aria-hidden
+      className={`grid ${size} shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700`}>
       {name.charAt(0).toUpperCase() || 'A'}
     </span>
   );
 }
 
-// The comments of one post, like under a Facebook post: the writer's photo and name in a grey bubble, the
-// time and a delete button (writer, post owner or admin), and a box to write one. Anyone reads; writing
-// needs sign-in. The number of comments of the card follows through onCount.
-export default function CommentSection({tripId, onCount}: {tripId: string; onCount: (count: number) => void}) {
+// A box to write a comment or a reply (Enter sends). Used for the post, for a reply and to edit.
+function Composer({
+  label,
+  placeholder,
+  initial = '',
+  autoFocus = false,
+  pending,
+  onSubmit,
+  onCancel,
+}: {
+  label: string;
+  placeholder: string;
+  initial?: string;
+  autoFocus?: boolean;
+  pending: boolean;
+  onSubmit: (text: string) => void;
+  onCancel?: () => void;
+}) {
+  const {t} = useTranslation();
+  const [text, setText] = useState(initial);
+  const empty = text.trim() === '' || text.trim().length > MAX_COMMENT_LENGTH;
+
+  return (
+    <form
+      className="flex items-center gap-2"
+      onSubmit={event => {
+        event.preventDefault();
+        if (!empty) {
+          onSubmit(text.trim());
+          setText('');
+        }
+      }}>
+      <input
+        value={text}
+        maxLength={MAX_COMMENT_LENGTH}
+        aria-label={label}
+        placeholder={placeholder}
+        autoFocus={autoFocus}
+        onChange={event => setText(event.target.value)}
+        onKeyDown={event => event.key === 'Escape' && onCancel?.()}
+        className="min-w-0 flex-1 rounded-full bg-slate-100 px-4 py-2 text-[15px] outline-none focus:ring-2 focus:ring-brand-300"
+      />
+      <button
+        type="submit"
+        aria-label={t('trips.comments.send')}
+        disabled={empty || pending}
+        className="grid size-9 place-items-center rounded-full text-brand-600 hover:bg-brand-50 disabled:opacity-40">
+        <IoSend size={18} />
+      </button>
+    </form>
+  );
+}
+
+// The "..." of a comment: edit (its writer) and delete (writer, post owner or admin).
+function CommentMenu({comment, onEdit, onDelete}: {comment: PostComment; onEdit: () => void; onDelete: () => void}) {
+  const {t} = useTranslation();
+  const [open, setOpen] = useState(false);
+  const ref = useClickOutside(() => setOpen(false));
+  const item = 'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-slate-100';
+
+  return (
+    <div ref={ref} className="relative self-center">
+      <button
+        type="button"
+        aria-label={t('trips.comments.actions')}
+        aria-expanded={open}
+        onClick={() => setOpen(value => !value)}
+        className="grid size-7 place-items-center rounded-full text-slate-500 hover:bg-slate-100">
+        <IoEllipsisHorizontal size={16} />
+      </button>
+      {open && (
+        <div role="menu" className="absolute left-0 z-20 mt-1 w-40 rounded-xl bg-white p-1 shadow-lg ring-1 ring-slate-100">
+          {comment.canEdit && (
+            <button
+              type="button"
+              role="menuitem"
+              className={`${item} text-slate-700`}
+              onClick={() => {
+                setOpen(false);
+                onEdit();
+              }}>
+              <IoPencilOutline size={16} />
+              {t('trips.comments.edit')}
+            </button>
+          )}
+          {comment.canDelete && (
+            <button
+              type="button"
+              role="menuitem"
+              aria-label={t('trips.comments.delete')}
+              className={`${item} text-rose-600`}
+              onClick={() => {
+                setOpen(false);
+                onDelete();
+              }}>
+              <IoTrashOutline size={16} />
+              {t('trips.comments.delete')}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface ItemProps {
+  tripId: string;
+  comment: PostComment;
+  isReply?: boolean;
+  signedIn: boolean;
+  onReply: (comment: PostComment) => void;
+  onChanged: () => void;
+  onDelete: (comment: PostComment) => void;
+}
+
+// One comment or reply: the writer's photo and name in a grey bubble, then Like · Reply · time · Edited.
+function CommentItem({tripId, comment, isReply = false, signedIn, onReply, onChanged, onDelete}: ItemProps) {
   const {t, i18n} = useTranslation();
+  const [editing, setEditing] = useState(false);
+  const name = comment.author?.fullname ?? t('trips.postCard.anonymous');
+  const likes = comment.likesCount ?? 0;
+  const mine: ReactionType | null = comment.liked ? (comment.reaction ?? 'like') : null;
+  const faces = topReactions(comment.reactions ?? (likes > 0 ? {like: likes} : undefined));
+  const [picking, setPicking] = useState(false);
+  const timer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const later = (value: boolean, delay: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setPicking(value), delay);
+  };
+
+  const like = useMutation({
+    mutationFn: (type: ReactionType | null) => (type ? tripsApi.likeComment(tripId, comment._id, type) : tripsApi.unlikeComment(tripId, comment._id)),
+    onSuccess: onChanged,
+    onError: error => Toast.show({type: 'error', text1: t('common.failed'), text2: t(connectionErrorKey(error) ?? 'trips.comments.likeFailed')}),
+  });
+
+  const edit = useMutation({
+    mutationFn: (content: string) => tripsApi.editComment(tripId, comment._id, content),
+    onSuccess: () => {
+      setEditing(false);
+      onChanged();
+    },
+    onError: error => Toast.show({type: 'error', text1: t('common.failed'), text2: t(connectionErrorKey(error) ?? 'trips.comments.editFailed')}),
+  });
+
+  const action = 'font-semibold hover:underline disabled:opacity-60';
+
+  return (
+    <div className="flex gap-2">
+      <Avatar name={name} image={comment.author?.image} small={isReply} />
+      <div className="min-w-0 flex-1">
+        {editing ? (
+          <div className="space-y-1">
+            <Composer
+              label={t('trips.comments.editPlaceholder')}
+              placeholder={t('trips.comments.editPlaceholder')}
+              initial={comment.content}
+              autoFocus
+              pending={edit.isPending}
+              onSubmit={text => edit.mutate(text)}
+              onCancel={() => setEditing(false)}
+            />
+            <p className="px-3 text-xs text-slate-500">
+              {t('trips.comments.escToCancel')} ·{' '}
+              <button type="button" className="font-semibold text-brand-700 hover:underline" onClick={() => setEditing(false)}>
+                {t('trips.comments.cancel')}
+              </button>
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-start gap-1">
+              <div className="relative min-w-0 rounded-2xl bg-slate-100 px-3 py-2">
+                <p className="text-[13px] font-semibold text-slate-900">{name}</p>
+                <p className="text-[15px] break-words whitespace-pre-line text-slate-800">{comment.content}</p>
+                {likes > 0 && (
+                  <span
+                    aria-label={t('trips.comments.likesCount', {count: likes})}
+                    className="absolute -right-2 -bottom-2.5 inline-flex items-center gap-0.5 rounded-full bg-white px-1.5 py-0.5 text-xs text-slate-600 shadow ring-1 ring-slate-100">
+                    {faces.map(type => (
+                      <span key={type} aria-hidden className="text-[13px] leading-none">
+                        {REACTION_EMOJI[type]}
+                      </span>
+                    ))}
+                    {likes}
+                  </span>
+                )}
+              </div>
+              {(comment.canEdit || comment.canDelete) && (
+                <CommentMenu comment={comment} onEdit={() => setEditing(true)} onDelete={() => onDelete(comment)} />
+              )}
+            </div>
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 px-3 text-xs text-slate-500">
+              {signedIn && (
+                <span
+                  className="relative"
+                  onMouseEnter={() => later(true, 200)}
+                  onMouseLeave={() => later(false, 250)}
+                  onKeyDown={event => {
+                    if (event.key === 'ArrowUp') {
+                      setPicking(true);
+                    } else if (event.key === 'Escape') {
+                      setPicking(false);
+                    }
+                  }}>
+                  {picking && (
+                    <span
+                      role="group"
+                      aria-label={t('trips.reactions.title')}
+                      className="absolute bottom-full left-0 z-20 mb-1 flex gap-1 rounded-full bg-white px-2 py-1 shadow-lg ring-1 ring-slate-200">
+                      {REACTIONS.map(type => (
+                        <button
+                          key={type}
+                          type="button"
+                          aria-label={t(`trips.reactions.${type}`)}
+                          title={t(`trips.reactions.${type}`)}
+                          disabled={like.isPending}
+                          onClick={() => {
+                            window.clearTimeout(timer.current);
+                            setPicking(false);
+                            like.mutate(type);
+                          }}
+                          className={`grid size-8 place-items-center rounded-full text-[20px] leading-none transition hover:-translate-y-1 hover:scale-125 ${
+                            mine === type ? 'bg-slate-100' : ''
+                          }`}>
+                          <span aria-hidden>{REACTION_EMOJI[type]}</span>
+                        </button>
+                      ))}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    aria-pressed={mine !== null}
+                    aria-label={t(mine ? 'trips.comments.unlike' : 'trips.comments.like')}
+                    disabled={like.isPending}
+                    onClick={() => {
+                      setPicking(false);
+                      like.mutate(mine ? null : 'like');
+                    }}
+                    className={`${action} ${mine ? REACTION_COLOR[mine] : ''}`}>
+                    {mine ? t(`trips.reactions.${mine}`) : t('trips.comments.like')}
+                  </button>
+                </span>
+              )}
+              {signedIn && (
+                <button type="button" onClick={() => onReply(comment)} className={action}>
+                  {t('trips.comments.reply')}
+                </button>
+              )}
+              <time dateTime={comment.createdAt}>{timeAgo(comment.createdAt, intlLocale(i18n.language))}</time>
+              {comment.editedAt && <span>{t('trips.comments.edited')}</span>}
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// The replies of one comment: loaded when opened (and when there is a new one), oldest first.
+function Replies({
+  tripId,
+  comment,
+  signedIn,
+  onReply,
+  onChanged,
+  onDelete,
+}: Omit<ItemProps, 'isReply'> & {comment: PostComment}) {
+  const {t} = useTranslation();
+  const replies = useInfiniteQuery({
+    queryKey: ['postReplies', tripId, comment._id],
+    initialPageParam: 1,
+    queryFn: ({pageParam}) => tripsApi.listReplies(tripId, comment._id, pageParam),
+    getNextPageParam: last => (last.page * last.limit < last.total ? last.page + 1 : undefined),
+  });
+  const items = replies.data?.pages.flatMap(page => page.items) ?? [];
+
+  return (
+    <div className="mt-2 space-y-3 pl-10">
+      {replies.isLoading && <Spinner size={18} />}
+      {replies.isError && (
+        <button type="button" className="text-sm font-semibold text-brand-700 hover:underline" onClick={() => replies.refetch()}>
+          {t('common.retry')}
+        </button>
+      )}
+      {items.map(reply => (
+        <CommentItem
+          key={reply._id}
+          tripId={tripId}
+          comment={reply}
+          isReply
+          signedIn={signedIn}
+          onReply={() => onReply(comment)}
+          onChanged={onChanged}
+          onDelete={onDelete}
+        />
+      ))}
+      {replies.hasNextPage && (
+        <button
+          type="button"
+          disabled={replies.isFetchingNextPage}
+          onClick={() => replies.fetchNextPage()}
+          className="text-sm font-semibold text-slate-500 hover:underline">
+          {t('trips.comments.moreReplies')}
+        </button>
+      )}
+    </div>
+  );
+}
+
+// The comments of one post, like under a Facebook post: sort (most relevant / newest / oldest), the writer's
+// photo and name in a grey bubble, Like · Reply · time · Edited under it, replies one level deep, and a "..."
+// to edit (writer) or delete (writer, post owner or admin). Anyone reads; writing needs sign-in. The number of
+// comments of the card follows through onCount.
+export default function CommentSection({tripId, onCount}: {tripId: string; onCount: (count: number) => void}) {
+  const {t} = useTranslation();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const [text, setText] = useState('');
-  const queryKey = ['postComments', tripId];
+  const [sort, setSort] = useState<CommentSort>('relevant');
+  // the comment being answered, and the comments whose replies are open
+  const [replyTo, setReplyTo] = useState<PostComment | null>(null);
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const [deleting, setDeleting] = useState<PostComment | null>(null);
+  const queryKey = ['postComments', tripId, sort];
+  const replyBox = useRef<HTMLDivElement>(null);
 
   const comments = useInfiniteQuery({
     queryKey,
     initialPageParam: 1,
-    queryFn: ({pageParam}) => tripsApi.listComments(tripId, pageParam),
+    queryFn: ({pageParam}) => tripsApi.listComments(tripId, pageParam, sort),
     getNextPageParam: last => (last.page * last.limit < last.total ? last.page + 1 : undefined),
   });
   const items: PostComment[] = comments.data?.pages.flatMap(page => page.items) ?? [];
 
+  const refresh = () => {
+    queryClient.invalidateQueries({queryKey: ['postComments', tripId]});
+    queryClient.invalidateQueries({queryKey: ['postReplies', tripId]});
+  };
   const onError = (error: unknown, fallback: string) =>
     Toast.show({type: 'error', text1: t('common.failed'), text2: t(connectionErrorKey(error) ?? fallback)});
 
   const add = useMutation({
-    mutationFn: () => tripsApi.addComment(tripId, text.trim()),
-    onSuccess: result => {
-      setText('');
+    mutationFn: ({text, parent}: {text: string; parent?: PostComment}) => tripsApi.addComment(tripId, text, parent?._id),
+    onSuccess: (result, {parent}) => {
       onCount(result.commentsCount);
-      queryClient.invalidateQueries({queryKey});
+      if (parent) {
+        setReplyTo(null);
+        setOpen(current => new Set(current).add(parent._id));
+      }
+      refresh();
     },
-    onError: error => onError(error, 'trips.comments.failed'),
+    onError: (error, {parent}) => onError(error, parent ? 'trips.comments.replyFailed' : 'trips.comments.failed'),
   });
 
   const remove = useMutation({
-    mutationFn: (commentId: string) => tripsApi.deleteComment(tripId, commentId),
+    mutationFn: (comment: PostComment) => tripsApi.deleteComment(tripId, comment._id),
     onSuccess: result => {
       onCount(result.commentsCount);
-      queryClient.invalidateQueries({queryKey});
+      refresh();
     },
     onError: error => onError(error, 'trips.comments.deleteFailed'),
   });
 
+  useEffect(() => {
+    if (replyTo) {
+      replyBox.current?.querySelector('input')?.focus();
+    }
+  }, [replyTo]);
+
   const signedIn = Boolean(getUser());
-  const empty = text.trim() === '' || text.trim().length > MAX_COMMENT_LENGTH;
+  const sortOptions = SORTS.map(value => ({value, label: t(`trips.comments.sort${value[0].toUpperCase()}${value.slice(1)}`)}));
+  const toggleReplies = (id: string) =>
+    setOpen(current => {
+      const next = new Set(current);
+      if (!next.delete(id)) {
+        next.add(id);
+      }
+      return next;
+    });
 
   return (
     <section aria-label={t('trips.comments.title')} className="space-y-3 border-t border-slate-200 px-4 py-3">
+      {items.length > 1 && (
+        <DropdownSelect
+          label={t('trips.comments.sortLabel')}
+          value={sort}
+          options={sortOptions}
+          onChange={value => setSort(value as CommentSort)}
+          className="w-44 text-sm"
+        />
+      )}
       {comments.isLoading && (
         <div className="grid place-items-center py-3">
           <Spinner size={22} />
@@ -84,35 +441,63 @@ export default function CommentSection({tripId, onCount}: {tripId: string; onCou
       )}
       {comments.data && items.length === 0 && <p className="text-center text-sm text-slate-400">{t('trips.comments.empty')}</p>}
 
-      <ul className="space-y-3">
-        {items.map(comment => {
-          const name = comment.author?.fullname ?? t('trips.postCard.anonymous');
-          return (
-            <li key={comment._id} className="flex gap-2">
-              <Avatar name={name} image={comment.author?.image} />
-              <div className="min-w-0">
-                <div className="rounded-2xl bg-slate-100 px-3 py-2">
-                  <p className="text-[13px] font-semibold text-slate-900">{name}</p>
-                  <p className="text-[15px] break-words whitespace-pre-line text-slate-800">{comment.content}</p>
-                </div>
-                <p className="mt-0.5 flex items-center gap-3 px-3 text-xs text-slate-500">
-                  <time dateTime={comment.createdAt}>{timeAgo(comment.createdAt, intlLocale(i18n.language))}</time>
-                  {comment.canDelete && (
-                    <button
-                      type="button"
-                      aria-label={t('trips.comments.delete')}
-                      disabled={remove.isPending}
-                      onClick={() => remove.mutate(comment._id)}
-                      className="inline-flex items-center gap-1 font-semibold hover:underline">
-                      <IoTrashOutline size={12} />
-                      {t('trips.comments.delete')}
-                    </button>
-                  )}
+      <ul className="space-y-4">
+        {items.map(comment => (
+          <li key={comment._id}>
+            <CommentItem
+              tripId={tripId}
+              comment={comment}
+              signedIn={signedIn}
+              onReply={setReplyTo}
+              onChanged={refresh}
+              onDelete={setDeleting}
+            />
+            {(comment.repliesCount ?? 0) > 0 && !open.has(comment._id) && (
+              <button
+                type="button"
+                onClick={() => toggleReplies(comment._id)}
+                className="mt-1.5 ml-10 text-sm font-semibold text-slate-600 hover:underline">
+                {t('trips.comments.viewReplies', {count: comment.repliesCount})}
+              </button>
+            )}
+            {open.has(comment._id) && (
+              <>
+                <Replies
+                  tripId={tripId}
+                  comment={comment}
+                  signedIn={signedIn}
+                  onReply={setReplyTo}
+                  onChanged={refresh}
+                  onDelete={setDeleting}
+                />
+                <button
+                  type="button"
+                  onClick={() => toggleReplies(comment._id)}
+                  className="mt-1.5 ml-10 text-sm font-semibold text-slate-500 hover:underline">
+                  {t('trips.comments.hideReplies')}
+                </button>
+              </>
+            )}
+            {replyTo?._id === comment._id && (
+              <div ref={replyBox} className="mt-2 space-y-1 pl-10">
+                <Composer
+                  label={t('trips.comments.replyPlaceholder')}
+                  placeholder={t('trips.comments.replyPlaceholder')}
+                  autoFocus
+                  pending={add.isPending}
+                  onSubmit={text => add.mutate({text, parent: comment})}
+                  onCancel={() => setReplyTo(null)}
+                />
+                <p className="px-3 text-xs text-slate-500">
+                  {t('trips.comments.replyingTo', {name: comment.author?.fullname ?? t('trips.postCard.anonymous')})} ·{' '}
+                  <button type="button" className="font-semibold text-brand-700 hover:underline" onClick={() => setReplyTo(null)}>
+                    {t('trips.comments.cancel')}
+                  </button>
                 </p>
               </div>
-            </li>
-          );
-        })}
+            )}
+          </li>
+        ))}
       </ul>
 
       {comments.hasNextPage && (
@@ -126,30 +511,12 @@ export default function CommentSection({tripId, onCount}: {tripId: string; onCou
       )}
 
       {signedIn ? (
-        <form
-          className="flex items-center gap-2"
-          onSubmit={event => {
-            event.preventDefault();
-            if (!empty) {
-              add.mutate();
-            }
-          }}>
-          <input
-            value={text}
-            maxLength={MAX_COMMENT_LENGTH}
-            aria-label={t('trips.comments.placeholder')}
-            placeholder={t('trips.comments.placeholder')}
-            onChange={event => setText(event.target.value)}
-            className="min-w-0 flex-1 rounded-full bg-slate-100 px-4 py-2 text-[15px] outline-none focus:ring-2 focus:ring-brand-300"
-          />
-          <button
-            type="submit"
-            aria-label={t('trips.comments.send')}
-            disabled={empty || add.isPending}
-            className="grid size-9 place-items-center rounded-full text-brand-600 hover:bg-brand-50 disabled:opacity-40">
-            <IoSend size={18} />
-          </button>
-        </form>
+        <Composer
+          label={t('trips.comments.placeholder')}
+          placeholder={t('trips.comments.placeholder')}
+          pending={add.isPending}
+          onSubmit={text => add.mutate({text})}
+        />
       ) : (
         <p className="text-center text-sm">
           <Link to={routes.Login} state={{from: location}} className="font-semibold text-brand-700 hover:underline">
@@ -157,6 +524,20 @@ export default function CommentSection({tripId, onCount}: {tripId: string; onCou
           </Link>
         </p>
       )}
+
+      <ConfirmModal
+        visible={deleting !== null}
+        danger
+        title={t('trips.comments.delete')}
+        confirmText={t('trips.comments.delete')}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => {
+          if (deleting) {
+            remove.mutate(deleting);
+          }
+          setDeleting(null);
+        }}
+      />
     </section>
   );
 }

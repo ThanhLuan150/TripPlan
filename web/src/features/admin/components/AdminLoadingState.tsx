@@ -43,7 +43,7 @@ export default function AdminLoadingState({variant = 'spinner'}: {variant?: 'tab
   }
 
   return (
-    <div role="status" aria-live="polite" className="grid place-items-center py-14">
+    <div role="status" aria-live="polite" className="grid min-h-[50dvh] place-items-center">
       <Spinner size={28} />
       {label}
     </div>

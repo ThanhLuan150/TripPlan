@@ -37,3 +37,12 @@ describe("postAuthorService.decorate", () => {
         expect(userRepository.findCardsByIds).not.toHaveBeenCalled();
     });
 });
+
+describe("postAuthorService.markMine", () => {
+    const items = [{ _id: "p1", author: { id: "u1" } }, { _id: "p2", author: { id: "u2" } }, { _id: "p3", author: null }];
+
+    it("marks the posts the viewer wrote, and no post for a visitor or a post without an author", () => {
+        expect(postAuthorService.markMine({ _id: "u1" }, items).map((item) => item.mine)).toEqual([true, false, false]);
+        expect(postAuthorService.markMine(null, items).map((item) => item.mine)).toEqual([false, false, false]);
+    });
+});

@@ -9,7 +9,7 @@ import SharePostModal from '../src/components/SharePostModal';
 import PublicTripDetail from '../src/screens/PublicTripDetail';
 import {uploadImage} from '../src/lib/upload';
 import {nav, resetNav} from './helpers/nav';
-import {act, allText, flush, makeAuth, press, renderApp} from './helpers/render';
+import {act, allText, flush, makeAuth, press, pressText, renderApp} from './helpers/render';
 
 jest.mock('@react-navigation/native', () => require('./helpers/nav').navModule);
 jest.mock('../src/lib/upload', () => ({uploadImage: jest.fn()}));
@@ -74,7 +74,7 @@ describe('CommentSection', () => {
 
     expect(allText(tree)).toContain('Hay quá');
     expect(allText(tree)).toContain('Minh Tuấn');
-    expect(api.listComments).toHaveBeenCalledWith('p1', 1);
+    expect(api.listComments).toHaveBeenCalledWith('p1', 1, 'relevant');
     expect(byLabel(tree, t('trips.commentDelete'))).toHaveLength(0);
   });
 
@@ -97,7 +97,7 @@ describe('CommentSection', () => {
     press(byLabel(tree, t('trips.commentSend'))[0]);
     await flush();
 
-    expect(api.addComment).toHaveBeenCalledWith('p1', 'Đẹp');
+    expect(api.addComment).toHaveBeenCalledWith('p1', 'Đẹp', undefined);
     expect(onCount).toHaveBeenCalledWith(1);
     expect(field(tree, t('trips.commentPlaceholder')).props.value).toBe('');
   });
@@ -118,6 +118,9 @@ describe('CommentSection', () => {
     await flush();
 
     press(byLabel(tree, t('trips.commentDelete'))[0]);
+    await flush();
+    // the writer is asked first
+    pressText(tree, t('trips.commentDelete'), 'last');
     await flush();
 
     expect(api.deleteComment).toHaveBeenCalledWith('p1', 'c1');
@@ -142,7 +145,7 @@ describe('CommentSection', () => {
     press(byLabel(tree, t('trips.commentsMore'))[0]);
     await flush();
     expect(allText(tree)).toContain('Hai');
-    expect(api.listComments).toHaveBeenLastCalledWith('p1', 2);
+    expect(api.listComments).toHaveBeenLastCalledWith('p1', 2, 'relevant');
 
     api.listComments.mockRejectedValueOnce(new Error('offline'));
     const failed = renderApp(<CommentSection tripId="p2" onCount={jest.fn()} />);
@@ -217,7 +220,7 @@ describe('SharePostModal photos', () => {
     press(byLabel(tree, t('trips.postShare'))[0]);
     await flush();
 
-    expect(api.sharePost).toHaveBeenCalledWith('t1', '', ['https://api/files/b2']);
+    expect(api.sharePost).toHaveBeenCalledWith('t1', '', ['https://api/files/b2'], 'public');
   });
 
   it('keeps the photos when the picker is cancelled and says when an upload fails', async () => {

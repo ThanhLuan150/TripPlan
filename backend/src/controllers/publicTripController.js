@@ -13,7 +13,7 @@ const listPublicTrips = asyncHandler(async (req, res) => {
 });
 
 const copyPublicTrip = asyncHandler(async (req, res) => {
-    res.status(201).json(await tripVisibilityService.copyPublicTrip(req.params.id, req.user._id));
+    res.status(201).json(await tripVisibilityService.copyPublicTrip(req.params.id, req.user));
 });
 
 export default { getPublicTrip, listPublicTrips, copyPublicTrip };

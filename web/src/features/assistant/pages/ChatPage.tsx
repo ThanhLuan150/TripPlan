@@ -188,7 +188,7 @@ export const ChatPage = () => {
   const title = data.find(m => m.type === 'user')?.text;
 
   return (
-    <div className="relative mx-auto flex h-[calc(100dvh-7.5rem-env(safe-area-inset-bottom))] w-full max-w-3xl flex-col overflow-hidden md:h-[calc(100dvh-7.5rem)]">
+    <div className="relative mx-auto flex h-[calc(100dvh-7.5rem-env(safe-area-inset-bottom))] w-full max-w-3xl flex-col overflow-hidden lg:max-w-4xl md:h-[calc(100dvh-7.5rem)]">
       {/* toolbar: current conversation + history / new chat */}
       <div className="flex items-center gap-2 border-b border-slate-200/70 px-4 py-2 md:px-6">
         <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-500" title={title}>
@@ -241,7 +241,7 @@ export const ChatPage = () => {
         }}
       />
 
-      <div ref={listRef} className="flex-1 overflow-y-auto px-4 py-4 md:px-6">
+      <div ref={listRef} className="flex-1 overflow-y-auto px-4 py-4 md:px-6 lg:px-8">
         {loadingChat ? (
           <div className="flex min-h-full flex-col justify-end gap-3" aria-label={t('assistant.loadingChat')}>
             {['w-2/3', 'ml-auto w-1/2', 'w-3/4', 'ml-auto w-2/5'].map((w, i) => (
@@ -249,11 +249,11 @@ export const ChatPage = () => {
             ))}
           </div>
         ) : (
-        <div className="flex min-h-full flex-col justify-end gap-3">
+        <div className="flex min-h-full flex-col justify-end gap-3 lg:gap-4">
           {data.map((item, index) =>
             item.type === 'user' ? (
               <div key={index} className="flex animate-pop-in justify-end">
-                <p className="max-w-[85%] rounded-2xl rounded-br-md bg-brand-500 px-4 py-2.5 break-words whitespace-pre-wrap text-white shadow-sm md:max-w-[70%]">
+                <p className="max-w-[85%] rounded-2xl rounded-br-md bg-brand-500 px-4 py-2.5 text-sm break-words md:text-base whitespace-pre-wrap text-white shadow-sm md:max-w-[70%]">
                   {textOf(item)}
                 </p>
               </div>
@@ -262,7 +262,7 @@ export const ChatPage = () => {
                 <BotAvatar />
                 <div className="flex max-w-[85%] flex-col items-start gap-1 md:max-w-[75%]">
                   <p
-                    className={`rounded-2xl rounded-bl-md bg-white px-4 py-2.5 leading-relaxed break-words whitespace-pre-wrap shadow-soft ring-1 ${
+                    className={`rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-sm leading-relaxed break-words md:text-base whitespace-pre-wrap shadow-soft ring-1 ${
                       item.error ? 'text-rose-700 ring-rose-200' : 'text-slate-800 ring-slate-100'
                     }`}>
                     {textOf(item)}

@@ -16,4 +16,7 @@ const decorate = async (items) => {
     });
 };
 
-export default { decorate };
+// Marks the cards the viewer wrote (mine: true), so the app can offer edit / delete without knowing user ids.
+const markMine = (viewer, items) => items.map((item) => ({ ...item, mine: Boolean(viewer) && Boolean(item.author) && String(item.author.id) === String(viewer._id) }));
+
+export default { decorate, markMine };

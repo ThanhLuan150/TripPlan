@@ -1,12 +1,14 @@
 import {useState} from 'react';
 import {Link} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {IoCalendarOutline, IoEarth, IoChatbubbleOutline, IoLocationSharp, IoShareSocialOutline} from 'react-icons/io5';
+import {IoCalendarOutline, IoChatbubbleOutline, IoLocationSharp, IoShareSocialOutline} from 'react-icons/io5';
 import {routes} from '@/app/routes';
 import Toast from '@/components/ui/Toast';
 import {addCommas, formatDate, timeAgo} from '@/lib/date';
 import {intlLocale} from '@/lib/i18n';
-import type {PublicTripCard} from '../types';
+import type {PostAudience, PublicTripCard} from '../types';
+import AudienceDialog, {AudienceIcon} from './AudiencePicker';
+import PostMenu from './PostMenu';
 import CommentSection from './CommentSection';
 import type {ReactionCounts} from '../reactions';
 import LikeButton from './LikeButton';
@@ -65,6 +67,9 @@ export default function PostCard({item}: {item: PublicTripCard}) {
   const [expanded, setExpanded] = useState(false);
   const [comments, setComments] = useState(item.commentsCount ?? 0);
   const [showComments, setShowComments] = useState(false);
+  const [audience, setAudience] = useState<PostAudience>(item.postAudience ?? 'public');
+  const [pickAudience, setPickAudience] = useState(false);
+  const [removed, setRemoved] = useState(false);
 
   const name = item.author?.fullname ?? t('trips.postCard.anonymous');
   const when = timeAgo(item.postedAt, intlLocale(i18n.language));
@@ -87,31 +92,54 @@ export default function PostCard({item}: {item: PublicTripCard}) {
     }
   };
 
-  const author = (
-    <>
-      <Avatar name={name} image={item.author?.image} />
-      <span className="min-w-0">
-        <span className="block truncate text-[15px] font-semibold text-slate-900">{name}</span>
-        <span className="flex items-center gap-1 text-xs text-slate-500">
-          {when && <time dateTime={item.postedAt}>{when}</time>}
-          {when && <span aria-hidden>·</span>}
-          <IoEarth size={12} aria-label={t('trips.postCard.public')} role="img" />
-        </span>
-      </span>
-    </>
+  // the globe: the owner taps it to change who sees the post, like Facebook
+  const audienceIcon = item.mine ? (
+    <button
+      type="button"
+      aria-label={t('trips.postMenu.audience')}
+      title={t('trips.postMenu.audience')}
+      onClick={() => setPickAudience(true)}
+      className="rounded p-0.5 hover:bg-slate-100">
+      <AudienceIcon audience={audience} />
+    </button>
+  ) : (
+    <AudienceIcon audience={audience} />
   );
+  const avatar = <Avatar name={name} image={item.author?.image} />;
+
+  if (removed) {
+    return null;
+  }
 
   return (
     <article className="overflow-hidden rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.2)]">
       <header className="flex items-center px-4 pt-3">
-        {item.author ? (
-          <Link to={routes.UserProfile(item.author.id)} className="flex min-w-0 items-center gap-3 hover:opacity-90">
-            {author}
-          </Link>
-        ) : (
-          <div className="flex min-w-0 items-center gap-3">{author}</div>
-        )}
+        <div className="flex min-w-0 items-center gap-3">
+          {item.author ? (
+            <Link to={routes.UserProfile(item.author.id)} aria-hidden tabIndex={-1} className="hover:opacity-90">
+              {avatar}
+            </Link>
+          ) : (
+            avatar
+          )}
+          <span className="min-w-0">
+            {item.author ? (
+              <Link to={routes.UserProfile(item.author.id)} className="block truncate text-[15px] font-semibold text-slate-900 hover:underline">
+                {name}
+              </Link>
+            ) : (
+              <span className="block truncate text-[15px] font-semibold text-slate-900">{name}</span>
+            )}
+            <span className="flex items-center gap-1 text-xs text-slate-500">
+              {when && <time dateTime={item.postedAt}>{when}</time>}
+              {when && <span aria-hidden>·</span>}
+              {audienceIcon}
+            </span>
+          </span>
+        </div>
+        <PostMenu item={item} audience={audience} onAudience={setAudience} onRemoved={() => setRemoved(true)} />
       </header>
+      {pickAudience && <AudienceDialog tripId={item._id} current={audience} onClose={() => setPickAudience(false)} onChanged={setAudience} />}
 
       {content && (
         <p className="px-4 pt-3 text-[15px] leading-relaxed whitespace-pre-line text-slate-800">
@@ -195,7 +223,7 @@ export default function PostCard({item}: {item: PublicTripCard}) {
           type="button"
           aria-expanded={showComments}
           onClick={() => setShowComments(shown => !shown)}
-          className="flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
+          className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-1 py-2 text-[13px] whitespace-nowrap sm:gap-2 sm:px-3 sm:text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
         >
           <IoChatbubbleOutline size={18} />
           {t('trips.postCard.comment')}
@@ -204,7 +232,7 @@ export default function PostCard({item}: {item: PublicTripCard}) {
         <button
           type="button"
           onClick={share}
-          className="flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
+          className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-1 py-2 text-[13px] whitespace-nowrap sm:gap-2 sm:px-3 sm:text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
         >
           <IoShareSocialOutline size={18} />
           {t('trips.postCard.share')}

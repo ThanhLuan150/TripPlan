@@ -26,6 +26,7 @@ vi.mock("../../src/repositories/postLikeRepository.js", () => ({
 vi.mock("../../src/repositories/savedPostRepository.js", () => ({
     default: { exists: vi.fn(), savedTripIds: vi.fn() },
 }));
+vi.mock("../../src/repositories/followRepository.js", () => ({ default: { followingIds: async () => [], exists: async () => false } }));
 vi.mock("../../src/services/activityLogService.js", () => ({ default: { record: vi.fn() } }));
 
 const { default: app } = await import("../../src/app.js");

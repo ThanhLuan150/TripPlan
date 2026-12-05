@@ -97,9 +97,35 @@ describe("tripPlanRepository: posts", () => {
 
         expect(TripPlan.findByIdAndUpdate.mock.calls[0][1]).toEqual({
             $set: { visibility: "private" },
-            $unset: { postContent: "", postedAt: "", postImages: "" },
+            $unset: { postContent: "", postedAt: "", postImages: "", postAudience: "" },
         });
         expect(TripPlan.findByIdAndUpdate.mock.calls[1][1]).toEqual({ $set: { visibility: "public" }, $min: { postedAt: expect.any(Date) } });
+    });
+});
+
+describe("tripPlanRepository: audience of a post", () => {
+    it("sharing a post can set the audience, and the audience can be changed on its own", () => {
+        const date = new Date();
+        repo.setPost("t1", "Hello", date, undefined, "followers");
+        repo.setPostAudience("t1", "only_me");
+
+        expect(TripPlan.findByIdAndUpdate.mock.calls[0][1]).toEqual({ $set: { visibility: "public", postContent: "Hello", postedAt: date, postAudience: "followers" } });
+        expect(TripPlan.findByIdAndUpdate).toHaveBeenLastCalledWith("t1", { $set: { postAudience: "only_me" } }, { new: true });
+    });
+
+    it("a visitor reads public posts only; a signed-in one also their own and the followers-only posts of whom they follow", async () => {
+        const chain = { sort: () => chain, skip: () => chain, limit: () => chain, select: () => chain, lean: async () => [] };
+        TripPlan.find.mockReturnValue(chain);
+
+        await repo.listPublic(0, 10, "", null, { viewerId: null, followingIds: [] });
+        await repo.listPublic(0, 10, "", null, { viewerId: "me", followingIds: ["a", "b"] });
+        await repo.findPublicIdsIn(["x"], { viewerId: "me", followingIds: [] });
+
+        expect(TripPlan.find.mock.calls[0][0].$and).toEqual([{ $or: [{ postAudience: { $in: [null, "public"] } }] }]);
+        expect(TripPlan.find.mock.calls[1][0].$and).toEqual([
+            { $or: [{ postAudience: { $in: [null, "public"] } }, { userId: "me" }, { postAudience: "followers", userId: { $in: ["a", "b"] } }] },
+        ]);
+        expect(TripPlan.find.mock.calls[2][0].$and).toEqual([{ $or: [{ postAudience: { $in: [null, "public"] } }, { userId: "me" }] }]);
     });
 });
 

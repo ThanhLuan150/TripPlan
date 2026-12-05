@@ -3,7 +3,7 @@ import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {useTranslation} from 'react-i18next';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useNavigation} from '@react-navigation/native';
-import type {PublicTripCard} from '../../api';
+import type {PostAudience, PublicTripCard} from '../../api';
 import {formatDate, timeAgo} from '../../lib/date';
 import {addCommas} from '../../lib/money';
 import {
@@ -13,8 +13,11 @@ import {
   topReactions,
 } from '../../lib/reactions';
 import {colors, radius, shadow} from '../../lib/theme';
+import {useAuth} from '../../store/session';
+import AudienceModal, {AUDIENCE_ICON} from '../AudienceModal';
 import CommentSection from '../CommentSection';
 import LikeButton from '../LikeButton';
+import PostMenu from '../PostMenu';
 import ReactionsModal from '../ReactionsModal';
 import SaveButton from '../SaveButton';
 
@@ -26,6 +29,9 @@ const SEE_MORE_FROM = 180;
 export default function PostCard({item}: {item: PublicTripCard}) {
   const {t, i18n} = useTranslation();
   const navigation = useNavigation<any>();
+  const {user} = useAuth();
+  const [audience, setAudience] = useState<PostAudience>(item.postAudience ?? 'public');
+  const [pickAudience, setPickAudience] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [counts, setCounts] = useState<ReactionCounts>(item.reactions ?? {});
   const [likes, setLikes] = useState(item.likesCount ?? 0);
@@ -61,7 +67,25 @@ export default function PostCard({item}: {item: PublicTripCard}) {
         </Text>
         <View style={styles.row}>
           {!!when && <Text style={styles.when}>{`${when} ·`}</Text>}
-          <Ionicons name="earth" size={12} color={colors.muted} />
+          {item.mine ? (
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t('trips.postMenu.audience')}
+              hitSlop={8}
+              onPress={() => setPickAudience(true)}>
+              <Ionicons
+                name={AUDIENCE_ICON[audience]}
+                size={12}
+                color={colors.muted}
+              />
+            </TouchableOpacity>
+          ) : (
+            <Ionicons
+              name={AUDIENCE_ICON[audience]}
+              size={12}
+              color={colors.muted}
+            />
+          )}
         </View>
       </View>
     </>
@@ -69,19 +93,33 @@ export default function PostCard({item}: {item: PublicTripCard}) {
 
   return (
     <View style={styles.card}>
-      {item.author ? (
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={name}
-          style={styles.header}
-          onPress={() =>
-            navigation.navigate('UserProfile', {id: item.author!.id})
-          }>
-          {author}
-        </TouchableOpacity>
-      ) : (
-        <View style={styles.header}>{author}</View>
+      {pickAudience && (
+        <AudienceModal
+          tripId={item._id}
+          current={audience}
+          visible
+          onClose={() => setPickAudience(false)}
+          onChanged={setAudience}
+        />
       )}
+      <View style={styles.headerRow}>
+        {item.author ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={name}
+            style={[styles.header, styles.flex]}
+            onPress={() =>
+              navigation.navigate('UserProfile', {id: item.author!.id})
+            }>
+            {author}
+          </TouchableOpacity>
+        ) : (
+          <View style={[styles.header, styles.flex]}>{author}</View>
+        )}
+        {(!!user || !!item.mine) && (
+          <PostMenu item={item} audience={audience} onAudience={setAudience} />
+        )}
+      </View>
 
       {!!content && (
         <Text style={styles.content}>
@@ -222,6 +260,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...shadow,
   },
+  headerRow: {flexDirection: 'row', alignItems: 'center', paddingRight: 8},
+  flex: {flex: 1},
   header: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -15,7 +15,8 @@ export default function LanguageSwitcher({
   className?: string;
 }) {
   const {t, i18n} = useTranslation();
-  const current = i18n.resolvedLanguage ?? 'vi';
+  // resolvedLanguage is the fallback (English) while the AI has not translated the chosen language yet
+  const current = allLanguages.some(l => l.code === i18n.language) ? i18n.language : (i18n.resolvedLanguage ?? 'vi');
   const status = useSyncExternalStore(subscribeAiStatus, () => aiLanguageStatus(current));
 
   return (

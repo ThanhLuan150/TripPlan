@@ -100,6 +100,6 @@ describe('PublicTripPage: author, photos and comments', () => {
     expect(await screen.findByRole('link', {name: /Lan Anh/})).toHaveAttribute('href', '/user/u9');
     expect(screen.getByTestId('post-photos').querySelectorAll('img')).toHaveLength(3);
     expect(await screen.findByText('Chuyến đi hay quá')).toBeInTheDocument();
-    expect(tripsApi.listComments).toHaveBeenCalledWith('t1', 1);
+    expect(tripsApi.listComments).toHaveBeenCalledWith('t1', 1, 'relevant');
   });
 });

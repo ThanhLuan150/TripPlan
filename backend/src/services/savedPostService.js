@@ -4,6 +4,7 @@ import tripPlanRepository from "../repositories/tripPlanRepository.js";
 import postAuthorService from "./postAuthorService.js";
 import postCommentService from "./postCommentService.js";
 import postLikeService from "./postLikeService.js";
+import postAccessService from "./postAccessService.js";
 import HttpError from "../utils/HttpError.js";
 
 // Saved posts ("read later"). A post is a public trip. Every function takes the CALLER from
@@ -16,17 +17,17 @@ const MAX_LIMIT = 50;
 
 // Only a post that is public and not deleted can be saved. Private, deleted, unknown and
 // malformed ids all give the same 404.
-const findPost = async (tripId) => {
+const findPost = async (tripId, viewer = null) => {
     const post = mongoose.isValidObjectId(tripId) ? await tripPlanRepository.findPublicById(String(tripId)) : null;
     if (!post) {
         throw new HttpError(404, NOT_FOUND);
     }
-    return post;
+    return postAccessService.assertCanView(post, viewer, NOT_FOUND);
 };
 
 // Idempotent: saving again keeps one row and still answers 200.
 const save = async (actor, tripId) => {
-    const post = await findPost(tripId);
+    const post = await findPost(tripId, actor);
     await savedPostRepository.add(actor._id, post._id);
     return { message: "Saved", saved: true };
 };
@@ -39,7 +40,7 @@ const unsave = async (actor, tripId) => {
         throw new HttpError(404, NOT_FOUND);
     }
     await savedPostRepository.remove(actor._id, tripId);
-    await findPost(tripId);
+    await findPost(tripId, actor);
     return { message: "Unsaved", saved: false };
 };
 
@@ -55,12 +56,12 @@ const listSaved = async (actor, { page, limit } = {}) => {
     const size = intOr(limit, DEFAULT_LIMIT, 1, MAX_LIMIT);
     const current = intOr(page, 1, 1, 100000);
     const savedIds = await savedPostRepository.tripIdsByUser(actor._id);
-    const visible = new Set(savedIds.length ? await tripPlanRepository.findPublicIdsIn(savedIds) : []);
+    const visible = new Set(savedIds.length ? await tripPlanRepository.findPublicIdsIn(savedIds, await postAccessService.accessFor(actor)) : []);
     const ids = savedIds.filter((id) => visible.has(id));
     const pageIds = ids.slice((current - 1) * size, current * size);
     const cards = pageIds.length ? await tripPlanRepository.listPublicByIds(pageIds) : [];
     const byId = new Map(cards.map((card) => [String(card._id), card]));
-    const items = await postLikeService.decorate(actor, await postCommentService.decorate(await postAuthorService.decorate(pageIds.filter((id) => byId.has(id)).map((id) => ({ ...byId.get(id), saved: true })))));
+    const items = postAuthorService.markMine(actor, await postLikeService.decorate(actor, await postCommentService.decorate(await postAuthorService.decorate(pageIds.filter((id) => byId.has(id)).map((id) => ({ ...byId.get(id), saved: true }))))));
     return { message: "Get saved posts successfully", page: current, limit: size, total: ids.length, items };
 };
 

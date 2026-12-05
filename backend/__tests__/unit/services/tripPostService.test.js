@@ -5,7 +5,7 @@ import tripDayRepository from "../../../src/repositories/tripDayRepository.js";
 import imageRepository from "../../../src/repositories/imageRepository.js";
 import tripVisibilityService from "../../../src/services/tripVisibilityService.js";
 
-vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({ default: { setPost: vi.fn() } }));
+vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({ default: { setPost: vi.fn(), setPostAudience: vi.fn() } }));
 vi.mock("../../../src/repositories/imageRepository.js", () => ({ default: { findById: vi.fn() } }));
 vi.mock("../../../src/repositories/tripDayRepository.js", () => ({ default: { findByTripId: vi.fn() } }));
 vi.mock("../../../src/services/tripVisibilityService.js", () => ({
@@ -40,6 +40,44 @@ describe("getPost", () => {
     });
 });
 
+describe("audience of a post", () => {
+    it("a post without an audience is public; the status shows the audience of a post and none for a private trip", async () => {
+        expect(await tripPostService.getPost(trip({ visibility: "public" }))).toMatchObject({ audience: "public" });
+        expect(await tripPostService.getPost(trip({ visibility: "public", postAudience: "followers" }))).toMatchObject({ audience: "followers" });
+        expect(await tripPostService.getPost(trip())).toMatchObject({ audience: null });
+    });
+
+    it("sharing can choose the audience; leaving it out keeps the current one", async () => {
+        await tripPostService.sharePost(trip(), { content: "x", audience: "only_me" });
+        await tripPostService.sharePost(trip(), { content: "x" });
+
+        expect(tripPlanRepository.setPost.mock.calls[0][4]).toBe("only_me");
+        expect(tripPlanRepository.setPost.mock.calls[1][4]).toBeUndefined();
+    });
+
+    it("rejects an audience that does not exist", async () => {
+        await expect(tripPostService.sharePost(trip(), { audience: "friends" })).rejects.toMatchObject({ status: 400 });
+        await expect(tripPostService.setAudience(trip({ visibility: "public" }), { audience: 3 })).rejects.toMatchObject({ status: 400 });
+        expect(tripPlanRepository.setPost).not.toHaveBeenCalled();
+    });
+
+    it("changes only the audience of a post, and a trip that is not a post cannot have one", async () => {
+        tripPlanRepository.setPostAudience.mockResolvedValue(trip({ visibility: "public", postAudience: "followers" }));
+
+        const result = await tripPostService.setAudience(trip({ visibility: "public" }), { audience: "followers" });
+
+        expect(tripPlanRepository.setPostAudience).toHaveBeenCalledWith(TRIP, "followers");
+        expect(result).toMatchObject({ message: "Post audience updated", audience: "followers" });
+        await expect(tripPostService.setAudience(trip(), { audience: "followers" })).rejects.toMatchObject({ status: 400 });
+    });
+
+    it("answers with the new audience even when the update returns nothing", async () => {
+        tripPlanRepository.setPostAudience.mockResolvedValue(null);
+
+        expect(await tripPostService.setAudience(trip({ visibility: "public" }), { audience: "only_me" })).toMatchObject({ audience: "only_me" });
+    });
+});
+
 describe("sharePost", () => {
     it("publishes the trip with the trimmed introduction and the date", async () => {
         const result = await tripPostService.sharePost(trip(), { content: "  Chuyến đi tuyệt vời  " });
@@ -63,7 +101,7 @@ describe("sharePost", () => {
         const first = new Date("2026-01-01");
         const result = await tripPostService.sharePost(trip({ visibility: "public", postedAt: first, postContent: "old" }), { content: "new" });
 
-        expect(tripPlanRepository.setPost).toHaveBeenCalledWith(TRIP, "new", first, undefined);
+        expect(tripPlanRepository.setPost).toHaveBeenCalledWith(TRIP, "new", first, undefined, undefined);
         expect(result.message).toBe("Post updated");
     });
 
@@ -87,7 +125,7 @@ describe("sharePost", () => {
     it("does not copy the plan: only the id of the trip and the text are written", async () => {
         await tripPostService.sharePost(trip({ nameTrip: "secret" }), { content: "x" });
 
-        expect(tripPlanRepository.setPost.mock.calls[0]).toHaveLength(4);
+        expect(tripPlanRepository.setPost.mock.calls[0]).toHaveLength(5);
     });
 });
 

@@ -91,6 +91,25 @@ describe('LanguageSwitcher', () => {
     expect(box).not.toHaveClass('relative');
   });
 
+  it('tells the user while the AI translates, and offers a retry when it failed', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockResolvedValue({status: 503, json: async () => ({})});
+    vi.stubGlobal('fetch', fetchMock);
+    render(<LanguageSwitcher />);
+
+    await user.click(screen.getByRole('button', {name: t('common.language')}));
+    await user.click(within(screen.getByRole('listbox')).getByRole('button', {name: allLanguages.find(l => l.code === 'sw')!.label}));
+
+    await waitFor(() => expect(document.querySelector('button.text-rose-600')).not.toBeNull());
+    const retry = document.querySelector('button.text-rose-600') as HTMLElement;
+    fetchMock.mockReturnValue(new Promise(() => {}));
+    await user.click(retry);
+
+    expect(await screen.findByRole('status')).toBeInTheDocument();
+    vi.unstubAllGlobals();
+    await act(() => i18n.changeLanguage('vi'));
+  });
+
   it('loads a language that is not bundled and falls back to English for missing keys', async () => {
     const user = userEvent.setup();
     render(<LanguageSwitcher tone="dark" className="extra" />);

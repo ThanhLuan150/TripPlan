@@ -10,6 +10,7 @@ import savedPostRepository from "../repositories/savedPostRepository.js";
 import followRepository from "../repositories/followRepository.js";
 import destinationSearchRepository from "../repositories/destinationSearchRepository.js";
 import tripBudgetEstimateRepository from "../repositories/tripBudgetEstimateRepository.js";
+import { audienceOf } from "./postAccessService.js";
 import tripVisibilityService, { visibilityOf } from "./tripVisibilityService.js";
 import { ROLES } from "../models/User.js";
 import HttpError from "../utils/HttpError.js";
@@ -495,6 +496,8 @@ const toTrip = (trip, owners, challenges, social = NO_SOCIAL) => ({
     challenges: challenges.get(String(trip._id)) ?? 0,
     status: trip.status || "active",
     visibility: visibilityOf(trip),
+    // who sees the post (null while the trip is not a post)
+    audience: visibilityOf(trip) === "public" ? audienceOf(trip) : null,
     // a share link is on (anyone with the link can read the trip, even a private one)
     shared: trip.shareEnabled === true,
     postContent: trip.postContent || "",

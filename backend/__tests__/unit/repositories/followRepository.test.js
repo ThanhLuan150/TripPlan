@@ -19,6 +19,15 @@ describe("followRepository", () => {
         expect(options).toEqual({ upsert: true });
     });
 
+    it("lists the ids a user follows", async () => {
+        const limit = vi.fn(() => ({ select: () => ({ lean: async () => [{ followingId: "b" }, { followingId: "c" }] }) }));
+        Follow.find.mockReturnValue({ limit });
+
+        await expect(followRepository.followingIds("a")).resolves.toEqual(["b", "c"]);
+        expect(Follow.find).toHaveBeenCalledWith({ followerId: "a" });
+        expect(limit).toHaveBeenCalledWith(5000);
+    });
+
     it("removes only that relation", () => {
         followRepository.remove("a", "b");
         expect(Follow.deleteOne).toHaveBeenCalledWith({ followerId: "a", followingId: "b" });

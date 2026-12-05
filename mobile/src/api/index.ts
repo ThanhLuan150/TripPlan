@@ -178,8 +178,23 @@ export const tripsApi = {
   // with an introduction; removing it makes the plan private again
   postStatus: async (id: string) =>
     (await api.get<TripPost>(`/trip-plan/${id}/post`)).data,
-  sharePost: async (id: string, content: string, images?: string[]) =>
-    (await api.post<TripPost>(`/trip-plan/${id}/post`, {content, images})).data,
+  sharePost: async (
+    id: string,
+    content: string,
+    images?: string[],
+    audience?: PostAudience,
+  ) =>
+    (
+      await api.post<TripPost>(`/trip-plan/${id}/post`, {
+        content,
+        images,
+        audience,
+      })
+    ).data,
+  // change only who sees the post (owner only)
+  setPostAudience: async (id: string, audience: PostAudience) =>
+    (await api.put<TripPost>(`/trip-plan/${id}/post/audience`, {audience}))
+      .data,
   removePost: async (id: string) =>
     (await api.delete<TripPost>(`/trip-plan/${id}/post`)).data,
   // report a public post: the reporter is never shown to the author
@@ -217,17 +232,52 @@ export const tripsApi = {
     (await api.get<ReactionsPage>(`/public-trip/${id}/reactions`, {params}))
       .data,
   // comments of a public post (anyone reads, signed in writes); the writer, the post's owner or an admin delete
-  listComments: async (id: string, page = 1) =>
+  listComments: async (
+    id: string,
+    page = 1,
+    sort: CommentSort = 'oldest',
+  ) =>
     (
       await api.get<PostCommentsPage>(`/public-trip/${id}/comments`, {
-        params: {page},
+        params: {page, sort},
       })
     ).data,
-  addComment: async (id: string, content: string) =>
+  // replies of one comment, oldest first
+  listReplies: async (id: string, commentId: string, page = 1) =>
+    (
+      await api.get<PostCommentsPage>(
+        `/public-trip/${id}/comments/${commentId}/replies`,
+        {params: {page}},
+      )
+    ).data,
+  // parentId: the comment this one replies to
+  addComment: async (id: string, content: string, parentId?: string) =>
     (
       await api.post<{item: PostComment; commentsCount: number}>(
         `/public-trip/${id}/comments`,
+        {content, parentId},
+      )
+    ).data,
+  // only the writer edits a comment
+  editComment: async (id: string, commentId: string, content: string) =>
+    (
+      await api.put<{item: PostComment}>(
+        `/public-trip/${id}/comments/${commentId}`,
         {content},
+      )
+    ).data,
+  // type: the reaction (like, love, haha...); none is a plain like
+  likeComment: async (id: string, commentId: string, type?: ReactionType) =>
+    (
+      await api.post<CommentLikeState>(
+        `/public-trip/${id}/comments/${commentId}/like`,
+        type ? {type} : undefined,
+      )
+    ).data,
+  unlikeComment: async (id: string, commentId: string) =>
+    (
+      await api.delete<CommentLikeState>(
+        `/public-trip/${id}/comments/${commentId}/like`,
       )
     ).data,
   deleteComment: async (id: string, commentId: string) =>
@@ -314,9 +364,15 @@ export type TripVisibility = 'public' | 'private';
 
 // A plan shared as a post of the Travel Community (the post is the public plan itself)
 export const MAX_POST_LENGTH = 1000;
+// Who sees a post: everybody, the owner's followers, or only the owner
+export const AUDIENCES = ['public', 'followers', 'only_me'] as const;
+export type PostAudience = (typeof AUDIENCES)[number];
+
 export interface TripPost {
   isPosted: boolean;
   visibility: TripVisibility;
+  // who sees the post; null while the plan is not a post
+  audience?: PostAudience | null;
   content: string;
   images?: string[];
   postedAt: string | null;
@@ -580,16 +636,35 @@ export interface PublicTripCard {
   // photos chosen for the post (urls of the owner's own uploads) and how many comments it has
   postImages?: string[];
   commentsCount?: number;
+  // who sees the post (missing: everybody) and whether the signed-in viewer wrote it
+  postAudience?: PostAudience;
+  mine?: boolean;
 }
 
 // A comment on a post; canDelete: the viewer is its writer, the post's owner or an admin
 export const MAX_POST_IMAGES = 5;
 export const MAX_COMMENT_LENGTH = 500;
+export type CommentSort = 'relevant' | 'newest' | 'oldest';
+export interface CommentLikeState {
+  liked: boolean;
+  likesCount: number;
+  reaction?: ReactionType | null;
+  reactions?: ReactionCounts;
+}
 export interface PostComment {
   _id: string;
+  parentId?: string | null;
   content: string;
   createdAt: string;
+  editedAt?: string | null;
   author: {id: string; fullname: string; image: string} | null;
+  likesCount?: number;
+  liked?: boolean;
+  // what the viewer reacted with, and how many of each reaction the comment has
+  reaction?: ReactionType | null;
+  reactions?: ReactionCounts;
+  repliesCount?: number;
+  canEdit?: boolean;
   canDelete: boolean;
 }
 export interface ReactionPerson {

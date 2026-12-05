@@ -395,6 +395,52 @@ describe('HomePage', () => {
       expect(card).toHaveTextContent('4');
     });
 
+    it('shows a community post without image, text, author or counts, and hides the section on an error', async () => {
+      vi.mocked(tripsApi.listPublic).mockResolvedValue({
+        page: 1, limit: 10, total: 1,
+        items: [{_id: 'p2', nameTrip: '', location: 'Huế', startDate: '', endDate: '', postContent: '', postImages: []}],
+      } as never);
+      const {unmount} = renderWithProviders(<HomePage />, {route: '/home'});
+
+      const card = (await screen.findByText('Huế', {selector: 'span.truncate.font-semibold'})).closest('a')!;
+      expect(card).toHaveAttribute('href', '/trip/p2');
+      expect(card.querySelector('img')).toBeNull();
+      unmount();
+
+      vi.mocked(tripsApi.listPublic).mockRejectedValue(new Error('boom'));
+      renderWithProviders(<HomePage />, {route: '/home'});
+      await vi.waitFor(() => expect(screen.queryByRole('region', {name: t('home.community')})).toBeNull());
+    });
+
+    it('the search list opens with the arrow keys, wraps around and closes with Escape', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<HomePage />, {route: '/home'});
+      const box = screen.getByRole('combobox', {name: t('home.search')});
+
+      await user.type(box, 'Hà');
+      await user.keyboard('{ArrowUp}');
+      expect(screen.getAllByRole('option').at(-1)).toHaveAttribute('aria-selected', 'true');
+      await user.keyboard('{ArrowDown}');
+      expect(screen.getAllByRole('option')[0]).toHaveAttribute('aria-selected', 'true');
+      await user.keyboard('{ArrowUp}{ArrowUp}');
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('listbox')).toBeNull();
+
+      await user.clear(box);
+      await user.keyboard('{ArrowDown}{ArrowUp}');
+      expect(screen.queryByRole('listbox')).toBeNull();
+    });
+
+    it('Enter runs the highlighted row of the search list', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<HomePage />, {route: '/home'});
+
+      await user.type(screen.getByRole('combobox', {name: t('home.search')}), 'Đà Lạt');
+      await user.keyboard('{ArrowUp}{Enter}');
+
+      expect(await currentPath()).toBe('/explore');
+    });
+
     it('tells when there are no community posts', async () => {
       renderWithProviders(<HomePage />, {route: '/home'});
 

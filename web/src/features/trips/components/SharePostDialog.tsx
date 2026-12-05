@@ -11,7 +11,8 @@ import Toast from '@/components/ui/Toast';
 import {apiMessage, apiStatus, connectionErrorKey} from '@/lib/apiClient';
 import {uploadErrorKey, uploadImage} from '@/lib/upload';
 import {tripsApi} from '../api/tripsApi';
-import {MAX_POST_IMAGES, MAX_POST_LENGTH} from '../types';
+import {MAX_POST_IMAGES, MAX_POST_LENGTH, type PostAudience} from '../types';
+import {AudiencePicker} from './AudiencePicker';
 
 // Share a plan as a post of the Travel Community: write an introduction and publish. The post
 // IS the plan made public (view only), so nothing of the plan is copied. Removing the post
@@ -25,6 +26,8 @@ export default function SharePostDialog({tripId, onClose}: {tripId: string; onCl
   const [removing, setRemoving] = useState(false);
   // photos of the post: null until the user changes them, so the saved ones are shown
   const [imagesDraft, setImagesDraft] = useState<string[] | null>(null);
+  // who sees the post: null until the user changes it, so the saved one (or Public for a new post) is shown
+  const [audienceDraft, setAudienceDraft] = useState<PostAudience | null>(null);
   const [uploading, setUploading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -33,6 +36,7 @@ export default function SharePostDialog({tripId, onClose}: {tripId: string; onCl
   const content = draft ?? data?.content ?? '';
   const tooLong = content.trim().length > MAX_POST_LENGTH;
   const images = imagesDraft ?? data?.images ?? [];
+  const audience = audienceDraft ?? data?.audience ?? 'public';
 
   const addImages = async (files: FileList | null) => {
     const picked = Array.from(files ?? []).slice(0, MAX_POST_IMAGES - images.length);
@@ -66,11 +70,12 @@ export default function SharePostDialog({tripId, onClose}: {tripId: string; onCl
   };
 
   const share = useMutation({
-    mutationFn: () => tripsApi.sharePost(tripId, content.trim(), images),
+    mutationFn: () => tripsApi.sharePost(tripId, content.trim(), images, audience),
     onSuccess: result => {
       queryClient.setQueryData(queryKey, result);
       setDraft(null);
       setImagesDraft(null);
+      setAudienceDraft(null);
       refreshAround();
       Toast.show({type: 'success', text1: t(data?.isPosted ? 'trips.post.updated' : 'trips.post.shared')});
     },
@@ -208,6 +213,11 @@ export default function SharePostDialog({tripId, onClose}: {tripId: string; onCl
                 data-testid="post-photos"
                 onChange={event => addImages(event.target.files)}
               />
+            </div>
+
+            <div>
+              <span className="mb-1 block text-sm font-medium text-slate-700">{t('trips.audience.label')}</span>
+              <AudiencePicker value={audience} onChange={setAudienceDraft} />
             </div>
 
             <p className="text-xs text-slate-500">{t('trips.post.notice')}</p>

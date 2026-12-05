@@ -1,6 +1,6 @@
 import {act} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import i18n, {POLL_MS, aiLanguageStatus, allLanguages, intlLocale, languages} from '@/lib/i18n';
+import i18n, {POLL_MS, aiLanguageStatus, allLanguages, intlLocale, languages, retryAiLanguage, subscribeAiStatus} from '@/lib/i18n';
 
 describe('config (backend URL)', () => {
   afterEach(() => {
@@ -128,5 +128,92 @@ describe('languages translated by the AI', () => {
     await act(() => i18n.changeLanguage('ar'));
     expect(document.documentElement.dir).toBe('rtl');
     expect(document.documentElement.lang).toBe('ar');
+  });
+
+  it('tells listeners when a status changes, and has no status without a code', async () => {
+    expect(aiLanguageStatus()).toBeUndefined();
+    const listener = vi.fn();
+    const unsubscribe = subscribeAiStatus(listener);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({status: 503, json: async () => ({})}));
+
+    await act(() => i18n.changeLanguage('yo'));
+    expect(listener).toHaveBeenCalled();
+
+    unsubscribe();
+    listener.mockClear();
+    await act(() => i18n.reloadResources('yo'));
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('retries a language that failed', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({status: 503, json: async () => ({})}));
+    await act(() => i18n.changeLanguage('zu'));
+    expect(aiLanguageStatus('zu')).toBe('failed');
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({status: 200, json: async () => ({data: {common: {cancel: 'Khansela'}}})}));
+    await act(() => retryAiLanguage('zu'));
+    expect(aiLanguageStatus('zu')).toBeUndefined();
+    expect(i18n.t('common.cancel')).toBe('Khansela');
+  });
+
+  it('keeps asking while the AI is busy and gives up when a later answer fails', async () => {
+    vi.useFakeTimers({shouldAdvanceTime: true});
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({status: 202, json: async () => ({})})
+      .mockResolvedValueOnce({status: 202, json: async () => ({})})
+      .mockResolvedValueOnce({status: 500, json: async () => ({})});
+    vi.stubGlobal('fetch', fetchMock);
+
+    await act(() => i18n.changeLanguage('ne'));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(POLL_MS * 3 + 50);
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(aiLanguageStatus('ne')).toBe('failed');
+  });
+
+  it('marks the language as failed when asking again breaks', async () => {
+    vi.useFakeTimers({shouldAdvanceTime: true});
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce({status: 202, json: async () => ({})})
+        .mockRejectedValueOnce(new Error('offline')),
+    );
+
+    await act(() => i18n.changeLanguage('mr'));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(POLL_MS + 10);
+    });
+
+    expect(aiLanguageStatus('mr')).toBe('failed');
+  });
+
+  it('does not switch language when the texts arrive after the user chose another one', async () => {
+    vi.useFakeTimers({shouldAdvanceTime: true});
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce({status: 202, json: async () => ({})})
+        .mockResolvedValueOnce({status: 200, json: async () => ({data: {common: {cancel: 'Cancel-te'}}})}),
+    );
+
+    await act(() => i18n.changeLanguage('te'));
+    await act(() => i18n.changeLanguage('en'));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(POLL_MS + 10);
+    });
+
+    expect(i18n.resolvedLanguage).toBe('en');
+    expect(aiLanguageStatus('te')).toBeUndefined();
+  });
+
+  it('loads a lazy bundled language such as Chinese', async () => {
+    await act(() => i18n.changeLanguage('zh'));
+    expect(i18n.resolvedLanguage).toBe('zh');
   });
 });

@@ -18,6 +18,13 @@ const followedAmong = async (followerId, ids) => {
     return new Set(rows.map((row) => String(row.followingId)));
 };
 
+// Ids of the accounts this user follows (to decide which "followers only" posts they may read).
+const MAX_FOLLOWING_IDS = 5000;
+const followingIds = async (followerId) => {
+    const rows = await Follow.find({ followerId }).limit(MAX_FOLLOWING_IDS).select("followingId").lean();
+    return rows.map((row) => row.followingId);
+};
+
 // followers count of each of these accounts: Map(id -> count), 0 for the missing ones
 const followerCounts = async (ids) => {
     const rows = await Follow.aggregate([{ $match: { followingId: { $in: ids } } }, { $group: { _id: "$followingId", count: { $sum: 1 } } }]);
@@ -33,4 +40,4 @@ const listIds = async (userId, direction, { skip, limit }) => {
 };
 
 export default {
-    listIds, followedAmong, followerCounts, add, remove, exists, countFollowers, countFollowing };
+    listIds, followingIds, followedAmong, followerCounts, add, remove, exists, countFollowers, countFollowing };

@@ -11,6 +11,8 @@ export default mergeConfig(
       include: ['src/__tests__/**/*.test.{ts,tsx}'],
       css: false,
       clearMocks: true,
+      // slow CI runners: a test may wait on several renders
+      testTimeout: 20000,
       env: {
         VITE_API_URL: 'http://api.test',
       },

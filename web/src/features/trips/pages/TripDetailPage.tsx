@@ -180,15 +180,15 @@ export default function TripDetailPage() {
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/10" />
-        <div className="absolute inset-x-4 top-4 flex items-center justify-between">
+        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2 sm:inset-x-4 sm:top-4">
           <button
             type="button"
             aria-label={t('trips.detail.backToList')}
             onClick={() => navigate(routes.AddNewTrip)}
-            className="grid size-10 place-items-center rounded-full bg-white/90 text-slate-800 backdrop-blur transition hover:bg-white">
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-white/90 text-slate-800 backdrop-blur transition hover:bg-white">
             <IoArrowBack size={20} />
           </button>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2 [&>*]:shrink-0">
             <button
               type="button"
               aria-label={t(isFavorite ? 'trips.list.unfavorite' : 'trips.list.favorite')}
@@ -249,10 +249,11 @@ export default function TripDetailPage() {
             </button>
             <button
               type="button"
+              aria-label={t('trips.detail.viewMap')}
               onClick={() => navigate(routes.MapScreen(idTrip!))}
-              className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-4 text-sm font-semibold text-slate-800 backdrop-blur transition hover:bg-white">
+              className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold whitespace-nowrap text-slate-800 backdrop-blur transition hover:bg-white sm:px-4">
               <IoMap size={18} className="text-brand-600" />
-              {t('trips.detail.viewMap')}
+              <span className="hidden sm:inline">{t('trips.detail.viewMap')}</span>
             </button>
           </div>
         </div>
@@ -315,7 +316,7 @@ export default function TripDetailPage() {
                   const image = imageSource[activity._id] || activity.imageUrl;
                   const done = isDone(activity);
                   return (
-                    <div key={activity._id} className="flex gap-3 rounded-xl bg-slate-50 p-3">
+                    <div key={activity._id} className="flex flex-col gap-3 rounded-xl bg-slate-50 p-3 sm:flex-row">
                       <div className="min-w-0 flex-1">
                         <p className="font-medium text-slate-900">{activity.challengeSummary}</p>
                         {activity.location && (
@@ -339,7 +340,7 @@ export default function TripDetailPage() {
                           </span>
                         </div>
                       </div>
-                      <div className="grid w-24 shrink-0 place-items-center md:w-28">
+                      <div className="grid w-full shrink-0 place-items-center sm:w-24 md:w-28">
                         {uploading === activity._id ? (
                           <Spinner size={28} />
                         ) : image ? (
@@ -348,7 +349,7 @@ export default function TripDetailPage() {
                             disabled={activity.completed}
                             title={activity.completed ? undefined : t('trips.detail.retake')}
                             onClick={() => setRetake(activity)}
-                            className="h-20 w-full overflow-hidden rounded-lg disabled:cursor-default disabled:opacity-100">
+                            className="h-40 w-full overflow-hidden rounded-lg sm:h-20 disabled:cursor-default disabled:opacity-100">
                             <img src={image} alt={activity.challengeSummary} className="size-full object-cover" />
                           </button>
                         ) : (

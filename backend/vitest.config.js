@@ -22,6 +22,9 @@ export default defineConfig({
             USERNAME_MAIL: "noreply@example.com",
             PASSWORD_MAIL: "test",
         },
+        // importing the whole app is slow on a cold CI runner
+        testTimeout: 30000,
+        hookTimeout: 30000,
         setupFiles: ["__tests__/helpers/setup.js"],
         clearMocks: true,
         coverage: {

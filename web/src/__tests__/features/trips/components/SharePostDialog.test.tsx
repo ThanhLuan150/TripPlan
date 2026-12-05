@@ -1,4 +1,4 @@
-import {screen, waitFor} from '@testing-library/react';
+import {screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {uploadImage} from '@/lib/upload';
@@ -40,7 +40,7 @@ describe('SharePostDialog', () => {
     await userEvent.type(await screen.findByLabelText(t('trips.post.contentLabel')), '  Hello  ');
     await userEvent.click(screen.getByRole('button', {name: t('trips.post.share')}));
 
-    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', 'Hello', []));
+    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', 'Hello', [], 'public'));
     expect(await screen.findByText(t('trips.post.posted'))).toBeInTheDocument();
     expect(screen.getByText(t('trips.post.shared'))).toBeInTheDocument();
     expect(screen.getByRole('link', {name: t('trips.post.viewPost')})).toHaveAttribute('href', '/trip/t1');
@@ -53,7 +53,7 @@ describe('SharePostDialog', () => {
 
     await userEvent.click(await screen.findByRole('button', {name: t('trips.post.share')}));
 
-    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', '', []));
+    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', '', [], 'public'));
   });
 
   it('a plan that is already a post shows its introduction and updates it', async () => {
@@ -68,7 +68,7 @@ describe('SharePostDialog', () => {
     await userEvent.type(input, 'New intro');
     await userEvent.click(screen.getByRole('button', {name: t('trips.post.update')}));
 
-    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', 'New intro', []));
+    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', 'New intro', [], 'public'));
     expect(await screen.findByText(t('trips.post.updated'))).toBeInTheDocument();
   });
 
@@ -181,7 +181,7 @@ describe('SharePostDialog photos', () => {
     await userEvent.click(screen.getByRole('button', {name: t('trips.post.removePhoto', {n: 1})}));
     await userEvent.click(screen.getByRole('button', {name: t('trips.post.share')}));
 
-    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', '', ['https://api/files/b2']));
+    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', '', ['https://api/files/b2'], 'public'));
   });
 
   it('shows the photos of an existing post and says when a photo could not be uploaded', async () => {
@@ -195,5 +195,33 @@ describe('SharePostDialog photos', () => {
 
     await waitFor(() => expect(uploadImage).toHaveBeenCalled());
     expect(screen.getByText(t('trips.post.photosLabel', {count: 1, max: 5}))).toBeInTheDocument();
+  });
+
+  it("says the photo is not usable when it is a plain failure, and a 400 without message is a generic error", async () => {
+    vi.mocked(tripsApi.postStatus).mockResolvedValue(off);
+    vi.mocked(uploadImage).mockRejectedValue(new Error("bad"));
+    vi.mocked(tripsApi.sharePost).mockRejectedValue(httpError(400, {}));
+    renderDialog();
+    await screen.findByLabelText(t("trips.post.contentLabel"));
+
+    await userEvent.upload(screen.getByTestId("post-photos"), new File(["x"], "a.png", {type: "image/png"}));
+    await waitFor(() => expect(uploadImage).toHaveBeenCalled());
+    expect(await screen.findByText(t("trips.post.imageFailed"))).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", {name: t("trips.post.share")}));
+    expect(await screen.findByText(t("trips.post.failed"))).toBeInTheDocument();
+  });
+
+  it("shares with the audience that was chosen and shows the one the post has", async () => {
+    vi.mocked(tripsApi.postStatus).mockResolvedValue({...on, audience: "followers"});
+    vi.mocked(tripsApi.sharePost).mockResolvedValue({...on, audience: "only_me"});
+    renderDialog();
+
+    const group = await screen.findByRole("radiogroup", {name: t("trips.audience.label")});
+    expect(within(group).getByRole("radio", {name: new RegExp(t("trips.audience.followers"))})).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(within(group).getByRole("radio", {name: new RegExp(t("trips.audience.only_me"))}));
+    await userEvent.click(screen.getByRole("button", {name: t("trips.post.update")}));
+
+    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith("t1", "Old intro", [], "only_me"));
   });
 });

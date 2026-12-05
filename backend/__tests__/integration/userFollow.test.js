@@ -11,7 +11,7 @@ vi.mock("../../src/config/db.js", () => ({
 }));
 vi.mock("../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn(), updateById: vi.fn(), searchPeople: vi.fn(), findPeopleByIds: vi.fn() } }));
 vi.mock("../../src/repositories/followRepository.js", () => ({
-    default: { add: vi.fn(), remove: vi.fn(), exists: vi.fn(), countFollowers: vi.fn(), countFollowing: vi.fn(), followedAmong: vi.fn(), followerCounts: vi.fn(), listIds: vi.fn() },
+    default: { add: vi.fn(), remove: vi.fn(), exists: vi.fn(), countFollowers: vi.fn(), countFollowing: vi.fn(), followedAmong: vi.fn(), followerCounts: vi.fn(), listIds: vi.fn(), followingIds: vi.fn() },
 }));
 vi.mock("../../src/repositories/tripPlanRepository.js", () => ({
     default: { countPostsByUser: vi.fn(), countActiveByUser: vi.fn(), countActiveIn: vi.fn(), listPublic: vi.fn(), countPublic: vi.fn() },
@@ -337,7 +337,7 @@ describe("GET /user/:id/posts", () => {
         expect(res.status).toBe(200);
         expect(res.headers["cache-control"]).toBe("no-store");
         expect(res.body).toMatchObject({ page: 1, limit: 5, total: 0, items: [] });
-        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 5, "", OTHER);
+        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 5, "", OTHER, expect.anything());
     });
 
     it("answers 404 for a missing account and 403 for a suspended one", async () => {

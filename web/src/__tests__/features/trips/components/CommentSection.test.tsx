@@ -1,4 +1,4 @@
-import {screen, waitFor} from '@testing-library/react';
+import {screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {clearSession, saveSession} from '@/features/auth/store/session';
@@ -29,8 +29,25 @@ describe('CommentSection', () => {
 
     expect(await screen.findByText('Hay quá')).toBeInTheDocument();
     expect(screen.getByText('Minh Tuấn')).toBeInTheDocument();
-    expect(tripsApi.listComments).toHaveBeenCalledWith('p1', 1);
+    expect(tripsApi.listComments).toHaveBeenCalledWith('p1', 1, 'relevant');
     expect(screen.queryByRole('button', {name: t('trips.comments.delete')})).not.toBeInTheDocument();
+  });
+
+  it('shows the photo of a writer, a letter for one without a name, and ignores sending an empty comment', async () => {
+    vi.mocked(tripsApi.listComments).mockResolvedValue(
+      page([
+        {...comment('c1', 'Có ảnh'), author: {id: 'u2', fullname: 'Minh', image: 'https://img/m.png'}},
+        {...comment('c2', 'Không tên'), author: {id: 'u3', fullname: '', image: ''}},
+      ]),
+    );
+    const {container} = renderWithProviders(<CommentSection tripId="p1" onCount={vi.fn()} />);
+
+    expect(await screen.findByText('Có ảnh')).toBeInTheDocument();
+    expect(container.querySelector('img[src="https://img/m.png"]')).not.toBeNull();
+    expect(screen.getByText('A')).toBeInTheDocument();
+
+    await userEvent.type(screen.getByRole('textbox', {name: t('trips.comments.placeholder')}), '   {Enter}');
+    expect(tripsApi.addComment).not.toHaveBeenCalled();
   });
 
   it('says when there are none, and offers retry when loading fails', async () => {
@@ -56,7 +73,7 @@ describe('CommentSection', () => {
     await userEvent.type(box, '  Đẹp  ');
     await userEvent.click(screen.getByRole('button', {name: t('trips.comments.send')}));
 
-    await waitFor(() => expect(tripsApi.addComment).toHaveBeenCalledWith('p1', 'Đẹp'));
+    await waitFor(() => expect(tripsApi.addComment).toHaveBeenCalledWith('p1', 'Đẹp', undefined));
     await waitFor(() => expect(onCount).toHaveBeenCalledWith(1));
     expect(box).toHaveValue('');
   });
@@ -67,7 +84,9 @@ describe('CommentSection', () => {
     const onCount = vi.fn();
     renderWithProviders(<CommentSection tripId="p1" onCount={onCount} />);
 
-    await userEvent.click(await screen.findByRole('button', {name: t('trips.comments.delete')}));
+    await userEvent.click(await screen.findByRole('button', {name: t('trips.comments.actions')}));
+    await userEvent.click(screen.getByRole('menuitem', {name: t('trips.comments.delete')}));
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', {name: t('trips.comments.delete')}));
 
     await waitFor(() => expect(tripsApi.deleteComment).toHaveBeenCalledWith('p1', 'c1'));
     expect(onCount).toHaveBeenCalledWith(0);
@@ -92,6 +111,6 @@ describe('CommentSection', () => {
     await userEvent.click(await screen.findByRole('button', {name: t('trips.comments.more')}));
 
     expect(await screen.findByText('Hai')).toBeInTheDocument();
-    expect(tripsApi.listComments).toHaveBeenLastCalledWith('p1', 2);
+    expect(tripsApi.listComments).toHaveBeenLastCalledWith('p1', 2, 'relevant');
   });
 });

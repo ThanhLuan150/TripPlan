@@ -35,6 +35,7 @@ router.get("/:id/visibility", ownTrip, tripPlanController.getVisibility);   // r
 router.put("/:id/visibility", ownTrip, tripPlanController.setVisibility);   // role: user|admin + owner of the trip — { visibility: "public" | "private" }
 router.get("/:id/post", ownTrip, tripPostController.getPost);              // role: user|admin + owner of the trip — is the trip shared as a post, and its introduction
 router.post("/:id/post", ownTrip, tripPostController.sharePost); // role: user|admin + owner of the trip — { content? }; makes the trip public as a post (idempotent)
+router.put("/:id/post/audience", ownTrip, tripPostController.setAudience); // role: user|admin + owner of the trip — { audience: "public" | "followers" | "only_me" }; who sees the post
 router.delete("/:id/post", ownTrip, tripPostController.removePost);        // role: user|admin + owner of the trip — removes the post: the trip goes private (idempotent)
 router.get("/:id/notes", ownTrip, tripNoteController.listNotes);         // role: user|admin + owner of the trip — only the caller's own notes
 router.post("/:id/notes", ownTrip, tripNoteController.createNote);       // role: user|admin + owner of the trip — { content }

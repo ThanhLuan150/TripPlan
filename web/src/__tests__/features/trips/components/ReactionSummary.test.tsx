@@ -88,6 +88,26 @@ describe('ReactionSummary', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('shows the photo of a person, a letter for one without, and no link for an account that is gone', async () => {
+    vi.mocked(tripsApi.listReactions).mockResolvedValue(
+      page([
+        {type: 'like', author: {id: 'u1', fullname: 'Có Ảnh', image: 'https://img/a.png'}},
+        {type: 'love', author: {id: 'u2', fullname: '', image: ''}},
+        person('haha', null),
+      ] as never),
+    );
+    renderWithProviders(<ReactionSummary tripId="p1" counts={{like: 1, love: 1, haha: 1}} total={3} />);
+
+    await userEvent.click(screen.getByRole('button', {name: t('trips.reactions.listTitle')}));
+    const dialog = await screen.findByRole('dialog', {name: t('trips.reactions.listTitle')});
+
+    expect(await within(dialog).findByText('Có Ảnh')).toBeInTheDocument();
+    expect(dialog.querySelector('img[src="https://img/a.png"]')).not.toBeNull();
+    expect(within(dialog).getAllByText('A')).toHaveLength(2);
+    expect(within(dialog).getByText(t('trips.postCard.anonymous'))).toBeInTheDocument();
+    expect(within(dialog).getAllByRole('link')).toHaveLength(2);
+  });
+
   it('offers retry when the list cannot be loaded and loads more people on request', async () => {
     vi.mocked(tripsApi.listReactions)
       .mockRejectedValueOnce(networkError())

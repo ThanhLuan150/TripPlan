@@ -89,7 +89,7 @@ export default function LikeButton({
 
   const bar = variant === 'bar';
   const base = bar
-    ? `flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition ${className}`
+    ? `flex min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-1 py-2 text-[13px] whitespace-nowrap sm:gap-2 sm:px-3 sm:text-sm font-semibold transition ${className}`
     : `inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition ${className}`;
   const count = bar ? (
     <span>{state.mine ? t(`trips.reactions.${state.mine}`) : t('trips.like.like')}</span>
@@ -101,7 +101,7 @@ export default function LikeButton({
     const pick = {to: routes.Login, state: {from: location}};
     return (
       <div
-        className={`relative ${bar ? 'flex flex-1' : 'inline-flex'}`}
+        className={`relative ${bar ? 'flex min-w-0 flex-1' : 'inline-flex'}`}
         onMouseEnter={() => later(true, OPEN_DELAY_MS)}
         onMouseLeave={() => later(false, CLOSE_DELAY_MS)}
       >
@@ -144,7 +144,7 @@ export default function LikeButton({
 
   return (
     <div
-      className={`relative ${bar ? 'flex flex-1' : 'inline-flex'}`}
+      className={`relative ${bar ? 'flex min-w-0 flex-1' : 'inline-flex'}`}
       onMouseEnter={() => later(true, OPEN_DELAY_MS)}
       onMouseLeave={() => later(false, CLOSE_DELAY_MS)}
       onKeyDown={event => {

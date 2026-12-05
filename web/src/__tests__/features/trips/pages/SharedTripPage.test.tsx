@@ -56,4 +56,20 @@ describe('SharedTripPage', () => {
 
     expect(await screen.findByRole('heading', {name: 'Đà Lạt 3 ngày'})).toBeInTheDocument();
   });
+
+  it("shows the author with a photo or a letter, the name of the place without a trip name, and the other costs", async () => {
+    const day = {...trip.dataTripDays[0], otherCost: 5000};
+    vi.mocked(tripsApi.getShared).mockResolvedValueOnce({...trip, nameTrip: undefined, author: {id: "u1", fullname: "Lan", image: "https://img/l.png"}, dataTripDays: [day]} as never);
+    const {container, unmount} = renderPage();
+
+    expect(await screen.findByRole("heading", {name: "Lâm Đồng"})).toBeInTheDocument();
+    expect(container.querySelector("img[src=\"https://img/l.png\"]")).not.toBeNull();
+    expect(screen.getByRole("link", {name: /Lan/})).toHaveAttribute("href", "/user/u1");
+    expect(screen.getByText(/5.000/)).toBeInTheDocument();
+    unmount();
+
+    vi.mocked(tripsApi.getShared).mockResolvedValueOnce({...trip, author: {id: "u2", fullname: "minh", image: ""}} as never);
+    renderPage();
+    expect(await screen.findByText("M")).toBeInTheDocument();
+  });
 });

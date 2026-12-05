@@ -47,7 +47,7 @@ export default function RankingPage() {
           <h1 className="text-xl font-bold md:text-2xl">{t('ranking.title')}</h1>
           <p className="mt-1 text-sm text-white/80">{t('ranking.subtitle')}</p>
         </div>
-        <div className="relative mx-auto mt-6 grid max-w-md grid-cols-3 items-end gap-3">
+        <div className="relative mx-auto mt-12 grid max-w-md grid-cols-3 items-end gap-3">
           {podium.map(({item, rank, height, size}) => (
             <div key={rank} className="flex min-w-0 flex-col items-center">
               <div className="relative">

@@ -161,4 +161,23 @@ describe('AddToTripDialog', () => {
     await userEvent.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(3);
   });
+
+  it("falls back to the place and the day number for a trip without a name and a day without title or id, and shows it is adding", async () => {
+    vi.mocked(tripsApi.list).mockResolvedValue([{...trips[1], nameTrip: undefined} as unknown as Trip]);
+    vi.mocked(tripsApi.get).mockResolvedValue({
+      ...detail(),
+      nameTrip: undefined,
+      dataTripDays: [{_id: "d1", date: "2026-04-01", challenges: []}, {date: "2026-04-02", challenges: []}],
+    } as unknown as TripDetail);
+    vi.mocked(tripsApi.addPlace).mockReturnValue(new Promise(() => {}));
+    render();
+
+    await pickTrip("Lâm Đồng");
+    await userEvent.click(await screen.findByRole("radio", {name: new RegExp(t("trips.aiEdit.day", {n: 1}))}));
+    expect(screen.getByText(t("destinations.addSummary", {name: "Thác Datanla", day: t("trips.aiEdit.day", {n: 1}), trip: "Lâm Đồng"}))).toBeInTheDocument();
+
+    await userEvent.click(screen.getAllByRole("radio").at(-1) as HTMLElement);
+    await userEvent.click(confirm());
+    expect(await screen.findByText(t("destinations.addAdding"))).toBeInTheDocument();
+  });
 });

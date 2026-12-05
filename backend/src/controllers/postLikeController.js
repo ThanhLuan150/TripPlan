@@ -12,7 +12,7 @@ const unlike = asyncHandler(async (req, res) => {
 // anyone can see who reacted, like the count
 const listReactions = asyncHandler(async (req, res) => {
     res.set("Cache-Control", "no-store");
-    res.status(200).json(await postLikeService.listReactions(req.params.id, req.query));
+    res.status(200).json(await postLikeService.listReactions(req.params.id, req.query, req.user ?? null));
 });
 
 export default { like, unlike, listReactions };

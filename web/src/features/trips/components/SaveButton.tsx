@@ -45,7 +45,7 @@ export default function SaveButton({tripId, saved = false, className = '', varia
 
   const bar = variant === 'bar';
   const base = bar
-    ? `flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition ${className}`
+    ? `flex min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-1 py-2 text-[13px] whitespace-nowrap sm:gap-2 sm:px-3 sm:text-sm font-semibold transition ${className}`
     : `inline-flex items-center rounded-full p-2 text-sm font-medium transition ${className}`;
 
   if (!getUser()) {

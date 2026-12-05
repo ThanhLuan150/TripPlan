@@ -26,6 +26,7 @@ vi.mock("../../src/repositories/postLikeRepository.js", () => ({
 vi.mock("../../src/repositories/savedPostRepository.js", () => ({
     default: { exists: vi.fn(), savedTripIds: vi.fn() },
 }));
+vi.mock("../../src/repositories/followRepository.js", () => ({ default: { followingIds: async () => [], exists: async () => false } }));
 vi.mock("../../src/services/activityLogService.js", () => ({ default: { record: vi.fn() } }));
 
 const { default: app } = await import("../../src/app.js");
@@ -51,8 +52,8 @@ describe("GET /public-trip?q=", () => {
     it("searches without signing in and answers the matching cards, the keyword and the total", async () => {
         const res = await request(app).get("/public-trip").query({ q: "đà lạt" }).expect(200);
 
-        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 12, "đà lạt");
-        expect(tripPlanRepository.countPublic).toHaveBeenCalledWith("đà lạt");
+        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 12, "đà lạt", null, expect.anything());
+        expect(tripPlanRepository.countPublic).toHaveBeenCalledWith("đà lạt", null, expect.anything());
         expect(res.body).toMatchObject({ q: "đà lạt", page: 1, limit: 12, total: 2 });
         expect(res.body.items.map((item) => item.nameTrip)).toEqual(["Da Lat 1", "Da Lat 2"]);
     });
@@ -60,13 +61,13 @@ describe("GET /public-trip?q=", () => {
     it("trims the keyword and collapses the spaces", async () => {
         await request(app).get("/public-trip").query({ q: "  da   lat  " }).expect(200);
 
-        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 12, "da lat");
+        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 12, "da lat", null, expect.anything());
     });
 
     it("a blank keyword is the plain list", async () => {
         const res = await request(app).get("/public-trip").query({ q: "   " }).expect(200);
 
-        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 12, "");
+        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 12, "", null, expect.anything());
         expect(res.body.q).toBe("");
     });
 
@@ -75,7 +76,7 @@ describe("GET /public-trip?q=", () => {
 
         const res = await request(app).get("/public-trip").query({ q: "lat", page: 3, limit: 5 }).expect(200);
 
-        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(10, 5, "lat");
+        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(10, 5, "lat", null, expect.anything());
         expect(res.body).toMatchObject({ page: 3, limit: 5, total: 25 });
     });
 
@@ -83,7 +84,7 @@ describe("GET /public-trip?q=", () => {
         const res = await request(app).get("/public-trip").query({ q: "lat", limit: 100000 }).expect(200);
 
         expect(res.body.limit).toBe(50);
-        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 50, "lat");
+        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 50, "lat", null, expect.anything());
     });
 
     it("answers an empty page (not an error) when nothing matches", async () => {
@@ -129,6 +130,6 @@ describe("GET /public-trip?q=", () => {
     it("treats regular expression characters as text (the repository escapes them)", async () => {
         await request(app).get("/public-trip").query({ q: ".*(" }).expect(200);
 
-        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 12, ".*(");
+        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 12, ".*(", null, expect.anything());
     });
 });

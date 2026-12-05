@@ -3,6 +3,7 @@ import savedPostService from "../../../src/services/savedPostService.js";
 import savedPostRepository from "../../../src/repositories/savedPostRepository.js";
 import tripPlanRepository from "../../../src/repositories/tripPlanRepository.js";
 
+vi.mock("../../../src/repositories/followRepository.js", () => ({ default: { followingIds: async () => [], exists: async () => false } }));
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({
     default: { findPublicById: vi.fn(), findPublicIdsIn: vi.fn(), listPublicByIds: vi.fn() },
 }));

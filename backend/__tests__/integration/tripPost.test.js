@@ -13,7 +13,7 @@ vi.mock("../../src/config/db.js", () => ({
 vi.mock("../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn(), updateById: vi.fn(), findCardsByIds: vi.fn() } }));
 vi.mock("../../src/repositories/tripPlanRepository.js", () => ({
     default: {
-        findOwnedById: vi.fn(), findPublicById: vi.fn(), setPost: vi.fn(), setVisibility: vi.fn(), disableShare: vi.fn(),
+        findOwnedById: vi.fn(), findPublicById: vi.fn(), setPost: vi.fn(), setPostAudience: vi.fn(), setVisibility: vi.fn(), disableShare: vi.fn(),
         listPublic: vi.fn(), countPublic: vi.fn(),
     },
 }));
@@ -27,6 +27,7 @@ vi.mock("../../src/repositories/postLikeRepository.js", () => ({
     default: { exists: vi.fn(), countByTrip: vi.fn(), countByTrips: vi.fn(), likedTripIds: vi.fn() },
 }));
 vi.mock("../../src/repositories/savedPostRepository.js", () => ({ default: { exists: vi.fn(), savedTripIds: vi.fn() } }));
+vi.mock("../../src/repositories/followRepository.js", () => ({ default: { exists: vi.fn(), followingIds: vi.fn() } }));
 vi.mock("../../src/services/activityLogService.js", () => ({ default: { record: vi.fn() } }));
 
 const { default: app } = await import("../../src/app.js");
@@ -35,6 +36,7 @@ const { default: userRepository } = await import("../../src/repositories/userRep
 const { default: tripPlanRepository } = await import("../../src/repositories/tripPlanRepository.js");
 const { default: tripDayRepository } = await import("../../src/repositories/tripDayRepository.js");
 const { default: challengeRepository } = await import("../../src/repositories/challengeRepository.js");
+const { default: followRepository } = await import("../../src/repositories/followRepository.js");
 const { default: postLikeRepository } = await import("../../src/repositories/postLikeRepository.js");
 const { default: savedPostRepository } = await import("../../src/repositories/savedPostRepository.js");
 const { generateAccessToken, generateRefreshToken } = await import("../../src/utils/jwt.js");
@@ -78,6 +80,8 @@ beforeEach(() => {
     postLikeRepository.countByTrip.mockResolvedValue(0);
     postLikeRepository.countByTrips.mockResolvedValue({});
     postLikeRepository.likedTripIds.mockResolvedValue([]);
+    followRepository.exists.mockResolvedValue(false);
+    followRepository.followingIds.mockResolvedValue([]);
     savedPostRepository.exists.mockResolvedValue(false);
     savedPostRepository.savedTripIds.mockResolvedValue([]);
     tripDayRepository.findByTripId.mockResolvedValue([
@@ -204,5 +208,61 @@ describe("remove the post", () => {
         await remove().expect(200);
 
         expect(trip.status).toBe("active");
+    });
+});
+
+describe("who sees a post (audience)", () => {
+    const setAudience = (audience, id = OWNER) => request(app).put(`/trip-plan/${TRIP_ID}/post/audience`).set("Authorization", auth(id)).send({ audience });
+
+    beforeEach(() => {
+        tripPlanRepository.setPostAudience.mockImplementation(async (id, postAudience) => {
+            trip = { ...trip, postAudience };
+            return { ...trip };
+        });
+    });
+
+    it("the owner chooses the audience when sharing and changes it later", async () => {
+        tripPlanRepository.setPost.mockImplementation(async (id, postContent, postedAt, images, postAudience) => {
+            trip = { ...trip, visibility: "public", postContent, postedAt, postAudience };
+            return { ...trip };
+        });
+
+        const shared = await share({ content: "x", audience: "followers" }).expect(200);
+        const changed = await setAudience("only_me").expect(200);
+
+        expect(shared.body).toMatchObject({ audience: "followers" });
+        expect(changed.body).toMatchObject({ message: "Post audience updated", audience: "only_me" });
+        expect((await status().expect(200)).body).toMatchObject({ audience: "only_me" });
+    });
+
+    it("rejects an unknown audience, a trip that is not a post, a stranger and a visitor", async () => {
+        wireStore({ visibility: "public" });
+        await setAudience("friends").expect(400);
+        await setAudience("only_me", STRANGER).expect(404);
+        await request(app).put(`/trip-plan/${TRIP_ID}/post/audience`).send({ audience: "only_me" }).expect(401);
+        wireStore();
+        await setAudience("only_me").expect(400);
+        expect(tripPlanRepository.setPostAudience).not.toHaveBeenCalled();
+    });
+
+    it("a followers-only post is hidden from visitors and strangers in the detail, the list and the like, and open to the owner and a follower", async () => {
+        wireStore({ visibility: "public", postAudience: "followers" });
+        postLikeRepository.add = vi.fn();
+
+        await request(app).get(`/public-trip/${TRIP_ID}`).expect(404);
+        await request(app).get(`/public-trip/${TRIP_ID}`).set("Authorization", auth(STRANGER)).expect(404);
+        await request(app).post(`/public-trip/${TRIP_ID}/copy`).set("Authorization", auth(STRANGER)).expect(404);
+        await request(app).get(`/public-trip/${TRIP_ID}`).set("Authorization", auth(OWNER)).expect(200);
+        followRepository.exists.mockResolvedValue(true);
+        await request(app).get(`/public-trip/${TRIP_ID}`).set("Authorization", auth(STRANGER)).expect(200);
+    });
+
+    it("the lists are asked with the viewer and the accounts they follow", async () => {
+        wireStore({ visibility: "public" });
+        followRepository.followingIds.mockResolvedValue([STRANGER]);
+
+        await request(app).get("/public-trip").set("Authorization", auth(OWNER)).expect(200);
+
+        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 12, "", null, { viewerId: OWNER, followingIds: [STRANGER] });
     });
 });

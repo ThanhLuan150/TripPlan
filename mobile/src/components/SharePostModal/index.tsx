@@ -14,13 +14,14 @@ import {
 import {useQueryClient} from '@tanstack/react-query';
 import {launchImageLibrary} from 'react-native-image-picker';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import {MAX_POST_IMAGES, MAX_POST_LENGTH, tripsApi} from '../../api';
+import {MAX_POST_IMAGES, MAX_POST_LENGTH, PostAudience, tripsApi} from '../../api';
 import {queryKeys, useTripPost} from '../../hooks/queries';
 import {useApiMutation} from '../../hooks/useApiMutation';
 import {alert} from '../../lib/alert';
 import {apiMessage, apiStatus, errorText} from '../../lib/apiClient';
 import {colors, radius, shadow} from '../../lib/theme';
 import {uploadImage} from '../../lib/upload';
+import {AudienceOptions} from '../AudienceModal';
 import ConfirmModal from '../ConfirmModal';
 import FieldError from '../FieldError';
 
@@ -43,11 +44,14 @@ export default function SharePostModal({tripId, visible, onClose}: Props) {
   // photos of the post: null until the user changes them, so the saved ones are shown
   const [imagesDraft, setImagesDraft] = useState<string[] | null>(null);
   const [uploading, setUploading] = useState(false);
+  // who sees the post: null until the user picks, so the saved one (or public) is shown
+  const [audienceDraft, setAudienceDraft] = useState<PostAudience | null>(null);
   const data = status.data;
   const content = draft ?? data?.content ?? '';
   const length = content.trim().length;
   const tooLong = length > MAX_POST_LENGTH;
   const images = imagesDraft ?? data?.images ?? [];
+  const audience: PostAudience = audienceDraft ?? data?.audience ?? 'public';
 
   const addPhotos = async () => {
     const picked = await launchImageLibrary({
@@ -85,12 +89,13 @@ export default function SharePostModal({tripId, visible, onClose}: Props) {
   };
 
   const share = useApiMutation(
-    () => tripsApi.sharePost(tripId, content.trim(), images),
+    () => tripsApi.sharePost(tripId, content.trim(), images, audience),
     {
       onSuccess: result => {
         qc.setQueryData(queryKeys.tripPost(tripId), result);
         setDraft(null);
         setImagesDraft(null);
+      setAudienceDraft(null);
         refreshAround();
         alert.success(
           t('common.success'),
@@ -112,6 +117,7 @@ export default function SharePostModal({tripId, visible, onClose}: Props) {
       qc.setQueryData(queryKeys.tripPost(tripId), result);
       setDraft(null);
       setImagesDraft(null);
+      setAudienceDraft(null);
       refreshAround();
       alert.success(t('common.success'), t('trips.postRemovedOk'));
     },
@@ -208,6 +214,8 @@ export default function SharePostModal({tripId, visible, onClose}: Props) {
                       </TouchableOpacity>
                     )}
                   </View>
+                  <Text style={styles.label}>{t('trips.audience.label')}</Text>
+                  <AudienceOptions value={audience} onChange={setAudienceDraft} />
                   <Text style={styles.hint}>{t('trips.postNotice')}</Text>
 
                   <TouchableOpacity

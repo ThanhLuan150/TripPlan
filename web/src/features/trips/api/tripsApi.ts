@@ -14,6 +14,9 @@ import type {
   PublicTripsPage,
   LikeState,
   PostAuthor,
+  CommentLikeState,
+  CommentSort,
+  PostAudience,
   PostComment,
   PostCommentsPage,
   ReactionsPage,
@@ -65,8 +68,12 @@ export const tripsApi = {
   // with an introduction; removing it makes the plan private again
   postStatus: async (id: string) => (await api.get<TripPost>(`/trip-plan/${id}/post`)).data,
 
-  sharePost: async (id: string, content: string, images?: string[]) =>
-    (await api.post<TripPost>(`/trip-plan/${id}/post`, {content, images})).data,
+  sharePost: async (id: string, content: string, images?: string[], audience?: PostAudience) =>
+    (await api.post<TripPost>(`/trip-plan/${id}/post`, {content, images, audience})).data,
+
+  // who sees the post (the owner changes it without touching the text or the photos)
+  setPostAudience: async (id: string, audience: PostAudience) =>
+    (await api.put<TripPost>(`/trip-plan/${id}/post/audience`, {audience})).data,
 
   removePost: async (id: string) => (await api.delete<TripPost>(`/trip-plan/${id}/post`)).data,
 
@@ -224,14 +231,50 @@ export const tripsApi = {
     (await api.get<ReactionsPage>(`/public-trip/${encodeURIComponent(id)}/reactions`, {params})).data,
 
   // comments of a public post (anyone reads, signed in writes); the writer, the post's owner or an admin delete
-  listComments: async (id: string, page = 1) =>
-    (await api.get<PostCommentsPage>(`/public-trip/${encodeURIComponent(id)}/comments`, {params: {page}})).data,
+  listComments: async (id: string, page = 1, sort: CommentSort = 'oldest') =>
+    (await api.get<PostCommentsPage>(`/public-trip/${encodeURIComponent(id)}/comments`, {params: {page, sort}})).data,
 
-  addComment: async (id: string, content: string) =>
+  // replies of one comment, oldest first
+  listReplies: async (id: string, commentId: string, page = 1) =>
+    (
+      await api.get<PostCommentsPage>(
+        `/public-trip/${encodeURIComponent(id)}/comments/${encodeURIComponent(commentId)}/replies`,
+        {params: {page}},
+      )
+    ).data,
+
+  // parentId: the comment this one replies to
+  addComment: async (id: string, content: string, parentId?: string) =>
     (
       await api.post<{item: PostComment; commentsCount: number}>(`/public-trip/${encodeURIComponent(id)}/comments`, {
         content,
+        parentId,
       })
+    ).data,
+
+  // only the writer edits a comment
+  editComment: async (id: string, commentId: string, content: string) =>
+    (
+      await api.put<{item: PostComment}>(
+        `/public-trip/${encodeURIComponent(id)}/comments/${encodeURIComponent(commentId)}`,
+        {content},
+      )
+    ).data,
+
+  // type: the reaction (like, love, haha...); none is a plain like
+  likeComment: async (id: string, commentId: string, type?: ReactionType) =>
+    (
+      await api.post<CommentLikeState>(
+        `/public-trip/${encodeURIComponent(id)}/comments/${encodeURIComponent(commentId)}/like`,
+        type ? {type} : undefined,
+      )
+    ).data,
+
+  unlikeComment: async (id: string, commentId: string) =>
+    (
+      await api.delete<CommentLikeState>(
+        `/public-trip/${encodeURIComponent(id)}/comments/${encodeURIComponent(commentId)}/like`,
+      )
     ).data,
 
   deleteComment: async (id: string, commentId: string) =>

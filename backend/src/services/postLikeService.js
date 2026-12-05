@@ -4,6 +4,7 @@ import postReactionRepository from "../repositories/postReactionRepository.js";
 import { REACTIONS } from "../models/PostLike.js";
 import tripPlanRepository from "../repositories/tripPlanRepository.js";
 import postAuthorService from "./postAuthorService.js";
+import postAccessService from "./postAccessService.js";
 import HttpError from "../utils/HttpError.js";
 
 // Likes on posts. A post is a public trip. Every function takes the CALLER from the token
@@ -39,18 +40,18 @@ const cleanType = (value) => {
 
 // Only a post that is public and not deleted can be liked. Private, deleted, unknown and
 // malformed ids all give the same 404.
-const findPost = async (tripId) => {
+const findPost = async (tripId, viewer = null) => {
     const post = mongoose.isValidObjectId(tripId) ? await tripPlanRepository.findPublicById(String(tripId)) : null;
     if (!post) {
         throw new HttpError(404, NOT_FOUND);
     }
-    return post;
+    return postAccessService.assertCanView(post, viewer, NOT_FOUND);
 };
 
 // Idempotent: liking again keeps one like and still answers 200 with the real state.
 const like = async (actor, tripId, body = {}) => {
     const type = cleanType(body?.type);
-    const post = await findPost(tripId);
+    const post = await findPost(tripId, actor);
     await postLikeRepository.add(actor._id, post._id, type);
     return { message: "Liked", ...(await state(actor._id, post._id)) };
 };
@@ -63,7 +64,7 @@ const unlike = async (actor, tripId) => {
         throw new HttpError(404, NOT_FOUND);
     }
     await postLikeRepository.remove(actor._id, tripId);
-    const post = await findPost(tripId);
+    const post = await findPost(tripId, actor);
     return { message: "Unliked", ...(await state(actor._id, post._id)) };
 };
 
@@ -101,8 +102,8 @@ const intOr = (value, fallback, min, max) => {
 // Who reacted to a public post (anyone may read it, like the count): the public card of each person (name,
 // photo) and what they reacted with, newest first, paged, optionally only one type. `reactions` is how many of
 // each type the post has, so the client can show the tabs. Private, deleted, unknown and malformed ids give 404.
-const listReactions = async (tripId, { type, page, limit } = {}) => {
-    const post = await findPost(tripId);
+const listReactions = async (tripId, { type, page, limit } = {}, viewer = null) => {
+    const post = await findPost(tripId, viewer);
     if (type !== undefined && type !== "" && !REACTIONS.includes(type)) {
         throw new HttpError(400, `type must be one of: ${REACTIONS.join(", ")}`);
     }

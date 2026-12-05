@@ -23,7 +23,7 @@ export default function SavedPostsPage() {
   const pages = data ? Math.max(1, Math.ceil(data.total / data.limit)) : 1;
 
   return (
-    <div className="min-h-full bg-slate-100 shadow-[0_0_0_100vmax_rgb(241_245_249)] [clip-path:inset(0_-100vmax)]">
+    <div className="min-h-dvh bg-slate-100 shadow-[0_0_0_100vmax_rgb(241_245_249)] [clip-path:inset(0_-100vmax)]">
       <div className="mx-auto w-full max-w-[680px] space-y-4 px-3 py-5 sm:px-4">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900">
@@ -34,7 +34,7 @@ export default function SavedPostsPage() {
         </div>
 
         {isLoading && (
-          <div className="grid place-items-center py-16">
+          <div className="grid min-h-[60dvh] place-items-center">
             <Spinner size={32} />
           </div>
         )}

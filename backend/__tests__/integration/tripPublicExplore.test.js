@@ -31,6 +31,7 @@ vi.mock("../../src/repositories/postLikeRepository.js", () => ({
 vi.mock("../../src/repositories/savedPostRepository.js", () => ({
     default: { add: vi.fn(), remove: vi.fn(), exists: vi.fn(), tripIdsByUser: vi.fn(), savedTripIds: vi.fn() },
 }));
+vi.mock("../../src/repositories/followRepository.js", () => ({ default: { followingIds: async () => [], exists: async () => false } }));
 vi.mock("../../src/services/activityLogService.js", () => ({ default: { record: vi.fn() } }));
 
 const { default: app } = await import("../../src/app.js");
@@ -84,14 +85,14 @@ describe("browse public trips", () => {
         const res = await request(app).get("/public-trip?page=2&limit=5").expect(200);
         expect(res.headers["cache-control"]).toBe("no-store");
         expect(res.body).toMatchObject({ page: 2, limit: 5, total: 1, items: [{ _id: TRIP_ID, nameTrip: "Da Lat" }] });
-        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(5, 5, "");
+        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(5, 5, "", null, expect.anything());
     });
 
     it("bad paging values fall back to the defaults and the page size is capped", async () => {
         await request(app).get("/public-trip?page=-3&limit=abc").expect(200);
-        expect(tripPlanRepository.listPublic).toHaveBeenLastCalledWith(0, 12, "");
+        expect(tripPlanRepository.listPublic).toHaveBeenLastCalledWith(0, 12, "", null, expect.anything());
         await request(app).get("/public-trip?page[x]=1&limit=100000").expect(200);
-        expect(tripPlanRepository.listPublic).toHaveBeenLastCalledWith(0, 50, "");
+        expect(tripPlanRepository.listPublic).toHaveBeenLastCalledWith(0, 50, "", null, expect.anything());
     });
 
     it("the list asks the database for public trips only", async () => {
