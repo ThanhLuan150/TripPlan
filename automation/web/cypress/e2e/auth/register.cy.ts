@@ -42,18 +42,16 @@ describe('register', () => {
     expectNoCall(calls, 'POST', '/auth/register');
   });
 
-  it('registers and asks for the code sent by e-mail', () => {
+  it('registers and goes to sign-in: no code is sent by e-mail', () => {
     const calls = mockApi({'POST /auth/register': {message: 'ok'}});
     visit('/registration');
 
     fill();
 
-    cy.location('pathname').should('eq', '/verify-account');
+    cy.location('pathname').should('eq', '/login');
     expectCall(calls, 'POST', '/auth/register')
       .its('body')
       .should('deep.equal', {email: 'lan@x.vn', username: 'traveler', password: 'secret1', confirmPassword: 'secret1'});
-    // the next step says where the code was sent
-    cy.findByText('lan@x.vn').should('be.visible');
   });
 
   [

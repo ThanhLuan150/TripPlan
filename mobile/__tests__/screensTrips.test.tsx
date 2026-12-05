@@ -34,8 +34,8 @@ jest.mock('../src/api', () => ({
   ...jest.requireActual('../src/api'),
   contentApi: {home: jest.fn(), videos: jest.fn()},
   rankingApi: {get: jest.fn()},
-  profileApi: {notifications: jest.fn(), update: jest.fn()},
-  tripsApi: {list: jest.fn(), get: jest.fn(), generate: jest.fn(), save: jest.fn(), remove: jest.fn(), duplicate: jest.fn(), favorites: jest.fn(), addFavorite: jest.fn(), removeFavorite: jest.fn(), visibility: jest.fn(), setVisibility: jest.fn(), notes: jest.fn(), budgetEstimate: jest.fn().mockResolvedValue(null), addNote: jest.fn(), updateNote: jest.fn(), removeNote: jest.fn(), shareStatus: jest.fn(), enableShare: jest.fn(), disableShare: jest.fn(), postStatus: jest.fn(), sharePost: jest.fn(), removePost: jest.fn()},
+  profileApi: {notifications: jest.fn(), update: jest.fn(), preferences: jest.fn()},
+  tripsApi: {listPublic: jest.fn(), list: jest.fn(), get: jest.fn(), generate: jest.fn(), save: jest.fn(), remove: jest.fn(), duplicate: jest.fn(), favorites: jest.fn(), addFavorite: jest.fn(), removeFavorite: jest.fn(), visibility: jest.fn(), setVisibility: jest.fn(), notes: jest.fn(), budgetEstimate: jest.fn().mockResolvedValue(null), addNote: jest.fn(), updateNote: jest.fn(), removeNote: jest.fn(), shareStatus: jest.fn(), enableShare: jest.fn(), disableShare: jest.fn(), postStatus: jest.fn(), sharePost: jest.fn(), removePost: jest.fn()},
 }));
 
 const t = (key: string, opts?: object) => (i18n.t as any)(key, opts) as string;
@@ -48,6 +48,9 @@ let off: () => void;
 beforeEach(() => {
   jest.clearAllMocks();
   (tripsApi.favorites as jest.Mock).mockResolvedValue([]);
+  (tripsApi.list as jest.Mock).mockResolvedValue([]);
+  (tripsApi.listPublic as jest.Mock).mockResolvedValue({page: 1, limit: 10, total: 0, items: []});
+  (profileApi.preferences as jest.Mock).mockResolvedValue({categories: [], travelStyles: [], cuisines: [], activities: [], destinationTypes: [], notes: '', skipped: true});
   (tripsApi.visibility as jest.Mock).mockResolvedValue({visibility: 'private'});
   resetNav();
   alerts = [];
@@ -77,11 +80,7 @@ describe('Home', () => {
     pressText(tree, t('home.quickChat'));
     pressText(tree, t('home.quickPlan'));
     pressText(tree, t('home.quickRanking'));
-    pressText(tree, t('common.seeMore'));
     pressText(tree, t('common.seeMore'), 'last');
-    const header = tree.root.findAllByType(TextInput)[0];
-    act(() => header.props.onChangeText('  Huế '));
-    act(() => tree.root.findAllByType(TextInput)[0].props.onSubmitEditing());
     const [bell, profile] = touchables(tree);
     press(bell);
     press(profile);
@@ -89,8 +88,11 @@ describe('Home', () => {
     act(() => rail.props.onPick(0));
     act(() => rail.props.onPick(1));
     act(() => rail.props.onPick(9));
+    const header = tree.root.findAllByType(TextInput)[0];
+    act(() => header.props.onChangeText('  Huế '));
+    act(() => tree.root.findAllByType(TextInput)[0].props.onSubmitEditing());
     expect(nav.navigate.mock.calls.map(c => c[0])).toEqual([
-      'Assistant', 'CreateTrip', 'Ranking', 'Videos', 'Ranking', 'CreateTrip', 'Notifications', 'Profile', 'CreateTrip',
+      'Assistant', 'CreateTrip', 'Ranking', 'Ranking', 'Notifications', 'Profile', 'CreateTrip', 'CreateTrip',
     ]);
     expect(nav.navigate).toHaveBeenCalledWith('CreateTrip', {location: 'Huế'});
   });
@@ -101,6 +103,115 @@ describe('Home', () => {
     await flush();
     act(() => tree.root.findByType(ImageRail).props.onPick(0));
     expect(nav.navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe('Home sections', () => {
+  beforeEach(() => {
+    (contentApi.home as jest.Mock).mockResolvedValue({banners: [], suggestions: []});
+    (rankingApi.get as jest.Mock).mockResolvedValue([]);
+    (profileApi.notifications as jest.Mock).mockResolvedValue([]);
+  });
+  const trip = (id: string, name: string, start: string, end: string) => ({_id: id, nameTrip: name, location: 'Đà Lạt', startDate: start, endDate: end, status: 'x'});
+  const typeInSearch = (tree: Tree, text: string) => act(() => tree.root.findAllByType(TextInput)[0].props.onChangeText(text));
+
+  it('lists the trips to continue first and opens one', async () => {
+    (tripsApi.list as jest.Mock).mockResolvedValue([
+      trip('old', 'Chuyen cu', '2020-01-01', '2020-01-03'),
+      trip('late', 'Chuyen sau', '2999-06-01', '2999-06-03'),
+      trip('soon', 'Chuyen som', '2999-01-01', '2999-01-03'),
+    ]);
+    const tree = renderApp(<Home />);
+    await flush();
+    const text = allText(tree);
+    expect(text.indexOf('Chuyen som')).toBeLessThan(text.indexOf('Chuyen sau'));
+    expect(text.indexOf('Chuyen sau')).toBeLessThan(text.indexOf('Chuyen cu'));
+    pressText(tree, 'Chuyen sau');
+    expect(nav.navigate).toHaveBeenCalledWith('TripDetail', {id: 'late'});
+  });
+
+  it('invites a new user to create a plan, and shows "about" before the trips', async () => {
+    const tree = renderApp(<Home />);
+    await flush();
+    const text = allText(tree);
+    expect(text).toContain(t('home.myTripsEmptyTitle'));
+    expect(text.indexOf(t('home.about.title'))).toBeLessThan(text.indexOf(t('home.myTrips')));
+    pressText(tree, t('home.myTripsEmptyTitle'));
+    expect(nav.navigate).toHaveBeenCalledWith('CreateTrip');
+    pressText(tree, t('home.about.community.title'));
+    expect(nav.navigate).toHaveBeenCalledWith('Explore');
+  });
+
+  it('puts "about" last once the user has plans', async () => {
+    (tripsApi.list as jest.Mock).mockResolvedValue([trip('t', 'Chuyen thu', '2999-01-01', '2999-01-02')]);
+    const tree = renderApp(<Home />);
+    await flush();
+    const text = allText(tree);
+    expect(text.indexOf(t('home.about.title'))).toBeGreaterThan(text.indexOf(t('home.rankingTitle')));
+  });
+
+  it('invites to set up the preferences, or leads to the AI picks with them', async () => {
+    let tree = renderApp(<Home />);
+    await flush();
+    pressText(tree, t('home.forYouSetup'));
+    expect(nav.navigate).toHaveBeenCalledWith('Preferences');
+
+    (profileApi.preferences as jest.Mock).mockResolvedValue({categories: ['food'], travelStyles: [], cuisines: [], activities: [], destinationTypes: ['beach'], notes: '', skipped: false});
+    tree = renderApp(<Home />);
+    await flush();
+    expect(allText(tree)).toContain(t('profile.preferences.category.food'));
+    pressText(tree, t('home.forYouCta'));
+    expect(nav.navigate).toHaveBeenCalledWith('Recommend');
+  });
+
+  it('shows the newest community posts and opens one', async () => {
+    (tripsApi.listPublic as jest.Mock).mockResolvedValue({
+      page: 1, limit: 10, total: 1,
+      items: [{_id: 'p1', nameTrip: 'San may', location: 'Ha Giang', startDate: '', endDate: '', postContent: 'Dep lam', likesCount: 4, commentsCount: 2, author: {id: 'u', fullname: 'Lan', image: ''}}],
+    });
+    const tree = renderApp(<Home />);
+    await flush();
+    expect(allText(tree)).toContain('Lan');
+    pressText(tree, 'San may');
+    expect(nav.navigate).toHaveBeenCalledWith('PublicTripDetail', {id: 'p1'});
+  });
+
+  it('says so when there are no community posts', async () => {
+    const tree = renderApp(<Home />);
+    await flush();
+    expect(allText(tree)).toContain(t('home.communityEmpty'));
+  });
+
+  it('has the extra quick actions', async () => {
+    const tree = renderApp(<Home />);
+    await flush();
+    pressText(tree, t('home.quickExplore'));
+    pressText(tree, t('home.quickRecommend'));
+    pressText(tree, t('home.quickSaved'));
+    expect(nav.navigate.mock.calls.map(c => c[0])).toEqual(['Explore', 'Recommend', 'SavedPosts']);
+  });
+
+  it('search: matching provinces (no accents), plan and posts; the rest of the screen steps aside', async () => {
+    const tree = renderApp(<Home />);
+    await flush();
+    typeInSearch(tree, 'thua thien hue');
+    expect(allText(tree)).toContain('Thừa Thiên Huế');
+    expect(allText(tree)).not.toContain(t('home.quickChat'));
+    pressText(tree, 'Thừa Thiên Huế');
+    expect(nav.navigate).toHaveBeenCalledWith('DestinationReviews', {destination: 'Thừa Thiên Huế'});
+    pressText(tree, t('home.searchPlan', {place: 'thua thien hue'}));
+    expect(nav.navigate).toHaveBeenCalledWith('CreateTrip', {location: 'thua thien hue'});
+    pressText(tree, t('home.searchPosts', {place: 'thua thien hue'}));
+    expect(nav.navigate).toHaveBeenCalledWith('Explore', {q: 'thua thien hue'});
+  });
+
+  it('search: the clear button brings the home screen back', async () => {
+    const tree = renderApp(<Home />);
+    await flush();
+    typeInSearch(tree, 'abc');
+    const clear = tree.root.findAll(n => n.props.accessibilityLabel === t('home.searchClear'))[0];
+    press(clear);
+    expect(allText(tree)).toContain(t('home.quickChat'));
   });
 });
 

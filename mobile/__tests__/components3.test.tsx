@@ -12,7 +12,6 @@ import DateRangeField from '../src/components/DateRangeField';
 import DropdownInput from '../src/components/DropdownInput';
 import FormInput from '../src/components/FormInput';
 import HomeHeader from '../src/components/HomeHeader';
-import OtpScreen from '../src/components/OtpScreen';
 import RankingHeader from '../src/components/RankingHeader';
 import RankingRow from '../src/components/RankingRow';
 import {alert} from '../src/lib/alert';
@@ -205,41 +204,6 @@ describe('DateRangeField', () => {
     press(touchables(tree)[0]);
     act(() => tree.root.findByType(DatePicker).props.onCancel());
     expect(tree.root.findByType(DatePicker).props.open).toBe(false);
-  });
-});
-
-describe('OtpScreen', () => {
-  const fill = (tree: ReturnType<typeof render>) =>
-    tree.root.findAllByType(TextInput).forEach((input, i) => act(() => input.props.onChangeText(String(i + 1))));
-
-  it('submits the six digits', async () => {
-    const onSubmit = jest.fn();
-    const tree = render(<OtpScreen message="Enter" submitText="Go" loading={false} onSubmit={onSubmit} />);
-    fill(tree);
-    await act(async () => pressText(tree, 'Go'));
-    await flush();
-    expect(onSubmit).toHaveBeenCalledWith('123456');
-  });
-
-  it('asks for all digits when incomplete, and shows a server error and resend', async () => {
-    const onSubmit = jest.fn();
-    const onResend = jest.fn();
-    const tree = render(<OtpScreen message="Enter" submitText="Go" loading={false} error="Wrong code" onSubmit={onSubmit} onResend={onResend} />);
-    expect(allText(tree)).toContain('Wrong code');
-    await act(async () => pressText(tree, 'Go'));
-    await flush();
-    expect(onSubmit).not.toHaveBeenCalled();
-    const plain = render(<OtpScreen message="Enter" submitText="Go" loading={false} onSubmit={onSubmit} />);
-    await act(async () => pressText(plain, 'Go'));
-    await flush();
-    expect(allText(plain)).toMatch(/otp|code|\d/i);
-    pressText(tree, i18n.t('auth.resetCode.resend'));
-  });
-
-  it('shows "..." and locks the button while loading', () => {
-    const tree = render(<OtpScreen message="Enter" submitText="Go" loading onSubmit={jest.fn()} />);
-    expect(allText(tree)).toContain('...');
-    expect(touchables(tree)[0].props.disabled).toBe(true);
   });
 });
 

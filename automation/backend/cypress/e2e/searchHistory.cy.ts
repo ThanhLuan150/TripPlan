@@ -2,7 +2,7 @@ import {del, get, post, signIn} from '../support/api';
 
 const search = (keyword: unknown, token?: string) => post('/search-history', token, {keyword});
 const history = (token?: string, query: Record<string, string> = {}) => get('/search-history', token, query);
-const words = (res: Cypress.Response<any>) => res.body.items.map((item: any) => item.keyword);
+const words = (res: {body: any}) => res.body.items.map((item: any) => item.keyword);
 
 describe('Search history', () => {
   it('requires sign-in for every route (a visitor has no history)', () => {

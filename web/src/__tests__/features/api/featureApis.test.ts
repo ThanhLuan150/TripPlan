@@ -35,22 +35,18 @@ describe('authApi', () => {
     expect(post).toHaveBeenCalledWith('/auth/login', {username: 'lan', password: 'x'});
   });
 
-  it('register / confirm / forgot / verify / reset', async () => {
+  it('register / forgot / reset', async () => {
     post.mockResolvedValue(reply({message: 'ok'}));
     const register = {email: 'a@b.vn', username: 'lan', password: 'x', confirmPassword: 'x'};
 
     await authApi.register(register);
-    await authApi.confirmAccount('a@b.vn', '123456');
     await authApi.forgotPassword('a@b.vn');
-    await authApi.verifyResetCode('a@b.vn', '654321');
-    await expect(authApi.resetPassword('a@b.vn', {password: 'n', confirmPassword: 'n'})).resolves.toEqual({message: 'ok'});
+    await expect(authApi.resetPassword('tok123', {password: 'n', confirmPassword: 'n'})).resolves.toEqual({message: 'ok'});
 
     expect(post.mock.calls).toEqual([
       ['/auth/register', register],
-      ['/auth/confirm-account', {email: 'a@b.vn', code: '123456'}],
       ['/auth/forgot-password', {email: 'a@b.vn'}],
-      ['/auth/reset-password/654321', {email: 'a@b.vn'}],
-      ['/auth/reset-password/', {password: 'n', confirmPassword: 'n', email: 'a@b.vn'}],
+      ['/auth/reset-password', {password: 'n', confirmPassword: 'n', token: 'tok123'}],
     ]);
   });
 });
@@ -114,6 +110,26 @@ describe('chatApi', () => {
 });
 
 describe('communityApi', () => {
+  it('reads the followers and the following of an account, page by page', async () => {
+    const page = {items: [], page: 1, limit: 10, total: 0};
+    get.mockResolvedValue(reply(page));
+
+    await expect(communityApi.follows('u2', 'followers', 3)).resolves.toEqual(page);
+    expect(get).toHaveBeenCalledWith('/user/u2/followers', {params: {page: 3, limit: 10}});
+    await communityApi.follows('me', 'following');
+    expect(get).toHaveBeenLastCalledWith('/user/me/following', {params: {page: 1, limit: 10}});
+  });
+
+  it('searches people by name, page by page', async () => {
+    const page = {items: [], page: 2, limit: 10, total: 12};
+    get.mockResolvedValue(reply(page));
+
+    await expect(communityApi.searchPeople('lan', 2)).resolves.toEqual(page);
+    expect(get).toHaveBeenCalledWith('/user/search', {params: {q: 'lan', page: 2, limit: 10}});
+    await communityApi.searchPeople('an');
+    expect(get).toHaveBeenLastCalledWith('/user/search', {params: {q: 'an', page: 1, limit: 10}});
+  });
+
   it('reads a public profile, follows and unfollows', async () => {
     const user = {id: 'u2', following: false, followersCount: 1};
     const state = {message: 'ok', following: true, followersCount: 2, followingCount: 0};
@@ -237,6 +253,13 @@ describe('tripsApi / challengeApi', () => {
     expect(get).toHaveBeenLastCalledWith('/public-trip', {params: {page: 1}});
     await tripsApi.listPublic(1, '');
     expect(get).toHaveBeenLastCalledWith('/public-trip', {params: {page: 1}});
+  });
+
+  it('reads the public posts of one account, page by page', async () => {
+    get.mockResolvedValue(reply({page: 2, limit: 12, total: 13, items: []}));
+
+    await expect(tripsApi.listUserPosts('u2', 2)).resolves.toMatchObject({total: 13});
+    expect(get).toHaveBeenLastCalledWith('/user/u2/posts', {params: {page: 2}});
   });
 
   it('share as a post: status, share with the introduction, remove', async () => {

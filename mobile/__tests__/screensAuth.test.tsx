@@ -6,12 +6,9 @@ import {Benefit, WhatAloca} from '../src/screens/About';
 import ForgotPassword from '../src/screens/ForgotPassword';
 import Landing from '../src/screens/Landing';
 import Login from '../src/screens/Login';
-import NewPassword from '../src/screens/NewPassword';
 import Notifications from '../src/screens/Notifications';
 import Ranking from '../src/screens/Ranking';
 import Register from '../src/screens/Register';
-import ResetCode from '../src/screens/ResetCode';
-import Verify from '../src/screens/Verify';
 import Videos from '../src/screens/Videos';
 import AuthScreen from '../src/layout/AuthScreen';
 import Screen from '../src/layout/Screen';
@@ -24,11 +21,7 @@ jest.mock('../src/api', () => ({
   authApi: {
     login: jest.fn(),
     register: jest.fn(),
-    confirmAccount: jest.fn(),
-    resendCode: jest.fn(),
     forgotPassword: jest.fn(),
-    verifyResetCode: jest.fn(),
-    resetPassword: jest.fn(),
   },
   rankingApi: {get: jest.fn()},
   profileApi: {notifications: jest.fn(), update: jest.fn()},
@@ -100,7 +93,7 @@ describe('Register', () => {
     type(tree, 3, over.confirm ?? 'secret123');
   };
 
-  it('registers and goes to the verify screen', async () => {
+  it('registers and goes to sign-in (no email code step)', async () => {
     (authApi.register as jest.Mock).mockResolvedValue({});
     const tree = renderApp(<Register />);
     fill(tree);
@@ -108,7 +101,7 @@ describe('Register', () => {
     expect(authApi.register).toHaveBeenCalledWith({
       email: 'luan@example.com', username: 'luanle', password: 'secret123', confirmPassword: 'secret123',
     });
-    expect(nav.replace).toHaveBeenCalledWith('Verify', {email: 'luan@example.com'});
+    expect(nav.replace).toHaveBeenCalledWith('Login');
   });
 
   it('refuses mismatched passwords before calling the backend', async () => {
@@ -139,104 +132,38 @@ describe('Register', () => {
 });
 
 describe('ForgotPassword', () => {
-  it('sends the e-mail and opens the reset code screen', async () => {
+  it('sends the reset link and says to check the mailbox', async () => {
     (authApi.forgotPassword as jest.Mock).mockResolvedValue({});
     const tree = renderApp(<ForgotPassword />);
     type(tree, 0, 'luan@example.com');
-    await submit(tree, t('common.confirm'));
+    await submit(tree, t('auth.forgot.submit'));
     expect(authApi.forgotPassword).toHaveBeenCalledWith('luan@example.com');
-    expect(nav.navigate).toHaveBeenCalledWith('ResetCode', {email: 'luan@example.com'});
+    expect(allText(tree)).toContain(t('auth.forgot.checkText', {email: 'luan@example.com'}));
+    expect(nav.navigate).not.toHaveBeenCalled();
+  });
+
+  it('can send the link again, and goes back to login', async () => {
+    (authApi.forgotPassword as jest.Mock).mockResolvedValue({});
+    const tree = renderApp(<ForgotPassword />);
+    type(tree, 0, 'luan@example.com');
+    await submit(tree, t('auth.forgot.submit'));
+    await act(async () => pressText(tree, t('auth.forgot.resend')));
+    await flush(3);
+    expect(authApi.forgotPassword).toHaveBeenCalledTimes(2);
+    press(tree.root.findAllByType(TouchableOpacity).pop()!);
+    expect(nav.navigate).toHaveBeenCalledWith('Login');
   });
 
   it('validates the e-mail, shows backend errors and goes back to login', async () => {
     const tree = renderApp(<ForgotPassword />);
     blur(tree, 0);
-    await submit(tree, t('common.confirm'));
+    await submit(tree, t('auth.forgot.submit'));
     expect(allText(tree)).toContain(t('validation.emailRequired'));
     (authApi.forgotPassword as jest.Mock).mockRejectedValue({response: {data: {message: 'The email is not exist'}}});
     type(tree, 0, 'a@b.co');
-    await submit(tree, t('common.confirm'));
+    await submit(tree, t('auth.forgot.submit'));
     expect(allText(tree)).toContain('The email is not exist');
     press(tree.root.findAllByType(TouchableOpacity).pop()!);
-    expect(nav.navigate).toHaveBeenCalledWith('Login');
-  });
-});
-
-describe('Verify and ResetCode (6 digit code)', () => {
-  const enterCode = (tree: Tree) => inputs(tree).forEach((input, i) => act(() => input.props.onChangeText(String(i + 1))));
-
-  it('Verify confirms the account then goes to login', async () => {
-    resetNav({email: 'luan@example.com'});
-    (authApi.confirmAccount as jest.Mock).mockResolvedValue({});
-    const tree = renderApp(<Verify />);
-    enterCode(tree);
-    await submit(tree, t('auth.verify.submit'));
-    expect(authApi.confirmAccount).toHaveBeenCalledWith('luan@example.com', '123456');
-    expect(nav.replace).toHaveBeenCalledWith('Login');
-  });
-
-  it('Verify resends the code and shows errors', async () => {
-    resetNav({email: 'luan@example.com'});
-    (authApi.resendCode as jest.Mock).mockRejectedValue({response: {data: {message: 'Your account not exist'}}});
-    const tree = renderApp(<Verify />);
-    await act(async () => pressText(tree, t('auth.resetCode.resend')));
-    await flush(3);
-    expect(authApi.resendCode).toHaveBeenCalledWith('luan@example.com');
-    expect(allText(tree)).toContain('Your account not exist');
-  });
-
-  it('ResetCode checks the code then opens the new password screen', async () => {
-    resetNav({email: 'luan@example.com'});
-    (authApi.verifyResetCode as jest.Mock).mockResolvedValue({});
-    const tree = renderApp(<ResetCode />);
-    enterCode(tree);
-    await submit(tree, t('auth.verify.submit'));
-    expect(authApi.verifyResetCode).toHaveBeenCalledWith('luan@example.com', '123456');
-    expect(nav.replace).toHaveBeenCalledWith('NewPassword', {email: 'luan@example.com'});
-  });
-
-  it('ResetCode resends the code', async () => {
-    resetNav({email: 'luan@example.com'});
-    (authApi.forgotPassword as jest.Mock).mockResolvedValue({});
-    const tree = renderApp(<ResetCode />);
-    await act(async () => pressText(tree, t('auth.resetCode.resend')));
-    await flush(3);
-    expect(authApi.forgotPassword).toHaveBeenCalledWith('luan@example.com');
-  });
-});
-
-describe('NewPassword', () => {
-  beforeEach(() => resetNav({email: 'luan@example.com'}));
-
-  it('saves the new password and goes to login', async () => {
-    (authApi.resetPassword as jest.Mock).mockResolvedValue({});
-    const tree = renderApp(<NewPassword />);
-    type(tree, 0, 'newsecret1');
-    type(tree, 1, 'newsecret1');
-    await submit(tree, t('auth.newPassword.submit'));
-    expect(authApi.resetPassword).toHaveBeenCalledWith('luan@example.com', 'newsecret1', 'newsecret1');
-    expect(nav.replace).toHaveBeenCalledWith('Login');
-  });
-
-  it('refuses mismatched passwords, shows field and backend errors, links back', async () => {
-    const tree = renderApp(<NewPassword />);
-    type(tree, 0, 'newsecret1');
-    type(tree, 1, 'other12345');
-    blur(tree, 1);
-    await flush(3);
-    await submit(tree, t('auth.newPassword.submit'));
-    expect(allText(tree)).toContain(t('auth.newPassword.mismatch'));
-    blur(tree, 0);
-    blur(tree, 1);
-    type(tree, 0, '');
-    await flush(2);
-    expect(allText(tree)).toContain(t('validation.passwordRequired'));
-    (authApi.resetPassword as jest.Mock).mockRejectedValue({response: {data: {message: 'Please verify the code'}}});
-    type(tree, 0, 'newsecret1');
-    type(tree, 1, 'newsecret1');
-    await submit(tree, t('auth.newPassword.submit'));
-    expect(allText(tree)).toContain('Please verify the code');
-    pressText(tree, t('auth.backToLogin'));
     expect(nav.navigate).toHaveBeenCalledWith('Login');
   });
 });

@@ -5,9 +5,9 @@ import userRepository from "../../../src/repositories/userRepository.js";
 import tripPlanRepository from "../../../src/repositories/tripPlanRepository.js";
 import favoriteTripRepository from "../../../src/repositories/favoriteTripRepository.js";
 
-vi.mock("../../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn() } }));
+vi.mock("../../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn(), searchPeople: vi.fn(), findPeopleByIds: vi.fn() } }));
 vi.mock("../../../src/repositories/followRepository.js", () => ({
-    default: { add: vi.fn(), remove: vi.fn(), exists: vi.fn(), countFollowers: vi.fn(), countFollowing: vi.fn() },
+    default: { add: vi.fn(), remove: vi.fn(), exists: vi.fn(), countFollowers: vi.fn(), countFollowing: vi.fn(), followedAmong: vi.fn(), followerCounts: vi.fn(), listIds: vi.fn() },
 }));
 
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({
@@ -217,5 +217,99 @@ describe("getProfile stats", () => {
         const { user } = await followService.getProfile(actor, "me");
 
         expect(user.stats).toEqual({ trips: 0, posts: 0, favorites: 0, followers: 0, following: 0 });
+    });
+});
+
+describe("searchUsers", () => {
+    const person = (id, extra = {}) => ({ _id: id, fullname: `Name ${id}`, image: "i.png", experience: 5, ...extra });
+
+    it.each([
+        [{}, "q must be at least 2 characters"],
+        [{ q: "a" }, "q must be at least 2 characters"],
+        [{ q: "   " }, "q must be at least 2 characters"],
+        [{ q: ["x", "y"] }, "q must be text"],
+        [{ q: "x".repeat(101) }, "q must be at most 100 characters"],
+    ])("rejects the keyword %j", async (query, message) => {
+        await expect(followService.searchUsers(actor, query)).rejects.toMatchObject({ status: 400, message });
+        expect(userRepository.searchPeople).not.toHaveBeenCalled();
+    });
+
+    it("searches as the caller (never in the result) and returns only public card fields", async () => {
+        userRepository.searchPeople.mockResolvedValue({ items: [person("a1"), person("b2", { experience: undefined })], total: 2 });
+        followRepository.followedAmong.mockResolvedValue(new Set(["a1"]));
+        followRepository.followerCounts.mockResolvedValue(new Map([["a1", 3]]));
+
+        const result = await followService.searchUsers(actor, { q: "  Name  " });
+
+        expect(userRepository.searchPeople).toHaveBeenCalledWith({ keyword: "Name", excludeId: ME, skip: 0, limit: 10 });
+        expect(followRepository.followedAmong).toHaveBeenCalledWith(ME, ["a1", "b2"]);
+        expect(result).toEqual({
+            items: [
+                { id: "a1", fullname: "Name a1", image: "i.png", experience: 5, followersCount: 3, following: true },
+                { id: "b2", fullname: "Name b2", image: "i.png", experience: 0, followersCount: 0, following: false },
+            ],
+            page: 1,
+            limit: 10,
+            total: 2,
+        });
+    });
+
+    it("pages the result and caps the page size", async () => {
+        userRepository.searchPeople.mockResolvedValue({ items: [], total: 0 });
+
+        await followService.searchUsers(actor, { q: "ab", page: "3", limit: "500" });
+        expect(userRepository.searchPeople).toHaveBeenLastCalledWith({ keyword: "ab", excludeId: ME, skip: 60, limit: 30 });
+
+        await followService.searchUsers(actor, { q: "ab", page: "-4", limit: "abc" });
+        expect(userRepository.searchPeople).toHaveBeenLastCalledWith({ keyword: "ab", excludeId: ME, skip: 0, limit: 10 });
+        expect(followRepository.followedAmong).not.toHaveBeenCalled();
+    });
+});
+
+describe("listFollows", () => {
+    const card = (id, extra = {}) => ({ _id: id, fullname: `Name ${id}`, image: "i.png", experience: 7, ...extra });
+
+    it("lists the followers of an account as people cards with the caller's follow state", async () => {
+        followRepository.listIds.mockResolvedValue(["a1", "b2"]);
+        followRepository.countFollowers.mockResolvedValue(12);
+        userRepository.findPeopleByIds.mockResolvedValue([card("a1"), card("b2")]);
+        followRepository.followedAmong.mockResolvedValue(new Set(["b2"]));
+        followRepository.followerCounts.mockResolvedValue(new Map([["a1", 2]]));
+
+        const result = await followService.listFollows(actor, OTHER, "followers", { page: "2", limit: "5" });
+
+        expect(followRepository.listIds).toHaveBeenCalledWith(OTHER, "followers", { skip: 5, limit: 5 });
+        expect(followRepository.countFollowers).toHaveBeenCalledWith(OTHER);
+        expect(result).toEqual({
+            items: [
+                { id: "a1", fullname: "Name a1", image: "i.png", experience: 7, followersCount: 2, following: false },
+                { id: "b2", fullname: "Name b2", image: "i.png", experience: 7, followersCount: 0, following: true },
+            ],
+            page: 2,
+            limit: 5,
+            total: 12,
+        });
+    });
+
+    it("lists whom an account follows, and 'me' is the caller", async () => {
+        followRepository.listIds.mockResolvedValue([]);
+        followRepository.countFollowing.mockResolvedValue(0);
+        userRepository.findById.mockResolvedValue(account({ _id: ME }));
+
+        const result = await followService.listFollows(actor, "me", "following");
+
+        expect(userRepository.findById).toHaveBeenCalledWith(ME);
+        expect(followRepository.listIds).toHaveBeenCalledWith(ME, "following", { skip: 0, limit: 10 });
+        expect(userRepository.findPeopleByIds).not.toHaveBeenCalled();
+        expect(result).toEqual({ items: [], page: 1, limit: 10, total: 0 });
+    });
+
+    it("refuses a missing, malformed or suspended account", async () => {
+        userRepository.findById.mockResolvedValue(null);
+        await expect(followService.listFollows(actor, OTHER, "followers")).rejects.toMatchObject({ status: 404 });
+        await expect(followService.listFollows(actor, "nope", "following")).rejects.toMatchObject({ status: 404 });
+        userRepository.findById.mockResolvedValue(account({ isActive: "suspended" }));
+        await expect(followService.listFollows(actor, OTHER, "followers")).rejects.toMatchObject({ status: 403 });
+        expect(followRepository.listIds).not.toHaveBeenCalled();
     });
 });

@@ -6,7 +6,9 @@ import vi from '@/locales/vi.json';
 // translation file as the app, so a reworded text does not break a test.
 // ---------------------------------------------------------------------------
 export const t = (key: string, vars: Record<string, string | number> = {}): string => {
-  const value = key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], vi);
+  const find = (name: string) => name.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], vi);
+  // like i18next: with a count, the plural form of the key wins (Vietnamese only has "other")
+  const value = 'count' in vars && typeof find(`${key}_other`) === 'string' ? find(`${key}_other`) : find(key);
   if (typeof value !== 'string') {
     throw new Error(`No translation for ${key}`);
   }
@@ -54,7 +56,9 @@ export const mockApi = (routes: Record<string, unknown> = {}): Call[] => {
     };
     calls.push(call);
     const handler = routes[`${call.method} ${call.path}`];
-    const result = typeof handler === 'function' ? (handler as Handler)(call) : handler;
+    // a public post always has a comments page: an unmocked one is simply empty
+    const emptyPage = call.method === 'GET' && /^\/public-trip\/[^/]+\/comments$/.test(call.path) ? {items: [], page: 1, limit: 10, total: 0} : undefined;
+    const result = typeof handler === 'function' ? (handler as Handler)(call) : (handler ?? emptyPage);
     req.reply({
       statusCode: isReply(result) ? result.status : 200,
       body: isReply(result) ? result.body : (result ?? []),

@@ -1,9 +1,10 @@
 import bcrypt from "bcrypt";
+import crypto from "node:crypto";
 import userRepository from "../repositories/userRepository.js";
 import activityLogService from "./activityLogService.js";
 import HttpError from "../utils/HttpError.js";
-import { sendVerificationCodeEmail } from "../utils/mailer.js";
-import { generateVerificationCode } from "../utils/verificationCode.js";
+import env from "../config/env.js";
+import { sendPasswordResetEmail } from "../utils/mailer.js";
 import {
     generateAccessToken,
     generateRefreshToken,
@@ -12,11 +13,12 @@ import {
 } from "../utils/jwt.js";
 
 const RESET_WINDOW_MS = 15 * 60 * 1000;
+const sha256 = (text) => crypto.createHash("sha256").update(text).digest("hex");
 
 // Fields never sent to the client
 const toPublicUser = (user) => {
     const data = user.toObject();
-    for (const key of ["refreshToken", "_id", "password", "code", "resetPasswordExpires", "isActive", "suspendReason", "suspendedAt", "lastLoginAt", "lastActiveAt", "createdAt", "updatedAt", "__v"]) {
+    for (const key of ["refreshToken", "_id", "password", "code", "resetTokenHash", "resetPasswordExpires", "isActive", "suspendReason", "suspendedAt", "lastLoginAt", "lastActiveAt", "createdAt", "updatedAt", "__v"]) {
         delete data[key];
     }
     return data;
@@ -35,46 +37,18 @@ const register = async ({ username, email, password, confirmPassword }) => {
         userRepository.findByEmail(email),
         userRepository.findByUsername(username),
     ]);
-    // An account whose email was never confirmed can register again: it gets
-    // the new username/password and a new code (only the email owner can use it).
-    const pending = byEmail?.isActive === "notActive" ? byEmail : null;
-    if (byEmail && !pending) {
+    if (byEmail) {
         throw new HttpError(401, EXISTS, { field: "email" });
     }
-    if (byUsername && String(byUsername._id) !== String(pending?._id)) {
+    if (byUsername) {
         throw new HttpError(401, EXISTS, { field: "username" });
     }
 
-    const code = generateVerificationCode();
+    // no email confirmation step: the account works right away
     const hashedPassword = await bcrypt.hash(password, 10);
-    if (pending) {
-        await userRepository.updateById(pending._id, { username: username.toLowerCase(), password: hashedPassword, code });
-    } else {
-        await userRepository.create({ username, email, password: hashedPassword, code });
-    }
-    sendVerificationCodeEmail(email, code);
-    return { message: "Registration successful. Check your email to verify your account", email };
-};
-
-const confirmAccount = async ({ email, code }) => {
-    const user = code ? await userRepository.findByCode(code, email) : null;
-    if (!user) {
-        throw new HttpError(401, "Your code is not correct");
-    }
-    await userRepository.updateById(user._id, { isActive: "active", code: "" });
+    const user = await userRepository.create({ username, email, password: hashedPassword, isActive: "active" });
     activityLogService.record({ actor: user, action: "register" });
-    return { message: "Verification successful. Your account is now active" };
-};
-
-const refreshVerificationCode = async ({ email }) => {
-    const user = await userRepository.findByEmail(email);
-    if (!user) {
-        throw new HttpError(401, "Your account not exist");
-    }
-    const code = generateVerificationCode();
-    await userRepository.updateById(user._id, { code });
-    sendVerificationCodeEmail(user.email, code);
-    return { message: "The new code was successfully generated" };
+    return { message: "Registration successful", email };
 };
 
 const login = async ({ username, password, fcmToken }) => {
@@ -88,9 +62,6 @@ const login = async ({ username, password, fcmToken }) => {
     if (user.isActive === "suspended") {
         throw new HttpError(403, "The account has been suspended", { reason: user.suspendReason || "" });
     }
-    if (user.isActive === "notActive") {
-        throw new HttpError(404, "Unverified account");
-    }
     if (!password) {
         throw new HttpError(404, "Password not found");
     }
@@ -101,7 +72,8 @@ const login = async ({ username, password, fcmToken }) => {
     const accessToken = generateAccessToken(user);
     const refreshToken = generateRefreshToken(user);
     const now = new Date();
-    const update = { refreshToken, lastLoginAt: now, lastActiveAt: now };
+    // accounts made while the email code still existed and never confirmed are active from now on
+    const update = { refreshToken, lastLoginAt: now, lastActiveAt: now, ...(user.isActive === "notActive" ? { isActive: "active" } : {}) };
     if (fcmToken !== undefined && fcmToken !== null) {
         update.fcmToken = fcmToken;
     }
@@ -125,42 +97,39 @@ const forgotPassword = async ({ email }) => {
     if (user.isActive === "suspended") {
         throw new HttpError(403, "The account has been suspended");
     }
-    const code = generateVerificationCode();
-    await userRepository.updateById(user._id, { code, resetPasswordExpires: null });
-    sendVerificationCodeEmail(user.email, code);
-    return { message: "The new code was successfully generated" };
-};
-
-// Step 2 of "forgot password": the code is correct, so the user may set a new
-// password during the next 15 minutes.
-const verifyResetCode = async ({ email, code }) => {
-    const user = await userRepository.findByEmail(email);
-    if (!user) {
-        throw new HttpError(401, "The account is not exist");
-    }
-    if (!code || code !== user.code) {
-        throw new HttpError(401, "Your code is incorect");
-    }
+    // a random one-time token: only its hash is stored, the link carries the token itself
+    const token = crypto.randomBytes(32).toString("hex");
     await userRepository.updateById(user._id, {
-        code: "",
+        resetTokenHash: sha256(token),
         resetPasswordExpires: new Date(Date.now() + RESET_WINDOW_MS),
     });
-    return { message: "Code verification successful", userId: user._id };
+    // the address comes from the server's own setting, never from the request (a forged one would
+    // send the victim's token to someone else's site)
+    const base = env.webUrl || "http://localhost:5173";
+    sendPasswordResetEmail(user.email, `${base}/new-password?token=${token}`);
+    return { message: "The password reset link was sent to your email" };
 };
 
-const resetPassword = async ({ email, password, confirmPassword }) => {
-    const user = await userRepository.findByEmail(email);
-    if (!user) {
-        throw new HttpError(401, "The account is not exist");
+// Step 2 of "forgot password": the emailed link carries the token; it works once, for 15 minutes.
+const resetPassword = async ({ token, password, confirmPassword }) => {
+    if (!token || typeof token !== "string") {
+        throw new HttpError(401, "This reset link is not valid");
     }
-    if (!user.resetPasswordExpires || user.resetPasswordExpires.getTime() < Date.now()) {
-        throw new HttpError(401, "Please verify the code sent to your email first");
+    const user = await userRepository.findByResetTokenHash(sha256(token));
+    if (!user || !user.resetPasswordExpires || user.resetPasswordExpires.getTime() < Date.now()) {
+        throw new HttpError(401, "This reset link is not valid or has expired");
     }
     if (!password || password !== confirmPassword) {
         throw new HttpError(401, "Password and Confirm Password do not match");
     }
     const hashedPassword = await bcrypt.hash(password, 10);
-    await userRepository.updateById(user._id, { password: hashedPassword, resetPasswordExpires: null });
+    // the link is used up, and every session signed in with the old password ends
+    await userRepository.updateById(user._id, {
+        password: hashedPassword,
+        resetTokenHash: "",
+        resetPasswordExpires: null,
+        refreshToken: "",
+    });
     return { message: "Update password successfully" };
 };
 
@@ -183,11 +152,8 @@ const refreshAccessToken = async (accessToken) => {
 
 export default {
     register,
-    confirmAccount,
-    refreshVerificationCode,
     login,
     forgotPassword,
-    verifyResetCode,
     resetPassword,
     refreshAccessToken,
 };

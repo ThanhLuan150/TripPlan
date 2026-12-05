@@ -85,26 +85,8 @@ export const authApi = {
     password: string;
     confirmPassword: string;
   }) => (await api.post('/auth/register', data)).data,
-  confirmAccount: async (email: string, code: string) =>
-    (await api.post('/auth/confirm-account', {email, code})).data,
-  resendCode: async (email: string) =>
-    (await api.post('/auth/refresh-verification', {email})).data,
   forgotPassword: async (email: string) =>
     (await api.post('/auth/forgot-password', {email})).data,
-  verifyResetCode: async (email: string, code: string) =>
-    (await api.post(`/auth/reset-password/${code}`, {email})).data,
-  resetPassword: async (
-    email: string,
-    password: string,
-    confirmPassword: string,
-  ) =>
-    (
-      await api.post('/auth/reset-password/', {
-        email,
-        password,
-        confirmPassword,
-      })
-    ).data,
 };
 
 export interface Plan {
@@ -186,6 +168,9 @@ export const tripsApi = {
     (await api.post<ShareStatus>(`/trip-plan/${id}/share`)).data,
   disableShare: async (id: string) =>
     (await api.delete<ShareStatus>(`/trip-plan/${id}/share`)).data,
+  // the public posts of one account (id or "me"), newest first
+  listUserPosts: async (id: string, page: number) =>
+    (await api.get<PublicTripsPage>(`/user/${id}/posts`, {params: {page}})).data,
   // public trips of everyone (cards only), newest first; q (optional) searches name, place and introduction
   listPublic: async (page: number, q = '') =>
     (await api.get<PublicTripsPage>('/public-trip', {params: q ? {page, q} : {page}})).data,
@@ -835,7 +820,31 @@ export interface FollowState {
   followingCount: number;
 }
 
+// One result of the people search: what a profile card shows, nothing private
+export interface PersonCard {
+  id: string;
+  fullname: string;
+  image?: string;
+  experience: number;
+  followersCount: number;
+  following: boolean;
+}
+export interface PeoplePage {
+  items: PersonCard[];
+  page: number;
+  limit: number;
+  total: number;
+}
+
+// which list of an account: who follows it, or whom it follows
+export type FollowKind = 'followers' | 'following';
+
 export const communityApi = {
+  // one page of who follows an account / whom it follows (id or "me")
+  follows: async (id: string, kind: FollowKind, page = 1) =>
+    (await api.get<PeoplePage>(`/user/${id}/${kind}`, {params: {page, limit: 10}})).data,
+  searchPeople: async (q: string, page = 1) =>
+    (await api.get<PeoplePage>('/user/search', {params: {q, page, limit: 10}})).data,
   profile: async (id: string) =>
     (await api.get<{user: CommunityUser}>(`/user/${id}/profile`)).data.user,
   follow: async (id: string) =>

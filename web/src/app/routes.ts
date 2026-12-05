@@ -4,8 +4,6 @@ export const routes = {
   Login: '/login',
   Registration: '/registration',
   ForgotPassword: '/forgot-password',
-  VerifyAccount: '/verify-account',
-  RefreshVerifyCode: '/refresh-verify-code',
   NewPassword: '/new-password',
   // bottom tabs ("Homestack")
   Home: '/home', // 'Trang chủ'
@@ -25,6 +23,10 @@ export const routes = {
   RecentDestinations: '/recent-destinations', // destinations the signed-in user opened lately (private)
   Ranking: '/ranking', // 'Xếp hạng'
   Profile: '/profile', // 'Tài khoản'
+  UserFollowers: (id: string) => `/user/${id}/followers`, // who follows an account (id or 'me')
+  UserFollowing: (id: string) => `/user/${id}/following`, // whom an account follows
+  UserPosts: (id: string) => `/user/${id}/posts`, // public posts of an account (id or 'me')
+  People: '/people', // find people by name (then open their profile / follow)
   UserProfile: (id: string) => `/user/${id}`, // public profile of another account (Follow)
   // stack screens without the tab bar
   Editprofile: '/profile/edit',

@@ -15,6 +15,6 @@ export const external = (globalThis.__aloca ??= {
     province: null,
     // where every challenge is: the Han river bridge, Da Nang
     place: { latitude: 16.0611, longitude: 108.2278 },
-    // codes "e-mailed" to users
+    // reset links "e-mailed" to users: { email, link }
     mails: [],
 });

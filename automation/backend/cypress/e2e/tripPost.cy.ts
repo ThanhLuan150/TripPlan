@@ -43,9 +43,11 @@ describe('Share a trip as a post', () => {
           expect(res.status).to.eq(200);
           expect(res.body.tripDatas).to.include({nameTrip: 'Shared post', postContent: 'Three days of food'});
           expect(res.body.tripDatas.dataTripDays.length).to.be.greaterThan(0);
-          // nothing of the owner or of their progress
-          expect(JSON.stringify(res.body)).to.not.contain(user.id);
+          // the post shows who wrote it (public profile only: id, name, photo), nothing else of the owner
+          expect(res.body.author).to.have.all.keys('id', 'fullname', 'image');
+          expect(res.body.author.id).to.eq(user.id);
           expect(JSON.stringify(res.body)).to.not.contain(user.email);
+          expect(res.body.tripDatas).to.not.have.property('userId');
         });
         get('/public-trip', undefined, {q: 'Shared post'}).then(res => {
           const found = res.body.items.find((item: any) => item._id === tripId);

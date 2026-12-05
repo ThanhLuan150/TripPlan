@@ -107,6 +107,7 @@ Những gì admin quản lý được app người dùng đọc trực tiếp:
 | Ảnh trượt và gợi ý điểm đến (`/admin/home`) | `GET /home` (công khai) → ảnh trượt và hàng "Có thể bạn sẽ thích?" ở Trang chủ; bấm gợi ý mở màn lên kế hoạch cho tỉnh đó; chưa có dữ liệu thì hiện dòng thông báo |
 | Video (`/admin/videos`) | `GET /videos` (`?home=1`: chỉ video ở trang chủ) → màn Trang chủ và màn Video; chưa có video thì hiện dòng thông báo |
 | Thông báo (`/admin/notifications`) | `GET /announcements` → màn Thông báo; số trên chuông ở Trang chủ là số thông báo chưa mở (trạng thái đã đọc lưu trên thiết bị) |
+| Chuyến đi, bài đăng công khai (`/admin/trips`, `/admin/moderation`) | Trang chủ web có thêm 4 khối: "Chuyến đi của bạn" (`GET /trip-plan/get-trip`, tối đa 3 chuyến chưa kết thúc gần nhất, chưa có thì mời tạo kế hoạch), "Dành riêng cho bạn" (`GET /user/preferences`: hiện sở thích đã chọn + nút sang gợi ý AI, chưa chọn thì mời chọn sở thích), "Từ cộng đồng" (`GET /public-trip` trang 1, 3 bài mới nhất — bài admin gỡ / ẩn không còn hiện) và "Aloca giúp gì cho bạn?" (giới thiệu 4 tính năng). Hàng nút nhanh thêm Khám phá, Gợi ý AI, Đã lưu. Ô "Bạn muốn đi đâu?" gợi ý ngay khi gõ: tỉnh khớp (không dấu cũng được) mở trang điểm đến và đánh giá, "Lên kế hoạch đi …" mở form tạo kế hoạch, "Xem bài đăng về …" mở Khám phá (`/explore?q=`); Enter = lên kế hoạch. Thứ tự: chào → tìm kiếm → ảnh trượt → nút nhanh → (người chưa có kế hoạch: giới thiệu Aloca) → chuyến đi → dành cho bạn → gợi ý điểm đến → cộng đồng → video → xếp hạng → (người đã có kế hoạch: giới thiệu Aloca ở cuối). Mobile có cùng bố cục: khi đang gõ ở ô tìm kiếm, màn Trang chủ nhường chỗ cho danh sách gợi ý (tỉnh khớp → màn đánh giá điểm đến; "Xem bài đăng về …" mở tab Khám phá với từ khóa `q`). Không cần màn admin mới vì dữ liệu lấy từ các mục đã có |
 | Cài đặt (`/admin/settings`) | `GET /settings` (công khai) |
 | Báo cáo nội dung (người dùng gửi `POST /reports`) | hàng chờ ở `/admin/moderation` |
 | Khóa / xóa / đổi vai trò | tác dụng ngay khi gọi API tiếp theo; bảng xếp hạng chỉ có người dùng thường đang hoạt động |
@@ -201,7 +202,7 @@ src/__tests__/
 ├── components/            layout (MainLayout, AssistantLayout, BackHeader, LanguageSwitcher), UI
 ├── features/
 │   ├── api/, hooks/       các API và hook React Query của từng tính năng (cả API admin)
-│   ├── auth/              trang đăng nhập / đăng ký / OTP / quên mật khẩu, session, validation
+│   ├── auth/              trang đăng nhập / đăng ký / quên mật khẩu (quên mật khẩu gửi link đặt lại qua email, không còn mã OTP), session, validation
 │   ├── assistant/         trang chat, lịch sử trò chuyện, chatCache
 │   ├── trips/             danh sách, tạo, sinh bằng AI, chi tiết + chụp ảnh thử thách, bản đồ, kiểm tra vị trí
 │   ├── home/, profile/, ranking/, data/
@@ -316,6 +317,8 @@ Role là chuỗi trên User: `user` (mặc định) hoặc `admin`.
 | `GET /announcements`, `POST /reports` | user, admin |
 | `/admin/*` | **admin** |
 | `POST /user/profile` | user, admin |
+| `GET /user/:id/followers`, `GET /user/:id/following`, `GET /user/:id/posts` | user, admin; danh sách người theo dõi / đang theo dõi / bài công khai của một tài khoản (:id hoặc me) |
+| `GET /user/search` | user, admin; tìm người theo tên (q ≥ 2 ký tự), không trả dữ liệu riêng |
 | `GET /user/:id/profile`, `POST|DELETE /user/:id/follow` | user, admin; theo dõi bằng chính tài khoản đăng nhập (không tự theo dõi mình) |
 | `POST /user/:id` (xoá tài khoản) | user: chỉ tài khoản của mình · admin: bất kỳ `:id` |
 | `/chat/*` | user, admin (+ quyền `chatAi`, admin có thể tắt cho user); `/:id` phải là cuộc trò chuyện của mình |
@@ -593,6 +596,28 @@ Người dùng theo dõi tài khoản khác trong cộng đồng. Ticket này **
 - **Chỉ theo dõi bằng chính tài khoản đăng nhập**: người theo dõi luôn lấy từ token, bỏ qua `followerId` / `userId` do client gửi.
 - **UX (web `UserProfilePage` ở `/user/:id`, mobile `UserProfile`):** bấm tên một người trong **Xếp hạng** để mở hồ sơ; có nút **Theo dõi** / **Bỏ theo dõi** (hiện khi đang theo dõi), số người theo dõi cập nhật ngay theo số mà server trả về; hồ sơ của chính mình không có nút; lỗi (khóa, không tồn tại, mất mạng) hiện thông báo và giữ nguyên trạng thái.
 
+### Tìm người dùng (Search User)
+
+Tìm người khác theo tên để mở hồ sơ và theo dõi. Giao diện kiểu Facebook: thanh trên cùng có nút quay lại và ô tìm bo tròn nền xám, hàng chip lọc (**Mọi người** đang chọn, **Bài viết** chuyển sang Khám phá kèm từ khóa), khi ô trống hiện **Tìm kiếm gần đây** (lưu trên máy: localStorage / AsyncStorage, tối đa 8, xóa từng mục hoặc tất cả; lưu khi nhấn Enter hoặc mở một người từ kết quả), kết quả là một thẻ trắng, mỗi dòng avatar lớn + tên + điểm + số người theo dõi, nút Theo dõi / Đang theo dõi bên phải.
+
+- **API:** `GET /user/search?q=&page=&limit=` (role user|admin) → `{ items: [{ id, fullname, image, experience, followersCount, following }], page, limit, total }`. `limit` mặc định 10, tối đa 30.
+- **Validation:** `q` bắt buộc, 2–100 ký tự sau khi bỏ khoảng trắng thừa, phải là chuỗi (không nhận mảng / object) → 400. Không có "liệt kê tất cả" nên không ai quét được danh sách tài khoản.
+- **Khớp:** theo tên hiển thị (`fullname`), không phân biệt hoa thường và dấu tiếng Việt; từ khóa là văn bản thường (ký tự đặc biệt được escape, không phải regex). Xếp theo điểm kinh nghiệm giảm dần.
+- **Riêng tư:** chỉ trả những gì một thẻ hồ sơ công khai hiển thị: không email, username, số điện thoại, địa chỉ. Không bao giờ có chính người tìm, admin, tài khoản bị khóa / đã xóa / chưa kích hoạt. `following` và `followersCount` lấy bằng 2 truy vấn gộp (không N+1).
+- **UX:** web `PeopleSearchPage` ở `/people` (link "Tìm người dùng khác" ở trang Khám phá), tự tìm sau khi ngừng gõ 350 ms, phân trang, theo dõi / bỏ theo dõi ngay trong danh sách; mobile màn `People` (link ở tab Khám phá, "Xem thêm" để tải trang kế).
+- **Admin:** không cần quản lý thêm: đây là thao tác chỉ đọc trên dữ liệu tài khoản đã có công cụ quản lý (khóa / xóa tài khoản ở trang admin; tài khoản bị khóa tự biến mất khỏi kết quả).
+- **Test:** backend `unit/services/followService`, `unit/repositories` (`userRepository.searchPeople`, `followRepository`), `unit/controllers/followController`, `integration/userFollow.test.js`; web `__tests__/features/community/PeopleSearchPage.test.tsx`, `featureApis.test.ts`; mobile `__tests__/people.test.tsx`, `apiModule.test.ts`; automation `backend/.../follow.cy.ts`, `web/.../community/people.cy.ts`.
+
+### Danh sách người theo dõi / đang theo dõi và bài viết trên hồ sơ
+
+Trên hồ sơ (của mình và của người khác), bấm vào số liệu để xem danh sách: **người theo dõi**, **đang theo dõi**, **bài viết**; riêng số **chuyến đi** (chỉ chủ tài khoản thấy) mở danh sách chuyến đi của mình. Số địa điểm đã lưu không phải danh sách nên không bấm được.
+
+- **API:** `GET /user/:id/followers` và `GET /user/:id/following` (`:id` hoặc `me`, role user|admin, `?page&limit`, tối đa 30, mặc định 10) → `{ items: [{ id, fullname, image, experience, followersCount, following }], page, limit, total }` (cùng dạng thẻ người với tìm người dùng nên theo dõi / bỏ theo dõi ngay trong danh sách), mới theo dõi xếp trước. `GET /user/:id/posts` (`:id` hoặc `me`) → cùng dạng `GET /public-trip` (thẻ bài viết có like, bình luận, đã lưu), chỉ **bài công khai chưa xóa** của người đó, mới nhất trước.
+- **Riêng tư:** ai đăng nhập cũng xem được (số lượng đã công khai sẵn trên hồ sơ); không trả email, username, số điện thoại, địa chỉ; bài riêng tư không bao giờ xuất hiện. Tài khoản không tồn tại / id sai → 404, bị khóa → 403. Trong danh sách bỏ qua tài khoản không còn hoạt động (nên `total` là số quan hệ, trang cuối có thể ít dòng hơn). Danh sách bài viết không cache (`no-store`) để bài chuyển về riêng tư biến mất ngay.
+- **UX:** web `FollowListPage` (`/user/:id/followers`, `/user/:id/following`, hai tab chuyển qua lại kèm số), `UserPostsPage` (`/user/:id/posts`); mobile màn `FollowList` và `UserPosts` (nút "Xem thêm"). `ProfileStats` biến các số thành liên kết / nút bấm.
+- **Admin:** không cần quản lý thêm: chỉ đọc; bài viết đã có công cụ kiểm duyệt / gỡ ở trang admin (gỡ xong tự biến mất khỏi danh sách), tài khoản bị khóa không còn xem được danh sách.
+- **Test:** backend `unit/services/followService`, `tripVisibilityService`, `unit/repositories` (`followRepository.listIds`, `userRepository.findPeopleByIds`, `tripPlanRepositoryPosts`), `unit/controllers/followController`, `integration/userFollow.test.js`; web `__tests__/features/community/FollowListPage.test.tsx`, `UserPostsPage.test.tsx`, `ProfileStats.test.tsx`; mobile `__tests__/followLists.test.tsx`, `profileStats.test.tsx`; automation `backend/.../follow.cy.ts`, `web/.../community/follow.cy.ts`.
+
 ### Bỏ theo dõi người dùng (Unfollow User, COMMUNITY-002)
 
 Dùng lại model `Follow` và route `DELETE /user/:id/follow` của COMMUNITY-001 (ticket này bổ sung hành vi, test và giao diện).
@@ -763,7 +788,7 @@ Danh sách trả tối đa 1000 bản ghi mới nhất.
 ### Thay đổi hành vi so với code cũ
 
 - `POST /trip-plan/` (sinh kế hoạch) và `/challenge/*` giờ **bắt buộc đăng nhập**. Web luôn gửi token nên không ảnh hưởng.
-- Đặt lại mật khẩu: `POST /auth/reset-password/` chỉ được chấp nhận trong 15 phút sau khi nhập đúng mã. Trước đây ai biết email cũng đổi được mật khẩu.
+- Đặt lại mật khẩu bằng link một lần: `POST /auth/forgot-password` tạo token ngẫu nhiên 32 byte, chỉ lưu hash SHA-256 (`resetTokenHash`) kèm hạn 15 phút, rồi gửi email link `<WEB_URL>/new-password?token=…` (địa chỉ gốc lấy từ cấu hình `WEB_URL`, không bao giờ từ request). `POST /auth/reset-password` nhận `{ token, password, confirmPassword }`; token chỉ dùng được một lần, yêu cầu mới làm link cũ hết hiệu lực, đổi xong mọi phiên đăng nhập bị thu hồi. Trước đây ai biết email cũng đổi được mật khẩu.
 - Thử thách chỉ cộng điểm **một lần**, kể cả khi chụp lại ảnh.
 - Xem / xoá kế hoạch hoặc cuộc chat của người khác giờ trả 404 (trước đây xem được).
 - Kiểm tra trùng ngày khi sinh kế hoạch chỉ so với kế hoạch của chính người dùng.
@@ -775,7 +800,7 @@ Danh sách trả tối đa 1000 bản ghi mới nhất.
   - Access token hết hạn luôn bị trả 401 "session expired" dù refresh token còn hạn (payload JWT có `exp` dạng số bị hiểu là "đã hết hạn"), nên tính năng tự cấp lại token không bao giờ chạy.
   - Không tìm được toạ độ địa điểm thì lưu kế hoạch bị lỗi.
 - Tài khoản bị admin khóa (`suspended`) không đăng nhập hay quên mật khẩu được (403); phiên cũ bị thu hồi. `lastLoginAt` / `lastActiveAt` ghi lần hoạt động gần nhất.
-- Giới hạn số request theo IP (`express-rate-limit`): mọi route 600 request / 15 phút, riêng `/auth/*` (đăng nhập, mã xác thực, quên mật khẩu) 40 request / 15 phút; quá giới hạn trả 429 `{ message }` kèm header `RateLimit-*` / `Retry-After`. Chỉnh bằng `RATE_LIMIT_MAX`, `RATE_LIMIT_AUTH_MAX`; đặt `TRUST_PROXY=1` khi API chạy sau nginx / load balancer để đếm đúng IP thật. Tắt khi chạy test.
+- Giới hạn số request theo IP (`express-rate-limit`): mọi route 600 request / 15 phút, riêng `/auth/*` (đăng nhập, đăng ký, quên mật khẩu) 40 request / 15 phút; quá giới hạn trả 429 `{ message }` kèm header `RateLimit-*` / `Retry-After`. Chỉnh bằng `RATE_LIMIT_MAX`, `RATE_LIMIT_AUTH_MAX`; đặt `TRUST_PROXY=1` khi API chạy sau nginx / load balancer để đếm đúng IP thật. Tắt khi chạy test.
 - Lỗi luôn trả JSON `{ message }`.
 - Khoá HERE API được chuyển từ code vào `.env` (`HERE_API_KEY`).
 
@@ -812,3 +837,7 @@ locales/      vi.json, en.json
 | react-native-video / swiper / date-picker / image-picker | `<video>` / slider tự viết / `<input type="date">` / `<input type="file">` |
 | @react-native-community/geolocation | `navigator.geolocation` |
 | Push notification (FCM) | không có trên web |
+
+### Đăng ký không còn bước xác thực email
+
+Đăng ký xong tài khoản dùng được ngay và chuyển sang màn đăng nhập; không gửi mã, không còn màn Verify (web `/verify-account`, mobile `Verify`) và hai route `POST /auth/confirm-account`, `POST /auth/refresh-verification`. Tài khoản cũ còn ở trạng thái chưa xác thực (`notActive`) tự chuyển sang hoạt động ở lần đăng nhập đầu tiên (đúng mật khẩu). Email trùng luôn bị từ chối (không còn đăng ký lại đè lên tài khoản chưa xác thực). Toàn bộ hệ thống không còn mã OTP: quên mật khẩu (`/forgot-password`) gửi một link đặt lại qua email, mở link (`/new-password?token=…`) để nhập mật khẩu mới; mở link không có token hoặc link hết hạn / đã dùng thì báo lỗi và mời gửi link mới. Cần cấu hình `WEB_URL` ở backend (production) để link trỏ đúng web; trên mobile, người dùng mở link trong email bằng trình duyệt, màn Quên mật khẩu trên app chỉ gửi email và có nút gửi lại.

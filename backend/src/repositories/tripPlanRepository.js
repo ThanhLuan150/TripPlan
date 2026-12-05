@@ -46,8 +46,11 @@ const PUBLIC_CARD = "nameTrip location startDate endDate transportCostTotal food
 // What anyone may read: public and not deleted. With a keyword, only the posts whose name, destination
 // or introduction contain it (case and accent insensitive; the keyword is escaped, never a raw regex).
 // The keyword can only narrow this filter, so a private or deleted trip is never reachable by search.
-const publicFilter = (keyword) => {
+const publicFilter = (keyword, authorId) => {
     const filter = { visibility: "public", ...ACTIVE };
+    if (authorId) {
+        filter.userId = authorId;
+    }
     if (keyword) {
         const pattern = new RegExp(keywordPattern(keyword), "i");
         filter.$or = [{ nameTrip: pattern }, { location: pattern }, { postContent: pattern }];
@@ -55,8 +58,8 @@ const publicFilter = (keyword) => {
     return filter;
 };
 
-const listPublic = (skip, limit, keyword = "") =>
-    TripPlan.find(publicFilter(keyword)).sort({ _id: -1 }).skip(skip).limit(limit).select(PUBLIC_CARD).lean();
+const listPublic = (skip, limit, keyword = "", authorId) =>
+    TripPlan.find(publicFilter(keyword, authorId)).sort({ _id: -1 }).skip(skip).limit(limit).select(PUBLIC_CARD).lean();
 
 // Of these ids, the ones that are still public and not deleted (ids only).
 const findPublicIdsIn = async (ids) => {
@@ -68,7 +71,7 @@ const findPublicIdsIn = async (ids) => {
 const listPublicByIds = (ids) =>
     TripPlan.find({ _id: { $in: ids }, visibility: "public", ...ACTIVE }).select(PUBLIC_CARD).lean();
 
-const countPublic = (keyword = "") => TripPlan.countDocuments(publicFilter(keyword));
+const countPublic = (keyword = "", authorId) => TripPlan.countDocuments(publicFilter(keyword, authorId));
 
 // Going private also drops the post introduction: a private trip is not a post any more. Going public
 // stamps the day it became a post ($min keeps the first date when there already is one).

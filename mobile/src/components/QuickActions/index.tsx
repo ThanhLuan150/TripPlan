@@ -11,7 +11,7 @@ export interface QuickAction {
   onPress: () => void;
 }
 
-// Three shortcut cards under the slider: ask the AI, plan a trip, open the ranking.
+// Shortcut cards under the slider (three per row): ask the AI, plan a trip, the ranking, explore...
 export default function QuickActions({actions}: {actions: QuickAction[]}) {
   return (
     <View style={styles.row}>
@@ -34,9 +34,10 @@ export default function QuickActions({actions}: {actions: QuickAction[]}) {
 }
 
 const styles = StyleSheet.create({
-  row: {flexDirection: 'row', gap: 12, marginTop: 18},
+  row: {flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 18},
   card: {
-    flex: 1,
+    flexBasis: '28%',
+    flexGrow: 1,
     alignItems: 'center',
     backgroundColor: '#fff',
     borderRadius: radius.lg,

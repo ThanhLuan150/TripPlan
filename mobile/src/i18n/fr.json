@@ -575,44 +575,7 @@
     },
     "forgot": {
       "title": "Mot de passe oublié",
-      "subtitle": "Saisissez l'e-mail utilisé à l'inscription et nous vous enverrons un code de vérification.",
-      "email": "E-mail d'inscription",
-      "submit": "Envoyer le code",
-      "sent": "Un code de vérification a été envoyé à votre e-mail",
-      "failed": "Impossible d'envoyer le code"
-    },
-    "verify": {
-      "title": "Vérifiez votre compte",
-      "sentTo": "Un code à 6 chiffres a été envoyé à {{email}}.",
-      "yourEmail": "votre e-mail",
-      "hint": "Saisissez le code reçu par e-mail pour activer votre compte.",
-      "submit": "Vérifier",
-      "success": "Vérification réussie",
-      "incomplete": "Veuillez saisir les 6 chiffres du code",
-      "wrongCode": "Le code est incorrect",
-      "failed": "Échec de la vérification",
-      "digit": "Chiffre {{n}} du code"
-    },
-    "resetCode": {
-      "title": "Saisissez le code de vérification",
-      "sentTo": "Le code a été envoyé à {{email}}.",
-      "hint": "Saisissez le code pour poursuivre la réinitialisation du mot de passe.",
-      "resend": "Envoyer un nouveau code"
-    },
-    "newPassword": {
-      "title": "Définir un nouveau mot de passe",
-      "subtitle": "Votre nouveau mot de passe doit comporter au moins 6 caractères.",
-      "password": "Nouveau mot de passe",
-      "passwordPlaceholder": "Saisissez un nouveau mot de passe",
-      "confirm": "Confirmer le nouveau mot de passe",
-      "confirmPlaceholder": "Saisissez à nouveau le nouveau mot de passe",
-      "submit": "Changer le mot de passe",
-      "success": "Votre mot de passe a été mis à jour",
-      "wrongInfo": "Vérifiez les informations saisies",
-      "failed": "Impossible de mettre à jour le mot de passe",
-      "mismatch": "Les mots de passe ne correspondent pas",
-      "expired": "Le code a expiré, saisissez-en un nouveau",
-      "remember": "Vous vous souvenez de votre mot de passe ?"
+      "email": "E-mail d'inscription"
     }
   },
   "home": {

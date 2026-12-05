@@ -7,11 +7,9 @@ import LandingPage from '@/features/auth/pages/LandingPage';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import RegisterPage from '@/features/auth/pages/RegisterPage';
 import ForgotPasswordPage from '@/features/auth/pages/ForgotPasswordPage';
-import VerifyAccountPage from '@/features/auth/pages/VerifyAccountPage';
-import ResetCodePage from '@/features/auth/pages/ResetCodePage';
 import NewPasswordPage from '@/features/auth/pages/NewPasswordPage';
 import {getSession, saveSession} from '@/features/auth/store/session';
-import {storage, StorageKeys} from '@/lib/storage';
+import {storage} from '@/lib/storage';
 import {
   currentPath,
   currentState,
@@ -203,7 +201,6 @@ describe('LoginPage', () => {
   });
 
   it.each([
-    ['an unverified account', httpError(404, {message: 'Unverified account'}), 'auth.login.unverified'],
     ['an unknown user', httpError(404, {message: 'The account is not registered'}), 'auth.login.wrongCredentials'],
     ['a wrong password', httpError(401, {message: 'Incorrect password'}), 'auth.login.wrongCredentials'],
     ['an unreachable backend', networkError(), 'common.networkError'],
@@ -256,20 +253,20 @@ describe('RegisterPage', () => {
     expect(authApi.register).not.toHaveBeenCalled();
   });
 
-  it('registers, remembers the email and asks for the code', async () => {
+  it('registers and goes to sign-in: there is no email code step', async () => {
     vi.mocked(authApi.register).mockResolvedValue({message: 'ok'});
     renderWithProviders(<RegisterPage />, {route: '/registration'});
 
     await fill();
 
-    expect(await currentPath()).toBe('/verify-account');
+    expect(await currentPath()).toBe('/login');
     expect(authApi.register).toHaveBeenCalledWith({
       email: 'lan@x.vn',
       username: 'traveler',
       password: 'secret1',
       confirmPassword: 'secret1',
     });
-    expect(storage.getItem(StorageKeys.registeredEmail)).toBe('lan@x.vn');
+    expect(storage.getItem('registeredEmail')).toBeNull();
   });
 
   it.each([
@@ -299,7 +296,7 @@ describe('RegisterPage', () => {
 });
 
 describe('ForgotPasswordPage', () => {
-  it('sends a code and goes to the code step', async () => {
+  it('sends the reset link and says to check the mailbox', async () => {
     vi.mocked(authApi.forgotPassword).mockResolvedValue({message: 'ok'});
     const user = userEvent.setup();
     renderWithProviders(<ForgotPasswordPage />, {route: '/forgot-password'});
@@ -307,9 +304,21 @@ describe('ForgotPasswordPage', () => {
     await user.type(screen.getByLabelText(t('auth.forgot.email')), 'lan@x.vn');
     await user.click(screen.getByRole('button', {name: t('auth.forgot.submit')}));
 
-    expect(await currentPath()).toBe('/refresh-verify-code');
+    expect(await screen.findByText(t('auth.forgot.checkText', {email: 'lan@x.vn'}))).toBeInTheDocument();
     expect(authApi.forgotPassword).toHaveBeenCalledWith('lan@x.vn');
-    expect(storage.getItem(StorageKeys.resetEmail)).toBe('lan@x.vn');
+  });
+
+  it('can send the link again from the confirmation', async () => {
+    vi.mocked(authApi.forgotPassword).mockResolvedValue({message: 'ok'});
+    const user = userEvent.setup();
+    renderWithProviders(<ForgotPasswordPage />, {route: '/forgot-password'});
+    await user.type(screen.getByLabelText(t('auth.forgot.email')), 'lan@x.vn');
+    await user.click(screen.getByRole('button', {name: t('auth.forgot.submit')}));
+
+    await user.click(await screen.findByRole('button', {name: t('auth.forgot.resend')}));
+
+    await waitFor(() => expect(authApi.forgotPassword).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(authApi.forgotPassword).mock.calls[1]).toEqual(['lan@x.vn']);
   });
 
   it.each([
@@ -348,100 +357,15 @@ describe('ForgotPasswordPage', () => {
   });
 });
 
-describe('code pages (VerifyAccountPage, ResetCodePage)', () => {
-  const cases = [
-    {
-      name: 'VerifyAccountPage',
-      Page: VerifyAccountPage,
-      route: '/verify-account',
-      emailKey: StorageKeys.registeredEmail,
-      api: () => vi.mocked(authApi.confirmAccount),
-      next: '/login',
-    },
-    {
-      name: 'ResetCodePage',
-      Page: ResetCodePage,
-      route: '/refresh-verify-code',
-      emailKey: StorageKeys.resetEmail,
-      api: () => vi.mocked(authApi.verifyResetCode),
-      next: '/new-password',
-    },
-  ];
-
-  describe.each(cases)('$name', ({Page, route, emailKey, api, next}) => {
-    const submit = () => screen.getByRole('button', {name: t('auth.verify.submit')});
-
-    it('shows where the code was sent', () => {
-      storage.setItem(emailKey, 'lan@x.vn');
-      renderWithProviders(<Page />, {route});
-
-      expect(screen.getByText('lan@x.vn')).toHaveClass('font-semibold');
-    });
-
-    it('says "your email" when the address is unknown', () => {
-      renderWithProviders(<Page />, {route});
-
-      expect(screen.getByRole('heading', {level: 1}).nextSibling).toHaveTextContent(t('auth.verify.yourEmail'));
-    });
-
-    it('needs all 6 digits', async () => {
-      const user = userEvent.setup();
-      renderWithProviders(<Page />, {route});
-
-      await user.keyboard('123');
-      await user.click(submit());
-
-      expect(await screen.findByText(t('auth.verify.incomplete'))).toBeInTheDocument();
-      expect(api()).not.toHaveBeenCalled();
-    });
-
-    it('shows no error before the first submit, and drops it once the code is complete', async () => {
-      const user = userEvent.setup();
-      renderWithProviders(<Page />, {route});
-      expect(screen.queryByText(t('auth.verify.incomplete'))).toBeNull();
-
-      await user.keyboard('123');
-      await user.click(submit());
-      expect(await screen.findByText(t('auth.verify.incomplete'))).toBeInTheDocument();
-
-      await user.click(screen.getByLabelText(t('auth.verify.digit', {n: 4})));
-      await user.keyboard('456');
-
-      await waitFor(() => expect(screen.queryByText(t('auth.verify.incomplete'))).toBeNull());
-    });
-
-    it('checks the code and moves on', async () => {
-      storage.setItem(emailKey, 'lan@x.vn');
-      api().mockResolvedValue({message: 'ok'});
-      const user = userEvent.setup();
-      renderWithProviders(<Page />, {route});
-
-      await user.keyboard('123456');
-      await user.click(submit());
-
-      expect(await currentPath()).toBe(next);
-      expect(api()).toHaveBeenCalledWith('lan@x.vn', '123456');
-    });
-
-    it.each([
-      [httpError(401, {message: 'Your code is not correct'}), 'auth.verify.wrongCode'],
-      [httpError(500), 'auth.verify.failed'],
-      [networkError(), 'common.networkError'],
-    ])('explains a failure', async (error, key) => {
-      api().mockRejectedValue(error);
-      const user = userEvent.setup();
-      renderWithProviders(<Page />, {route});
-
-      await user.keyboard('123456');
-      await user.click(submit());
-
-      expect(await screen.findByText(t(key))).toBeInTheDocument();
-      expect(submit()).toBeEnabled();
-    });
-  });
-});
-
 describe('NewPasswordPage', () => {
+  it('without the token of a link it only offers a new link', () => {
+    renderWithProviders(<NewPasswordPage />, {route: '/new-password'});
+
+    expect(screen.getByText(t('auth.newPassword.invalidTitle'))).toBeInTheDocument();
+    expect(screen.queryByLabelText(t('auth.newPassword.password'))).toBeNull();
+    expect(screen.getByRole('link', {name: t('auth.newPassword.requestNew')})).toHaveAttribute('href', '/forgot-password');
+  });
+
   const fill = async (password = 'newpass1', confirm = password) => {
     const user = userEvent.setup();
     await user.type(screen.getByLabelText(t('auth.newPassword.password')), password);
@@ -451,7 +375,7 @@ describe('NewPasswordPage', () => {
 
   it('shows the validation errors', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<NewPasswordPage />, {route: '/new-password'});
+    renderWithProviders(<NewPasswordPage />, {route: '/new-password', search: '?token=abc123'});
 
     await user.click(screen.getByRole('button', {name: t('auth.newPassword.submit')}));
 
@@ -461,7 +385,7 @@ describe('NewPasswordPage', () => {
 
   it('disables the button while saving', async () => {
     vi.mocked(authApi.resetPassword).mockReturnValue(pending());
-    renderWithProviders(<NewPasswordPage />, {route: '/new-password'});
+    renderWithProviders(<NewPasswordPage />, {route: '/new-password', search: '?token=abc123'});
 
     await fill();
 
@@ -469,7 +393,7 @@ describe('NewPasswordPage', () => {
   });
 
   it('refuses different passwords', async () => {
-    renderWithProviders(<NewPasswordPage />, {route: '/new-password'});
+    renderWithProviders(<NewPasswordPage />, {route: '/new-password', search: '?token=abc123'});
 
     await fill('newpass1', 'newpass2');
 
@@ -477,24 +401,23 @@ describe('NewPasswordPage', () => {
     expect(authApi.resetPassword).not.toHaveBeenCalled();
   });
 
-  it('saves the new password for the email of the reset and goes to sign-in', async () => {
-    storage.setItem(StorageKeys.resetEmail, 'lan@x.vn');
+  it('saves the new password with the token of the link and goes to sign-in', async () => {
     vi.mocked(authApi.resetPassword).mockResolvedValue({message: 'ok'});
-    renderWithProviders(<NewPasswordPage />, {route: '/new-password'});
+    renderWithProviders(<NewPasswordPage />, {route: '/new-password', search: '?token=abc123'});
 
     await fill();
 
     expect(await currentPath()).toBe('/login');
-    expect(authApi.resetPassword).toHaveBeenCalledWith('lan@x.vn', {password: 'newpass1', confirmPassword: 'newpass1'});
+    expect(authApi.resetPassword).toHaveBeenCalledWith('abc123', {password: 'newpass1', confirmPassword: 'newpass1'});
   });
 
   it.each([
-    [httpError(401, {message: 'Please verify the code sent to your email first'}), 'auth.newPassword.expired'],
-    [httpError(404), 'auth.newPassword.wrongInfo'],
+    [httpError(401, {message: 'This reset link is not valid or has expired'}), 'auth.newPassword.expired'],
+    [networkError(), 'common.networkError'],
     [httpError(500), 'auth.newPassword.failed'],
   ])('explains a failure', async (error, key) => {
     vi.mocked(authApi.resetPassword).mockRejectedValue(error);
-    renderWithProviders(<NewPasswordPage />, {route: '/new-password'});
+    renderWithProviders(<NewPasswordPage />, {route: '/new-password', search: '?token=abc123'});
 
     await fill();
 

@@ -1,11 +1,13 @@
-import {FormEvent, useState} from 'react';
+import {useState} from 'react';
 import {Link, useNavigate} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {
   IoAirplane,
+  IoBookmark,
   IoChatbubbles,
+  IoCompass,
+  IoSparkles,
   IoNotificationsOutline,
-  IoSearch,
   IoTrophy,
 } from 'react-icons/io5';
 import {routes} from '@/app/routes';
@@ -13,10 +15,16 @@ import SectionHeader from '@/components/ui/SectionHeader';
 import {useProfile} from '@/hooks/useProfile';
 import {useRanking} from '@/features/ranking/hooks/useRanking';
 import {useNotifications} from '@/features/profile/useNotifications';
+import {useTrips} from '@/features/trips/hooks/useTrips';
 import {useVideos} from '@/features/videos/useVideos';
 import VideoCard from '@/features/videos/VideoCard';
 import {useHomeContent} from '../useHomeContent';
+import HomeSearch from '../components/HomeSearch';
 import HeroSlider from '../components/HeroSlider';
+import MyTripsSection from '../components/MyTripsSection';
+import ForYouSection from '../components/ForYouSection';
+import CommunitySection from '../components/CommunitySection';
+import AboutSection from '../components/AboutSection';
 // Notification badge: unread notifications, "9+" from ten
 const badgeText = (count: number) => (count >= 10 ? '9+' : String(count));
 
@@ -24,6 +32,9 @@ const quickActions = [
   {to: routes.Chat, labelKey: 'home.quickChat', icon: IoChatbubbles, tone: 'bg-sky-50 text-sky-600'},
   {to: routes.TripPlanChoose, labelKey: 'home.quickPlan', icon: IoAirplane, tone: 'bg-brand-50 text-brand-600'},
   {to: routes.Ranking, labelKey: 'home.quickRanking', icon: IoTrophy, tone: 'bg-amber-50 text-amber-600'},
+  {to: routes.Explore, labelKey: 'home.quickExplore', icon: IoCompass, tone: 'bg-violet-50 text-violet-600'},
+  {to: routes.Recommend, labelKey: 'home.quickRecommend', icon: IoSparkles, tone: 'bg-rose-50 text-rose-600'},
+  {to: routes.SavedPosts, labelKey: 'home.quickSaved', icon: IoBookmark, tone: 'bg-emerald-50 text-emerald-600'},
 ];
 
 const rankRing = ['ring-amber-400', 'ring-slate-300', 'ring-orange-300'];
@@ -47,19 +58,13 @@ function RankAvatar({name, src, ring}: {name?: string; src?: string; ring: strin
 export default function HomePage() {
   const {t} = useTranslation();
   const navigate = useNavigate();
-  const [query, setQuery] = useState('');
+  const {data: trips, isSuccess: tripsLoaded} = useTrips();
   const {user, name} = useProfile();
   const {data: ranks = [], isLoading: rankingLoading} = useRanking('highest');
   const {data: videos, isLoading: videosLoading} = useVideos(true);
   const {unread} = useNotifications();
   const {data: content, isLoading: contentLoading} = useHomeContent();
   const suggestions = content?.suggestions ?? [];
-
-  // the search box starts a new plan for that destination
-  const handleSearch = (e: FormEvent) => {
-    e.preventDefault();
-    navigate(routes.TripPlanChoose, {state: {location: query.trim()}});
-  };
 
   return (
     <div className="space-y-8 px-4 py-5 md:px-6 md:py-8">
@@ -95,20 +100,7 @@ export default function HomePage() {
         )}
       </header>
 
-      <form onSubmit={handleSearch} className="relative -mt-3">
-        <IoSearch
-          size={20}
-          className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-slate-400"
-        />
-        <input
-          type="search"
-          value={query}
-          onChange={e => setQuery(e.target.value)}
-          placeholder={t('home.search')}
-          aria-label={t('home.search')}
-          className="h-13 w-full rounded-2xl bg-white pr-4 pl-12 text-[15px] shadow-soft ring-1 ring-slate-100 transition outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-brand-400"
-        />
-      </form>
+      <HomeSearch />
 
       <HeroSlider banners={content?.banners ?? []} loading={contentLoading} />
 
@@ -127,19 +119,12 @@ export default function HomePage() {
         ))}
       </div>
 
-      <section>
-        <SectionHeader title={t('home.videos')} to={routes.VideoTravel} />
-        <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
-          {videosLoading &&
-            [0, 1, 2, 3].map(i => <div key={i} className="aspect-[9/16] w-32 shrink-0 animate-pulse rounded-2xl bg-slate-200 md:w-40" />)}
-          {videos?.map(item => (
-            <VideoCard key={item.id} video={item} compact />
-          ))}
-        </div>
-        {!videosLoading && !videos?.length && (
-          <p className="card p-6 text-center text-sm text-slate-500">{t('home.videosEmpty')}</p>
-        )}
-      </section>
+      {/* a new user (no plan yet) learns what the site does before anything else */}
+      {tripsLoaded && !trips?.length && <AboutSection />}
+
+      <MyTripsSection />
+
+      <ForYouSection />
 
       <section>
         <SectionHeader title={t('home.suggestions')} />
@@ -172,6 +157,22 @@ export default function HomePage() {
         </div>
         {!contentLoading && suggestions.length === 0 && (
           <p className="card p-6 text-center text-sm text-slate-500">{t('home.suggestionsEmpty')}</p>
+        )}
+      </section>
+
+      <CommunitySection />
+
+      <section>
+        <SectionHeader title={t('home.videos')} to={routes.VideoTravel} />
+        <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
+          {videosLoading &&
+            [0, 1, 2, 3].map(i => <div key={i} className="aspect-[9/16] w-32 shrink-0 animate-pulse rounded-2xl bg-slate-200 md:w-40" />)}
+          {videos?.map(item => (
+            <VideoCard key={item.id} video={item} compact />
+          ))}
+        </div>
+        {!videosLoading && !videos?.length && (
+          <p className="card p-6 text-center text-sm text-slate-500">{t('home.videosEmpty')}</p>
         )}
       </section>
 
@@ -227,6 +228,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {tripsLoaded && !!trips?.length && <AboutSection />}
     </div>
   );
 }

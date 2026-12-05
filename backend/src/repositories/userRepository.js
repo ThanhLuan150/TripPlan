@@ -1,4 +1,5 @@
 import User from "../models/User.js";
+import { keywordPattern } from "../utils/searchPattern.js";
 
 const findById = (id) => User.findById(id);
 
@@ -17,9 +18,8 @@ const findByUsernameOrEmail = (username, email) =>
         ],
     });
 
-// Account confirmation: match the code, and the email when the client sends it.
-const findByCode = (code, email) =>
-    User.findOne(email ? { code, email: email.toLowerCase() } : { code });
+// Password reset: the account that holds this (hashed) link token
+const findByResetTokenHash = (resetTokenHash) => User.findOne({ resetTokenHash });
 
 const create = (data) => User.create(data);
 
@@ -37,17 +37,42 @@ const topByExperience = (limit = 100) =>
         { $project: { _id: "$_id", fullname: "$fullname", experience: "$experience", image: "$image" } },
     ]);
 
+// People search: usable accounts (not admins, not the caller) whose display name contains the
+// keyword (case and accent insensitive, never a raw regular expression), most experienced first.
+const searchPeople = async ({ keyword, excludeId, skip, limit }) => {
+    const filter = {
+        isActive: "active",
+        role: { $ne: "admin" },
+        _id: { $ne: excludeId },
+        fullname: new RegExp(keywordPattern(keyword), "i"),
+    };
+    const [items, total] = await Promise.all([
+        User.find(filter).sort({ experience: -1, _id: 1 }).skip(skip).limit(limit).select("fullname image experience").lean(),
+        User.countDocuments(filter),
+    ]);
+    return { items, total };
+};
+
+// Cards of these accounts, in the order of `ids`; accounts that are not active are left out.
+const findPeopleByIds = async (ids) => {
+    const rows = await User.find({ _id: { $in: ids }, isActive: "active" }).select("fullname image experience").lean();
+    const byId = new Map(rows.map((row) => [String(row._id), row]));
+    return ids.map((id) => byId.get(String(id))).filter(Boolean);
+};
+
 // accounts that set AI travel preferences (admin panel)
 const countWithPreferences = () => User.countDocuments({ travelPreferences: { $exists: true } });
 
 export default {
+    findPeopleByIds,
+    searchPeople,
     findCardsByIds,
     countWithPreferences,
     findById,
     findByUsername,
     findByEmail,
     findByUsernameOrEmail,
-    findByCode,
+    findByResetTokenHash,
     create,
     updateById,
     incrementExperience,

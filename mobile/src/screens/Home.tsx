@@ -2,14 +2,27 @@ import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
+import AboutGrid, {AboutKey} from '../components/AboutGrid';
+import CommunityPreview from '../components/CommunityPreview';
+import ForYouCard from '../components/ForYouCard';
 import HomeHeader from '../components/HomeHeader';
 import HomeSlider from '../components/HomeSlider';
 import ImageRail from '../components/ImageRail';
+import MyTripsPreview from '../components/MyTripsPreview';
 import QuickActions from '../components/QuickActions';
 import RankingPreview from '../components/RankingPreview';
+import SearchSuggestions from '../components/SearchSuggestions';
 import SectionHeader from '../components/SectionHeader';
 import VideoRail from '../components/VideoRail';
-import {useHome, useNotifications, useRanking} from '../hooks/queries';
+import {
+  useHome,
+  useNotifications,
+  usePreferences,
+  usePublicTrips,
+  useRanking,
+  useTrips,
+} from '../hooks/queries';
+import {pickHomeTrips} from '../lib/homeTrips';
 import {imageSource} from '../lib/imageSource';
 import {colors} from '../lib/theme';
 import {useAuth} from '../store/session';
@@ -40,6 +53,33 @@ export default function Home() {
   const home = useHome();
   const ranks = useRanking('highest');
   const notifications = useNotifications();
+  const trips = useTrips();
+  const preferences = usePreferences();
+  const community = usePublicTrips('');
+
+  const searching = query.trim() !== '';
+  // a new user (no plan yet) learns what the app does before anything else
+  const isNew = trips.isSuccess && !trips.data?.length;
+  const posts = (community.data?.pages[0]?.items ?? []).slice(0, 3);
+  const openAbout = (key: AboutKey) =>
+    navigation.navigate(
+      {
+        chat: 'Assistant',
+        plan: 'CreateTrip',
+        community: 'Explore',
+        challenge: 'Ranking',
+      }[key],
+    );
+  const about = (
+    <>
+      <SectionHeader
+        title={t('home.about.title')}
+        moreText={t('home.about.more')}
+        onMore={() => navigation.navigate('WhatAloca')}
+      />
+      <AboutGrid onPick={openAbout} />
+    </>
+  );
 
   // pictures from the admin; each falls back to a bundled one if it cannot be loaded
   const remoteBanners = home.data?.banners ?? [];
@@ -66,75 +106,141 @@ export default function Home() {
         onSearch={() =>
           navigation.navigate('CreateTrip', {location: query.trim()})
         }
+        onClear={() => setQuery('')}
         onBell={() => navigation.navigate('Notifications')}
         onProfile={() => navigation.navigate('Profile')}
       />
-      <HomeSlider slides={slides} />
-      <QuickActions
-        actions={[
-          {
-            label: t('home.quickChat'),
-            icon: 'chatbubbles',
-            color: '#0284C7',
-            background: '#E0F2FE',
-            onPress: () => navigation.navigate('Assistant'),
-          },
-          {
-            label: t('home.quickPlan'),
-            icon: 'airplane',
-            color: colors.primaryDark,
-            background: colors.tint,
-            onPress: () => navigation.navigate('CreateTrip'),
-          },
-          {
-            label: t('home.quickRanking'),
-            icon: 'trophy',
-            color: '#D97706',
-            background: '#FEF3C7',
-            onPress: () => navigation.navigate('Ranking'),
-          },
-        ]}
+      <SearchSuggestions
+        query={query}
+        onProvince={name =>
+          navigation.navigate('DestinationReviews', {destination: name})
+        }
+        onPlan={place => navigation.navigate('CreateTrip', {location: place})}
+        onPosts={place => navigation.navigate('Explore', {q: place})}
       />
-      <SectionHeader
-        title={t('home.videos')}
-        moreText={t('common.seeMore')}
-        onMore={() => navigation.navigate('Videos')}
-      />
-      <View style={styles.videos}>
-        <VideoRail />
-      </View>
-      <SectionHeader title={t('home.suggestions')} />
-      <View style={styles.images}>
-        <ImageRail
-          images={
-            suggestions
-              ? suggestions.map((s, i) => ({
-                  source: imageSource(s.imageUrl),
-                  fallback: localSuggestions[i % localSuggestions.length],
-                }))
-              : localSuggestions.map(source => ({source, fallback: source}))
-          }
-          onPick={i =>
-            suggestions?.[i]?.location &&
-            navigation.navigate('CreateTrip', {
-              location: suggestions[i].location,
-            })
-          }
-        />
-      </View>
-      <SectionHeader
-        title={t('home.rankingTitle')}
-        moreText={t('common.seeMore')}
-        onMore={() => navigation.navigate('Ranking')}
-      />
-      <View style={styles.ranking}>
-        <RankingPreview
-          ranks={ranks.data ?? []}
-          onPressUser={item =>
-            navigation.navigate('UserProfile', {id: item._id})
-          }
-        />
-      </View>
+      {!searching && (
+        <>
+          <HomeSlider slides={slides} />
+          <QuickActions
+            actions={[
+              {
+                label: t('home.quickChat'),
+                icon: 'chatbubbles',
+                color: '#0284C7',
+                background: '#E0F2FE',
+                onPress: () => navigation.navigate('Assistant'),
+              },
+              {
+                label: t('home.quickPlan'),
+                icon: 'airplane',
+                color: colors.primaryDark,
+                background: colors.tint,
+                onPress: () => navigation.navigate('CreateTrip'),
+              },
+              {
+                label: t('home.quickRanking'),
+                icon: 'trophy',
+                color: '#D97706',
+                background: '#FEF3C7',
+                onPress: () => navigation.navigate('Ranking'),
+              },
+              {
+                label: t('home.quickExplore'),
+                icon: 'compass',
+                color: '#7C3AED',
+                background: '#EDE9FE',
+                onPress: () => navigation.navigate('Explore'),
+              },
+              {
+                label: t('home.quickRecommend'),
+                icon: 'sparkles',
+                color: '#E11D48',
+                background: '#FFE4E6',
+                onPress: () => navigation.navigate('Recommend'),
+              },
+              {
+                label: t('home.quickSaved'),
+                icon: 'bookmark',
+                color: '#059669',
+                background: '#D1FAE5',
+                onPress: () => navigation.navigate('SavedPosts'),
+              },
+            ]}
+          />
+          {isNew && about}
+          <SectionHeader
+            title={t('home.myTrips')}
+            moreText={t('common.seeMore')}
+            onMore={() => navigation.navigate('Assistant')}
+          />
+          {!trips.isError && (
+            <MyTripsPreview
+              trips={pickHomeTrips(trips.data ?? [])}
+              onOpen={id => navigation.navigate('TripDetail', {id})}
+              onCreate={() => navigation.navigate('CreateTrip')}
+            />
+          )}
+          {preferences.data && (
+            <View style={styles.forYou}>
+              <ForYouCard
+                preferences={preferences.data}
+                onRecommend={() => navigation.navigate('Recommend')}
+                onSetup={() => navigation.navigate('Preferences')}
+              />
+            </View>
+          )}
+          <SectionHeader title={t('home.suggestions')} />
+          <View style={styles.images}>
+            <ImageRail
+              images={
+                suggestions
+                  ? suggestions.map((s, i) => ({
+                      source: imageSource(s.imageUrl),
+                      fallback: localSuggestions[i % localSuggestions.length],
+                    }))
+                  : localSuggestions.map(source => ({source, fallback: source}))
+              }
+              onPick={i =>
+                suggestions?.[i]?.location &&
+                navigation.navigate('CreateTrip', {
+                  location: suggestions[i].location,
+                })
+              }
+            />
+          </View>
+          <SectionHeader
+            title={t('home.community')}
+            moreText={t('common.seeMore')}
+            onMore={() => navigation.navigate('Explore')}
+          />
+          <CommunityPreview
+            posts={posts}
+            onOpen={id => navigation.navigate('PublicTripDetail', {id})}
+          />
+          <SectionHeader
+            title={t('home.videos')}
+            moreText={t('common.seeMore')}
+            onMore={() => navigation.navigate('Videos')}
+          />
+          <View style={styles.videos}>
+            <VideoRail />
+          </View>
+          <SectionHeader
+            title={t('home.rankingTitle')}
+            moreText={t('common.seeMore')}
+            onMore={() => navigation.navigate('Ranking')}
+          />
+          <View style={styles.ranking}>
+            <RankingPreview
+              ranks={ranks.data ?? []}
+              onPressUser={item =>
+                navigation.navigate('UserProfile', {id: item._id})
+              }
+            />
+          </View>
+          {trips.isSuccess && !isNew && about}
+        </>
+      )}
     </ScrollView>
   );
 }
@@ -145,4 +251,5 @@ const styles = StyleSheet.create({
   videos: {},
   images: {},
   ranking: {},
+  forYou: {marginTop: 24},
 });

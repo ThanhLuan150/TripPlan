@@ -103,7 +103,6 @@ describe('login', () => {
   [
     ['wrong password', reply(401, {message: 'Wrong password'}), 'auth.login.wrongCredentials'],
     ['unknown user', reply(404, {message: 'Not found'}), 'auth.login.wrongCredentials'],
-    ['unverified account', reply(401, {message: 'Unverified account'}), 'auth.login.unverified'],
     ['server error', reply(500, {message: 'boom'}), 'auth.login.failed'],
   ].forEach(([label, response, message]) => {
     it(`explains a failed sign-in: ${label as string}`, () => {

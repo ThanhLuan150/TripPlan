@@ -8,7 +8,6 @@ import ChatToolbar from '../src/components/ChatToolbar';
 import ConfirmModal from '../src/components/ConfirmModal';
 import DayCard from '../src/components/DayCard';
 import {GenerateError, PleaseWait} from '../src/components/GenerateStatus';
-import OtpInput from '../src/components/OtpInput';
 import PlanCard from '../src/components/PlanCard';
 import QuantityInput from '../src/components/QuantityInput';
 import TripHero from '../src/components/TripHero';
@@ -160,26 +159,6 @@ describe('TripHero', () => {
   it('has no photo (and does not break) for a destination abroad', () => {
     const tree = render(<TripHero location="Nhật Bản" startDate="2026-03-05" endDate="2026-03-07" onMap={jest.fn()} />);
     expect(allText(tree)).toContain('Nhật Bản');
-  });
-});
-
-describe('OtpInput', () => {
-  it('types digits, moves forward and deletes backwards', () => {
-    const onChange = jest.fn();
-    const tree = render(<OtpInput value={['1', '', '', '', '', '']} onChange={onChange} />);
-    const inputs = () => tree.root.findAllByType(TextInput);
-    expect(inputs()).toHaveLength(6);
-    act(() => inputs()[1].props.onChangeText('5'));
-    expect(onChange).toHaveBeenLastCalledWith(['1', '5', '', '', '', '']);
-    act(() => inputs()[5].props.onChangeText('9'));
-    act(() => inputs()[2].props.onKeyPress({nativeEvent: {key: 'Backspace'}}));
-    expect(onChange).toHaveBeenLastCalledWith(['1', '', '', '', '', '']);
-    act(() => inputs()[0].props.onKeyPress({nativeEvent: {key: 'Backspace'}}));
-    act(() => inputs()[0].props.onKeyPress({nativeEvent: {key: 'a'}}));
-    act(() => inputs()[0].props.onKeyPress({nativeEvent: {key: 'Backspace'}}));
-    act(() => inputs()[1].props.onFocus());
-    act(() => inputs()[1].props.onBlur());
-    render(<OtpInput value={[]} onChange={onChange} />);
   });
 });
 

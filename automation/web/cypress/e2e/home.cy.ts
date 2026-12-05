@@ -6,6 +6,9 @@ const api = {
   'GET /videos': videos,
   'GET /rankings/rankingUserHighest': {dataRanks: ranking},
   'GET /announcements': announcements,
+  'GET /trip-plan/get-trip': {dataTrip: []},
+  'GET /public-trip': {page: 1, limit: 10, total: 0, items: []},
+  'GET /user/preferences': {preferences: {categories: [], travelStyles: [], cuisines: [], activities: [], destinationTypes: [], notes: '', updatedAt: null, skipped: true}},
 };
 
 describe('home page', () => {
@@ -45,10 +48,22 @@ describe('home page', () => {
     mockApi(api);
     visit('/home');
 
-    cy.findByRole('searchbox', {name: t('home.search')}).type('Đà Lạt{enter}');
+    cy.findByRole('combobox', {name: t('home.search')}).type('Đà Lạt{enter}');
 
     cy.location('pathname').should('eq', '/assistant/trips/new');
     cy.get('#province').should('have.value', 'Đà Lạt');
+  });
+
+  it('the search box suggests provinces and the community posts about the place', () => {
+    mockApi(api);
+    visit('/home');
+
+    cy.findByRole('combobox', {name: t('home.search')}).type('hue');
+    cy.findByRole('option', {name: /Thừa Thiên Huế/}).should('be.visible');
+    cy.findByRole('option', {name: new RegExp(t('home.searchPosts', {place: 'hue'}))}).click();
+
+    cy.location('pathname').should('eq', '/explore');
+    cy.location('search').should('eq', '?q=hue');
   });
 
   it('badges the notifications that were not opened yet', () => {
@@ -99,6 +114,9 @@ describe('home page', () => {
       'GET /videos': [],
       'GET /rankings/rankingUserHighest': {dataRanks: []},
       'GET /announcements': [],
+      'GET /trip-plan/get-trip': {dataTrip: []},
+      'GET /public-trip': {page: 1, limit: 10, total: 0, items: []},
+      'GET /user/preferences': api['GET /user/preferences'],
     });
     visit('/home');
 
@@ -121,4 +139,44 @@ describe('home page', () => {
     nav().findByRole('link', {name: t('nav.home')}).click();
     cy.location('pathname').should('eq', '/home');
   });
+
+  it('shows the trips to continue and links to one', () => {
+    mockApi({
+      ...api,
+      'GET /trip-plan/get-trip': {dataTrip: [{_id: 't1', nameTrip: 'Đà Lạt 3 ngày', location: 'Lâm Đồng', startDate: '2999-01-01', endDate: '2999-01-03', status: 'new'}]},
+    });
+    visit('/home');
+
+    cy.findByRole('link', {name: /Đà Lạt 3 ngày/}).should('have.attr', 'href', '/assistant/trips/t1');
+  });
+
+  it('invites a new user to create a plan and to set up the preferences', () => {
+    mockApi(api);
+    visit('/home');
+
+    cy.findByText(t('home.myTripsEmptyTitle')).closest('a').should('have.attr', 'href', '/assistant/trips/new');
+    cy.findByRole('link', {name: t('home.forYouSetup')}).should('have.attr', 'href', '/profile/preferences');
+  });
+
+  it('shows the community posts and the AI recommendations of the preferences', () => {
+    mockApi({
+      ...api,
+      'GET /public-trip': {page: 1, limit: 10, total: 1, items: [{_id: 'p1', nameTrip: 'Săn mây', location: 'Hà Giang', startDate: '', endDate: '', postContent: 'Đẹp lắm', likesCount: 4, commentsCount: 2, author: {id: 'u1', fullname: 'Lan', image: ''}}]},
+      'GET /user/preferences': {preferences: {categories: ['food'], travelStyles: [], cuisines: [], activities: [], destinationTypes: ['beach'], notes: '', updatedAt: 'x', skipped: false}},
+    });
+    visit('/home');
+
+    cy.findByText('Săn mây').closest('a').should('have.attr', 'href', '/trip/p1');
+    cy.findByRole('link', {name: t('home.forYouCta')}).should('have.attr', 'href', '/assistant/recommend');
+    cy.findByText(t('profile.preferences.category.food')).should('be.visible');
+  });
+
+  it('explains what Aloca does', () => {
+    mockApi(api);
+    visit('/home');
+
+    cy.findByText(t('home.about.title')).should('be.visible');
+    cy.findByText(t('home.about.chat.title')).closest('a').should('have.attr', 'href', '/assistant/chat');
+  });
+
 });

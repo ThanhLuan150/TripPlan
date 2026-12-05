@@ -12,7 +12,7 @@ import Response from "../models/Response.js";
 // capped (newest first) and returned as plain objects (.lean()).
 
 const ACTIVE_TRIP = { status: { $ne: "delete" } };
-const USER_HIDDEN_FIELDS = "-password -code -refreshToken -resetPasswordExpires -fcmToken";
+const USER_HIDDEN_FIELDS = "-password -code -refreshToken -resetTokenHash -resetPasswordExpires -fcmToken";
 
 // A trip has no createdAt: its ObjectId starts with the creation time, so a
 // date range is a range of ObjectIds.

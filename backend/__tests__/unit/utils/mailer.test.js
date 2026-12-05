@@ -6,11 +6,11 @@ const { createTransport, sendMail } = vi.hoisted(() => {
 });
 vi.mock("nodemailer", () => ({ default: { createTransport } }));
 
-const { sendVerificationCodeEmail } = await import("../../../src/utils/mailer.js");
+const { sendPasswordResetEmail } = await import("../../../src/utils/mailer.js");
 // the transport is created on import (before clearMocks runs between tests)
 const transportOptions = createTransport.mock.calls[0]?.[0];
 
-describe("sendVerificationCodeEmail", () => {
+describe("sendPasswordResetEmail", () => {
     beforeEach(() => {
         sendMail.mockReset();
         vi.spyOn(console, "log").mockImplementation(() => {});
@@ -23,15 +23,15 @@ describe("sendVerificationCodeEmail", () => {
         });
     });
 
-    it("emails the code to the user", () => {
-        sendVerificationCodeEmail("traveler@example.com", "042042");
+    it("emails the reset link to the user", () => {
+        sendPasswordResetEmail("traveler@example.com", "https://aloca.vn/new-password?token=abc");
 
         expect(sendMail).toHaveBeenCalledWith(
             {
                 from: "ALOCA <noreply@example.com>",
                 to: "traveler@example.com",
-                subject: "[ALOCA] Account Confirmation Code",
-                text: "Your account confirmation code is 042042",
+                subject: "[ALOCA] Reset your password",
+                text: expect.stringContaining("https://aloca.vn/new-password?token=abc"),
             },
             expect.any(Function),
         );
@@ -41,14 +41,14 @@ describe("sendVerificationCodeEmail", () => {
         const failure = new Error("Invalid login");
         sendMail.mockImplementation((options, callback) => callback(failure));
 
-        expect(() => sendVerificationCodeEmail("a@b.c", "1")).not.toThrow();
+        expect(() => sendPasswordResetEmail("a@b.c", "1")).not.toThrow();
         expect(console.log).toHaveBeenCalledWith(failure);
     });
 
     it("logs the SMTP answer on success", () => {
         sendMail.mockImplementation((options, callback) => callback(null, { response: "250 OK" }));
 
-        sendVerificationCodeEmail("a@b.c", "1");
+        sendPasswordResetEmail("a@b.c", "1");
 
         expect(console.log).toHaveBeenCalledWith("Email sent 250 OK");
     });

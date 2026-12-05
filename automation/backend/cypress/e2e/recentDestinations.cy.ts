@@ -2,7 +2,7 @@ import {del, get, post, signIn} from '../support/api';
 
 const visit = (destination: unknown, token?: string) => post('/recent-destinations', token, {destination});
 const recent = (token?: string, query: Record<string, string> = {}) => get('/recent-destinations', token, query);
-const names = (res: Cypress.Response<any>) => res.body.items.map((item: any) => item.destination);
+const names = (res: {body: any}) => res.body.items.map((item: any) => item.destination);
 
 describe('Recent destinations', () => {
   it('requires sign-in for every route', () => {

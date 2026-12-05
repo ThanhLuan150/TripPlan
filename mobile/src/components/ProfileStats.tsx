@@ -1,5 +1,6 @@
 import {useTranslation} from 'react-i18next';
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
 import type {CommunityUser} from '../api';
 import {colors} from '../lib/theme';
 
@@ -9,13 +10,14 @@ import {colors} from '../lib/theme';
 // the server for the owner only, so another account never shows them.
 export default function ProfileStats({user}: {user: CommunityUser}) {
   const {t} = useTranslation();
+  const navigation = useNavigation<any>();
   const stats = user.stats;
   const items = [
-    {key: 'trips', value: stats?.trips, label: t('community.stats.trips')},
-    {key: 'posts', value: stats?.posts, label: t('community.stats.posts')},
+    {key: 'trips', value: stats?.trips, label: t('community.stats.trips'), open: user.isSelf ? () => navigation.navigate('Assistant') : undefined},
+    {key: 'posts', value: stats?.posts, label: t('community.stats.posts'), open: () => navigation.navigate('UserPosts', {id: user.id})},
     {key: 'favorites', value: stats?.favorites, label: t('community.stats.favorites')},
-    {key: 'followers', value: user.followersCount, label: t('community.followers')},
-    {key: 'following', value: user.followingCount, label: t('community.following')},
+    {key: 'followers', value: user.followersCount, label: t('community.followers'), open: () => navigation.navigate('FollowList', {id: user.id, kind: 'followers'})},
+    {key: 'following', value: user.followingCount, label: t('community.following'), open: () => navigation.navigate('FollowList', {id: user.id, kind: 'following'})},
   ].filter(item => (item.value ?? 0) > 0);
 
   if (items.length === 0) {
@@ -29,14 +31,29 @@ export default function ProfileStats({user}: {user: CommunityUser}) {
 
   return (
     <View style={styles.counts}>
-      {items.map(item => (
-        <Text
-          key={item.key}
-          style={styles.count}
-          testID={item.key === 'followers' || item.key === 'following' ? `${item.key}-count` : `stat-${item.key}`}>
-          <Text style={styles.countValue}>{item.value}</Text> {item.label}
-        </Text>
-      ))}
+      {items.map(item => {
+        const testID =
+          item.key === 'followers' || item.key === 'following'
+            ? `${item.key}-count`
+            : `stat-${item.key}`;
+        const text = (
+          <Text style={styles.count} testID={testID}>
+            <Text style={styles.countValue}>{item.value}</Text> {item.label}
+          </Text>
+        );
+        return item.open ? (
+          <TouchableOpacity
+            key={item.key}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.value} ${item.label}`}
+            hitSlop={{top: 6, bottom: 6, left: 4, right: 4}}
+            onPress={item.open}>
+            {text}
+          </TouchableOpacity>
+        ) : (
+          <View key={item.key}>{text}</View>
+        );
+      })}
     </View>
   );
 }

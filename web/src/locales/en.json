@@ -76,7 +76,6 @@
       "signUp": "Sign up",
       "success": "Signed in successfully",
       "wrongCredentials": "Wrong username or password",
-      "unverified": "This account has not been verified yet",
       "failed": "Something went wrong"
     },
     "register": {
@@ -91,7 +90,7 @@
       "submit": "Sign up",
       "haveAccount": "Already have an account?",
       "signIn": "Sign in",
-      "success": "Your account has been created",
+      "success": "Account created, please sign in",
       "failed": "Sign up failed",
       "exists": "This account already exists",
       "emailTaken": "This email is already registered",
@@ -100,29 +99,15 @@
     },
     "forgot": {
       "title": "Forgot password",
-      "subtitle": "Enter the email you signed up with and we will send you a verification code.",
+      "subtitle": "Enter the email you registered with and we will send you a link to reset your password.",
       "email": "Registered email",
-      "submit": "Send code",
-      "sent": "A verification code has been sent to your email",
-      "failed": "Could not send the code"
-    },
-    "verify": {
-      "title": "Verify your account",
-      "sentTo": "A 6-digit code has been sent to {{email}}.",
-      "yourEmail": "your email",
-      "hint": "Enter the code from the email to activate your account.",
-      "submit": "Verify",
-      "success": "Verified successfully",
-      "incomplete": "Please enter all 6 digits of the code",
-      "wrongCode": "The code is incorrect",
-      "failed": "Verification failed",
-      "digit": "Digit {{n}} of the code"
-    },
-    "resetCode": {
-      "title": "Enter the verification code",
-      "sentTo": "The code has been sent to {{email}}.",
-      "hint": "Enter the code to continue resetting your password.",
-      "resend": "Send a new code"
+      "submit": "Send reset link",
+      "sent": "The reset link was sent to your email",
+      "failed": "Could not send the link",
+      "checkTitle": "Check your email",
+      "checkText": "We sent a password reset link to {{email}}.",
+      "checkHint": "The link works once and expires in 15 minutes. Cannot see it? Check your spam folder too.",
+      "resend": "Send the link again"
     },
     "newPassword": {
       "title": "Set a new password",
@@ -133,11 +118,13 @@
       "confirmPlaceholder": "Enter the new password again",
       "submit": "Change password",
       "success": "Your password has been updated",
-      "wrongInfo": "Please check the information you entered",
       "failed": "Could not update the password",
       "mismatch": "The passwords do not match",
-      "expired": "The code has expired, please enter a new one",
-      "remember": "Remembered your password?"
+      "expired": "This reset link was already used, is wrong or has expired. Ask for a new one.",
+      "remember": "Remembered your password?",
+      "invalidTitle": "This link is not valid",
+      "invalidText": "Open the exact link from the email, or ask for a new one.",
+      "requestNew": "Send a new link"
     }
   },
   "home": {
@@ -160,7 +147,46 @@
     "unread": "{{count}} unread notifications",
     "bannersEmpty": "No featured pictures yet.",
     "suggestionsEmpty": "No destination suggestions yet.",
-    "planFor": "Plan a trip to {{place}}"
+    "planFor": "Plan a trip to {{place}}",
+    "quickExplore": "Explore",
+    "quickRecommend": "AI picks",
+    "quickSaved": "Saved",
+    "myTrips": "Your trips",
+    "myTripsEmptyTitle": "You have no plans yet",
+    "myTripsEmptyText": "Create your first plan and let the AI suggest an itinerary.",
+    "forYou": "Just for you",
+    "forYouText": "Destination ideas based on the travel preferences you chose.",
+    "forYouEmpty": "Pick your travel preferences so the AI suggests what you like.",
+    "forYouCta": "See ideas",
+    "forYouSetup": "Set preferences",
+    "community": "From the community",
+    "communityEmpty": "No public posts yet.",
+    "about": {
+      "title": "What can Aloca do for you?",
+      "more": "Learn more",
+      "chat": {
+        "title": "AI assistant",
+        "text": "Ask about places, hotels and food anytime."
+      },
+      "plan": {
+        "title": "Plan a trip",
+        "text": "The AI builds a day-by-day plan for your budget and taste."
+      },
+      "community": {
+        "title": "Community",
+        "text": "See and share trips, photos and reviews."
+      },
+      "challenge": {
+        "title": "Challenges",
+        "text": "Complete challenges at each destination to climb the ranking."
+      }
+    },
+    "searchDestination": "Destination · see reviews",
+    "searchPlan": "Plan a trip to {{place}}",
+    "searchPlanHint": "Let the AI suggest an itinerary",
+    "searchPosts": "See posts about {{place}}",
+    "searchPostsHint": "Trips shared by the community",
+    "searchClear": "Clear search"
   },
   "assistant": {
     "welcome1": "Hi, I'm Aloca, your travel assistant. I can help you plan a trip, suggest destinations and hotels, or answer any travel question.",
@@ -1880,6 +1906,28 @@
     "startNew": "Start new"
   },
   "community": {
+    "people": {
+      "link": "Find other people",
+      "title": "Find people",
+      "subtitle": "Search travellers by name and follow them to see the trips they share.",
+      "searchLabel": "Search people by name",
+      "searchPlaceholder": "Type a name (at least 2 characters)",
+      "clear": "Clear search",
+      "hint": "Type at least 2 characters to search.",
+      "empty": "Nobody is called “{{q}}”.",
+      "failed": "Could not search people. Please try again.",
+      "count_one": "{{count}} person",
+      "count_other": "{{count}} people",
+      "prev": "Previous page",
+      "next": "Next page",
+      "page": "Page {{page}}/{{pages}}",
+      "filters": "Search filters",
+      "filterPeople": "People",
+      "filterPosts": "Posts",
+      "recent": "Recent searches",
+      "recentClear": "Clear all",
+      "recentRemove": "Remove “{{keyword}}” from recent searches"
+    },
     "title": "Profile",
     "stats": {
       "trips": "trips",
@@ -1894,7 +1942,19 @@
     "notFound": "This account does not exist.",
     "blocked": "This account is not available.",
     "loadFailed": "Could not load this profile.",
-    "failed": "Could not update. Please try again."
+    "failed": "Could not update. Please try again.",
+    "mine": "Yours",
+    "follows": {
+      "empty_followers": "Nobody follows this account yet.",
+      "empty_following": "This account does not follow anybody yet.",
+      "failed": "Could not load the list. Please try again."
+    },
+    "posts": {
+      "title": "Your posts",
+      "titleOf": "Posts by {{name}}",
+      "empty": "No public posts yet.",
+      "failed": "Could not load the posts. Please try again."
+    }
   },
   "recent": {
     "title": "Recent destinations",

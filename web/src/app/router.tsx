@@ -9,8 +9,6 @@ import LandingPage from '@/features/auth/pages/LandingPage';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import RegisterPage from '@/features/auth/pages/RegisterPage';
 import ForgotPasswordPage from '@/features/auth/pages/ForgotPasswordPage';
-import VerifyAccountPage from '@/features/auth/pages/VerifyAccountPage';
-import ResetCodePage from '@/features/auth/pages/ResetCodePage';
 import NewPasswordPage from '@/features/auth/pages/NewPasswordPage';
 import HomePage from '@/features/home/pages/HomePage';
 import TripListPage from '@/features/trips/pages/TripListPage';
@@ -29,6 +27,9 @@ import RankingPage from '@/features/ranking/pages/RankingPage';
 import ProfilePage from '@/features/profile/pages/ProfilePage';
 import EditProfilePage from '@/features/profile/pages/EditProfilePage';
 import UserProfilePage from '@/features/community/pages/UserProfilePage';
+import FollowListPage from '@/features/community/pages/FollowListPage';
+import UserPostsPage from '@/features/community/pages/UserPostsPage';
+import PeopleSearchPage from '@/features/community/pages/PeopleSearchPage';
 import PreferencesPage from '@/features/profile/pages/PreferencesPage';
 import NotificationPreferencesPage from '@/features/profile/pages/NotificationPreferencesPage';
 import NotificationsPage from '@/features/profile/pages/NotificationsPage';
@@ -48,8 +49,6 @@ export default function AppRouter() {
         <Route path={routes.Login} element={<LoginPage />} />
         <Route path={routes.Registration} element={<RegisterPage />} />
         <Route path={routes.ForgotPassword} element={<ForgotPasswordPage />} />
-        <Route path={routes.VerifyAccount} element={<VerifyAccountPage />} />
-        <Route path={routes.RefreshVerifyCode} element={<ResetCodePage />} />
         <Route path={routes.NewPassword} element={<NewPasswordPage />} />
 
         {/* public, read only view of a shared trip */}
@@ -79,7 +78,11 @@ export default function AppRouter() {
             <Route path={routes.RecentDestinations} element={<RecentDestinationsPage />} />
             <Route path={routes.Ranking} element={<RankingPage />} />
             <Route path={routes.Profile} element={<ProfilePage />} />
+            <Route path={routes.People} element={<PeopleSearchPage />} />
             <Route path="/user/:id" element={<UserProfilePage />} />
+            <Route path="/user/:id/posts" element={<UserPostsPage />} />
+            <Route path="/user/:id/followers" element={<FollowListPage kind="followers" />} />
+            <Route path="/user/:id/following" element={<FollowListPage kind="following" />} />
           </Route>
           <Route path={routes.Editprofile} element={<EditProfilePage />} />
           <Route path={routes.Preferences} element={<PreferencesPage />} />

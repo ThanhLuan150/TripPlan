@@ -4,8 +4,6 @@ import {
   createTripSchema,
   forgotPasswordSchema,
   loginSchema,
-  newPasswordSchema,
-  otpSchema,
   planNameSchema,
   profileSchema,
   registerSchema,
@@ -62,27 +60,7 @@ describe('auth schemas', () => {
     expect(firstError(forgotPasswordSchema, {})).toBe(
       'validation.emailRequired',
     );
-    expect(firstError(newPasswordSchema, {password: 'secret1'})).toBe(
-      'validation.confirmRequired',
-    );
-  });
 });
-
-describe('otpSchema', () => {
-  it('accepts six digits', () => {
-    expect(
-      firstError(otpSchema, {otp: ['1', '2', '3', '4', '5', '6']}),
-    ).toBeNull();
-  });
-
-  it.each([
-    [['1', '2', '3', '4', '5', '']],
-    [['1', '2', '3', '4', '5']],
-    [['1', '2', '3', '4', '5', '6', '7']],
-    [['1', '2', '3', '4', '5', 'a']],
-  ])('refuses %j', otp => {
-    expect(firstError(otpSchema, {otp})).toBe('auth.verify.incomplete');
-  });
 });
 
 describe('profileSchema', () => {
@@ -263,7 +241,6 @@ describe('error keys', () => {
       'validation.passwordMin',
       'validation.emailInvalid',
       'validation.confirmRequired',
-      'auth.verify.incomplete',
       'profile.invalidPhone',
       'profile.errors.fullname',
       'profile.errors.fullnameLong',

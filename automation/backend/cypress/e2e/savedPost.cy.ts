@@ -15,7 +15,7 @@ const publicPost = (token: string, name: string) =>
     }),
   );
 
-const idsOf = (res: Cypress.Response<any>) => res.body.items.map((item: any) => item._id);
+const idsOf = (res: {body: any}) => res.body.items.map((item: any) => item._id);
 
 describe('Save post', () => {
   it('requires sign-in for save, unsave and the saved list', () => {

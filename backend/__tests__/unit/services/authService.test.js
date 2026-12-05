@@ -3,7 +3,8 @@ import jwt from "jsonwebtoken";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import authService from "../../../src/services/authService.js";
 import userRepository from "../../../src/repositories/userRepository.js";
-import { sendVerificationCodeEmail } from "../../../src/utils/mailer.js";
+import crypto from "node:crypto";
+import { sendPasswordResetEmail } from "../../../src/utils/mailer.js";
 import { generateAccessToken, generateRefreshToken, verifyAccessToken } from "../../../src/utils/jwt.js";
 import { doc } from "../../helpers/http.js";
 
@@ -12,13 +13,13 @@ vi.mock("../../../src/repositories/userRepository.js", () => ({
         findById: vi.fn(),
         findByEmail: vi.fn(),
         findByUsername: vi.fn(),
-        findByCode: vi.fn(),
+        findByResetTokenHash: vi.fn(),
         create: vi.fn(),
         updateById: vi.fn(),
     },
 }));
 vi.mock("../../../src/services/activityLogService.js", () => ({ default: { record: vi.fn() } }));
-vi.mock("../../../src/utils/mailer.js", () => ({ sendVerificationCodeEmail: vi.fn() }));
+vi.mock("../../../src/utils/mailer.js", () => ({ sendPasswordResetEmail: vi.fn() }));
 
 const USER_ID = "64b000000000000000000001";
 let passwordHash;
@@ -68,67 +69,28 @@ describe("register", () => {
         await expect(authService.register(input)).rejects.toMatchObject({ status: 401, body: { field: "username" } });
     });
 
-    it("creates the account with a hashed password and emails a code", async () => {
+    it("creates an active account with a hashed password, with no code and no email", async () => {
         const result = await authService.register(input);
 
         const [created] = userRepository.create.mock.calls[0];
-        expect(created).toMatchObject({ username: "Traveler", email: input.email, code: expect.stringMatching(/^\d{6}$/) });
+        expect(created).toMatchObject({ username: "Traveler", email: input.email, isActive: "active" });
+        expect(created).not.toHaveProperty("code");
         expect(created.password).not.toBe("secret123");
         expect(await bcrypt.compare("secret123", created.password)).toBe(true);
-        expect(sendVerificationCodeEmail).toHaveBeenCalledWith(input.email, created.code);
-        expect(result).toEqual({ message: expect.stringContaining("Registration successful"), email: input.email });
+        expect(sendPasswordResetEmail).not.toHaveBeenCalled();
+        expect(result).toEqual({ message: "Registration successful", email: input.email });
     });
 
-    it("re-registers an account whose email was never confirmed", async () => {
-        const pending = user({ isActive: "notActive" });
-        userRepository.findByEmail.mockResolvedValue(pending);
-        userRepository.findByUsername.mockResolvedValue(pending); // same account: allowed
+    it("no longer lets a never-confirmed account register again (its email counts as taken)", async () => {
+        userRepository.findByEmail.mockResolvedValue(user({ isActive: "notActive" }));
 
-        await authService.register(input);
-
+        await expect(authService.register(input)).rejects.toMatchObject({ status: 401, body: { field: "email" } });
         expect(userRepository.create).not.toHaveBeenCalled();
-        expect(userRepository.updateById).toHaveBeenCalledWith(USER_ID, expect.objectContaining({ username: "traveler" }));
-        expect(sendVerificationCodeEmail).toHaveBeenCalledOnce();
-    });
-});
-
-describe("confirmAccount", () => {
-    it("rejects a missing code without querying", async () => {
-        await expect(authService.confirmAccount({ email: "a@b.c" })).rejects.toMatchObject({ status: 401 });
-        expect(userRepository.findByCode).not.toHaveBeenCalled();
     });
 
-    it("rejects a wrong code", async () => {
-        userRepository.findByCode.mockResolvedValue(null);
-        await expect(authService.confirmAccount({ email: "a@b.c", code: "000000" })).rejects.toMatchObject({
-            status: 401,
-            message: "Your code is not correct",
-        });
-    });
-
-    it("activates the account and clears the code", async () => {
-        userRepository.findByCode.mockResolvedValue(user({ isActive: "notActive" }));
-
-        await authService.confirmAccount({ email: "traveler@example.com", code: "123456" });
-
-        expect(userRepository.findByCode).toHaveBeenCalledWith("123456", "traveler@example.com");
-        expect(userRepository.updateById).toHaveBeenCalledWith(USER_ID, { isActive: "active", code: "" });
-    });
-});
-
-describe("refreshVerificationCode", () => {
-    it("rejects an unknown email", async () => {
-        await expect(authService.refreshVerificationCode({ email: "x@y.z" })).rejects.toMatchObject({ status: 401 });
-    });
-
-    it("stores and emails a new code to that same user", async () => {
-        userRepository.findByEmail.mockResolvedValue(user());
-
-        await authService.refreshVerificationCode({ email: "traveler@example.com" });
-
-        const [id, { code }] = userRepository.updateById.mock.calls[0];
-        expect(id).toBe(USER_ID);
-        expect(sendVerificationCodeEmail).toHaveBeenCalledWith("traveler@example.com", code);
+    it("has no email confirmation step any more", () => {
+        expect(authService.confirmAccount).toBeUndefined();
+        expect(authService.refreshVerificationCode).toBeUndefined();
     });
 });
 
@@ -137,11 +99,19 @@ describe("login", () => {
         [null, 404, "The account is not registered"],
         [{ isActive: "delete" }, 400, "The account has been deleted"],
         [{ isActive: "suspended" }, 403, "The account has been suspended"],
-        [{ isActive: "notActive" }, 404, "Unverified account"],
     ])("rejects account state %j", async (state, status, message) => {
         userRepository.findByUsername.mockResolvedValue(state && user(state));
 
         await expect(authService.login({ username: "traveler", password: "secret123" })).rejects.toMatchObject({ status, message });
+    });
+
+    it("activates an old never-confirmed account on its first sign-in", async () => {
+        userRepository.findByUsername.mockResolvedValue(user({ isActive: "notActive" }));
+        userRepository.updateById.mockImplementation(async (id, update) => user(update));
+
+        await authService.login({ username: "traveler", password: "secret123" });
+
+        expect(userRepository.updateById).toHaveBeenCalledWith(USER_ID, expect.objectContaining({ isActive: "active" }));
     });
 
     it("rejects a missing or wrong password", async () => {
@@ -186,64 +156,68 @@ describe("forgot / reset password", () => {
         await expect(authService.forgotPassword({ email: "traveler@example.com" })).rejects.toMatchObject({ status: 401, message });
     });
 
-    it("forgotPassword emails a code and closes any open reset window", async () => {
-        userRepository.findByEmail.mockResolvedValue(user());
+    const sha = (text) => crypto.createHash("sha256").update(text).digest("hex");
+    const sentToken = () => new URL(sendPasswordResetEmail.mock.calls[0][1]).searchParams.get("token");
 
-        await authService.forgotPassword({ email: "traveler@example.com" });
-
-        expect(userRepository.updateById).toHaveBeenCalledWith(USER_ID, { code: expect.stringMatching(/^\d{6}$/), resetPasswordExpires: null });
-        expect(sendVerificationCodeEmail).toHaveBeenCalledOnce();
-    });
-
-    it("verifyResetCode rejects an unknown email or a wrong code", async () => {
-        await expect(authService.verifyResetCode({ email: "x@y.z", code: "123456" })).rejects.toMatchObject({ status: 401 });
-
-        userRepository.findByEmail.mockResolvedValue(user());
-        await expect(authService.verifyResetCode({ email: "traveler@example.com", code: "999999" })).rejects.toMatchObject({
-            message: "Your code is incorect",
-        });
-        await expect(authService.verifyResetCode({ email: "traveler@example.com", code: "" })).rejects.toMatchObject({ status: 401 });
-    });
-
-    it("verifyResetCode opens a 15 minute window and burns the code", async () => {
+    it("forgotPassword emails a one-time link and stores only the hash of its token", async () => {
         userRepository.findByEmail.mockResolvedValue(user());
         const before = Date.now();
 
-        const result = await authService.verifyResetCode({ email: "traveler@example.com", code: "123456" });
+        await authService.forgotPassword({ email: "traveler@example.com" });
 
-        const [, update] = userRepository.updateById.mock.calls[0];
-        expect(update.code).toBe("");
+        const [to, link] = sendPasswordResetEmail.mock.calls[0];
+        expect(to).toBe("traveler@example.com");
+        expect(link).toMatch(/\/new-password\?token=[0-9a-f]{64}$/);
+        const [id, update] = userRepository.updateById.mock.calls[0];
+        expect(id).toBe(USER_ID);
+        expect(update.resetTokenHash).toBe(sha(sentToken()));
+        expect(update.resetTokenHash).not.toContain(sentToken());
         expect(update.resetPasswordExpires.getTime() - before).toBeGreaterThanOrEqual(15 * 60 * 1000);
         expect(update.resetPasswordExpires.getTime() - before).toBeLessThan(15 * 60 * 1000 + 5000);
-        expect(result.userId).toBe(USER_ID);
     });
 
-    it("resetPassword requires a verified code inside the window", async () => {
-        await expect(authService.resetPassword({ email: "x@y.z" })).rejects.toMatchObject({ message: "The account is not exist" });
+    it("every request makes a new token (an earlier link stops working)", async () => {
+        userRepository.findByEmail.mockResolvedValue(user());
 
-        userRepository.findByEmail.mockResolvedValue(user({ resetPasswordExpires: null }));
-        await expect(authService.resetPassword({ email: "traveler@example.com", password: "a", confirmPassword: "a" })).rejects.toMatchObject({
-            message: "Please verify the code sent to your email first",
-        });
+        await authService.forgotPassword({ email: "traveler@example.com" });
+        await authService.forgotPassword({ email: "traveler@example.com" });
 
-        userRepository.findByEmail.mockResolvedValue(user({ resetPasswordExpires: new Date(Date.now() - 1000) }));
-        await expect(authService.resetPassword({ email: "traveler@example.com", password: "a", confirmPassword: "a" })).rejects.toMatchObject({
-            status: 401,
-        });
+        const tokens = sendPasswordResetEmail.mock.calls.map(([, link]) => new URL(link).searchParams.get("token"));
+        expect(new Set(tokens).size).toBe(2);
+    });
+
+    it("resetPassword rejects a missing, unknown or expired token", async () => {
+        await expect(authService.resetPassword({ password: "a", confirmPassword: "a" })).rejects.toMatchObject({ status: 401 });
+        await expect(authService.resetPassword({ token: { $ne: "" }, password: "a", confirmPassword: "a" })).rejects.toMatchObject({ status: 401 });
+        expect(userRepository.findByResetTokenHash).not.toHaveBeenCalled();
+
+        await expect(authService.resetPassword({ token: "unknown", password: "a", confirmPassword: "a" })).rejects.toMatchObject({ status: 401 });
+        expect(userRepository.findByResetTokenHash).toHaveBeenCalledWith(sha("unknown"));
+
+        userRepository.findByResetTokenHash.mockResolvedValue(user({ resetPasswordExpires: new Date(Date.now() - 1000) }));
+        await expect(authService.resetPassword({ token: "t", password: "a", confirmPassword: "a" })).rejects.toMatchObject({ status: 401 });
+        userRepository.findByResetTokenHash.mockResolvedValue(user({ resetPasswordExpires: null }));
+        await expect(authService.resetPassword({ token: "t", password: "a", confirmPassword: "a" })).rejects.toMatchObject({ status: 401 });
         expect(userRepository.updateById).not.toHaveBeenCalled();
     });
 
-    it("resetPassword checks the confirmation, then stores the new hash", async () => {
-        userRepository.findByEmail.mockResolvedValue(user({ resetPasswordExpires: new Date(Date.now() + 60000) }));
+    it("resetPassword checks the confirmation, then stores the new hash, uses the link up and signs everyone out", async () => {
+        userRepository.findByResetTokenHash.mockResolvedValue(user({ resetPasswordExpires: new Date(Date.now() + 60000) }));
 
-        await expect(
-            authService.resetPassword({ email: "traveler@example.com", password: "newpass1", confirmPassword: "other" }),
-        ).rejects.toMatchObject({ message: "Password and Confirm Password do not match" });
+        await expect(authService.resetPassword({ token: "t", password: "newpass1", confirmPassword: "other" })).rejects.toMatchObject({
+            message: "Password and Confirm Password do not match",
+        });
+        expect(userRepository.updateById).not.toHaveBeenCalled();
 
-        await authService.resetPassword({ email: "traveler@example.com", password: "newpass1", confirmPassword: "newpass1" });
-        const [, update] = userRepository.updateById.mock.calls[0];
+        await authService.resetPassword({ token: "t", password: "newpass1", confirmPassword: "newpass1" });
+        const [id, update] = userRepository.updateById.mock.calls[0];
+        expect(id).toBe(USER_ID);
         expect(await bcrypt.compare("newpass1", update.password)).toBe(true);
-        expect(update.resetPasswordExpires).toBeNull();
+        expect(update).toMatchObject({ resetTokenHash: "", resetPasswordExpires: null, refreshToken: "" });
+    });
+
+    it("has no code check any more", () => {
+        expect(authService.verifyResetCode).toBeUndefined();
     });
 });
 

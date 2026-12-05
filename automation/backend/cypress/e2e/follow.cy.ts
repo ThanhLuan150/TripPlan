@@ -1,4 +1,4 @@
-import {del, get, post, signIn, update} from '../support/api';
+import {del, get, post, makeUser, saveTrip, signIn, signInAdmin, update} from '../support/api';
 
 const profile = (id: string, token?: string) => get(`/user/${id}/profile`, token);
 const follow = (id: string, token?: string) => post(`/user/${id}/follow`, token);
@@ -165,6 +165,201 @@ describe('Follow user', () => {
           post(`/user/${target.id}/follow`, caller, {followerId: other.id, userId: other.id}).its('status').should('eq', 200);
           profile(target.id, caller).its('body.user.following').should('eq', true);
           expect(callerUser.id).not.to.eq(other.id);
+        });
+      });
+    });
+  });
+});
+
+describe('Search people', () => {
+  const search = (query: string, token?: string) => get(`/user/search${query}`, token);
+  const unique = () => 'Zq' + Math.random().toString(36).slice(2, 8);
+
+  it('requires sign-in', () => {
+    search('?q=lan').its('status').should('eq', 401);
+  });
+
+  it('needs a keyword of at least 2 characters', () => {
+    signIn().then(({token}) => {
+      search('', token).its('status').should('eq', 400);
+      search('?q=a', token).its('status').should('eq', 400);
+      search('?q=%20%20', token).its('status').should('eq', 400);
+      search('?q=' + 'x'.repeat(101), token).its('status').should('eq', 400);
+    });
+  });
+
+  it('finds people by name, without accents, with their follow state, and never leaks private data', () => {
+    const tag = unique();
+    signIn().then(({token}) => {
+      signIn({fullname: tag + ' Nguyễn Lan', experience: 50}).then(({user: lan}) => {
+        signIn({fullname: tag + ' Trần Bình', experience: 10}).then(({user: binh}) => {
+          follow(lan.id, token);
+
+          search('?q=' + tag, token).then(res => {
+            expect(res.status).to.eq(200);
+            expect(res.body).to.include({page: 1, limit: 10, total: 2});
+            // most experienced first
+            expect(res.body.items.map((i: {id: string}) => i.id)).to.deep.eq([lan.id, binh.id]);
+            expect(res.body.items[0]).to.deep.include({fullname: tag + ' Nguyễn Lan', followersCount: 1, following: true});
+            expect(res.body.items[1]).to.include({following: false, followersCount: 0});
+            for (const item of res.body.items) {
+              expect(item).not.to.have.any.keys('email', 'username', 'password', 'phone', 'address');
+            }
+          });
+          // case and accent insensitive
+          search('?q=' + encodeURIComponent(tag.toLowerCase() + ' nguyen'), token).its('body.items').should('have.length', 1);
+        });
+      });
+    });
+  });
+
+  it('leaves out the caller, admins and accounts that are not active', () => {
+    const tag = unique();
+    signIn({fullname: tag + ' Me'}).then(({token, user: me}) => {
+      signInAdmin({fullname: tag + ' Admin'});
+      makeUser({fullname: tag + ' Suspended', isActive: 'suspended'});
+      makeUser({fullname: tag + ' Deleted', isActive: 'delete'});
+      signIn({fullname: tag + ' Visible'}).then(({user: visible}) => {
+        search('?q=' + tag, token).then(res => {
+          const ids = res.body.items.map((i: {id: string}) => i.id);
+          expect(ids).to.deep.eq([visible.id]);
+          expect(ids).not.to.include(me.id);
+        });
+      });
+    });
+  });
+
+  it('treats the keyword as plain text, not as a pattern', () => {
+    const tag = unique();
+    signIn().then(({token}) => {
+      signIn({fullname: tag + ' Lan'});
+      search('?q=' + encodeURIComponent('.*'), token).its('body.total').should('eq', 0);
+      search('?q=' + encodeURIComponent(tag + '.*'), token).its('body.total').should('eq', 0);
+    });
+  });
+
+  it('pages the result and caps the page size', () => {
+    const tag = unique();
+    signIn().then(({token}) => {
+      for (let i = 0; i < 3; i++) {
+        signIn({fullname: tag + ' Person ' + i});
+      }
+      search('?q=' + tag + '&limit=2&page=2', token).then(res => {
+        expect(res.body).to.include({page: 2, limit: 2, total: 3});
+        expect(res.body.items).to.have.length(1);
+      });
+      search('?q=' + tag + '&limit=500', token).its('body.limit').should('eq', 30);
+    });
+  });
+});
+
+describe('Followers, following and posts of an account', () => {
+  const list = (id: string, kind: 'followers' | 'following', query = '', token?: string) => get(`/user/${id}/${kind}${query}`, token);
+
+  it('require sign-in', () => {
+    signIn().then(({user}) => {
+      list(user.id, 'followers').its('status').should('eq', 401);
+      list(user.id, 'following').its('status').should('eq', 401);
+      get(`/user/${user.id}/posts`).its('status').should('eq', 401);
+    });
+  });
+
+  it('lists who follows an account and whom it follows, newest first, with my own follow state', () => {
+    signIn({fullname: 'Zf Target'}).then(({user: target, token: targetToken}) => {
+      signIn({fullname: 'Zf First'}).then(({user: first, token: firstToken}) => {
+        signIn({fullname: 'Zf Second'}).then(({user: second, token: secondToken}) => {
+          signIn({fullname: 'Zf Viewer'}).then(({user: viewer, token}) => {
+            follow(target.id, firstToken);
+            follow(target.id, secondToken);
+            follow(first.id, targetToken);
+            follow(first.id, token);
+
+            list(target.id, 'followers', '', token).then(res => {
+              expect(res.status).to.eq(200);
+              expect(res.body).to.include({page: 1, limit: 10, total: 2});
+              // newest follower first
+              expect(res.body.items.map((i: {id: string}) => i.id)).to.deep.eq([second.id, first.id]);
+              expect(res.body.items[1]).to.deep.include({fullname: 'Zf First', following: true, followersCount: 2});
+              expect(res.body.items[0]).to.include({following: false});
+              for (const item of res.body.items) {
+                expect(item).not.to.have.any.keys('email', 'username', 'password', 'phone', 'address');
+              }
+            });
+            list(target.id, 'following', '', token).its('body.items').should('have.length', 1);
+            list(target.id, 'following', '', token).its('body.items.0.id').should('eq', first.id);
+            // "me" is the caller
+            list('me', 'following', '', token).its('body.items.0.id').should('eq', first.id);
+            expect(viewer.id).to.be.a('string');
+          });
+        });
+      });
+    });
+  });
+
+  it('pages the list and caps the page size', () => {
+    signIn().then(({user: target}) => {
+      for (let i = 0; i < 3; i++) {
+        signIn().then(({token}) => follow(target.id, token));
+      }
+      signIn().then(({token}) => {
+        list(target.id, 'followers', '?limit=2&page=2', token).then(res => {
+          expect(res.body).to.include({page: 2, limit: 2, total: 3});
+          expect(res.body.items).to.have.length(1);
+        });
+        list(target.id, 'followers', '?limit=500', token).its('body.limit').should('eq', 30);
+      });
+    });
+  });
+
+  it('leaves out followers that are not active any more', () => {
+    signIn().then(({user: target}) => {
+      signIn().then(({user: gone, token: goneToken}) => {
+        signIn().then(({user: stays, token: staysToken}) => {
+          follow(target.id, goneToken);
+          follow(target.id, staysToken);
+          update(gone.id, {isActive: 'delete'});
+
+          signIn().then(({token}) => {
+            list(target.id, 'followers', '', token).its('body.items').then(items => {
+              expect(items.map((i: {id: string}) => i.id)).to.deep.eq([stays.id]);
+            });
+          });
+        });
+      });
+    });
+  });
+
+  it('answers 404 for a missing account and 403 for a suspended one', () => {
+    signIn().then(({token}) => {
+      list(MISSING, 'followers', '', token).its('status').should('eq', 404);
+      list('not-an-id', 'following', '', token).its('status').should('eq', 404);
+      get(`/user/${MISSING}/posts`, token).its('status').should('eq', 404);
+      makeUser({isActive: 'suspended'}).then(user => {
+        list(user.id, 'followers', '', token).its('status').should('eq', 403);
+        get(`/user/${user.id}/posts`, token).its('status').should('eq', 403);
+      });
+    });
+  });
+
+  it('lists only the public posts of that account, newest first', () => {
+    signIn().then(({token: authorToken, user: author}) => {
+      saveTrip(authorToken, 'Zp Private').then(() => undefined);
+      saveTrip(authorToken, 'Zp Older').then(({tripId: older}) => {
+        saveTrip(authorToken, 'Zp Newer').then(({tripId: newer}) => {
+          post(`/trip-plan/${older}/post`, authorToken, {content: 'old'});
+          post(`/trip-plan/${newer}/post`, authorToken, {content: 'new'});
+
+          signIn().then(({token}) => {
+            get(`/user/${author.id}/posts`, token).then(res => {
+              expect(res.status).to.eq(200);
+              expect(res.body.total).to.eq(2);
+              expect(res.body.items.map((i: {nameTrip: string}) => i.nameTrip)).to.deep.eq(['Zp Newer', 'Zp Older']);
+              // the author's own name is on every card
+              expect(res.body.items[0].author).to.include({id: author.id});
+            });
+            // "me" is the caller: someone without posts gets an empty list
+            get('/user/me/posts', token).its('body.total').should('eq', 0);
+          });
         });
       });
     });

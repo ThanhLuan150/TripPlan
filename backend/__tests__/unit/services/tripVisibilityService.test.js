@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import tripVisibilityService, { visibilityOf } from "../../../src/services/tripVisibilityService.js";
 import tripPlanRepository from "../../../src/repositories/tripPlanRepository.js";
+import userRepository from "../../../src/repositories/userRepository.js";
 
 vi.mock("../../../src/config/env.js", () => ({ default: { webUrl: "https://aloca.test" } }));
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({
     default: { setVisibility: vi.fn(), disableShare: vi.fn(), findPublicById: vi.fn(), listPublic: vi.fn(), countPublic: vi.fn() },
 }));
+vi.mock("../../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn() } }));
 vi.mock("../../../src/services/tripService.js", () => ({ default: { duplicateTrip: vi.fn() } }));
 vi.mock("../../../src/repositories/postLikeRepository.js", () => ({
     default: {
@@ -112,5 +114,46 @@ describe("search of public trips", () => {
         await expect(tripVisibilityService.listPublicTrips({ q })).rejects.toMatchObject({ status: 400 });
         expect(tripPlanRepository.listPublic).not.toHaveBeenCalled();
         expect(tripPlanRepository.countPublic).not.toHaveBeenCalled();
+    });
+});
+
+describe("posts of one account", () => {
+    const viewer = { _id: "64b0000000000000000000b1" };
+    const AUTHOR = "64b0000000000000000000b2";
+
+    beforeEach(() => {
+        tripPlanRepository.listPublic.mockResolvedValue([{ _id: ID }]);
+        tripPlanRepository.countPublic.mockResolvedValue(1);
+        userRepository.findById.mockResolvedValue({ _id: AUTHOR, isActive: "active" });
+    });
+
+    it("lists only that account's public posts, with the usual paging", async () => {
+        const res = await tripVisibilityService.listUserPosts(viewer, AUTHOR, { page: "2", limit: "5", q: "ignored" });
+
+        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(5, 5, "", AUTHOR);
+        expect(tripPlanRepository.countPublic).toHaveBeenCalledWith("", AUTHOR);
+        expect(res).toMatchObject({ page: 2, limit: 5, total: 1, items: [{ _id: ID }] });
+    });
+
+    it('"me" is the caller', async () => {
+        userRepository.findById.mockResolvedValue({ _id: viewer._id, isActive: "active" });
+
+        await tripVisibilityService.listUserPosts(viewer, "me");
+
+        expect(userRepository.findById).toHaveBeenCalledWith(viewer._id);
+        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 12, "", viewer._id);
+    });
+
+    it.each([[null], [{ isActive: "delete" }], [{ isActive: "notActive" }]])("404 for the account %j", async (account) => {
+        userRepository.findById.mockResolvedValue(account && { _id: AUTHOR, ...account });
+        await expect(tripVisibilityService.listUserPosts(viewer, AUTHOR)).rejects.toMatchObject({ status: 404 });
+        expect(tripPlanRepository.listPublic).not.toHaveBeenCalled();
+    });
+
+    it("404 for a malformed id and 403 for a suspended account", async () => {
+        await expect(tripVisibilityService.listUserPosts(viewer, "nope")).rejects.toMatchObject({ status: 404 });
+        userRepository.findById.mockResolvedValue({ _id: AUTHOR, isActive: "suspended" });
+        await expect(tripVisibilityService.listUserPosts(viewer, AUTHOR)).rejects.toMatchObject({ status: 403 });
+        expect(tripPlanRepository.listPublic).not.toHaveBeenCalled();
     });
 });

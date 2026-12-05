@@ -67,6 +67,18 @@ describe("tripPlanRepository: search of public posts", () => {
     });
 });
 
+describe("tripPlanRepository: posts of one author", () => {
+    it("keeps the public / not deleted filter and only adds the author, for the list and the count", async () => {
+        chain();
+
+        await repo.listPublic(0, 12, "", "u9");
+        repo.countPublic("", "u9");
+
+        expect(TripPlan.find).toHaveBeenCalledWith({ visibility: "public", status: { $ne: "delete" }, userId: "u9" });
+        expect(TripPlan.countDocuments).toHaveBeenCalledWith({ visibility: "public", status: { $ne: "delete" }, userId: "u9" });
+    });
+});
+
 describe("tripPlanRepository: posts", () => {
     it("sharing a post makes the trip public with the introduction and the date", () => {
         const date = new Date();

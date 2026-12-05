@@ -46,12 +46,14 @@ jest.mock('../src/screens/GenerateTrips', () => ({__esModule: true, default: () 
 jest.mock('../src/screens/Home', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/Landing', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/Login', () => ({__esModule: true, default: () => null}));
-jest.mock('../src/screens/NewPassword', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/Notifications', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/components/PreferencesSetupGate', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/Preferences', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/NotificationPreferences', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/UserProfile', () => ({__esModule: true, default: () => null}));
+jest.mock('../src/screens/People', () => ({__esModule: true, default: () => null}));
+jest.mock('../src/screens/FollowList', () => ({__esModule: true, default: () => null}));
+jest.mock('../src/screens/UserPosts', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/Profile', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/PublicTripDetail', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/SavedPosts', () => ({__esModule: true, default: () => null}));
@@ -61,10 +63,8 @@ jest.mock('../src/screens/PublicTrips', () => ({__esModule: true, default: () =>
 jest.mock('../src/screens/Recommend', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/Ranking', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/Register', () => ({__esModule: true, default: () => null}));
-jest.mock('../src/screens/ResetCode', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/TripDetail', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/TripMap', () => ({__esModule: true, default: () => null}));
-jest.mock('../src/screens/Verify', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/Videos', () => ({__esModule: true, default: () => null}));
 
 let mockKeyboard = false;
@@ -79,13 +79,13 @@ beforeEach(() => {
 describe('RootNavigator', () => {
   it('offers the sign-in screens to a signed-out visitor', () => {
     renderApp(<RootNavigator />, {auth: makeAuth({user: null})});
-    expect(mockNames).toEqual(['Landing', 'Login', 'Register', 'Verify', 'ForgotPassword', 'ResetCode', 'NewPassword']);
+    expect(mockNames).toEqual(['Landing', 'Login', 'Register', 'ForgotPassword']);
   });
 
   it('offers the app to a signed-in user, with five tabs', () => {
     renderApp(<RootNavigator />);
     expect(mockNames).toEqual([
-      'Tabs', 'CreateTrip', 'GenerateTrips', 'TripDetail', 'TripMap', 'Recommend', 'PublicTripDetail', 'SavedPosts', 'RecentDestinations', 'DestinationReviews', 'Notifications', 'NotificationPreferences', 'EditProfile', 'Preferences', 'UserProfile', 'Videos', 'WhatAloca', 'Benefit',
+      'Tabs', 'CreateTrip', 'GenerateTrips', 'TripDetail', 'TripMap', 'Recommend', 'PublicTripDetail', 'SavedPosts', 'RecentDestinations', 'DestinationReviews', 'Notifications', 'NotificationPreferences', 'EditProfile', 'Preferences', 'UserProfile', 'People', 'FollowList', 'UserPosts', 'Videos', 'WhatAloca', 'Benefit',
     ]);
   });
 });

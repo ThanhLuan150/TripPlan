@@ -21,7 +21,7 @@ describe('health', () => {
   });
 });
 
-describe('register -> confirm -> login', () => {
+describe('register -> login', () => {
   it('completes the whole sign-up', () => {
     const body = newAccount();
     post('/auth/register', undefined, body).then(reg => {
@@ -29,18 +29,10 @@ describe('register -> confirm -> login', () => {
       expect(reg.body.email).to.eq(body.email);
     });
 
-    // not usable before the code is confirmed
-    post('/auth/login', undefined, {username: body.username, password: PASSWORD}).then(early => {
-      expect(early.status).to.eq(404);
-      expect(early.body.message).to.eq('Unverified account');
-    });
-
+    // usable at once: no e-mail code, nothing is sent and nothing is stored
     stored(body.email.toLowerCase()).then(user => {
-      expect(user.code).to.match(/^\d{6}$/);
-      // the code was "e-mailed" (the stub keeps it)
-      get('/__test/external').its('body.mails').should('deep.include', {email: body.email, code: user.code});
-      post('/auth/confirm-account', undefined, {email: body.email, code: '000000'}).its('status').should('eq', 401);
-      post('/auth/confirm-account', undefined, {email: body.email, code: user.code}).its('status').should('eq', 200);
+      expect(user.code ?? '').to.eq('');
+      get('/__test/external').its('body.mails').then(mails => expect((mails as {email: string}[]).some(m => m.email === body.email)).to.eq(false));
     });
 
     post('/auth/login', undefined, {username: body.username.toLowerCase(), password: PASSWORD}).then(login => {
@@ -76,18 +68,9 @@ describe('register -> confirm -> login', () => {
     });
   });
 
-  it('lets an unconfirmed account register again and sends a new code', () => {
-    const body = newAccount();
-    post('/auth/register', undefined, body).its('status').should('eq', 200);
-    post('/auth/register', undefined, body).its('status').should('eq', 200);
-    stored(body.email.toLowerCase()).its('code').should('match', /^\d{6}$/);
-  });
-
-  it('sends a fresh code on request, and 401 for an unknown e-mail', () => {
-    const body = newAccount();
-    post('/auth/register', undefined, body);
-    post('/auth/refresh-verification', undefined, {email: body.email}).its('status').should('eq', 200);
-    post('/auth/refresh-verification', undefined, {email: 'ghost@example.com'}).its('status').should('eq', 401);
+  it('has no e-mail confirmation routes any more', () => {
+    post('/auth/confirm-account', undefined, {email: 'a@b.co', code: '123456'}).its('status').should('eq', 404);
+    post('/auth/refresh-verification', undefined, {email: 'a@b.co'}).its('status').should('eq', 404);
   });
 });
 
@@ -116,23 +99,78 @@ describe('login', () => {
 });
 
 describe('password reset', () => {
-  it('verifies the code, then sets the new password', () => {
+  const tokenOf = (email: string) =>
+    get('/__test/external').then(res => {
+      const mails = (res.body.mails as {email: string; link: string}[]).filter(m => m.email === email);
+      return new URL(mails[mails.length - 1].link);
+    });
+
+  it('e-mails a one-time link, then sets the new password with it', () => {
     signIn().then(({user}) => {
       post('/auth/forgot-password', undefined, {email: user.email}).its('status').should('eq', 200);
 
-      // the reset window is not open before the code is verified
-      post('/auth/reset-password/', undefined, {email: user.email, password: 'newpass99', confirmPassword: 'newpass99'}).its('status').should('eq', 401);
-      post('/auth/reset-password/111111', undefined, {email: user.email}).its('status').should('eq', 401);
+      tokenOf(user.email).then(link => {
+        expect(link.pathname).to.eq('/new-password');
+        const token = link.searchParams.get('token') as string;
+        expect(token).to.match(/^[0-9a-f]{64}$/);
 
-      stored(user.id).then(({code}) => {
-        post(`/auth/reset-password/${code}`, undefined, {email: user.email}).its('status').should('eq', 200);
+        // only a hash of the token is stored, never the token itself
+        stored(user.id).then(doc => {
+          expect(doc.resetTokenHash).to.be.a('string').and.not.eq(token);
+          expect(JSON.stringify(doc)).not.to.contain(token);
+        });
+
+        // no token, a wrong token and a different confirmation do nothing
+        post('/auth/reset-password', undefined, {password: 'newpass99', confirmPassword: 'newpass99'}).its('status').should('eq', 401);
+        post('/auth/reset-password', undefined, {token: 'f'.repeat(64), password: 'newpass99', confirmPassword: 'newpass99'}).its('status').should('eq', 401);
+        post('/auth/reset-password', undefined, {token: {$ne: ''}, password: 'newpass99', confirmPassword: 'newpass99'}).its('status').should('eq', 401);
+        post('/auth/reset-password', undefined, {token, password: 'newpass99', confirmPassword: 'other'}).its('status').should('eq', 401);
+
+        post('/auth/reset-password', undefined, {token, password: 'newpass99', confirmPassword: 'newpass99'}).its('status').should('eq', 200);
+
+        // the link works once
+        post('/auth/reset-password', undefined, {token, password: 'another99', confirmPassword: 'another99'}).its('status').should('eq', 401);
       });
-
-      post('/auth/reset-password/', undefined, {email: user.email, password: 'newpass99', confirmPassword: 'other'}).its('status').should('eq', 401);
-      post('/auth/reset-password/', undefined, {email: user.email, password: 'newpass99', confirmPassword: 'newpass99'}).its('status').should('eq', 200);
 
       post('/auth/login', undefined, {username: user.username, password: PASSWORD}).its('status').should('eq', 401);
       post('/auth/login', undefined, {username: user.username, password: 'newpass99'}).its('status').should('eq', 200);
+    });
+  });
+
+  it('a new request makes the earlier link useless', () => {
+    signIn().then(({user}) => {
+      post('/auth/forgot-password', undefined, {email: user.email});
+      tokenOf(user.email).then(first => {
+        post('/auth/forgot-password', undefined, {email: user.email});
+        tokenOf(user.email).then(second => {
+          expect(second.searchParams.get('token')).not.to.eq(first.searchParams.get('token'));
+          post('/auth/reset-password', undefined, {token: first.searchParams.get('token'), password: 'newpass99', confirmPassword: 'newpass99'}).its('status').should('eq', 401);
+          post('/auth/reset-password', undefined, {token: second.searchParams.get('token'), password: 'newpass99', confirmPassword: 'newpass99'}).its('status').should('eq', 200);
+        });
+      });
+    });
+  });
+
+  it('refuses an expired link', () => {
+    signIn().then(({user}) => {
+      post('/auth/forgot-password', undefined, {email: user.email});
+      tokenOf(user.email).then(link => {
+        update(user.id, {resetPasswordExpires: new Date(Date.now() - 1000).toISOString()});
+        post('/auth/reset-password', undefined, {token: link.searchParams.get('token'), password: 'newpass99', confirmPassword: 'newpass99'}).its('status').should('eq', 401);
+      });
+    });
+  });
+
+  it('signs the user out everywhere when the password changes', () => {
+    signIn().then(({user}) => {
+      post('/auth/forgot-password', undefined, {email: user.email});
+      tokenOf(user.email).then(link => {
+        post('/auth/reset-password', undefined, {token: link.searchParams.get('token'), password: 'newpass99', confirmPassword: 'newpass99'}).its('status').should('eq', 200);
+        stored(user.id).then(doc => {
+          expect(doc.refreshToken || '').to.eq('');
+          expect(doc.resetTokenHash || '').to.eq('');
+        });
+      });
     });
   });
 

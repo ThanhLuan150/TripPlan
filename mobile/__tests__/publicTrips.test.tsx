@@ -84,6 +84,16 @@ describe('Trips: explore entry', () => {
 });
 
 describe('PublicTrips', () => {
+  it('starts with the keyword the home search sent along', async () => {
+    resetNav({q: ' Phú Quốc '});
+    (tripsApi.listPublic as jest.Mock).mockResolvedValue({page: 1, limit: 10, total: 0, items: []});
+    const tree = renderApp(<PublicTrips />);
+    await flush();
+
+    expect(tripsApi.listPublic).toHaveBeenCalledWith(1, 'Phú Quốc');
+    expect(tree.root.findAllByType(require('react-native').TextInput)[0].props.value).toBe('Phú Quốc');
+  });
+
   it('lists public plans with their total cost and opens one', async () => {
     (tripsApi.listPublic as jest.Mock).mockResolvedValue({page: 1, limit: 12, total: 2, items: [card('a1', 'Đà Lạt 3 ngày'), card('b2', 'Huế 2 ngày')]});
     const tree = renderApp(<PublicTrips />);

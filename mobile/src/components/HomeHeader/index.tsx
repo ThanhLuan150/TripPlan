@@ -18,17 +18,20 @@ interface Props {
   unread: number;
   onQuery: (text: string) => void;
   onSearch: () => void;
+  onClear?: () => void;
   onBell: () => void;
   onProfile: () => void;
 }
 
-// Greeting, notification bell with a red counter, the user's round picture and the search box.
+// Greeting, notification bell with a red counter, the user's round picture and the search box
+// (with a clear button once something is typed).
 export default function HomeHeader({
   user,
   query,
   unread,
   onQuery,
   onSearch,
+  onClear,
   onBell,
   onProfile,
 }: Props) {
@@ -76,6 +79,14 @@ export default function HomeHeader({
           placeholder={t('home.search')}
           placeholderTextColor={colors.faint}
         />
+        {!!query && !!onClear && (
+          <TouchableOpacity
+            accessibilityLabel={t('home.searchClear')}
+            hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
+            onPress={onClear}>
+            <Ionicons name="close-circle" size={20} color={colors.faint} />
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );

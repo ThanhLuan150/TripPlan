@@ -74,4 +74,22 @@ describe('ProfileStats', () => {
     expect(screen.queryByTestId('stats-empty')).not.toBeInTheDocument();
     expect(container.querySelector('p')).toBeNull();
   });
+
+  it('links the followers and following numbers to their lists, and the posts to the posts list, and the trips of the owner to the trips page', () => {
+    renderWithProviders(
+      <ProfileStats user={user({id: 'u7', followersCount: 5, followingCount: 6, stats: {trips: 9, posts: 3, favorites: 2, followers: 5, following: 6}})} />,
+    );
+
+    expect(screen.getByTestId('followers-count')).toHaveAttribute('href', '/user/u7/followers');
+    expect(screen.getByTestId('following-count')).toHaveAttribute('href', '/user/u7/following');
+    expect(screen.getByTestId('stat-trips')).toHaveAttribute('href', '/assistant/trips');
+    expect(screen.getByTestId('stat-posts')).toHaveAttribute('href', '/user/u7/posts');
+  });
+
+  it('does not link the trips number on another account (it is not even shown)', () => {
+    renderWithProviders(<ProfileStats user={user({isSelf: false, followersCount: 1, stats: {posts: 2, followers: 1, following: 0}})} />);
+
+    expect(screen.queryByTestId('stat-trips')).not.toBeInTheDocument();
+    expect(screen.getByTestId('followers-count')).toHaveAttribute('href', '/user/u1/followers');
+  });
 });

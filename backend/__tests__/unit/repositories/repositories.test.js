@@ -16,6 +16,7 @@ const { modelMock } = vi.hoisted(() => ({
         deleteOne: vi.fn(),
         deleteMany: vi.fn(),
         aggregate: vi.fn(),
+        countDocuments: vi.fn(),
     }),
 }));
 
@@ -60,6 +61,44 @@ beforeEach(() => {
     }
 });
 
+describe("userRepository.findPeopleByIds", () => {
+    it("keeps the order of the ids and leaves out accounts that are not active", async () => {
+        const lean = vi.fn(async () => [{ _id: "b" }, { _id: "a" }]);
+        User.find.mockReturnValue({ select: vi.fn(() => ({ lean })) });
+
+        const result = await userRepository.findPeopleByIds(["a", "gone", "b"]);
+
+        expect(User.find).toHaveBeenCalledWith({ _id: { $in: ["a", "gone", "b"] }, isActive: "active" });
+        expect(result).toEqual([{ _id: "a" }, { _id: "b" }]);
+    });
+});
+
+describe("userRepository.searchPeople", () => {
+    it("matches the display name of usable accounts only, without the caller and admins", async () => {
+        const lean = vi.fn(async () => [{ _id: "x" }]);
+        const select = vi.fn(() => ({ lean }));
+        const limit = vi.fn(() => ({ select }));
+        const skip = vi.fn(() => ({ limit }));
+        const sort = vi.fn(() => ({ skip }));
+        User.find.mockReturnValue({ sort });
+        User.countDocuments.mockResolvedValue(7);
+
+        const result = await userRepository.searchPeople({ keyword: "lan.*", excludeId: "me", skip: 10, limit: 5 });
+
+        const [filter] = User.find.mock.calls[0];
+        expect(filter).toMatchObject({ isActive: "active", role: { $ne: "admin" }, _id: { $ne: "me" } });
+        // the keyword is escaped, never a raw regular expression
+        expect(filter.fullname.test("Lan.*")).toBe(true);
+        expect(filter.fullname.test("lanxx")).toBe(false);
+        expect(sort).toHaveBeenCalledWith({ experience: -1, _id: 1 });
+        expect(skip).toHaveBeenCalledWith(10);
+        expect(limit).toHaveBeenCalledWith(5);
+        expect(select).toHaveBeenCalledWith("fullname image experience");
+        expect(User.countDocuments).toHaveBeenCalledWith(filter);
+        expect(result).toEqual({ items: [{ _id: "x" }], total: 7 });
+    });
+});
+
 describe("userRepository", () => {
     it("finds by id", () => {
         expect(userRepository.findById("u1")).toBe(RESULT);
@@ -88,12 +127,10 @@ describe("userRepository", () => {
         expect(User.findOne).toHaveBeenCalledWith({ $or: [{ username: "lan" }, { email: "lan@x.vn" }] });
     });
 
-    it("matches a code, with the email when given", () => {
-        userRepository.findByCode("123456", "A@B.vn");
-        userRepository.findByCode("123456");
+    it("finds the account of a password reset link by the hash of its token", () => {
+        userRepository.findByResetTokenHash("abc123");
 
-        expect(User.findOne).toHaveBeenNthCalledWith(1, { code: "123456", email: "a@b.vn" });
-        expect(User.findOne).toHaveBeenNthCalledWith(2, { code: "123456" });
+        expect(User.findOne).toHaveBeenCalledWith({ resetTokenHash: "abc123" });
     });
 
     it("creates and updates (returning the new document)", () => {

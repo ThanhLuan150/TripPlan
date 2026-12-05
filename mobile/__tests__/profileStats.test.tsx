@@ -2,7 +2,10 @@ import React from 'react';
 import i18n from '../src/i18n';
 import type {CommunityUser} from '../src/api';
 import ProfileStats from '../src/components/ProfileStats';
-import {allText, renderApp} from './helpers/render';
+import {nav, resetNav} from './helpers/nav';
+import {allText, press, renderApp} from './helpers/render';
+
+jest.mock('@react-navigation/native', () => require('./helpers/nav').navModule);
 
 const t = (key: string) => (i18n.t as any)(key) as string;
 const user = (extra: Partial<CommunityUser> = {}): CommunityUser => ({
@@ -16,6 +19,8 @@ const user = (extra: Partial<CommunityUser> = {}): CommunityUser => ({
   ...extra,
 });
 const find = (tree: ReturnType<typeof renderApp>, id: string) => tree.root.findAllByProps({testID: id});
+
+beforeEach(() => resetNav());
 
 describe('ProfileStats', () => {
   it('shows every number of the owner that has data', () => {
@@ -76,5 +81,25 @@ describe('ProfileStats', () => {
 
     expect(find(tree, 'stats-empty')).toHaveLength(0);
     expect(allText(tree)).toBe('');
+  });
+
+  it('opens the lists and the posts when a number is tapped', () => {
+    const tree = renderApp(
+      <ProfileStats
+        user={user({id: 'u7', followersCount: 5, followingCount: 6, stats: {trips: 9, posts: 3, favorites: 2, followers: 5, following: 6}})}
+      />,
+    );
+    const tap = (label: string) => press(tree.root.findByProps({accessibilityLabel: label, accessibilityRole: 'button'}));
+
+    tap(`5 ${t('community.followers')}`);
+    expect(nav.navigate).toHaveBeenLastCalledWith('FollowList', {id: 'u7', kind: 'followers'});
+    tap(`6 ${t('community.following')}`);
+    expect(nav.navigate).toHaveBeenLastCalledWith('FollowList', {id: 'u7', kind: 'following'});
+    tap(`3 ${t('community.stats.posts')}`);
+    expect(nav.navigate).toHaveBeenLastCalledWith('UserPosts', {id: 'u7'});
+    tap(`9 ${t('community.stats.trips')}`);
+    expect(nav.navigate).toHaveBeenLastCalledWith('Assistant');
+    // favorites are not a list
+    expect(tree.root.findAllByProps({accessibilityLabel: `2 ${t('community.stats.favorites')}`})).toHaveLength(0);
   });
 });

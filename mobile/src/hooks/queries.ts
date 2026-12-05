@@ -3,6 +3,7 @@ import {
   GenerateParams,
   chatApi,
   communityApi,
+  FollowKind,
   contentApi,
   profileApi,
   rankingApi,
@@ -39,6 +40,9 @@ export const queryKeys = {
   preferences: ['travelPreferences'] as const,
   notificationPreferences: ['notificationPreferences'] as const,
   communityUser: (id: string) => ['communityUser', id] as const,
+  people: (q: string) => ['people', q] as const,
+  follows: (id: string, kind: string) => ['follows', id, kind] as const,
+  userPosts: (id: string) => ['userPosts', id] as const,
   chats: ['chats'] as const,
   generate: (params: GenerateParams) => ['generate', params] as const,
 };
@@ -53,6 +57,40 @@ export const useRanking = (period: RankingPeriod) =>
   useQuery({
     queryKey: queryKeys.ranking(period),
     queryFn: () => rankingApi.get(period),
+  });
+
+// People search (2+ characters): pages of cards, "load more" asks for the next one
+export const usePeopleSearch = (q: string) =>
+  useInfiniteQuery({
+    queryKey: queryKeys.people(q),
+    queryFn: ({pageParam}) => communityApi.searchPeople(q, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: last =>
+      last.page * last.limit < last.total ? last.page + 1 : undefined,
+    enabled: q.length >= 2,
+    retry: false,
+  });
+
+// Who follows an account / whom it follows: pages of people cards
+export const useFollows = (id: string, kind: FollowKind) =>
+  useInfiniteQuery({
+    queryKey: queryKeys.follows(id, kind),
+    queryFn: ({pageParam}) => communityApi.follows(id, kind, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: last =>
+      last.page * last.limit < last.total ? last.page + 1 : undefined,
+    retry: false,
+  });
+
+// The public posts of one account
+export const useUserPosts = (id: string) =>
+  useInfiniteQuery({
+    queryKey: queryKeys.userPosts(id),
+    queryFn: ({pageParam}) => tripsApi.listUserPosts(id, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: last =>
+      last.page * last.limit < last.total ? last.page + 1 : undefined,
+    retry: false,
   });
 
 export const useCommunityUser = (id: string) =>

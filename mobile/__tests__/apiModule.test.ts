@@ -33,25 +33,14 @@ describe('authApi', () => {
       password: 'p',
       confirmPassword: 'p',
     });
-    await authApi.confirmAccount('e', '123456');
-    await authApi.resendCode('e');
     await authApi.forgotPassword('e');
-    await authApi.verifyResetCode('e', '123456');
-    await authApi.resetPassword('e', 'p', 'p');
     expect(post.mock.calls).toEqual([
       ['/auth/login', {username: 'a', password: 'b'}],
       [
         '/auth/register',
         {email: 'e', username: 'u', password: 'p', confirmPassword: 'p'},
       ],
-      ['/auth/confirm-account', {email: 'e', code: '123456'}],
-      ['/auth/refresh-verification', {email: 'e'}],
       ['/auth/forgot-password', {email: 'e'}],
-      ['/auth/reset-password/123456', {email: 'e'}],
-      [
-        '/auth/reset-password/',
-        {email: 'e', password: 'p', confirmPassword: 'p'},
-      ],
     ]);
   });
 
@@ -203,6 +192,27 @@ describe('rankingApi', () => {
 });
 
 describe('communityApi', () => {
+  it('reads the followers / following of an account and its public posts', async () => {
+    const result = {items: [], page: 3, limit: 10, total: 25};
+    get.mockResolvedValue(reply(result));
+    await expect(communityApi.follows('u2', 'followers', 3)).resolves.toEqual(result);
+    expect(get).toHaveBeenLastCalledWith('/user/u2/followers', {params: {page: 3, limit: 10}});
+    await communityApi.follows('me', 'following');
+    expect(get).toHaveBeenLastCalledWith('/user/me/following', {params: {page: 1, limit: 10}});
+    await tripsApi.listUserPosts('u2', 2);
+    expect(get).toHaveBeenLastCalledWith('/user/u2/posts', {params: {page: 2}});
+  });
+
+  it('searches people by name, page by page', async () => {
+    const result = {items: [], page: 2, limit: 10, total: 12};
+    get.mockResolvedValue(reply(result));
+    await expect(communityApi.searchPeople('lan', 2)).resolves.toEqual(result);
+    expect(get).toHaveBeenCalledWith('/user/search', {params: {q: 'lan', page: 2, limit: 10}});
+    await communityApi.searchPeople('an');
+    expect(get).toHaveBeenLastCalledWith('/user/search', {params: {q: 'an', page: 1, limit: 10}});
+  });
+
+
   it('reads a public profile, follows and unfollows', async () => {
     const user = {id: 'u2', following: false, followersCount: 1};
     const state = {message: 'ok', following: true, followersCount: 2, followingCount: 0};

@@ -4,7 +4,7 @@ import {useTranslation} from 'react-i18next';
 import {routes} from '@/app/routes';
 import LanguageSwitcher from '@/components/layout/LanguageSwitcher';
 import logo from '@/assets/images/Icon.png';
-import cover from '@/assets/images/sliderImage1.jpg';
+import cover from '@/assets/images/hagiangImage1.jpg';
 
 // Two-column layout for the account screens: photo + tagline on wide screens,
 // a single centered form column on phones.

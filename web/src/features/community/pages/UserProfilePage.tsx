@@ -97,26 +97,26 @@ export default function UserProfilePage() {
               <ProfileStats user={user} />
             </div>
             {user.following ? (
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  aria-pressed="true"
-                  disabled={busy}
-                  onClick={() => unfollow.mutate()}>
-                  <IoPersonRemoveOutline size={18} />
-                  {t('community.unfollow')}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  aria-pressed="false"
-                  disabled={busy}
-                  onClick={() => follow.mutate()}>
-                  <IoPersonAddOutline size={18} />
-                  {t('community.follow')}
-                </button>
-              )}
+              <button
+                type="button"
+                className="btn btn-outline"
+                aria-pressed="true"
+                disabled={busy}
+                onClick={() => unfollow.mutate()}>
+                <IoPersonRemoveOutline size={18} />
+                {t('community.unfollow')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary"
+                aria-pressed="false"
+                disabled={busy}
+                onClick={() => follow.mutate()}>
+                <IoPersonAddOutline size={18} />
+                {t('community.follow')}
+              </button>
+            )}
           </div>
         </section>
       )}

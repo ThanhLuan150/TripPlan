@@ -9,12 +9,12 @@ vi.mock("../../src/config/db.js", () => ({
     isDatabaseDown: vi.fn(),
     describeDbError: (err) => err.message,
 }));
-vi.mock("../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn(), updateById: vi.fn() } }));
+vi.mock("../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn(), updateById: vi.fn(), searchPeople: vi.fn(), findPeopleByIds: vi.fn() } }));
 vi.mock("../../src/repositories/followRepository.js", () => ({
-    default: { add: vi.fn(), remove: vi.fn(), exists: vi.fn(), countFollowers: vi.fn(), countFollowing: vi.fn() },
+    default: { add: vi.fn(), remove: vi.fn(), exists: vi.fn(), countFollowers: vi.fn(), countFollowing: vi.fn(), followedAmong: vi.fn(), followerCounts: vi.fn(), listIds: vi.fn() },
 }));
 vi.mock("../../src/repositories/tripPlanRepository.js", () => ({
-    default: { countPostsByUser: vi.fn(), countActiveByUser: vi.fn(), countActiveIn: vi.fn() },
+    default: { countPostsByUser: vi.fn(), countActiveByUser: vi.fn(), countActiveIn: vi.fn(), listPublic: vi.fn(), countPublic: vi.fn() },
 }));
 vi.mock("../../src/repositories/favoriteTripRepository.js", () => ({ default: { tripIdsByUser: vi.fn() } }));
 vi.mock("../../src/repositories/contentRepository.js", () => ({ default: { listPublishedShowcase: vi.fn(), listPublishedVideos: vi.fn() } }));
@@ -240,5 +240,109 @@ describe("follow endpoints", () => {
         await request(app).post(`/user/${OTHER}/follow`).set("Authorization", auth).send({ followerId: OTHER, userId: OTHER });
 
         expect(followRepository.add).toHaveBeenCalledWith(USER, OTHER);
+    });
+});
+
+describe("GET /user/search", () => {
+    beforeEach(() => {
+        userRepository.searchPeople.mockResolvedValue({ items: [{ _id: OTHER, fullname: "Other", image: "o.png", experience: 10, email: "o@x.com", username: "other" }], total: 1 });
+        followRepository.followedAmong.mockResolvedValue(new Set([OTHER]));
+        followRepository.followerCounts.mockResolvedValue(new Map([[OTHER, 2]]));
+    });
+
+    it("requires sign-in", async () => {
+        expect((await request(app).get("/user/search?q=ot")).status).toBe(401);
+        expect(userRepository.searchPeople).not.toHaveBeenCalled();
+    });
+
+    it("is not mistaken for a profile (:id)", async () => {
+        const res = await request(app).get("/user/search?q=ot").set("Authorization", auth);
+        expect(res.status).toBe(200);
+        expect(userRepository.findById).not.toHaveBeenCalledWith("search");
+    });
+
+    it("finds people by name with the follow state, and never leaks private fields", async () => {
+        const res = await request(app).get("/user/search?q=ot&page=1&limit=5").set("Authorization", auth);
+
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual({
+            items: [{ id: OTHER, fullname: "Other", image: "o.png", experience: 10, followersCount: 2, following: true }],
+            page: 1,
+            limit: 5,
+            total: 1,
+        });
+        expect(userRepository.searchPeople).toHaveBeenCalledWith({ keyword: "ot", excludeId: USER, skip: 0, limit: 5 });
+    });
+
+    it("answers 400 for a missing, too short or non-text keyword", async () => {
+        for (const url of ["/user/search", "/user/search?q=a", "/user/search?q[]=a&q[]=b"]) {
+            expect((await request(app).get(url).set("Authorization", auth)).status).toBe(400);
+        }
+        expect(userRepository.searchPeople).not.toHaveBeenCalled();
+    });
+});
+
+describe("GET /user/:id/followers and /following", () => {
+    beforeEach(() => {
+        followRepository.listIds.mockResolvedValue([OTHER]);
+        userRepository.findPeopleByIds.mockResolvedValue([{ _id: OTHER, fullname: "Other", image: "o.png", experience: 10, email: "o@x.com" }]);
+        followRepository.followedAmong.mockResolvedValue(new Set());
+        followRepository.followerCounts.mockResolvedValue(new Map([[OTHER, 1]]));
+    });
+
+    it.each(["followers", "following"])("%s requires sign-in", async (kind) => {
+        expect((await request(app).get(`/user/${OTHER}/${kind}`)).status).toBe(401);
+    });
+
+    it("lists the followers of another account, never leaking private fields", async () => {
+        const res = await request(app).get(`/user/${OTHER}/followers?limit=5`).set("Authorization", auth);
+
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual({
+            items: [{ id: OTHER, fullname: "Other", image: "o.png", experience: 10, followersCount: 1, following: false }],
+            page: 1,
+            limit: 5,
+            total: 0,
+        });
+        expect(followRepository.listIds).toHaveBeenCalledWith(OTHER, "followers", { skip: 0, limit: 5 });
+    });
+
+    it("lists whom I follow with 'me'", async () => {
+        const res = await request(app).get("/user/me/following").set("Authorization", auth);
+
+        expect(res.status).toBe(200);
+        expect(followRepository.listIds).toHaveBeenCalledWith(USER, "following", { skip: 0, limit: 10 });
+    });
+
+    it("answers 404 for a missing account", async () => {
+        const res = await request(app).get("/user/64b0000000000000000000ff/followers").set("Authorization", auth);
+        expect(res.status).toBe(404);
+    });
+});
+
+describe("GET /user/:id/posts", () => {
+    beforeEach(() => {
+        tripPlanRepository.listPublic.mockResolvedValue([]);
+        tripPlanRepository.countPublic.mockResolvedValue(0);
+    });
+
+    it("requires sign-in", async () => {
+        expect((await request(app).get(`/user/${OTHER}/posts`)).status).toBe(401);
+        expect(tripPlanRepository.listPublic).not.toHaveBeenCalled();
+    });
+
+    it("lists only the public posts of that account, and is never cached", async () => {
+        const res = await request(app).get(`/user/${OTHER}/posts?limit=5`).set("Authorization", auth);
+
+        expect(res.status).toBe(200);
+        expect(res.headers["cache-control"]).toBe("no-store");
+        expect(res.body).toMatchObject({ page: 1, limit: 5, total: 0, items: [] });
+        expect(tripPlanRepository.listPublic).toHaveBeenCalledWith(0, 5, "", OTHER);
+    });
+
+    it("answers 404 for a missing account and 403 for a suspended one", async () => {
+        expect((await request(app).get("/user/64b0000000000000000000ff/posts").set("Authorization", auth)).status).toBe(404);
+        accounts[OTHER].isActive = "suspended";
+        expect((await request(app).get(`/user/${OTHER}/posts`).set("Authorization", auth)).status).toBe(403);
     });
 });

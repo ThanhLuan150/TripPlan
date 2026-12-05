@@ -14,8 +14,6 @@ vi.mock('@/features/auth/pages/LandingPage', () => stub('LandingPage'));
 vi.mock('@/features/auth/pages/LoginPage', () => stub('LoginPage'));
 vi.mock('@/features/auth/pages/RegisterPage', () => stub('RegisterPage'));
 vi.mock('@/features/auth/pages/ForgotPasswordPage', () => stub('ForgotPasswordPage'));
-vi.mock('@/features/auth/pages/VerifyAccountPage', () => stub('VerifyAccountPage'));
-vi.mock('@/features/auth/pages/ResetCodePage', () => stub('ResetCodePage'));
 vi.mock('@/features/auth/pages/NewPasswordPage', () => stub('NewPasswordPage'));
 vi.mock('@/features/home/pages/HomePage', () => stub('HomePage'));
 vi.mock('@/features/trips/pages/TripListPage', () => stub('TripListPage'));
@@ -60,8 +58,6 @@ describe('public routes', () => {
     ['/login', 'LoginPage'],
     ['/registration', 'RegisterPage'],
     ['/forgot-password', 'ForgotPasswordPage'],
-    ['/verify-account', 'VerifyAccountPage'],
-    ['/refresh-verify-code', 'ResetCodePage'],
     ['/new-password', 'NewPasswordPage'],
   ])('%s -> %s', async (path, page) => {
     open(path);

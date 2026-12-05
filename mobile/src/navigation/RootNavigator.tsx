@@ -21,16 +21,17 @@ import GenerateTrips from '../screens/GenerateTrips';
 import Home from '../screens/Home';
 import Landing from '../screens/Landing';
 import Login from '../screens/Login';
-import NewPassword from '../screens/NewPassword';
 import Notifications from '../screens/Notifications';
 import NotificationPreferences from '../screens/NotificationPreferences';
 import Preferences from '../screens/Preferences';
 import PreferencesSetupGate from '../components/PreferencesSetupGate';
 import UserProfile from '../screens/UserProfile';
+import People from '../screens/People';
+import FollowList from '../screens/FollowList';
+import UserPosts from '../screens/UserPosts';
 import Profile from '../screens/Profile';
 import Ranking from '../screens/Ranking';
 import Register from '../screens/Register';
-import ResetCode from '../screens/ResetCode';
 import TripDetail from '../screens/TripDetail';
 import TripMap from '../screens/TripMap';
 import PublicTrips from '../screens/PublicTrips';
@@ -39,17 +40,13 @@ import SavedPosts from '../screens/SavedPosts';
 import RecentDestinations from '../screens/RecentDestinations';
 import DestinationReviews from '../screens/DestinationReviews';
 import Recommend from '../screens/Recommend';
-import Verify from '../screens/Verify';
 import Videos from '../screens/Videos';
 
 export type RootStackParams = {
   Landing: undefined;
   Login: undefined;
   Register: undefined;
-  Verify: {email: string};
   ForgotPassword: undefined;
-  ResetCode: {email: string};
-  NewPassword: {email: string};
   Tabs: undefined;
   CreateTrip:
     | {location?: string; days?: number; people?: number; note?: string}
@@ -67,6 +64,9 @@ export type RootStackParams = {
   EditProfile: undefined;
   Preferences: {setup?: boolean} | undefined;
   UserProfile: {id: string};
+  People: undefined;
+  FollowList: {id: string; kind: 'followers' | 'following'};
+  UserPosts: {id: string};
   Videos: undefined;
   WhatAloca: undefined;
   Benefit: undefined;
@@ -188,6 +188,9 @@ export default function RootNavigator() {
           <Stack.Screen name="EditProfile" component={EditProfile} />
           <Stack.Screen name="Preferences" component={Preferences} />
           <Stack.Screen name="UserProfile" component={UserProfile} />
+          <Stack.Screen name="People" component={People} />
+          <Stack.Screen name="FollowList" component={FollowList} />
+          <Stack.Screen name="UserPosts" component={UserPosts} />
           <Stack.Screen name="Videos" component={Videos} />
           <Stack.Screen name="WhatAloca" component={WhatAloca} />
           <Stack.Screen name="Benefit" component={Benefit} />
@@ -197,10 +200,7 @@ export default function RootNavigator() {
           <Stack.Screen name="Landing" component={Landing} />
           <Stack.Screen name="Login" component={Login} />
           <Stack.Screen name="Register" component={Register} />
-          <Stack.Screen name="Verify" component={Verify} />
           <Stack.Screen name="ForgotPassword" component={ForgotPassword} />
-          <Stack.Screen name="ResetCode" component={ResetCode} />
-          <Stack.Screen name="NewPassword" component={NewPassword} />
         </>
       )}
     </Stack.Navigator>

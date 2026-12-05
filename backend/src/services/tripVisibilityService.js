@@ -7,6 +7,7 @@ import postLikeService from "./postLikeService.js";
 import postAuthorService from "./postAuthorService.js";
 import postCommentService from "./postCommentService.js";
 import savedPostService from "./savedPostService.js";
+import userRepository from "../repositories/userRepository.js";
 import HttpError from "../utils/HttpError.js";
 import { cleanKeyword } from "../utils/searchPattern.js";
 
@@ -71,16 +72,18 @@ const intOr = (value, fallback, min, max) => {
 
 // Public trips for everyone to browse (no sign-in): cards only, newest first, paged.
 // q (optional): search by trip name, destination or introduction; a bad keyword is a 400.
-const listPublicTrips = async ({ page, limit, q } = {}, viewer = null) => {
+const listPublicTrips = async ({ page, limit, q } = {}, viewer = null, authorId = null) => {
     const { keyword, error } = cleanKeyword(q);
     if (error) {
         throw new HttpError(400, error);
     }
     const size = intOr(limit, DEFAULT_LIMIT, 1, MAX_LIMIT);
     const current = intOr(page, 1, 1, 100000);
+    // the author is only passed on when there is one (the plain list keeps its two-argument shape)
+    const author = authorId ? [authorId] : [];
     const [items, total] = await Promise.all([
-        tripPlanRepository.listPublic((current - 1) * size, size, keyword),
-        tripPlanRepository.countPublic(keyword),
+        tripPlanRepository.listPublic((current - 1) * size, size, keyword, ...author),
+        tripPlanRepository.countPublic(keyword, ...author),
     ]);
     return { message: "Get public trips successfully", q: keyword, page: current, limit: size, total, items: await savedPostService.decorate(viewer, await postLikeService.decorate(viewer, await postCommentService.decorate(await postAuthorService.decorate(items)))) };
 };
@@ -95,4 +98,19 @@ const copyPublicTrip = async (id, userId) => {
     return tripService.duplicateTrip(trip, userId);
 };
 
-export default { getVisibility, setVisibility, getPublicTrip, listPublicTrips, copyPublicTrip };
+// The public posts of one account (:id or "me"), newest first, same cards and paging as the
+// public list. Only public, not deleted trips: nothing private is reachable here. A missing,
+// malformed or deleted / not confirmed account is 404, a suspended one 403.
+const listUserPosts = async (viewer, userId, query = {}) => {
+    const id = userId === "me" ? viewer._id : userId;
+    const target = mongoose.isValidObjectId(id) ? await userRepository.findById(String(id)) : null;
+    if (!target || target.isActive === "delete" || target.isActive === "notActive") {
+        throw new HttpError(404, "User not found");
+    }
+    if (target.isActive === "suspended") {
+        throw new HttpError(403, "This account is suspended");
+    }
+    return listPublicTrips({ page: query.page, limit: query.limit }, viewer, String(target._id));
+};
+
+export default { listUserPosts, getVisibility, setVisibility, getPublicTrip, listPublicTrips, copyPublicTrip };

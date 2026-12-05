@@ -14,15 +14,10 @@ export const authApi = {
   register: async (data: RegisterInput) =>
     (await api.post('/auth/register', data)).data,
 
-  confirmAccount: async (email: string | null, code: string) =>
-    (await api.post('/auth/confirm-account', {email, code})).data,
-
   forgotPassword: async (email: string) =>
     (await api.post('/auth/forgot-password', {email})).data,
 
-  verifyResetCode: async (email: string | null, code: string) =>
-    (await api.post(`/auth/reset-password/${code}`, {email})).data,
-
-  resetPassword: async (email: string | null, data: NewPasswordInput) =>
-    (await api.post('/auth/reset-password/', {...data, email})).data,
+  // the token is the one in the link emailed by forgotPassword
+  resetPassword: async (token: string, data: NewPasswordInput) =>
+    (await api.post('/auth/reset-password', {...data, token})).data,
 };

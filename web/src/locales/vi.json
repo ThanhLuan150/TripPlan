@@ -76,7 +76,6 @@
       "signUp": "Đăng ký",
       "success": "Đăng nhập thành công",
       "wrongCredentials": "Sai tên đăng nhập hoặc mật khẩu!!",
-      "unverified": "Tài khoản chưa được xác thực",
       "failed": "Không thành công!!"
     },
     "register": {
@@ -91,7 +90,7 @@
       "submit": "Đăng ký",
       "haveAccount": "Đã có tài khoản?",
       "signIn": "Đăng nhập",
-      "success": "Đăng ký thành công",
+      "success": "Đăng ký thành công, hãy đăng nhập",
       "failed": "Đăng ký không thành công",
       "exists": "Tài khoản này đã tồn tại",
       "emailTaken": "Email này đã được đăng ký",
@@ -100,29 +99,15 @@
     },
     "forgot": {
       "title": "Quên mật khẩu",
-      "subtitle": "Nhập email bạn đã đăng ký, chúng tôi sẽ gửi mã xác thực cho bạn.",
+      "subtitle": "Nhập email bạn đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu cho bạn.",
       "email": "Email đã đăng ký",
-      "submit": "Gửi mã xác thực",
-      "sent": "Mã xác thực đã được gửi đến Email của bạn",
-      "failed": "Gửi mã thất bại"
-    },
-    "verify": {
-      "title": "Xác thực tài khoản",
-      "sentTo": "Mã xác nhận gồm 6 chữ số đã được gửi tới {{email}}.",
-      "yourEmail": "email của bạn",
-      "hint": "Vui lòng nhập mã OTP trong email để kích hoạt tài khoản.",
-      "submit": "Xác thực",
-      "success": "Xác thực thành công",
-      "incomplete": "Vui lòng nhập đủ 6 số của mã OTP",
-      "wrongCode": "Mã OTP không chính xác",
-      "failed": "Xác thực không thành công",
-      "digit": "Số thứ {{n}} của mã OTP"
-    },
-    "resetCode": {
-      "title": "Nhập mã xác thực",
-      "sentTo": "Mã xác nhận đã được gửi tới {{email}}.",
-      "hint": "Nhập mã OTP để tiếp tục đặt lại mật khẩu.",
-      "resend": "Gửi lại mã"
+      "submit": "Gửi liên kết đặt lại",
+      "sent": "Đã gửi liên kết đặt lại mật khẩu tới email của bạn",
+      "failed": "Gửi liên kết thất bại",
+      "checkTitle": "Kiểm tra email của bạn",
+      "checkText": "Chúng tôi đã gửi liên kết đặt lại mật khẩu tới {{email}}.",
+      "checkHint": "Liên kết dùng được một lần và hết hạn sau 15 phút. Không thấy email? Kiểm tra cả thư rác.",
+      "resend": "Gửi lại liên kết"
     },
     "newPassword": {
       "title": "Đặt mật khẩu mới",
@@ -133,11 +118,13 @@
       "confirmPlaceholder": "Nhập lại mật khẩu mới",
       "submit": "Đổi mật khẩu",
       "success": "Cập nhật mật khẩu thành công",
-      "wrongInfo": "Cần nhập chính xác thông tin",
       "failed": "Cập nhật mật khẩu không thành công",
       "mismatch": "Mật khẩu xác thực không hợp lệ",
-      "expired": "Mã xác thực đã hết hạn, vui lòng nhập lại mã",
-      "remember": "Nhớ mật khẩu rồi?"
+      "expired": "Liên kết đặt lại đã được dùng, không đúng hoặc đã hết hạn. Hãy yêu cầu liên kết mới.",
+      "remember": "Nhớ mật khẩu rồi?",
+      "invalidTitle": "Liên kết không hợp lệ",
+      "invalidText": "Hãy mở đúng liên kết trong email, hoặc yêu cầu một liên kết mới.",
+      "requestNew": "Gửi liên kết mới"
     }
   },
   "home": {
@@ -160,7 +147,46 @@
     "unread": "{{count}} thông báo chưa đọc",
     "bannersEmpty": "Chưa có hình ảnh nổi bật nào.",
     "suggestionsEmpty": "Chưa có gợi ý điểm đến nào.",
-    "planFor": "Lên kế hoạch đi {{place}}"
+    "planFor": "Lên kế hoạch đi {{place}}",
+    "quickExplore": "Khám phá",
+    "quickRecommend": "Gợi ý AI",
+    "quickSaved": "Đã lưu",
+    "myTrips": "Chuyến đi của bạn",
+    "myTripsEmptyTitle": "Bạn chưa có kế hoạch nào",
+    "myTripsEmptyText": "Tạo kế hoạch đầu tiên để AI gợi ý lịch trình cho bạn.",
+    "forYou": "Dành riêng cho bạn",
+    "forYouText": "Gợi ý điểm đến dựa trên sở thích du lịch bạn đã chọn.",
+    "forYouEmpty": "Chọn sở thích du lịch để AI gợi ý đúng gu của bạn.",
+    "forYouCta": "Xem gợi ý",
+    "forYouSetup": "Chọn sở thích",
+    "community": "Từ cộng đồng",
+    "communityEmpty": "Chưa có bài đăng công khai nào.",
+    "about": {
+      "title": "Aloca giúp gì cho bạn?",
+      "more": "Tìm hiểu thêm",
+      "chat": {
+        "title": "Trợ lý AI",
+        "text": "Hỏi điểm đến, khách sạn, món ngon bất cứ lúc nào."
+      },
+      "plan": {
+        "title": "Lên lịch trình",
+        "text": "AI tạo kế hoạch theo ngày, ngân sách và sở thích."
+      },
+      "community": {
+        "title": "Cộng đồng",
+        "text": "Xem và chia sẻ chuyến đi, ảnh và đánh giá."
+      },
+      "challenge": {
+        "title": "Thử thách",
+        "text": "Hoàn thành thử thách ở mỗi điểm đến để lên hạng."
+      }
+    },
+    "searchDestination": "Điểm đến · xem đánh giá",
+    "searchPlan": "Lên kế hoạch đi {{place}}",
+    "searchPlanHint": "Để AI gợi ý lịch trình",
+    "searchPosts": "Xem bài đăng về {{place}}",
+    "searchPostsHint": "Chuyến đi của cộng đồng",
+    "searchClear": "Xóa tìm kiếm"
   },
   "assistant": {
     "welcome1": "Xin chào, tôi là Aloca, trợ lý du lịch của bạn. Tôi có thể giúp bạn lên kế hoạch cho chuyến đi, giới thiệu điểm đến, giới thiệu khách sạn hoặc trả lời bất kỳ câu hỏi nào liên quan đến du lịch.",
@@ -1895,6 +1921,27 @@
     "startNew": "Tạo mới"
   },
   "community": {
+    "people": {
+      "link": "Tìm người dùng khác",
+      "title": "Tìm người dùng",
+      "subtitle": "Tìm bạn đồng hành theo tên và theo dõi họ để xem chuyến đi họ chia sẻ.",
+      "searchLabel": "Tìm người dùng theo tên",
+      "searchPlaceholder": "Nhập tên người dùng (ít nhất 2 ký tự)",
+      "clear": "Xóa tìm kiếm",
+      "hint": "Nhập ít nhất 2 ký tự để tìm.",
+      "empty": "Không tìm thấy ai tên “{{q}}”.",
+      "failed": "Không tìm được người dùng. Vui lòng thử lại.",
+      "count_other": "{{count}} người",
+      "prev": "Trang trước",
+      "next": "Trang sau",
+      "page": "Trang {{page}}/{{pages}}",
+      "filters": "Bộ lọc tìm kiếm",
+      "filterPeople": "Mọi người",
+      "filterPosts": "Bài viết",
+      "recent": "Tìm kiếm gần đây",
+      "recentClear": "Xóa tất cả",
+      "recentRemove": "Xóa “{{keyword}}” khỏi tìm kiếm gần đây"
+    },
     "title": "Hồ sơ",
     "stats": {
       "trips": "chuyến đi",
@@ -1909,7 +1956,19 @@
     "notFound": "Tài khoản này không tồn tại.",
     "blocked": "Tài khoản này hiện không khả dụng.",
     "loadFailed": "Không tải được hồ sơ này.",
-    "failed": "Không cập nhật được. Vui lòng thử lại."
+    "failed": "Không cập nhật được. Vui lòng thử lại.",
+    "mine": "Của bạn",
+    "follows": {
+      "empty_followers": "Chưa có ai theo dõi tài khoản này.",
+      "empty_following": "Tài khoản này chưa theo dõi ai.",
+      "failed": "Không tải được danh sách. Vui lòng thử lại."
+    },
+    "posts": {
+      "title": "Bài viết của bạn",
+      "titleOf": "Bài viết của {{name}}",
+      "empty": "Chưa có bài viết công khai nào.",
+      "failed": "Không tải được bài viết. Vui lòng thử lại."
+    }
   },
   "recent": {
     "title": "Địa điểm đã xem gần đây",

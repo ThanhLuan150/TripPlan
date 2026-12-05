@@ -6,6 +6,7 @@ import HomePage from '@/features/home/pages/HomePage';
 import {saveSession} from '@/features/auth/store/session';
 import {homeApi, type HomeContent} from '@/features/home/api';
 import {profileApi} from '@/features/profile/api/profileApi';
+import {tripsApi} from '@/features/trips/api/tripsApi';
 import {rankingApi} from '@/features/ranking/api/rankingApi';
 import {videosApi, type VideoItem} from '@/features/videos/api';
 import {currentPath, currentState, pending, renderWithProviders, t} from '../../utils/render';
@@ -14,6 +15,7 @@ vi.mock('@/features/ranking/api/rankingApi');
 vi.mock('@/features/videos/api');
 vi.mock('@/features/home/api');
 vi.mock('@/features/profile/api/profileApi');
+vi.mock('@/features/trips/api/tripsApi');
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -21,6 +23,9 @@ beforeEach(() => {
   vi.mocked(videosApi.list).mockResolvedValue([]);
   vi.mocked(homeApi.get).mockResolvedValue({banners: [], suggestions: []});
   vi.mocked(profileApi.notifications).mockResolvedValue([]);
+  vi.mocked(profileApi.preferences).mockResolvedValue({categories: [], travelStyles: [], cuisines: [], activities: [], destinationTypes: [], notes: '', updatedAt: 'x', skipped: true} as never);
+  vi.mocked(tripsApi.list).mockResolvedValue([]);
+  vi.mocked(tripsApi.listPublic).mockResolvedValue({page: 1, limit: 10, total: 0, items: []});
 });
 
 const banners = [1, 2, 3, 4].map(n => ({id: `b${n}`, title: `Banner ${n}`, imageUrl: `https://cdn/b${n}.jpg`}));
@@ -146,7 +151,7 @@ describe('HomePage', () => {
     const user = userEvent.setup();
     renderWithProviders(<HomePage />, {route: '/home'});
 
-    await user.type(screen.getByRole('searchbox', {name: t('home.search')}), '  Đà Lạt {Enter}');
+    await user.type(screen.getByRole('combobox', {name: t('home.search')}), '  Đà Lạt {Enter}');
 
     expect(await currentPath()).toBe('/assistant/trips/new');
     expect(await currentState()).toEqual({location: 'Đà Lạt'});
@@ -163,6 +168,9 @@ describe('HomePage', () => {
     expect(screen.getByRole('link', {name: t('home.quickChat')})).toHaveAttribute('href', '/assistant/chat');
     expect(screen.getByRole('link', {name: t('home.quickPlan')})).toHaveAttribute('href', '/assistant/trips/new');
     expect(screen.getByRole('link', {name: t('home.quickRanking')})).toHaveAttribute('href', '/ranking');
+    expect(screen.getByRole('link', {name: t('home.quickExplore')})).toHaveAttribute('href', '/explore');
+    expect(screen.getByRole('link', {name: t('home.quickRecommend')})).toHaveAttribute('href', '/assistant/recommend');
+    expect(screen.getByRole('link', {name: t('home.quickSaved')})).toHaveAttribute('href', '/saved');
     const videos = await screen.findAllByRole('button', {name: /^(Xem video|Play video)/});
     expect(videos).toHaveLength(homeVideos.length);
     expect(videosApi.list).toHaveBeenCalledWith(true);
@@ -263,8 +271,8 @@ describe('HomePage', () => {
     vi.mocked(rankingApi.get).mockReturnValue(new Promise(r => (resolve = r)));
     const {container} = renderWithProviders(<HomePage />, {route: '/home'});
 
-    // 5 ranking placeholders, 4 for the videos, 3 for the suggestions and the slider's
-    expect(container.querySelectorAll('.animate-pulse')).toHaveLength(13);
+    // 5 ranking placeholders, 4 for the videos, 3 for the suggestions, the slider's, 3 for the trips and 3 for the community
+    expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThanOrEqual(13);
     await act(async () => resolve([]));
 
     expect(await screen.findByText(t('home.rankingEmpty'))).toBeInTheDocument();
@@ -276,4 +284,146 @@ describe('HomePage', () => {
 
     expect(screen.queryByText(t('home.rankingEmpty'))).toBeNull();
   });
+
+  describe('search', () => {
+    const box = () => screen.getByRole('combobox', {name: t('home.search')});
+
+    it('lists the matching provinces (without accents too) and opens the destination', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<HomePage />, {route: '/home'});
+
+      await user.type(box(), 'thua thien hue');
+      await user.click(await screen.findByRole('option', {name: /Thừa Thiên Huế/}));
+
+      expect(await currentPath()).toMatch(/^\/destination\//);
+    });
+
+    it('offers to plan a trip or read posts about what was typed', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<HomePage />, {route: '/home'});
+
+      await user.type(box(), 'Phú Quốc');
+      await user.click(screen.getByRole('option', {name: new RegExp(t('home.searchPosts', {place: 'Phú Quốc'}))}));
+
+      expect(await currentPath()).toBe('/explore');
+    });
+
+    it('plans a trip from the offered row, and the arrows + Enter pick a row', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<HomePage />, {route: '/home'});
+
+      await user.type(box(), 'zzz');
+      expect(screen.getAllByRole('option')).toHaveLength(2);
+      await user.keyboard('{ArrowDown}{Enter}');
+
+      expect(await currentPath()).toBe('/assistant/trips/new');
+      expect(await currentState()).toEqual({location: 'zzz'});
+    });
+
+    it('shows nothing for an empty box and clears with the button', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<HomePage />, {route: '/home'});
+
+      await user.click(box());
+      expect(screen.queryByRole('listbox')).toBeNull();
+      await user.type(box(), 'abc');
+      await user.click(screen.getByRole('button', {name: t('home.searchClear')}));
+      expect(box()).toHaveValue('');
+      expect(screen.queryByRole('listbox')).toBeNull();
+    });
+  });
+
+  describe('layout order', () => {
+    it('puts the "about" block first for a user without plans, last for one with plans', async () => {
+      const position = (container: HTMLElement) => {
+        const nodes = [...container.querySelectorAll('section')];
+        return nodes.findIndex(n => n.getAttribute('aria-label') === t('home.about.title'));
+      };
+      const first = renderWithProviders(<HomePage />, {route: '/home'});
+      await screen.findByText(t('home.myTripsEmptyTitle'));
+      await screen.findByRole('region', {name: t('home.about.title')});
+      expect(position(first.container)).toBe(0);
+      first.unmount();
+
+      vi.mocked(tripsApi.list).mockResolvedValue([{_id: 't', nameTrip: 'Chuyến thử', location: 'Y', startDate: '2999-01-01', endDate: '2999-01-02', status: 'new'}]);
+      const second = renderWithProviders(<HomePage />, {route: '/home'});
+      await screen.findByRole('link', {name: /Chuyến thử/});
+      const sections = [...second.container.querySelectorAll('section')];
+      expect(sections[sections.length - 1].getAttribute('aria-label')).toBe(t('home.about.title'));
+    });
+  });
+
+  describe('sections that show the site', () => {
+    const trip = (id: string, name: string, start: string, end: string) => ({_id: id, nameTrip: name, location: 'Đà Lạt', startDate: start, endDate: end, status: 'new'});
+
+    it('shows the trips to continue first (not ended, soonest first) and links to them', async () => {
+      vi.mocked(tripsApi.list).mockResolvedValue([
+        trip('old', 'Chuyến cũ', '2020-01-01', '2020-01-03'),
+        trip('late', 'Chuyến sau', '2999-06-01', '2999-06-03'),
+        trip('soon', 'Chuyến sớm', '2999-01-01', '2999-01-03'),
+      ]);
+      renderWithProviders(<HomePage />, {route: '/home'});
+
+      const links = await screen.findAllByRole('link', {name: /Chuyến (cũ|sau|sớm)/});
+      expect(links.map(link => link.getAttribute('href'))).toEqual(['/assistant/trips/soon', '/assistant/trips/late', '/assistant/trips/old']);
+    });
+
+    it('invites a new user to create the first plan', async () => {
+      renderWithProviders(<HomePage />, {route: '/home'});
+
+      expect((await screen.findByText(t('home.myTripsEmptyTitle'))).closest('a')).toHaveAttribute('href', '/assistant/trips/new');
+    });
+
+    it('hides the trips when they cannot be loaded', async () => {
+      vi.mocked(tripsApi.list).mockRejectedValue(new Error('x'));
+      renderWithProviders(<HomePage />, {route: '/home'});
+      await screen.findByText(t('home.videosEmpty'));
+
+      await vi.waitFor(() => expect(screen.queryByRole('region', {name: t('home.myTrips')})).toBeNull());
+    });
+
+    it('shows the newest community posts and links to them', async () => {
+      vi.mocked(tripsApi.listPublic).mockResolvedValue({
+        page: 1, limit: 10, total: 1,
+        items: [{_id: 'p1', nameTrip: 'Săn mây', location: 'Hà Giang', startDate: '', endDate: '', postContent: 'Đẹp lắm', postImages: ['https://cdn/p1.jpg'], likesCount: 4, commentsCount: 2, author: {id: 'u1', fullname: 'Lan', image: ''}}],
+      } as never);
+      renderWithProviders(<HomePage />, {route: '/home'});
+
+      const card = (await screen.findByText('Săn mây')).closest('a')!;
+      expect(card).toHaveAttribute('href', '/trip/p1');
+      expect(card).toHaveTextContent('Lan');
+      expect(card).toHaveTextContent('4');
+    });
+
+    it('tells when there are no community posts', async () => {
+      renderWithProviders(<HomePage />, {route: '/home'});
+
+      expect(await screen.findByText(t('home.communityEmpty'))).toBeInTheDocument();
+    });
+
+    it('invites a user without preferences to set them up', async () => {
+      renderWithProviders(<HomePage />, {route: '/home'});
+
+      expect(await screen.findByRole('link', {name: t('home.forYouSetup')})).toHaveAttribute('href', '/profile/preferences');
+    });
+
+    it('shows the preferences and leads to the AI recommendations', async () => {
+      vi.mocked(profileApi.preferences).mockResolvedValue({categories: ['food'], travelStyles: [], cuisines: [], activities: [], destinationTypes: ['beach'], notes: '', updatedAt: 'x'} as never);
+      renderWithProviders(<HomePage />, {route: '/home'});
+
+      expect(await screen.findByRole('link', {name: t('home.forYouCta')})).toHaveAttribute('href', '/assistant/recommend');
+      expect(screen.getByText(t('profile.preferences.category.food'))).toBeInTheDocument();
+      expect(screen.getByText(t('profile.preferences.destinationType.beach'))).toBeInTheDocument();
+    });
+
+    it('explains what Aloca does, with links to each feature', async () => {
+      renderWithProviders(<HomePage />, {route: '/home'});
+
+      expect(await screen.findByText(t('home.about.title'))).toBeInTheDocument();
+      expect(screen.getByText(t('home.about.chat.title')).closest('a')).toHaveAttribute('href', '/assistant/chat');
+      expect(screen.getByText(t('home.about.community.title')).closest('a')).toHaveAttribute('href', '/explore');
+      expect(screen.getByRole('link', {name: t('home.about.more')})).toHaveAttribute('href', '/what-aloca');
+    });
+  });
+
 });

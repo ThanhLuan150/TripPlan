@@ -11,12 +11,16 @@ const transporter = nodemailer.createTransport({
 
 // Fire-and-forget: a mail failure is logged but does not fail the request,
 // same as before.
-const sendVerificationCodeEmail = (userEmail, verificationCode) => {
+const sendPasswordResetEmail = (userEmail, resetLink) => {
     const mailOptions = {
         from: `ALOCA <${env.mailUser}>`,
         to: userEmail,
-        subject: "[ALOCA] Account Confirmation Code",
-        text: `Your account confirmation code is ${verificationCode}`,
+        subject: "[ALOCA] Reset your password",
+        text: `Open this link to choose a new password (it works once and expires in 15 minutes):
+
+${resetLink}
+
+If you did not ask for it, ignore this email: your password stays the same.`,
     };
 
     transporter.sendMail(mailOptions, (err, info) => {
@@ -28,4 +32,4 @@ const sendVerificationCodeEmail = (userEmail, verificationCode) => {
     });
 };
 
-export { sendVerificationCodeEmail };
+export { sendPasswordResetEmail };

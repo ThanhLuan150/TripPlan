@@ -29,3 +29,23 @@ export interface FollowState {
   followersCount: number;
   followingCount: number;
 }
+
+// One result of the people search (GET /user/search?q=): what a profile card shows, nothing private
+export interface PersonCard {
+  id: string;
+  fullname: string;
+  image?: string;
+  experience: number;
+  followersCount: number;
+  following: boolean;
+}
+
+export interface PeoplePage {
+  items: PersonCard[];
+  page: number;
+  limit: number;
+  total: number;
+}
+
+// which list of an account: who follows it, or whom it follows
+export type FollowKind = 'followers' | 'following';

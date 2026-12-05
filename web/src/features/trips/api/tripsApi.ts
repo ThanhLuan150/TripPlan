@@ -191,6 +191,10 @@ export const tripsApi = {
     };
   },
 
+  // the public posts of one account (:id or "me"), newest first
+  listUserPosts: async (id: string, page: number) =>
+    (await api.get<PublicTripsPage>(`/user/${id}/posts`, {params: {page}})).data,
+
   // public trips of everyone (cards only), newest first; q (optional) searches name, place and introduction
   listPublic: async (page: number, q = '') =>
     (

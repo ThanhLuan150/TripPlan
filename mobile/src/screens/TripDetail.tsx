@@ -86,7 +86,7 @@ export default function TripDetail() {
         i18n.language,
         trip.data?.nameTrip ?? trip.data?.location,
       );
-    } catch (e) {
+    } catch {
       alert.error(t('common.failed'), t('trips.exportPdfFailed'));
     } finally {
       setExporting(false);

@@ -573,44 +573,7 @@
     },
     "forgot": {
       "title": "비밀번호 찾기",
-      "subtitle": "가입할 때 사용한 이메일을 입력하면 인증 코드를 보내드립니다.",
-      "email": "가입한 이메일",
-      "submit": "코드 보내기",
-      "sent": "인증 코드를 이메일로 보냈습니다",
-      "failed": "코드를 보내지 못했습니다"
-    },
-    "verify": {
-      "title": "계정 인증",
-      "sentTo": "6자리 코드를 {{email}}(으)로 보냈습니다.",
-      "yourEmail": "내 이메일",
-      "hint": "이메일의 코드를 입력하여 계정을 활성화하세요.",
-      "submit": "인증",
-      "success": "인증되었습니다",
-      "incomplete": "6자리 코드를 모두 입력하세요",
-      "wrongCode": "코드가 올바르지 않습니다",
-      "failed": "인증에 실패했습니다",
-      "digit": "코드 {{n}}번째 자리"
-    },
-    "resetCode": {
-      "title": "인증 코드 입력",
-      "sentTo": "코드를 {{email}}(으)로 보냈습니다.",
-      "hint": "코드를 입력하여 비밀번호 재설정을 계속하세요.",
-      "resend": "새 코드 보내기"
-    },
-    "newPassword": {
-      "title": "새 비밀번호 설정",
-      "subtitle": "새 비밀번호는 6자 이상이어야 합니다.",
-      "password": "새 비밀번호",
-      "passwordPlaceholder": "새 비밀번호 입력",
-      "confirm": "새 비밀번호 확인",
-      "confirmPlaceholder": "새 비밀번호를 다시 입력하세요",
-      "submit": "비밀번호 변경",
-      "success": "비밀번호가 변경되었습니다",
-      "wrongInfo": "입력한 정보를 확인하세요",
-      "failed": "비밀번호를 변경하지 못했습니다",
-      "mismatch": "비밀번호가 일치하지 않습니다",
-      "expired": "코드가 만료되었습니다. 새 코드를 입력하세요",
-      "remember": "비밀번호가 기억나셨나요?"
+      "email": "가입한 이메일"
     }
   },
   "home": {

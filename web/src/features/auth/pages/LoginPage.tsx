@@ -7,7 +7,7 @@ import Field from '@/components/ui/Field';
 import Spinner from '@/components/ui/Spinner';
 import Toast from '@/components/ui/Toast';
 import {fieldMessage} from '@/lib/forms';
-import {apiMessage, apiStatus, connectionErrorKey} from '@/lib/apiClient';
+import {apiStatus, connectionErrorKey} from '@/lib/apiClient';
 import {authApi} from '../api/authApi';
 import AuthShell, {AuthLink} from '../components/AuthShell';
 import PasswordInput from '../components/PasswordInput';
@@ -53,8 +53,6 @@ export default function LoginPage() {
       let text = t('auth.login.failed');
       if (connectionErrorKey(error)) {
         text = t(connectionErrorKey(error)!);
-      } else if (apiMessage(error) === 'Unverified account') {
-        text = t('auth.login.unverified');
       } else if (status === 404 || status === 401) {
         text = t('auth.login.wrongCredentials');
       }

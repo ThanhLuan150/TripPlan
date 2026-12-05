@@ -1,8 +1,9 @@
 import {useEffect, useState} from 'react';
 import {useQuery, useQueryClient} from '@tanstack/react-query';
-import {useSearchParams} from 'react-router-dom';
+import {Link, useSearchParams} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {IoClose, IoCompassOutline, IoSearch} from 'react-icons/io5';
+import {IoClose, IoCompassOutline, IoPeopleOutline, IoSearch} from 'react-icons/io5';
+import {routes} from '@/app/routes';
 import Spinner from '@/components/ui/Spinner';
 import {connectionErrorKey} from '@/lib/apiClient';
 import {SEARCH_HISTORY_KEY, searchHistoryApi} from '../api/searchHistoryApi';
@@ -87,6 +88,12 @@ export default function ExplorePage() {
             {t('trips.explore.title')}
           </h1>
           <p className="mt-1 text-sm text-slate-500">{t('trips.explore.subtitle')}</p>
+          <Link
+            to={routes.People}
+            className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700">
+            <IoPeopleOutline size={17} />
+            {t('community.people.link')}
+          </Link>
         </div>
 
         <form

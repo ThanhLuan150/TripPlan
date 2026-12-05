@@ -7,11 +7,8 @@ import { callController, mockReq } from "../../helpers/http.js";
 vi.mock("../../../src/services/authService.js", () => ({
     default: {
         register: vi.fn(),
-        confirmAccount: vi.fn(),
-        refreshVerificationCode: vi.fn(),
         login: vi.fn(),
         forgotPassword: vi.fn(),
-        verifyResetCode: vi.fn(),
         resetPassword: vi.fn(),
         refreshAccessToken: vi.fn(),
     },
@@ -24,8 +21,6 @@ beforeEach(() => {
 describe("authController", () => {
     it.each([
         ["register", "register"],
-        ["confirmAccount", "confirmAccount"],
-        ["refreshVerificationCode", "refreshVerificationCode"],
         ["login", "login"],
         ["forgotPassword", "forgotPassword"],
         ["resetPassword", "resetPassword"],
@@ -39,17 +34,6 @@ describe("authController", () => {
         expect(authService[method]).toHaveBeenCalledWith(body);
         expect(res.status).toHaveBeenCalledWith(200);
         expect(res.json).toHaveBeenCalledWith({ message: "ok" });
-    });
-
-    it("verifyCodeResetPassword takes the code from the URL", async () => {
-        authService.verifyResetCode.mockResolvedValue({ message: "ok" });
-
-        await callController(
-            authController.verifyCodeResetPassword,
-            mockReq({ params: { token: "123456" }, body: { email: "a@b.vn" } }),
-        );
-
-        expect(authService.verifyResetCode).toHaveBeenCalledWith({ email: "a@b.vn", code: "123456" });
     });
 
     it("refreshToken prefers the token in the URL", async () => {

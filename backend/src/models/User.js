@@ -46,9 +46,9 @@ const UserSchema = mongoose.Schema({
         type: String,
         required: [true, "Password is required field!"],
     },
-    // email verification / password reset code
-    code: String,
-    // set when the reset code is verified; the new password must be sent before it
+    // password reset link: sha256 of the token in the emailed link (the token itself is never stored)
+    // and when the link stops working
+    resetTokenHash: String,
     resetPasswordExpires: Date,
     // "notActive" until the email is confirmed, "active", "suspended" (blocked by
     // an admin, can be restored) or "delete"

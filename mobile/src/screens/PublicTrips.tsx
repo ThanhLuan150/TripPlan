@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import {useNavigation, useRoute} from '@react-navigation/native';
 import {useQueryClient} from '@tanstack/react-query';
 import {searchHistoryApi} from '../api';
 import EmptyState from '../components/EmptyState';
@@ -29,15 +30,26 @@ const isRecordable = (keyword: string) => /[\p{L}\p{N}]/u.test(keyword);
 // The Explore tab: plans other people made public. Search them, open one to read it, like it and keep
 // a private copy. Only the plan is listed (no owner, progress or photos).
 export default function PublicTrips() {
+  const navigation = useNavigation<any>();
   const {t} = useTranslation();
+  // a keyword the home search sent along (navigate('Explore', {q}))
+  const start = String((useRoute<any>().params as {q?: string} | undefined)?.q ?? '').trim();
   // what is typed, and the keyword being searched (typing searches after a short pause)
-  const [text, setText] = useState('');
-  const [q, setQ] = useState('');
+  const [text, setText] = useState(start);
+  const [q, setQ] = useState(start);
   const query = usePublicTrips(q);
   const qc = useQueryClient();
   const items = query.data?.pages.flatMap(page => page.items) ?? [];
   const total = query.data?.pages[0]?.total ?? 0;
   const searching = q !== '';
+
+  // the tab stays mounted: a new keyword from the home search replaces the current one
+  useEffect(() => {
+    if (start) {
+      setText(start);
+      setQ(start);
+    }
+  }, [start]);
 
   useEffect(() => {
     const next = text.trim();
@@ -68,6 +80,14 @@ export default function PublicTrips() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{t('trips.exploreTitle')}</Text>
+      <TouchableOpacity
+        accessibilityRole="link"
+        accessibilityLabel={t('community.people.link')}
+        style={styles.people}
+        onPress={() => navigation.navigate('People')}>
+        <Ionicons name="people-outline" size={16} color={colors.primary} />
+        <Text style={styles.peopleText}>{t('community.people.link')}</Text>
+      </TouchableOpacity>
       <View style={styles.search}>
         <Ionicons name="search" size={18} color={colors.faint} />
         <TextInput
@@ -192,6 +212,14 @@ const styles = StyleSheet.create({
     color: colors.body,
     fontSize: 13,
   },
+  people: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
+    gap: 6,
+    marginBottom: 10,
+  },
+  peopleText: {color: colors.primary, fontWeight: '700', fontSize: 13},
   hint: {color: colors.faint, fontSize: 12, textAlign: 'center'},
   loading: {marginTop: 40},
   list: {paddingHorizontal: 15, paddingBottom: 110, gap: 12},

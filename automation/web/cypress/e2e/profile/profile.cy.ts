@@ -58,7 +58,9 @@ describe('profile', () => {
     visit('/profile');
     cy.findByRole('button', {name: t('profile.logout')}).should('be.visible');
 
-    cy.findAllByRole('button', {name: 'EN'}).first().click();
+    // the language dropdown lists every language by its own name
+    cy.findAllByRole('button', {name: t('common.language')}).first().click();
+    cy.findByRole('listbox', {name: t('common.language')}).findByRole('button', {name: /English/}).click();
 
     cy.findByRole('button', {name: 'Sign out'}).should('be.visible');
   });

@@ -13,8 +13,8 @@ export default function Register() {
   const {t} = useTranslation();
   const navigation = useNavigation<any>();
   const register = useApiMutation(authApi.register, {
-    onSuccess: (_res, vars) =>
-      navigation.replace('Verify', {email: vars.email}),
+    // no email code step: the account works at once, so go and sign in
+    onSuccess: () => navigation.replace('Login'),
   });
 
   return (

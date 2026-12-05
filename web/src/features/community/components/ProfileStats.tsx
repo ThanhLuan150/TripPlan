@@ -1,4 +1,6 @@
+import {Link} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
+import {routes} from '@/app/routes';
 import type {CommunityUser} from '../types';
 
 // Activity numbers under the name on a profile. Only the numbers that really have data are
@@ -9,11 +11,29 @@ export default function ProfileStats({user}: {user: CommunityUser}) {
   const {t} = useTranslation();
   const stats = user.stats;
   const items = [
-    {key: 'trips', value: stats?.trips, label: t('community.stats.trips'), testId: 'stat-trips'},
-    {key: 'posts', value: stats?.posts, label: t('community.stats.posts'), testId: 'stat-posts'},
+    {
+      key: 'trips',
+      value: stats?.trips,
+      label: t('community.stats.trips'),
+      testId: 'stat-trips',
+      to: user.isSelf ? routes.AddNewTrip : undefined,
+    },
+    {key: 'posts', value: stats?.posts, label: t('community.stats.posts'), testId: 'stat-posts', to: routes.UserPosts(user.id)},
     {key: 'favorites', value: stats?.favorites, label: t('community.stats.favorites'), testId: 'stat-favorites'},
-    {key: 'followers', value: user.followersCount, label: t('community.followers'), testId: 'followers-count'},
-    {key: 'following', value: user.followingCount, label: t('community.following'), testId: 'following-count'},
+    {
+      key: 'followers',
+      value: user.followersCount,
+      label: t('community.followers'),
+      testId: 'followers-count',
+      to: routes.UserFollowers(user.id),
+    },
+    {
+      key: 'following',
+      value: user.followingCount,
+      label: t('community.following'),
+      testId: 'following-count',
+      to: routes.UserFollowing(user.id),
+    },
   ].filter(item => (item.value ?? 0) > 0);
 
   if (items.length === 0) {
@@ -27,11 +47,17 @@ export default function ProfileStats({user}: {user: CommunityUser}) {
 
   return (
     <p className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-slate-600 sm:justify-start">
-      {items.map(item => (
-        <span key={item.key} data-testid={item.testId}>
-          <strong className="text-slate-900">{item.value}</strong> {item.label}
-        </span>
-      ))}
+      {items.map(item =>
+        'to' in item && item.to ? (
+          <Link key={item.key} to={item.to} data-testid={item.testId} className="hover:text-brand-700 hover:underline">
+            <strong className="text-slate-900">{item.value}</strong> {item.label}
+          </Link>
+        ) : (
+          <span key={item.key} data-testid={item.testId}>
+            <strong className="text-slate-900">{item.value}</strong> {item.label}
+          </span>
+        ),
+      )}
     </p>
   );
 }

@@ -8,7 +8,6 @@ import Field from '@/components/ui/Field';
 import Spinner from '@/components/ui/Spinner';
 import Toast from '@/components/ui/Toast';
 import {apiBody, apiStatus, connectionErrorKey} from '@/lib/apiClient';
-import {storage, StorageKeys} from '@/lib/storage';
 import {authApi} from '../api/authApi';
 import AuthShell, {AuthLink} from '../components/AuthShell';
 import PasswordInput from '../components/PasswordInput';
@@ -21,10 +20,9 @@ export default function RegisterPage() {
 
   const register = useMutation({
     mutationFn: (data: RegisterInput) => authApi.register(data),
-    onSuccess: (_res, data) => {
-      storage.setItem(StorageKeys.registeredEmail, data.email);
+    onSuccess: () => {
       Toast.show({type: 'success', text1: t('common.success'), text2: t('auth.register.success')});
-      navigate(routes.VerifyAccount);
+      navigate(routes.Login);
     },
     onError: error => {
       const body = apiBody<{message?: string; field?: string}>(error);
