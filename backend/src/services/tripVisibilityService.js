@@ -4,6 +4,8 @@ import { buildPublicTripView } from "./tripShareService.js";
 import env from "../config/env.js";
 import tripService from "./tripService.js";
 import postLikeService from "./postLikeService.js";
+import postAuthorService from "./postAuthorService.js";
+import postCommentService from "./postCommentService.js";
 import savedPostService from "./savedPostService.js";
 import HttpError from "../utils/HttpError.js";
 import { cleanKeyword } from "../utils/searchPattern.js";
@@ -51,6 +53,8 @@ const getPublicTrip = async (id, viewer = null) => {
     return {
         message: "Get public trip successfully",
         tripDatas: await buildPublicTripView(trip),
+        author: (await postAuthorService.decorate([trip]))[0].author,
+        commentsCount: await postCommentService.getCount(trip._id),
         ...(await postLikeService.getState(viewer, trip._id)),
         ...(await savedPostService.getState(viewer, trip._id)),
     };
@@ -78,7 +82,7 @@ const listPublicTrips = async ({ page, limit, q } = {}, viewer = null) => {
         tripPlanRepository.listPublic((current - 1) * size, size, keyword),
         tripPlanRepository.countPublic(keyword),
     ]);
-    return { message: "Get public trips successfully", q: keyword, page: current, limit: size, total, items: await savedPostService.decorate(viewer, await postLikeService.decorate(viewer, items)) };
+    return { message: "Get public trips successfully", q: keyword, page: current, limit: size, total, items: await savedPostService.decorate(viewer, await postLikeService.decorate(viewer, await postCommentService.decorate(await postAuthorService.decorate(items)))) };
 };
 
 // A signed-in user keeps a copy of a public trip: the copy is theirs and private, the

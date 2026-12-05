@@ -10,7 +10,7 @@ vi.mock("../../src/config/db.js", () => ({
     isDatabaseDown: vi.fn(),
     describeDbError: (err) => err.message,
 }));
-vi.mock("../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn(), updateById: vi.fn() } }));
+vi.mock("../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn(), updateById: vi.fn(), findCardsByIds: vi.fn() } }));
 vi.mock("../../src/repositories/tripPlanRepository.js", () => ({
     default: {
         findOwnedById: vi.fn(), findPublicById: vi.fn(), setPost: vi.fn(), setVisibility: vi.fn(), disableShare: vi.fn(),
@@ -21,6 +21,8 @@ vi.mock("../../src/repositories/tripDayRepository.js", () => ({ default: { findB
 vi.mock("../../src/repositories/challengeRepository.js", () => ({ default: { findByTripDayId: vi.fn() } }));
 vi.mock("../../src/repositories/challengeProgressRepository.js", () => ({ default: {} }));
 vi.mock("../../src/repositories/chatRepository.js", () => ({ default: {} }));
+vi.mock("../../src/repositories/postCommentRepository.js", () => ({ default: { countByTrips: async () => ({}), countByTrip: async () => 0 } }));
+vi.mock("../../src/repositories/postReactionRepository.js", () => ({ default: { statsByTrips: async () => ({}), typesByUser: async () => ({}) } }));
 vi.mock("../../src/repositories/postLikeRepository.js", () => ({
     default: { exists: vi.fn(), countByTrip: vi.fn(), countByTrips: vi.fn(), likedTripIds: vi.fn() },
 }));
@@ -66,6 +68,7 @@ const wireStore = (initial = {}) => {
 
 beforeEach(() => {
     vi.resetAllMocks();
+    userRepository.findCardsByIds.mockResolvedValue([]);
     db.isDatabaseConnected.mockReturnValue(true);
     db.isDatabaseDown.mockReturnValue(false);
     const accounts = { [OWNER]: account(OWNER), [STRANGER]: account(STRANGER) };
@@ -108,9 +111,14 @@ describe("share a trip as a post", () => {
 
     it("the post shows in the list and opens with the trip, the introduction and no private data", async () => {
         await share().expect(200);
+        userRepository.findCardsByIds.mockResolvedValue([{ _id: OWNER, fullname: "Lan Anh", username: "lanh", image: "https://img/a.png" }]);
 
         const listed = (await request(app).get("/public-trip").expect(200)).body.items[0];
         expect(listed).toMatchObject({ _id: TRIP_ID, nameTrip: "Da Lat", postContent: "Chuyến đi tuyệt vời" });
+        // the feed shows who posted it (name + photo); the owner id is only that author card's id
+        expect(listed.author).toEqual({ id: OWNER, fullname: "Lan Anh", image: "https://img/a.png" });
+        expect(listed).not.toHaveProperty("userId");
+        expect((await request(app).get(`/public-trip/${TRIP_ID}`).expect(200)).body.author).toMatchObject({ fullname: "Lan Anh" });
 
         const opened = (await request(app).get(`/public-trip/${TRIP_ID}`).expect(200)).body.tripDatas;
         expect(opened).toMatchObject({ nameTrip: "Da Lat", postContent: "Chuyến đi tuyệt vời" });

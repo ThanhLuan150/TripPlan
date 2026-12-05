@@ -1,6 +1,10 @@
 import {describe, expect, it} from 'vitest';
 import vi from '@/locales/vi.json';
 import en from '@/locales/en.json';
+import zh from '@/locales/zh.json';
+import ja from '@/locales/ja.json';
+import ko from '@/locales/ko.json';
+import fr from '@/locales/fr.json';
 
 type Dict = Record<string, unknown>;
 
@@ -58,5 +62,32 @@ describe('translations', () => {
       return !viSet.every(p => enSet.includes(p)) || !enSet.every(p => viSet.includes(p));
     });
     expect(mismatches).toEqual([]);
+  });
+});
+
+// zh / ja / ko / fr may translate only part of en.json (the rest shows English), but never invent keys,
+// leave a string empty or change its {{placeholders}}.
+describe.each([
+  ['zh', zh],
+  ['ja', ja],
+  ['ko', ko],
+  ['fr', fr],
+])('%s translation', (_code, file) => {
+  const strings = flatten(file as Dict);
+
+  it('only has keys that exist in en.json', () => {
+    expect(Object.keys(strings).filter(k => !(k in enStrings))).toEqual([]);
+  });
+
+  it('has no empty strings and keeps the {{placeholders}}', () => {
+    expect(Object.values(strings).filter(v => typeof v !== 'string' || !v.trim())).toEqual([]);
+    const changed = Object.entries(strings).filter(([k, v]) => placeholders(v) !== placeholders(enStrings[k]));
+    expect(changed).toEqual([]);
+  });
+
+  it('covers the core screens (nav, auth, home, assistant)', () => {
+    for (const prefix of ['common.', 'nav.', 'auth.login.', 'home.', 'assistant.']) {
+      expect(Object.keys(strings).some(k => k.startsWith(prefix))).toBe(true);
+    }
   });
 });

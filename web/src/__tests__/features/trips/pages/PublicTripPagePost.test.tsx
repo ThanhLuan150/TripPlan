@@ -81,3 +81,25 @@ describe('PublicTripPage: a plan shared as a post', () => {
     expect(await screen.findByText(t('trips.report.success'))).toBeInTheDocument();
   });
 });
+
+describe('PublicTripPage: author, photos and comments', () => {
+  it('shows who posted it, the photos and the comments of the post', async () => {
+    vi.mocked(tripsApi.getPublic).mockResolvedValue({
+      ...trip,
+      author: {id: 'u9', fullname: 'Lan Anh', image: ''},
+      postImages: ['https://api/files/a', 'https://api/files/b', 'https://api/files/c'],
+    });
+    vi.mocked(tripsApi.listComments).mockResolvedValue({
+      page: 1,
+      limit: 20,
+      total: 1,
+      items: [{_id: 'c1', content: 'Chuyến đi hay quá', createdAt: new Date().toISOString(), author: null, canDelete: false}],
+    });
+    renderPage();
+
+    expect(await screen.findByRole('link', {name: /Lan Anh/})).toHaveAttribute('href', '/user/u9');
+    expect(screen.getByTestId('post-photos').querySelectorAll('img')).toHaveLength(3);
+    expect(await screen.findByText('Chuyến đi hay quá')).toBeInTheDocument();
+    expect(tripsApi.listComments).toHaveBeenCalledWith('t1', 1);
+  });
+});

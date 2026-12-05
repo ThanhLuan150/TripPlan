@@ -1,3 +1,4 @@
+import { requestLanguage } from "./utils/requestLanguage.js";
 import express from "express";
 import cors from "cors";
 import morgan from "morgan";
@@ -36,6 +37,7 @@ app.use((req, res, next) => {
     }
     next();
 });
+app.use(requestLanguage);
 app.use(routes);
 
 app.use(notFound);

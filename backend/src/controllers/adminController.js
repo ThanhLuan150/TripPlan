@@ -2,6 +2,8 @@ import adminService from "../services/adminService.js";
 import permissionService from "../services/permissionService.js";
 import contentService from "../services/contentService.js";
 import adminPdfService from "../services/adminPdfService.js";
+import i18nService from "../services/i18nService.js";
+import activityLogService from "../services/activityLogService.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
 // Thin HTTP layer of the admin panel (every route needs the "admin" role).
@@ -32,6 +34,12 @@ export default {
     listTrips: ok(() => adminService.listTrips()),
     getTrip: ok((req) => adminService.getTrip(req.params.id)),
     deleteTrip: ok((req) => adminService.deleteTrip(req.user, req.params.id)),
+    listTranslations: ok(() => i18nService.listTranslations()),
+    removeTranslation: ok(async (req) => {
+        const result = await i18nService.removeTranslation(req.params.lang, req.params.platform);
+        await activityLogService.record({ actor: req.user, action: "removeTranslation", target: `${req.params.lang} (${req.params.platform})`, level: "warning" });
+        return result;
+    }),
     revokeShare: ok((req) => adminService.revokeShare(req.user, req.params.id)),
     unpublishTrip: ok((req) => adminService.unpublishTrip(req.user, req.params.id)),
 

@@ -6,6 +6,7 @@ import {
   formatShortDate,
   fromInputDate,
   startOfDay,
+  timeAgo,
   toInputDate,
 } from '@/lib/date';
 
@@ -65,5 +66,23 @@ describe('input dates', () => {
     const a = startOfDay(new Date(2026, 3, 10, 18, 45));
     expect(a).toBe(new Date(2026, 3, 10).getTime());
     expect(startOfDay(new Date(2026, 3, 11, 1)) - a).toBe(DAY_MS);
+  });
+});
+
+describe('timeAgo', () => {
+  const now = new Date('2026-06-10T12:00:00Z').getTime();
+  const ago = (ms: number) => new Date(now - ms).toISOString();
+
+  it('writes minutes, hours and days in the language', () => {
+    expect(timeAgo(ago(5 * 60_000), 'en-US', now)).toBe('5 minutes ago');
+    expect(timeAgo(ago(3 * 3_600_000), 'en-US', now)).toBe('3 hours ago');
+    expect(timeAgo(ago(4 * 86_400_000), 'vi-VN', now)).toBe('4 ngày trước');
+    expect(timeAgo(ago(1000), 'en-US', now)).toBe('now');
+  });
+
+  it('writes the date after a month, and nothing for a missing or broken value', () => {
+    expect(timeAgo('2026-01-05T08:00:00', 'en-US', now)).toBe('5/1/2026');
+    expect(timeAgo(undefined, 'en-US', now)).toBe('');
+    expect(timeAgo('nope', 'en-US', now)).toBe('');
   });
 });

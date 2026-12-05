@@ -73,6 +73,7 @@ export const buildPublicTripView = async (trip) => {
         foodCostTotal: trip.foodCostTotal,
         otherCostTotal: trip.otherCostTotal,
         postContent: trip.postContent,
+        postImages: trip.postImages ?? [],
         postedAt: trip.postedAt,
         dataTripDays,
     };

@@ -1,5 +1,6 @@
 import {useTranslation} from 'react-i18next';
 import {IoDocumentTextOutline} from 'react-icons/io5';
+import {intlLocale} from '@/lib/i18n';
 
 // "You have an unfinished draft. Continue editing?" with the two ways out.
 export default function DraftBanner({
@@ -12,7 +13,7 @@ export default function DraftBanner({
   onDiscard: () => void;
 }) {
   const {t, i18n} = useTranslation();
-  const time = new Date(savedAt).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'vi-VN', {
+  const time = new Date(savedAt).toLocaleString(i18n.language === 'en' ? 'en-GB' : intlLocale(i18n.language), {
     dateStyle: 'short',
     timeStyle: 'short',
   });

@@ -115,9 +115,11 @@
     },
     "map": {
       "back": "Quay lại kế hoạch",
-      "places": "{{count}} địa điểm",
+      "places_one": "{{count}} địa điểm",
+      "places_other": "{{count}} địa điểm",
       "you": "Vị trí của bạn",
-      "myLocation": "Vị trí của tôi"
+      "myLocation": "Vị trí của tôi",
+      "places": "{{count}} địa điểm"
     },
     "viewMap": "Xem bản đồ",
     "checkIn": "Check-in",
@@ -302,10 +304,13 @@
     "exploreError": "Không tải được kế hoạch công khai",
     "exploreMore": "Xem thêm",
     "exploreCost": "Khoảng {{amount}} VND",
+    "postCardAnonymous": "Du khách",
+    "postCardSeeMore": "Xem thêm",
     "publicReadOnly": "Kế hoạch công khai · chỉ xem",
     "publicNotAvailable": "Không xem được kế hoạch này. Kế hoạch không tồn tại hoặc chủ sở hữu đã chuyển sang riêng tư.",
     "publicSave": "Lưu về kế hoạch của tôi",
     "publicSaved": "Đã lưu vào kế hoạch của bạn",
+    "publicSaveFailed": "Không lưu được kế hoạch này",
     "like": "Thích",
     "unlike": "Bỏ thích",
     "likeFailed": "Không cập nhật được lượt thích",
@@ -318,7 +323,6 @@
     "savedError": "Không tải được bài viết đã lưu",
     "savedMore": "Xem thêm",
     "savedExplore": "Khám phá kế hoạch",
-    "publicSaveFailed": "Không lưu được kế hoạch này",
     "searchLabel": "Tìm kiếm kế hoạch",
     "searchPlaceholder": "Tìm theo tên, địa điểm hoặc mô tả",
     "searchClear": "Xóa từ khóa",
@@ -382,7 +386,39 @@
     "searchHistoryFailed": "Không thể cập nhật lịch sử tìm kiếm.",
     "searchHistoryClearTitle": "Xóa lịch sử tìm kiếm?",
     "searchHistoryClearAction": "Xóa tất cả",
-    "searchHistoryClearText": "Toàn bộ từ khóa tìm kiếm gần đây sẽ bị xóa. Hành động này không thể hoàn tác."
+    "searchHistoryClearText": "Toàn bộ từ khóa tìm kiếm gần đây sẽ bị xóa. Hành động này không thể hoàn tác.",
+    "postCardPhoto": "Ảnh {{n}}",
+    "postCardComment": "Bình luận",
+    "postCardComments_other": "{{count}} bình luận",
+    "commentPlaceholder": "Viết bình luận…",
+    "commentSend": "Gửi bình luận",
+    "commentDelete": "Xóa",
+    "commentsMore": "Xem thêm bình luận",
+    "commentsEmpty": "Chưa có bình luận. Hãy là người đầu tiên.",
+    "commentsLoadFailed": "Không tải được bình luận. Chạm để thử lại.",
+    "commentSignIn": "Đăng nhập để bình luận",
+    "commentFailed": "Không đăng được bình luận",
+    "commentDeleteFailed": "Không xóa được bình luận",
+    "postPhotosLabel": "Ảnh ({{count}}/{{max}})",
+    "postAddPhotos": "Thêm ảnh",
+    "postRemovePhoto": "Bỏ ảnh {{n}}",
+    "postPhotoFailed": "Không tải ảnh lên được",
+    "reactions": {
+      "like": "Thích",
+      "love": "Yêu thích",
+      "care": "Thương thương",
+      "haha": "Haha",
+      "wow": "Wow",
+      "sad": "Buồn",
+      "angry": "Phẫn nộ",
+      "all": "Tất cả",
+      "listTitle": "Người đã bày tỏ cảm xúc",
+      "listFailed": "Không tải được danh sách.",
+      "empty": "Chưa có cảm xúc nào.",
+      "more": "Xem thêm",
+      "andOthers_other": "và {{count}} người khác"
+    },
+    "postCardReactions": "{{count}} cảm xúc"
   },
   "recommend": {
     "open": "Gợi ý điểm đến bằng AI",
@@ -670,10 +706,22 @@
       "requiredText": "Các thông báo quan trọng về dịch vụ (bảo trì, bảo mật, chính sách). Luôn được gửi và không thể tắt.",
       "alwaysOn": "Luôn bật",
       "types": {
-        "updates": {"title": "Cập nhật sản phẩm", "text": "Tính năng mới và cải tiến của Aloca."},
-        "tips": {"title": "Mẹo du lịch", "text": "Gợi ý và cảm hứng cho chuyến đi của bạn."},
-        "promotions": {"title": "Khuyến mãi", "text": "Ưu đãi, sự kiện và chương trình."},
-        "system": {"title": "Thông báo hệ thống", "text": "Bảo trì, bảo mật và thay đổi chính sách."}
+        "updates": {
+          "title": "Cập nhật sản phẩm",
+          "text": "Tính năng mới và cải tiến của Aloca."
+        },
+        "tips": {
+          "title": "Mẹo du lịch",
+          "text": "Gợi ý và cảm hứng cho chuyến đi của bạn."
+        },
+        "promotions": {
+          "title": "Khuyến mãi",
+          "text": "Ưu đãi, sự kiện và chương trình."
+        },
+        "system": {
+          "title": "Thông báo hệ thống",
+          "text": "Bảo trì, bảo mật và thay đổi chính sách."
+        }
       },
       "saved": "Đã lưu cài đặt thông báo",
       "saveFailed": "Không thể lưu cài đặt thông báo. Vui lòng thử lại.",
@@ -776,6 +824,8 @@
     "loading": "Đang tải",
     "pleaseWait": "Vui lòng chờ",
     "language": "Ngôn ngữ",
+    "translating": "Đang dịch ứng dụng sang ngôn ngữ của bạn bằng AI… Tạm hiển thị tiếng Anh cho đến khi xong.",
+    "translateFailed": "AI chưa dịch được ngôn ngữ này. Nhấn để thử lại.",
     "watchOnYoutube": "Xem trên YouTube",
     "networkError": "Không kết nối được máy chủ. Hãy kiểm tra backend đã chạy chưa.",
     "databaseError": "Máy chủ chưa kết nối được cơ sở dữ liệu. Vui lòng thử lại sau.",

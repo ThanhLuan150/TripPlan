@@ -1,3 +1,4 @@
+import { languageRule } from "../utils/requestLanguage.js";
 import mongoose from "mongoose";
 import tripAiProposalRepository from "../repositories/tripAiProposalRepository.js";
 import tripPlanRepository from "../repositories/tripPlanRepository.js";
@@ -94,7 +95,7 @@ const buildPrompt = (trip, days, instruction) => `
         Hãy chỉnh sửa lịch trình theo yêu cầu, giữ nguyên những phần người dùng không nhắc tới, giữ ĐÚNG ${days.length} ngày và các địa điểm TRONG PHẠM VI ${trip.location}.
         Trả về DUY NHẤT một chuỗi JSON cùng cấu trúc: {"days":[{"title":string,"activities":[{"challenge_summary":string,"name_location":string (${PLACE_NAME_RULE}),"province":string (${PROVINCE_RULE}),"level_of_difficult":number (10 to 100)}],"transportCost":number,"foodCost":number,"otherCost":number}]}
         ${ABROAD_RULE}
-        Mỗi ngày có ít nhất 1 hoạt động, chi phí là số >= 0. KHÔNG có văn bản nào khác ngoài JSON, dùng tiếng Việt.`;
+        Mỗi ngày có ít nhất 1 hoạt động, chi phí là số >= 0. KHÔNG có văn bản nào khác ngoài JSON, ${languageRule()}`;
 
 // Ask the AI for a changed itinerary. Read only: nothing is written, so an AI failure or an invalid
 // answer leaves the stored itinerary untouched.

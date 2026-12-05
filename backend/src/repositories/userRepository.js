@@ -2,6 +2,9 @@ import User from "../models/User.js";
 
 const findById = (id) => User.findById(id);
 
+// Name and photo of these accounts (a post author).
+const findCardsByIds = (ids) => User.find({ _id: { $in: ids } }).select("fullname username image").lean();
+
 const findByUsername = (username) => User.findOne({ username: username?.toLowerCase() });
 
 const findByEmail = (email) => User.findOne({ email: email?.toLowerCase() });
@@ -38,6 +41,7 @@ const topByExperience = (limit = 100) =>
 const countWithPreferences = () => User.countDocuments({ travelPreferences: { $exists: true } });
 
 export default {
+    findCardsByIds,
     countWithPreferences,
     findById,
     findByUsername,

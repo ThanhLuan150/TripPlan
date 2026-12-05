@@ -88,7 +88,7 @@ describe('SharePostModal', () => {
     type(tree, introLabel, '  Hello  ');
     await tap(tree, t('trips.postShare'));
 
-    expect(api.sharePost).toHaveBeenCalledWith('t1', 'Hello');
+    expect(api.sharePost).toHaveBeenCalledWith('t1', 'Hello', []);
     expect(allText(tree)).toContain(t('trips.postPosted'));
     expect(alerts.some(a => a.message === t('trips.postSharedOk'))).toBe(true);
   });
@@ -100,7 +100,7 @@ describe('SharePostModal', () => {
 
     await tap(tree, t('trips.postShare'));
 
-    expect(api.sharePost).toHaveBeenCalledWith('t1', '');
+    expect(api.sharePost).toHaveBeenCalledWith('t1', '', []);
   });
 
   it('a plan that is already a post shows its introduction and updates it', async () => {
@@ -112,7 +112,7 @@ describe('SharePostModal', () => {
     type(tree, introLabel, 'New intro');
     await tap(tree, t('trips.postUpdate'));
 
-    expect(api.sharePost).toHaveBeenCalledWith('t1', 'New intro');
+    expect(api.sharePost).toHaveBeenCalledWith('t1', 'New intro', []);
     expect(alerts.some(a => a.message === t('trips.postUpdatedOk'))).toBe(true);
   });
 

@@ -11,6 +11,7 @@ import parseJsonObject from "../utils/parseJsonObject.js";
 import { getDayOfWeek } from "../utils/date.js";
 import { getLocationFromNameLocation } from "../utils/geocode.js";
 import { isDomesticLocation } from "../utils/provinces.js";
+import { languageRule } from "../utils/requestLanguage.js";
 import { PLACE_NAME_RULE, PROVINCE_RULE, ABROAD_RULE } from "../utils/tripPromptRules.js";
 
 const MAX_NOTE_LENGTH = 1500;
@@ -28,6 +29,7 @@ const noteLine = (note, location) => {
 };
 
 const buildPrompt = ({ location, numberOfPeople, budget, interest, numberOfDay, userLocation, note }, preferences = "") => `
+        - Ngôn ngữ trả lời: ${languageRule()}
         - Địa điểm:${location}
         - Số lượng người: ${numberOfPeople}
         - Ngân sách: ${budget}

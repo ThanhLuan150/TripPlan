@@ -10,6 +10,7 @@
     "seed": "node ./src/seed/index.js admin",
     "seed:sample": "node ./src/seed/index.js sample",
     "seed:content": "node ./src/seed/index.js content",
+    "i18n:warm": "node ./src/seed/index.js i18n",
     "backfill:locations": "node ./src/seed/index.js locations",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

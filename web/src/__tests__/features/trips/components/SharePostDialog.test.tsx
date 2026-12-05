@@ -1,11 +1,13 @@
 import {screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {uploadImage} from '@/lib/upload';
 import {tripsApi} from '@/features/trips/api/tripsApi';
 import SharePostDialog from '@/features/trips/components/SharePostDialog';
 import {httpError, networkError, renderWithProviders, t} from '../../../utils/render';
 
 vi.mock('@/features/trips/api/tripsApi');
+vi.mock('@/lib/upload', async importOriginal => ({...(await importOriginal<typeof import('@/lib/upload')>()), uploadImage: vi.fn()}));
 
 const off = {isPosted: false, visibility: 'private' as const, content: '', postedAt: null};
 const on = {isPosted: true, visibility: 'public' as const, content: 'Old intro', postedAt: '2026-01-01'};
@@ -38,7 +40,7 @@ describe('SharePostDialog', () => {
     await userEvent.type(await screen.findByLabelText(t('trips.post.contentLabel')), '  Hello  ');
     await userEvent.click(screen.getByRole('button', {name: t('trips.post.share')}));
 
-    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', 'Hello'));
+    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', 'Hello', []));
     expect(await screen.findByText(t('trips.post.posted'))).toBeInTheDocument();
     expect(screen.getByText(t('trips.post.shared'))).toBeInTheDocument();
     expect(screen.getByRole('link', {name: t('trips.post.viewPost')})).toHaveAttribute('href', '/trip/t1');
@@ -51,7 +53,7 @@ describe('SharePostDialog', () => {
 
     await userEvent.click(await screen.findByRole('button', {name: t('trips.post.share')}));
 
-    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', ''));
+    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', '', []));
   });
 
   it('a plan that is already a post shows its introduction and updates it', async () => {
@@ -66,7 +68,7 @@ describe('SharePostDialog', () => {
     await userEvent.type(input, 'New intro');
     await userEvent.click(screen.getByRole('button', {name: t('trips.post.update')}));
 
-    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', 'New intro'));
+    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', 'New intro', []));
     expect(await screen.findByText(t('trips.post.updated'))).toBeInTheDocument();
   });
 
@@ -162,5 +164,36 @@ describe('SharePostDialog', () => {
     await userEvent.keyboard('{Escape}');
 
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('SharePostDialog photos', () => {
+  it('uploads the chosen photos, shows them and sends them with the post; a photo can be removed', async () => {
+    vi.mocked(tripsApi.postStatus).mockResolvedValue(off);
+    vi.mocked(tripsApi.sharePost).mockResolvedValue({...on, content: ''});
+    vi.mocked(uploadImage).mockResolvedValueOnce('https://api/files/a1').mockResolvedValueOnce('https://api/files/b2');
+    renderDialog();
+
+    await screen.findByText(t('trips.post.notPosted'));
+    await userEvent.upload(screen.getByTestId('post-photos'), [new File(['x'], 'a.png', {type: 'image/png'}), new File(['y'], 'b.png', {type: 'image/png'})]);
+
+    expect(await screen.findByText(t('trips.post.photosLabel', {count: 2, max: 5}))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', {name: t('trips.post.removePhoto', {n: 1})}));
+    await userEvent.click(screen.getByRole('button', {name: t('trips.post.share')}));
+
+    await waitFor(() => expect(tripsApi.sharePost).toHaveBeenCalledWith('t1', '', ['https://api/files/b2']));
+  });
+
+  it('shows the photos of an existing post and says when a photo could not be uploaded', async () => {
+    vi.mocked(tripsApi.postStatus).mockResolvedValue({...on, images: ['https://api/files/c3']});
+    vi.mocked(uploadImage).mockRejectedValue(networkError());
+    const {container} = renderWithProviders(<SharePostDialog tripId="t1" onClose={vi.fn()} />);
+
+    await screen.findByText(t('trips.post.posted'));
+    expect(container.ownerDocument.querySelector('img[src="https://api/files/c3"]')).toBeInTheDocument();
+    await userEvent.upload(screen.getByTestId('post-photos'), new File(['x'], 'a.png', {type: 'image/png'}));
+
+    await waitFor(() => expect(uploadImage).toHaveBeenCalled());
+    expect(screen.getByText(t('trips.post.photosLabel', {count: 1, max: 5}))).toBeInTheDocument();
   });
 });

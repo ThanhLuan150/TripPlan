@@ -258,7 +258,9 @@ export type LogAction =
   | 'moderate'
   | 'removePost'
   | 'revokeShare'
+  | 'removeTranslation'
   | 'deleteReview'
+  | 'removeComment'
   | 'updateSettings';
 
 export interface AdminActivityLog {

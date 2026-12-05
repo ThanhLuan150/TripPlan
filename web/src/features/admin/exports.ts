@@ -16,7 +16,7 @@ export interface PdfTable {
   lang: 'vi' | 'en';
 }
 
-export const pdfLang = (language: string): 'vi' | 'en' => (language.startsWith('en') ? 'en' : 'vi');
+export const pdfLang = (language: string): 'vi' | 'en' => (language.startsWith('vi') ? 'vi' : 'en');
 
 export const usersTable = (users: AdminUser[], t: TFunction, format: AdminFormat, language: string): PdfTable => ({
   title: t('admin.export.users.title'),

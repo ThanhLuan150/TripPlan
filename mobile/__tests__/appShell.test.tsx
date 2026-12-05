@@ -2,7 +2,17 @@ import React, {useContext} from 'react';
 import {Text, TextInput, StyleSheet} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {QueryClient} from '@tanstack/react-query';
-import i18n, {loadLanguage, setLanguage} from '../src/i18n';
+import i18n, {
+  ALL_LANGUAGES,
+  LANGUAGES,
+  POLL_MS,
+  aiLanguageStatus,
+  intlLocale,
+  loadLanguage,
+  matchLanguage,
+  retryAiLanguage,
+  setLanguage,
+} from '../src/i18n';
 import {api, setOnUnauthorized} from '../src/lib/apiClient';
 import {applyFonts} from '../src/lib/fonts';
 import {AuthContext, getAccessToken, saveSession} from '../src/store/session';
@@ -91,8 +101,119 @@ describe('i18n', () => {
     expect(i18n.language).toBe('en');
   });
 
+  it('supports every listed language, falling back to English per key', async () => {
+    expect(LANGUAGES.map(l => l.code)).toEqual(['vi', 'en', 'zh', 'ja', 'ko', 'fr']);
+    expect(LANGUAGES.every(l => l.flag.length > 0)).toBe(true);
+    await setLanguage('ja');
+    expect(i18n.t('common.cancel')).toBe('キャンセル');
+    expect(i18n.t('trips.pickDay')).toBe('出発日を選択');
+    // a key only English has shows English, not Vietnamese
+    i18n.addResource('en', 'translation', 'test.onlyEnglish', 'Only English');
+    expect(i18n.t('test.onlyEnglish')).toBe('Only English');
+    expect(await AsyncStorage.getItem('language')).toBe('ja');
+    expect(intlLocale('fr-CA')).toBe('fr-FR');
+    expect(intlLocale('xx')).toBe('vi-VN');
+    expect(matchLanguage('zh_Hans_CN')).toBe('zh');
+    expect(matchLanguage('de-DE')).toBe('de');
+    expect(matchLanguage('xx-XX')).toBe('vi');
+  });
+
+  it('lists many languages with a flag emoji of their country', () => {
+    expect(ALL_LANGUAGES.length).toBeGreaterThan(80);
+    expect(ALL_LANGUAGES.find(l => l.code === 'th')).toMatchObject({label: 'ไทย', flag: '🇹🇭'});
+    expect(new Set(ALL_LANGUAGES.map(l => l.code)).size).toBe(ALL_LANGUAGES.length);
+    expect(ALL_LANGUAGES.every(l => l.flag.length > 0 && l.label)).toBe(true);
+  });
+
+  describe('languages translated by the AI', () => {
+    const answer = (status: number, body: object) =>
+      jest.fn().mockResolvedValue({status, json: async () => body});
+
+    afterEach(() => {
+      jest.useRealTimers();
+      (global as any).fetch = undefined;
+    });
+
+    it('downloads the texts, uses them and keeps a copy on the phone', async () => {
+      const fetchMock = answer(200, {status: 'ready', data: {common: {cancel: 'ยกเลิก'}}});
+      (global as any).fetch = fetchMock;
+
+      await setLanguage('th');
+
+      expect(fetchMock.mock.calls[0][0]).toMatch(/\/i18n\/mobile\/th$/);
+      expect(i18n.language).toBe('th');
+      expect(i18n.t('common.cancel')).toBe('ยกเลิก');
+      expect(aiLanguageStatus('th')).toBeUndefined();
+      expect(await AsyncStorage.getItem('translation:th')).toContain('ยกเลิก');
+      expect(await AsyncStorage.getItem('language')).toBe('th');
+    });
+
+    it('uses the copy saved on the phone without asking the backend', async () => {
+      await AsyncStorage.setItem('translation:id', JSON.stringify({common: {cancel: 'Batal'}}));
+      const fetchMock = answer(500, {});
+      (global as any).fetch = fetchMock;
+
+      await setLanguage('id');
+
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(i18n.t('common.cancel')).toBe('Batal');
+    });
+
+    it('shows English while the AI translates, then switches', async () => {
+      jest.useFakeTimers();
+      (global as any).fetch = jest
+        .fn()
+        .mockResolvedValueOnce({status: 202, json: async () => ({status: 'pending'})})
+        .mockResolvedValueOnce({status: 200, json: async () => ({data: {common: {cancel: 'Cancelar'}}})});
+
+      await setLanguage('gl');
+      expect(aiLanguageStatus('gl')).toBe('pending');
+      expect(i18n.t('common.cancel')).toBe('Cancel');
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(POLL_MS + 10);
+      });
+
+      expect(i18n.t('common.cancel')).toBe('Cancelar');
+      expect(aiLanguageStatus('gl')).toBeUndefined();
+    });
+
+    it('marks the language as failed and can try again', async () => {
+      (global as any).fetch = answer(503, {status: 'failed'});
+      await setLanguage('ha');
+      expect(aiLanguageStatus('ha')).toBe('failed');
+      expect(i18n.t('common.cancel')).toBe('Cancel');
+
+      (global as any).fetch = jest.fn().mockRejectedValue(new Error('offline'));
+      await retryAiLanguage('ha');
+      expect(aiLanguageStatus('ha')).toBe('failed');
+
+      (global as any).fetch = answer(200, {data: {common: {cancel: 'Soke'}}});
+      await retryAiLanguage('ha');
+      expect(i18n.t('common.cancel')).toBe('Soke');
+    });
+
+    it('translates the phone language at start-up when nothing was chosen', async () => {
+      (global as any).fetch = answer(200, {data: {common: {cancel: 'Abbrechen'}}});
+      const nativeModules = require('react-native').NativeModules;
+      const before = {
+        settings: nativeModules.SettingsManager,
+        i18n: nativeModules.I18nManager,
+      };
+      nativeModules.SettingsManager = {settings: {AppleLocale: 'de_DE'}};
+      nativeModules.I18nManager = {localeIdentifier: 'de_DE'};
+
+      await loadLanguage();
+
+      expect(i18n.language).toBe('de');
+      expect(i18n.t('common.cancel')).toBe('Abbrechen');
+      nativeModules.SettingsManager = before.settings;
+      nativeModules.I18nManager = before.i18n;
+    });
+  });
+
   it('ignores an unknown saved language and a failing store', async () => {
-    await AsyncStorage.setItem('language', 'fr');
+    await AsyncStorage.setItem('language', 'xx');
     await loadLanguage();
     expect(i18n.language).toBe('vi');
     jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(new Error('x'));

@@ -1,3 +1,4 @@
+import { languageRule } from "../utils/requestLanguage.js";
 import contentService from "./contentService.js";
 import destinationSearchRepository from "../repositories/destinationSearchRepository.js";
 import { MAX_SEARCHES_KEPT } from "./destinationHistoryService.js";
@@ -81,7 +82,7 @@ const buildPrompt = ({ query, interests, region, budget }, known, preferences = 
         Hãy gợi ý tối đa ${MAX_RESULTS} địa điểm du lịch THẬT, có thật và được biết đến rộng rãi ở Việt Nam, phù hợp nhất với nhu cầu, và nằm trong khu vực nếu có. KHÔNG bịa địa điểm, không bịa số liệu (giá vé, giờ mở cửa, ...).
         Nếu không có địa điểm nào phù hợp, trả về danh sách rỗng.
         Trả về DUY NHẤT một chuỗi JSON: {"recommendations":[{"name":string (tên địa điểm, tiếng Việt),"province":string (tỉnh/thành),"description":string (mô tả ngắn),"reason":string (vì sao phù hợp với nhu cầu)}]}
-        KHÔNG có văn bản nào khác ngoài JSON, dùng tiếng Việt.`;
+        KHÔNG có văn bản nào khác ngoài JSON, ${languageRule()}`;
 
 // Does the app know this place? A match is by name (either one contains the other) or the name
 // is the province of a known destination ("Đà Lạt" vs "Hồ Xuân Hương, Đà Lạt").

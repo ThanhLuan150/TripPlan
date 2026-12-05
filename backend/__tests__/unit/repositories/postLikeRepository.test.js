@@ -16,6 +16,10 @@ describe("postLikeRepository", () => {
         const [filter, update, options] = PostLike.updateOne.mock.calls[0];
         expect(filter).toEqual({ tripId: "t", userId: "u" });
         expect(update.$setOnInsert).toMatchObject({ tripId: "t", userId: "u" });
+        // no type given: a plain like; another type replaces the reaction of the same row
+        expect(update.$set).toEqual({ type: "like" });
+        await postLikeRepository.add("u", "t", "love");
+        expect(PostLike.updateOne.mock.calls[1][1].$set).toEqual({ type: "love" });
         expect(options).toEqual({ upsert: true });
     });
 

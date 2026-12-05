@@ -4,6 +4,7 @@ import tripShareService from "../services/tripShareService.js";
 import tripVisibilityService from "../services/tripVisibilityService.js";
 import tripPlaceService from "../services/tripPlaceService.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import { normalizePdfLang } from "../services/tripPdfService.js";
 
 const addPlace = asyncHandler(async (req, res) => {
     res.status(201).json(await tripPlaceService.addPlace(req.trip, req.user._id, req.body));
@@ -50,7 +51,7 @@ const duplicateTrip = asyncHandler(async (req, res) => {
 });
 
 const exportTripPdf = asyncHandler(async (req, res) => {
-    const lang = req.query?.lang === "en" ? "en" : "vi";
+    const lang = normalizePdfLang(req.query?.lang);
     const { filename, buffer } = await tripService.exportTripPdf(req.trip, req.user._id, lang);
     res.attachment(filename); // also sets Content-Type: application/pdf from the extension
     res.send(buffer);

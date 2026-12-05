@@ -1,6 +1,9 @@
 import mongoose from "mongoose";
 import savedPostRepository from "../repositories/savedPostRepository.js";
 import tripPlanRepository from "../repositories/tripPlanRepository.js";
+import postAuthorService from "./postAuthorService.js";
+import postCommentService from "./postCommentService.js";
+import postLikeService from "./postLikeService.js";
 import HttpError from "../utils/HttpError.js";
 
 // Saved posts ("read later"). A post is a public trip. Every function takes the CALLER from
@@ -57,7 +60,7 @@ const listSaved = async (actor, { page, limit } = {}) => {
     const pageIds = ids.slice((current - 1) * size, current * size);
     const cards = pageIds.length ? await tripPlanRepository.listPublicByIds(pageIds) : [];
     const byId = new Map(cards.map((card) => [String(card._id), card]));
-    const items = pageIds.filter((id) => byId.has(id)).map((id) => ({ ...byId.get(id), saved: true }));
+    const items = await postLikeService.decorate(actor, await postCommentService.decorate(await postAuthorService.decorate(pageIds.filter((id) => byId.has(id)).map((id) => ({ ...byId.get(id), saved: true })))));
     return { message: "Get saved posts successfully", page: current, limit: size, total: ids.length, items };
 };
 

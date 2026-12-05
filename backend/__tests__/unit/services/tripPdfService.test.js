@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import PDFDocument from "pdfkit";
-import { buildTripPdf, pdfFileName, pdfLabels } from "../../../src/services/tripPdfService.js";
+import { buildTripPdf, pdfFileName, pdfLabels, normalizePdfLang } from "../../../src/services/tripPdfService.js";
 
 // Text written into the PDF, in order (the PDF stream itself is compressed / font-encoded).
 const captureText = () => {
@@ -176,8 +176,12 @@ describe("pdfFileName", () => {
 });
 
 describe("pdfLabels", () => {
-    it("defaults to Vietnamese", () => {
-        expect(pdfLabels("fr")).toBe(pdfLabels("vi"));
+    it("defaults to Vietnamese, French has its own labels, CJK languages get English", () => {
+        expect(pdfLabels("xx")).toBe(pdfLabels("vi"));
+        expect(pdfLabels("fr").day).toBe("Jour");
+        expect(pdfLabels("ja")).toBe(pdfLabels("en"));
+        expect(normalizePdfLang("ko")).toBe("ko");
+        expect(normalizePdfLang("xx")).toBe("vi");
         expect(pdfLabels("en").day).toBe("Day");
     });
 });

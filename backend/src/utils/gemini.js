@@ -67,7 +67,7 @@ const classify = (err, model) => {
 // Starts a chat session. history: [{ role: "user" | "model", parts: [{ text }] }]
 // sendMessage(text) resolves with the response of the first model that
 // answers, or throws HttpError 503 { message, code } when none does.
-const startChat = ({ maxOutputTokens, history = null, timeoutMs = 60000 }) => ({
+const startChat = ({ maxOutputTokens, history = null, timeoutMs = 60000, systemInstruction = null, temperature = 1.5 }) => ({
     sendMessage: async (message) => {
         let failure = classify(new Error("no model configured"), "");
         for (const model of models) {
@@ -75,11 +75,12 @@ const startChat = ({ maxOutputTokens, history = null, timeoutMs = 60000 }) => ({
                 model,
                 history: history ?? [],
                 config: {
-                    temperature: 1.5,
+                    temperature,
                     topK: 20,
                     topP: 0.5,
                     maxOutputTokens,
                     safetySettings,
+                    ...(systemInstruction && { systemInstruction }),
                     httpOptions: { timeout: timeoutMs },
                 },
             });

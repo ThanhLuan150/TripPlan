@@ -27,6 +27,8 @@ const TripPlanSchema = mongoose.Schema({
     // of the plan is copied. Both are removed when the trip goes private again.
     postContent: { type: String, trim: true, maxlength: 1000 },
     postedAt: Date,
+    // up to MAX_POST_IMAGES photos the owner chose for the post (urls of the owner's own uploads)
+    postImages: { type: [String], default: undefined },
 });
 
 // Model name kept as "Tripplan" so the existing "tripplans" collection is used.

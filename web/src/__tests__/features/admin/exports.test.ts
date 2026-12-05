@@ -18,11 +18,11 @@ const format = {
 const t = i18n.t.bind(i18n);
 
 describe('pdfLang', () => {
-  it('is English for English and Vietnamese for everything else', () => {
+  it('is Vietnamese for Vietnamese and English for everything else', () => {
     expect(pdfLang('en')).toBe('en');
     expect(pdfLang('en-US')).toBe('en');
     expect(pdfLang('vi')).toBe('vi');
-    expect(pdfLang('fr')).toBe('vi');
+    expect(pdfLang('fr')).toBe('en');
   });
 });
 

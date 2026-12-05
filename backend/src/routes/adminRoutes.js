@@ -23,6 +23,9 @@ router.patch("/users/:id", adminController.updateUser);                // { full
 router.patch("/users/:id/role", adminController.changeUserRole);       // { role: "user" | "admin" } — never your own account (403), same role 409, logged "old → new"
 router.delete("/users/:id",adminController.deleteUser);               // soft delete: the account can no longer sign in
 
+router.get("/translations", adminController.listTranslations);                 // AI translations of the app texts already stored
+router.delete("/translations/:platform/:lang", adminController.removeTranslation); // removes a bad one: it is made again when the language is opened
+
 router.get("/trips", adminController.listTrips);
 router.get("/trips/:id", adminController.getTrip);                      // trip + its days
 router.delete("/trips/:id/share", adminController.revokeShare);       // turns the share link of a trip off (the old link stops working)

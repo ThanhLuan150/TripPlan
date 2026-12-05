@@ -1,10 +1,10 @@
 import PostLike from "../models/PostLike.js";
 
-// Idempotent: liking twice keeps a single row. Two requests at the same moment may both try
+// Idempotent: reacting twice keeps a single row; reacting again with another type changes the reaction. Two requests at the same moment may both try
 // the insert; the unique index rejects the second one (E11000), which also means "already liked".
-const add = async (userId, tripId) => {
+const add = async (userId, tripId, type = "like") => {
     try {
-        await PostLike.updateOne({ tripId, userId }, { $setOnInsert: { tripId, userId, createdAt: new Date() } }, { upsert: true });
+        await PostLike.updateOne({ tripId, userId }, { $set: { type }, $setOnInsert: { tripId, userId, createdAt: new Date() } }, { upsert: true });
     } catch (err) {
         if (err?.code !== 11000) {
             throw err;

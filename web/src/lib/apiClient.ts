@@ -1,6 +1,7 @@
 import axios from 'axios';
 import {routes} from '@/app/routes';
 import {API_URL} from './config';
+import i18n from './i18n';
 import {
   clearSession,
   getAccessToken,
@@ -12,6 +13,8 @@ export const api = axios.create({baseURL: API_URL});
 
 // Send the access token when signed in.
 api.interceptors.request.use(config => {
+  // the AI answers in the language the app is shown in
+  config.headers['Accept-Language'] = i18n.resolvedLanguage ?? 'vi';
   const token = getAccessToken();
   if (token && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${token}`;

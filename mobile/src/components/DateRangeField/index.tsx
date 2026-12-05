@@ -75,7 +75,7 @@ export default function DateRangeField({
         title={choosingStart ? t('trips.pickDay') : t('trips.pickEnd')}
         confirmText={t('common.confirm')}
         cancelText={t('common.cancel')}
-        locale={i18n.language === 'en' ? 'en' : 'vi'}
+        locale={i18n.language.split('-')[0]}
         onConfirm={date => {
           setOpen(false);
           (choosingStart ? onStart : onEnd)(date);

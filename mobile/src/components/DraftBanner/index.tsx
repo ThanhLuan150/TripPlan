@@ -1,4 +1,5 @@
 import {useTranslation} from 'react-i18next';
+import {intlLocale} from '../../i18n';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {colors, radius} from '../../lib/theme';
 
@@ -12,7 +13,7 @@ interface Props {
 export default function DraftBanner({savedAt, onContinue, onDiscard}: Props) {
   const {t, i18n} = useTranslation();
   const time = new Date(savedAt).toLocaleString(
-    i18n.language === 'en' ? 'en-GB' : 'vi-VN',
+    intlLocale(i18n.language),
   );
   return (
     <View style={styles.box} accessibilityRole="alert">

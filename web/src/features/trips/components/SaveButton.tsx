@@ -14,11 +14,13 @@ interface Props {
   tripId: string;
   saved?: boolean;
   className?: string;
+  // 'bar': a flat button with its label that shares the row with the others (feed)
+  variant?: 'icon' | 'bar';
 }
 
 // Save / Unsave of a post to read later. The server answers with the real state, which is what
 // is shown. A visitor who is not signed in gets a link to sign in instead of a button.
-export default function SaveButton({tripId, saved = false, className = ''}: Props) {
+export default function SaveButton({tripId, saved = false, className = '', variant = 'icon'}: Props) {
   const {t} = useTranslation();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -41,7 +43,10 @@ export default function SaveButton({tripId, saved = false, className = ''}: Prop
       }),
   });
 
-  const base = `inline-flex items-center rounded-full p-2 text-sm font-medium transition ${className}`;
+  const bar = variant === 'bar';
+  const base = bar
+    ? `flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition ${className}`
+    : `inline-flex items-center rounded-full p-2 text-sm font-medium transition ${className}`;
 
   if (!getUser()) {
     return (
@@ -51,6 +56,7 @@ export default function SaveButton({tripId, saved = false, className = ''}: Prop
         aria-label={t('trips.savePost.signIn')}
         className={`${base} text-slate-600 hover:bg-slate-100`}>
         <IoBookmarkOutline size={18} />
+        {bar && t('trips.postCard.save')}
       </Link>
     );
   }
@@ -62,8 +68,11 @@ export default function SaveButton({tripId, saved = false, className = ''}: Prop
       aria-label={t(state ? 'trips.savePost.unsave' : 'trips.savePost.save')}
       disabled={toggle.isPending}
       onClick={() => toggle.mutate(!state)}
-      className={`${base} disabled:opacity-60 ${state ? 'bg-amber-50 text-amber-600' : 'text-slate-600 hover:bg-slate-100'}`}>
+      className={`${base} disabled:opacity-60 ${
+        state ? (bar ? 'text-amber-600 hover:bg-amber-50' : 'bg-amber-50 text-amber-600') : 'text-slate-600 hover:bg-slate-100'
+      }`}>
       {state ? <IoBookmark size={18} /> : <IoBookmarkOutline size={18} />}
+      {bar && t(state ? 'trips.postCard.saved' : 'trips.postCard.save')}
     </button>
   );
 }

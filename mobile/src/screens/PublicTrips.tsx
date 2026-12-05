@@ -10,18 +10,14 @@ import {
   View,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import {useNavigation} from '@react-navigation/native';
 import {useQueryClient} from '@tanstack/react-query';
 import {searchHistoryApi} from '../api';
 import EmptyState from '../components/EmptyState';
-import LikeButton from '../components/LikeButton';
 import RecentSearches from '../components/RecentSearches';
-import SaveButton from '../components/SaveButton';
+import PostCard from '../components/PostCard';
 import ErrorText from '../components/ErrorText';
 import {queryKeys, usePublicTrips} from '../hooks/queries';
-import {formatDate} from '../lib/date';
-import {addCommas} from '../lib/money';
-import {colors, radius, shadow} from '../lib/theme';
+import {colors, radius} from '../lib/theme';
 
 // the backend rejects a longer keyword
 export const MAX_SEARCH_LENGTH = 100;
@@ -33,8 +29,7 @@ const isRecordable = (keyword: string) => /[\p{L}\p{N}]/u.test(keyword);
 // The Explore tab: plans other people made public. Search them, open one to read it, like it and keep
 // a private copy. Only the plan is listed (no owner, progress or photos).
 export default function PublicTrips() {
-  const {t, i18n} = useTranslation();
-  const navigation = useNavigation<any>();
+  const {t} = useTranslation();
   // what is typed, and the keyword being searched (typing searches after a short pause)
   const [text, setText] = useState('');
   const [q, setQ] = useState('');
@@ -150,59 +145,7 @@ export default function PublicTrips() {
               <EmptyState icon="compass-outline" text={t('trips.exploreEmpty')} />
             )
           }
-          renderItem={({item}) => (
-            <View style={styles.card}>
-              <TouchableOpacity
-                accessibilityRole="button"
-                style={styles.cardBody}
-                onPress={() =>
-                  navigation.navigate('PublicTripDetail', {id: item._id})
-                }>
-                <Text style={styles.name} numberOfLines={1}>
-                  {item.nameTrip ?? item.location}
-                </Text>
-                {!!item.postContent && (
-                  <Text style={styles.intro} numberOfLines={2}>
-                    {item.postContent}
-                  </Text>
-                )}
-                <View style={styles.row}>
-                  <Ionicons name="location" size={14} color={colors.primary} />
-                  <Text style={styles.meta}>{item.location}</Text>
-                </View>
-                <View style={styles.row}>
-                  <Ionicons
-                    name="calendar-outline"
-                    size={14}
-                    color={colors.muted}
-                  />
-                  <Text style={styles.meta}>
-                    {`${formatDate(
-                      item.startDate,
-                      i18n.language,
-                    )} - ${formatDate(item.endDate, i18n.language)}`}
-                  </Text>
-                </View>
-                <Text style={styles.meta}>
-                  {t('trips.exploreCost', {
-                    amount: addCommas(
-                      (item.transportCostTotal ?? 0) +
-                        (item.foodCostTotal ?? 0) +
-                        (item.otherCostTotal ?? 0),
-                    ),
-                  })}
-                </Text>
-              </TouchableOpacity>
-              <View style={styles.actions}>
-                <LikeButton
-                  tripId={item._id}
-                  liked={item.liked}
-                  likesCount={item.likesCount}
-                />
-                <SaveButton tripId={item._id} saved={item.saved} />
-              </View>
-            </View>
-          )}
+          renderItem={({item}) => <PostCard item={item} />}
           ListFooterComponent={
             query.hasNextPage ? (
               <TouchableOpacity
@@ -250,27 +193,8 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   hint: {color: colors.faint, fontSize: 12, textAlign: 'center'},
-  intro: {fontSize: 13, color: colors.body},
   loading: {marginTop: 40},
   list: {paddingHorizontal: 15, paddingBottom: 110, gap: 12},
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    padding: 16,
-    gap: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...shadow,
-  },
-  cardBody: {gap: 4},
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  name: {fontSize: 16, fontWeight: '700', color: colors.text},
-  row: {flexDirection: 'row', alignItems: 'center', gap: 6},
-  meta: {fontSize: 13, color: colors.muted},
   more: {alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 20},
   moreText: {color: colors.primary, fontWeight: '700'},
 });

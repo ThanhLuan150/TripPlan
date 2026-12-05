@@ -15,7 +15,8 @@ describe.each([["like"], ["unlike"]])("postLikeController.%s", (name) => {
 
         const { res } = await callController(postLikeController[name], mockReq({ user, params: { id: "post" }, body: { userId: "evil" } }));
 
-        expect(postLikeService[name]).toHaveBeenCalledWith(user, "post");
+        // like also hands over the body (only its type is ever read); unlike takes no body
+        expect(postLikeService[name]).toHaveBeenCalledWith(...(name === "like" ? [user, "post", { userId: "evil" }] : [user, "post"]));
         expect(res.status).toHaveBeenCalledWith(200);
         expect(res.json).toHaveBeenCalledWith({ ok: true });
     });

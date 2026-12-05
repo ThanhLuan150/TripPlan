@@ -1,5 +1,6 @@
 import {api} from '../lib/apiClient';
 import type {StoredSession} from '../store/session';
+import type {ReactionCounts, ReactionType} from '../lib/reactions';
 
 export interface Trip {
   _id: string;
@@ -192,8 +193,8 @@ export const tripsApi = {
   // with an introduction; removing it makes the plan private again
   postStatus: async (id: string) =>
     (await api.get<TripPost>(`/trip-plan/${id}/post`)).data,
-  sharePost: async (id: string, content: string) =>
-    (await api.post<TripPost>(`/trip-plan/${id}/post`, {content})).data,
+  sharePost: async (id: string, content: string, images?: string[]) =>
+    (await api.post<TripPost>(`/trip-plan/${id}/post`, {content, images})).data,
   removePost: async (id: string) =>
     (await api.delete<TripPost>(`/trip-plan/${id}/post`)).data,
   // report a public post: the reporter is never shown to the author
@@ -207,16 +208,56 @@ export const tripsApi = {
   // one public trip, read only (404: private, deleted or unknown)
   // (carries the like state of the post: likesCount and liked)
   getPublic: async (id: string): Promise<PublicTrip> => {
-    const {tripDatas, likesCount, liked, saved} = (
-      await api.get<{tripDatas: PublicTrip} & Partial<LikeState> & Partial<SaveState>>(
+    const {tripDatas, likesCount, liked, saved, author, commentsCount, reaction, reactions} = (
+      await api.get<{tripDatas: PublicTrip} & Partial<LikeState> & Partial<SaveState> & Pick<PublicTripCard, 'author' | 'commentsCount' | 'reaction' | 'reactions'>>(
         `/public-trip/${id}`,
       )
     ).data;
-    return {...tripDatas, likesCount, liked, saved};
+    return {
+      ...tripDatas,
+      likesCount,
+      liked,
+      saved,
+      author,
+      commentsCount,
+      reaction,
+      reactions,
+    };
   },
+  // who reacted to a public post (anyone reads), newest first, optionally one reaction only
+  listReactions: async (
+    id: string,
+    params: {type?: ReactionType; page?: number; limit?: number} = {},
+  ) =>
+    (await api.get<ReactionsPage>(`/public-trip/${id}/reactions`, {params}))
+      .data,
+  // comments of a public post (anyone reads, signed in writes); the writer, the post's owner or an admin delete
+  listComments: async (id: string, page = 1) =>
+    (
+      await api.get<PostCommentsPage>(`/public-trip/${id}/comments`, {
+        params: {page},
+      })
+    ).data,
+  addComment: async (id: string, content: string) =>
+    (
+      await api.post<{item: PostComment; commentsCount: number}>(
+        `/public-trip/${id}/comments`,
+        {content},
+      )
+    ).data,
+  deleteComment: async (id: string, commentId: string) =>
+    (
+      await api.delete<{commentsCount: number}>(
+        `/public-trip/${id}/comments/${commentId}`,
+      )
+    ).data,
   // like / unlike a public post; both answer with the real state
-  likePublic: async (id: string) =>
-    (await api.post<LikeState>(`/public-trip/${id}/like`)).data,
+  likePublic: async (id: string, type?: ReactionType) =>
+    (
+      await (type
+        ? api.post<LikeState>(`/public-trip/${id}/like`, {type})
+        : api.post<LikeState>(`/public-trip/${id}/like`))
+    ).data,
   unlikePublic: async (id: string) =>
     (await api.delete<LikeState>(`/public-trip/${id}/like`)).data,
   // save / unsave a public post to read later; both answer with the real state
@@ -292,6 +333,7 @@ export interface TripPost {
   isPosted: boolean;
   visibility: TripVisibility;
   content: string;
+  images?: string[];
   postedAt: string | null;
 }
 
@@ -521,6 +563,9 @@ export interface TripNote {
 export interface LikeState {
   liked: boolean;
   likesCount: number;
+  // what the viewer reacted with (null: nothing) and how many of each reaction the post has
+  reaction?: ReactionType | null;
+  reactions?: ReactionCounts;
 }
 // What save / unsave answers: the real state after the change
 export interface SaveState {
@@ -531,6 +576,8 @@ export interface PublicTripCard {
   // likes of the post and whether the signed-in user liked it
   likesCount?: number;
   liked?: boolean;
+  reaction?: ReactionType | null;
+  reactions?: ReactionCounts;
   // whether the signed-in user saved the post (read later)
   saved?: boolean;
   nameTrip?: string;
@@ -543,6 +590,40 @@ export interface PublicTripCard {
   // the author's introduction when the plan was shared as a post
   postContent?: string;
   postedAt?: string;
+  // who posted it (public profile card); null when the account is gone
+  author?: {id: string; fullname: string; image: string} | null;
+  // photos chosen for the post (urls of the owner's own uploads) and how many comments it has
+  postImages?: string[];
+  commentsCount?: number;
+}
+
+// A comment on a post; canDelete: the viewer is its writer, the post's owner or an admin
+export const MAX_POST_IMAGES = 5;
+export const MAX_COMMENT_LENGTH = 500;
+export interface PostComment {
+  _id: string;
+  content: string;
+  createdAt: string;
+  author: {id: string; fullname: string; image: string} | null;
+  canDelete: boolean;
+}
+export interface ReactionPerson {
+  type: ReactionType;
+  author: {id: string; fullname: string; image: string} | null;
+}
+export interface ReactionsPage {
+  type: ReactionType | null;
+  page: number;
+  limit: number;
+  total: number;
+  reactions: ReactionCounts;
+  items: ReactionPerson[];
+}
+export interface PostCommentsPage {
+  page: number;
+  limit: number;
+  total: number;
+  items: PostComment[];
 }
 export interface PublicTripsPage {
   // the keyword of the search (empty: the plain list)

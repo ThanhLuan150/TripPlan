@@ -33,3 +33,27 @@ export const startOfDay = (d: Date) =>
   new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
+
+// "5 minutes ago" / "3 days ago" in the given language; a date older than a month is written out (d/m/yyyy).
+export const timeAgo = (value: string | Date | undefined, locale: string, now: number = Date.now()) => {
+  const date = value ? new Date(value) : null;
+  if (!date || isNaN(date.getTime())) {
+    return '';
+  }
+  const seconds = Math.round((date.getTime() - now) / 1000);
+  const units: [Intl.RelativeTimeFormatUnit, number][] = [
+    ['day', 86_400],
+    ['hour', 3_600],
+    ['minute', 60],
+  ];
+  if (-seconds > 30 * 86_400) {
+    return formatDate(date);
+  }
+  const format = new Intl.RelativeTimeFormat(locale, {numeric: 'auto'});
+  for (const [unit, size] of units) {
+    if (Math.abs(seconds) >= size) {
+      return format.format(Math.trunc(seconds / size), unit);
+    }
+  }
+  return format.format(0, 'second');
+};

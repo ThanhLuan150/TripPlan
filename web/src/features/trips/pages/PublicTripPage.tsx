@@ -7,6 +7,7 @@ import Toast from '@/components/ui/Toast';
 import {getUser} from '@/features/auth/store/session';
 import {connectionErrorKey} from '@/lib/apiClient';
 import {tripsApi} from '../api/tripsApi';
+import CommentSection from '../components/CommentSection';
 import LikeButton from '../components/LikeButton';
 import ReportPostButton from '../components/ReportPostButton';
 import SaveButton from '../components/SaveButton';
@@ -71,6 +72,11 @@ export default function PublicTripPage() {
           )}
           <ReportPostButton tripId={id!} className="bg-white/20 text-white hover:bg-white/30" />
         </>
+      )}
+      footer={() => (
+        <div className="card overflow-hidden">
+          <CommentSection tripId={id!} onCount={() => undefined} />
+        </div>
       )}
       textKeys={{
         readOnly: 'trips.publicTrip.readOnly',

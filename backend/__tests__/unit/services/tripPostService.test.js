@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import tripPostService from "../../../src/services/tripPostService.js";
 import tripPlanRepository from "../../../src/repositories/tripPlanRepository.js";
 import tripDayRepository from "../../../src/repositories/tripDayRepository.js";
+import imageRepository from "../../../src/repositories/imageRepository.js";
 import tripVisibilityService from "../../../src/services/tripVisibilityService.js";
 
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({ default: { setPost: vi.fn() } }));
+vi.mock("../../../src/repositories/imageRepository.js", () => ({ default: { findById: vi.fn() } }));
 vi.mock("../../../src/repositories/tripDayRepository.js", () => ({ default: { findByTripId: vi.fn() } }));
 vi.mock("../../../src/services/tripVisibilityService.js", () => ({
     default: { setVisibility: vi.fn() },
@@ -13,12 +15,15 @@ vi.mock("../../../src/services/tripVisibilityService.js", () => ({
 }));
 
 const TRIP = "64b0000000000000000000a1";
-const trip = (extra = {}) => ({ _id: TRIP, nameTrip: "Da Lat", ...extra });
+const OWNER = "64b000000000000000000001";
+const trip = (extra = {}) => ({ _id: TRIP, userId: OWNER, nameTrip: "Da Lat", ...extra });
+const PHOTO = "64b0000000000000000000f1";
+const BASE = "https://api.test";
 
 beforeEach(() => {
     vi.resetAllMocks();
     tripDayRepository.findByTripId.mockResolvedValue([{ _id: "d1" }]);
-    tripPlanRepository.setPost.mockImplementation(async (id, postContent, postedAt) => trip({ visibility: "public", postContent, postedAt }));
+    tripPlanRepository.setPost.mockImplementation(async (id, postContent, postedAt, postImages) => trip({ visibility: "public", postContent, postedAt, postImages }));
     tripVisibilityService.setVisibility.mockResolvedValue({});
 });
 
@@ -58,7 +63,7 @@ describe("sharePost", () => {
         const first = new Date("2026-01-01");
         const result = await tripPostService.sharePost(trip({ visibility: "public", postedAt: first, postContent: "old" }), { content: "new" });
 
-        expect(tripPlanRepository.setPost).toHaveBeenCalledWith(TRIP, "new", first);
+        expect(tripPlanRepository.setPost).toHaveBeenCalledWith(TRIP, "new", first, undefined);
         expect(result.message).toBe("Post updated");
     });
 
@@ -82,7 +87,7 @@ describe("sharePost", () => {
     it("does not copy the plan: only the id of the trip and the text are written", async () => {
         await tripPostService.sharePost(trip({ nameTrip: "secret" }), { content: "x" });
 
-        expect(tripPlanRepository.setPost.mock.calls[0]).toHaveLength(3);
+        expect(tripPlanRepository.setPost.mock.calls[0]).toHaveLength(4);
     });
 });
 
@@ -98,5 +103,43 @@ describe("removePost", () => {
 
     it("is idempotent for a trip that is not a post", async () => {
         await expect(tripPostService.removePost(trip())).resolves.toMatchObject({ isPosted: false });
+    });
+});
+
+describe("sharePost photos", () => {
+    beforeEach(() => imageRepository.findById.mockResolvedValue({ _id: PHOTO, metadata: { userId: OWNER } }));
+
+    it("keeps the owner's own uploads, as urls of this server, and answers them", async () => {
+        const result = await tripPostService.sharePost(trip(), { content: "x", images: [`https://old.host/files/${PHOTO}`, `${BASE}/files/${PHOTO}`] }, BASE);
+
+        expect(tripPlanRepository.setPost.mock.calls[0][3]).toEqual([`${BASE}/files/${PHOTO}`]);
+        expect(result.images).toEqual([`${BASE}/files/${PHOTO}`]);
+    });
+
+    it("an empty list removes the photos, no list keeps them", async () => {
+        await tripPostService.sharePost(trip(), { images: [] }, BASE);
+        expect(tripPlanRepository.setPost.mock.calls[0][3]).toEqual([]);
+
+        const kept = await tripPostService.getPost(trip({ visibility: "public", postImages: ["u"] }));
+        expect(kept.images).toEqual(["u"]);
+    });
+
+    it.each([
+        ["not a list", "nope"],
+        ["not text", [5]],
+        ["another site", ["https://evil.test/a.png"]],
+        ["six photos", Array(6).fill(`${BASE}/files/${PHOTO}`)],
+    ])("rejects %s with 400 and writes nothing", async (_name, images) => {
+        await expect(tripPostService.sharePost(trip(), { images }, BASE)).rejects.toMatchObject({ status: 400 });
+        expect(tripPlanRepository.setPost).not.toHaveBeenCalled();
+    });
+
+    it("rejects a file that is missing or uploaded by somebody else", async () => {
+        imageRepository.findById.mockResolvedValueOnce(null);
+        await expect(tripPostService.sharePost(trip(), { images: [`${BASE}/files/${PHOTO}`] }, BASE)).rejects.toMatchObject({ status: 400 });
+
+        imageRepository.findById.mockResolvedValueOnce({ _id: PHOTO, metadata: { userId: "64b000000000000000000002" } });
+        await expect(tripPostService.sharePost(trip(), { images: [`${BASE}/files/${PHOTO}`] }, BASE)).rejects.toMatchObject({ status: 400 });
+        expect(tripPlanRepository.setPost).not.toHaveBeenCalled();
     });
 });

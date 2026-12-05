@@ -5,6 +5,7 @@ import {IoNavigateOutline} from 'react-icons/io5';
 import DropdownSelect from '@/components/ui/DropdownSelect';
 import Toast from '@/components/ui/Toast';
 import {apiBody, apiStatus, connectionErrorKey} from '@/lib/apiClient';
+import {intlLocale} from '@/lib/i18n';
 import {formatDistance, formatDuration} from '@/lib/location';
 import {tripsApi} from '../api/tripsApi';
 import type {RoutePlace, RouteProposal, RouteTotals, TripDay} from '../types';
@@ -48,7 +49,7 @@ export default function RouteOptimizePanel({tripId, days}: {tripId: string; days
   const [dayId, setDayId] = useState('');
   const [proposal, setProposal] = useState<RouteProposal | null>(null);
   const selected = dayId || options[0]?._id || '';
-  const lang = i18n.language?.startsWith('en') ? 'en' : 'vi';
+  const lang = intlLocale(i18n.language);
 
   const notify = (type: 'error' | 'success' | 'info', text2: string) =>
     Toast.show({type, text1: t(type === 'error' ? 'common.failed' : 'common.success'), text2});

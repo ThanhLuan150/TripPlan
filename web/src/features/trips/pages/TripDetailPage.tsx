@@ -87,7 +87,7 @@ export default function TripDetailPage() {
     }
     setExporting(true);
     try {
-      const blob = await tripsApi.exportPdf(idTrip, i18n.language?.startsWith('en') ? 'en' : 'vi');
+      const blob = await tripsApi.exportPdf(idTrip, i18n.resolvedLanguage ?? 'vi');
       saveBlob(blob, `${safeFileName(result?.nameTrip ?? result?.location, 'trip')}.pdf`);
     } catch (error) {
       console.log(error);

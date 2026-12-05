@@ -1,4 +1,4 @@
-import {ReactNode, useCallback} from 'react';
+import {ReactNode, useCallback, useState, useSyncExternalStore} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
   Image,
@@ -13,11 +13,23 @@ import LinearGradient from 'react-native-linear-gradient';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import DropdownInput from '../components/DropdownInput';
 import ProfileStats from '../components/ProfileStats';
 import {useCommunityUser} from '../hooks/queries';
+import {
+  ALL_LANGUAGES,
+  aiLanguageStatus,
+  isLanguage,
+  retryAiLanguage,
+  setLanguage,
+  subscribeAiStatus,
+} from '../i18n';
 import {imageSource} from '../lib/imageSource';
 import {colors, gradient, radius, shadow, shadowLift} from '../lib/theme';
 import {useAuth} from '../store/session';
+
+const languageLabel = (l?: (typeof ALL_LANGUAGES)[number]) =>
+  l ? `${l.flag}  ${l.label}` : '';
 
 // Menu line: tinted round icon, label, chevron.
 function Row({
@@ -43,7 +55,11 @@ function Row({
 }
 
 export default function Profile() {
-  const {t} = useTranslation();
+  const {t, i18n} = useTranslation();
+  const [langOpen, setLangOpen] = useState(false);
+  const aiStatus = useSyncExternalStore(subscribeAiStatus, () =>
+    aiLanguageStatus(i18n.language),
+  );
   const {user, signOut} = useAuth();
   const navigation = useNavigation<any>();
   const name = user?.fullname || user?.username;
@@ -214,6 +230,34 @@ export default function Profile() {
         />
       </View>
 
+      <DropdownInput
+        value={languageLabel(ALL_LANGUAGES.find(l => l.code === i18n.language))}
+        placeholder={t('common.language')}
+        icon="language-outline"
+        editable={false}
+        open={langOpen}
+        options={ALL_LANGUAGES.map(languageLabel)}
+        onToggle={() => setLangOpen(!langOpen)}
+        onPick={label => {
+          const code = ALL_LANGUAGES.find(l => languageLabel(l) === label)?.code;
+          if (isLanguage(code)) {
+            setLanguage(code);
+          }
+          setLangOpen(false);
+        }}
+      />
+
+      {aiStatus === 'pending' && (
+        <Text style={styles.langNote}>{t('common.translating')}</Text>
+      )}
+      {aiStatus === 'failed' && (
+        <TouchableOpacity onPress={() => retryAiLanguage(i18n.language)}>
+          <Text style={[styles.langNote, {color: colors.error}]}>
+            {t('common.translateFailed')}
+          </Text>
+        </TouchableOpacity>
+      )}
+
       <TouchableOpacity style={styles.logout} onPress={signOut}>
         <Ionicons name="log-out-outline" size={20} color={colors.error} />
         <Text style={styles.logoutText}>{t('profile.logout')}</Text>
@@ -346,6 +390,7 @@ const styles = StyleSheet.create({
   rateTitle: {color: colors.text, fontWeight: '800', fontSize: 18},
   rateText: {color: colors.body, fontSize: 13, marginTop: 2},
   rateImage: {width: 96, height: 96},
+  langNote: {color: colors.body, fontSize: 12, marginTop: -6},
   logout: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -139,7 +139,7 @@ describe('PublicTrips', () => {
 
       press(likeButtons(tree)[1]);
       await flush();
-      expect(tripsApi.likePublic).toHaveBeenCalledWith('b2');
+      expect(tripsApi.likePublic).toHaveBeenCalledWith('b2', 'like');
       press(likeButtons(tree)[0]);
       await flush();
       expect(tripsApi.unlikePublic).toHaveBeenCalledWith('a1');
@@ -257,7 +257,7 @@ describe('PublicTripDetail', () => {
     press(likeButtons(tree)[0]);
     await flush();
 
-    expect(tripsApi.likePublic).toHaveBeenCalledWith('p1');
+    expect(tripsApi.likePublic).toHaveBeenCalledWith('p1', 'like');
     expect(likeButtons(tree)[0].props.accessibilityLabel).toBe(t('trips.unlike'));
     expect(allText(tree)).toContain('3');
   });

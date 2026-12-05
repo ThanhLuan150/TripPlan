@@ -6,6 +6,9 @@ import tripPlanRepository from "../../../src/repositories/tripPlanRepository.js"
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({
     default: { findPublicById: vi.fn(), findPublicIdsIn: vi.fn(), listPublicByIds: vi.fn() },
 }));
+vi.mock("../../../src/repositories/postReactionRepository.js", () => ({ default: { statsByTrips: async () => ({}), typesByUser: async () => ({}) } }));
+vi.mock("../../../src/repositories/postCommentRepository.js", () => ({ default: { countByTrips: async () => ({}), countByTrip: async () => 0 } }));
+vi.mock("../../../src/repositories/postLikeRepository.js", () => ({ default: { countByTrips: async () => ({}), likedTripIds: async () => [] } }));
 vi.mock("../../../src/repositories/savedPostRepository.js", () => ({
     default: { add: vi.fn(), remove: vi.fn(), exists: vi.fn(), tripIdsByUser: vi.fn(), savedTripIds: vi.fn() },
 }));

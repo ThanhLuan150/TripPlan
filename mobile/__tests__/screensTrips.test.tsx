@@ -391,7 +391,7 @@ describe('TripDetail', () => {
       press(tree.root.findAll(n => n.props.accessibilityLabel === t('trips.postShare') && n.props.onPress)[0]);
       await flush();
 
-      expect(tripsApi.sharePost).toHaveBeenCalledWith('trip1', '');
+      expect(tripsApi.sharePost).toHaveBeenCalledWith('trip1', '', []);
       expect(allText(tree)).toContain(t('trips.postPosted'));
     });
   });

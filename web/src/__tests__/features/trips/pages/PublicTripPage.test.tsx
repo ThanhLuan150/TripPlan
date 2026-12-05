@@ -26,7 +26,10 @@ const trip = {
 
 const renderPage = () => renderWithProviders(<PublicTripPage />, {route: '/trip/t1', path: '/trip/:id'});
 
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.mocked(tripsApi.listComments).mockResolvedValue({page: 1, limit: 20, total: 0, items: []});
+});
 
 describe('PublicTripPage', () => {
   it('shows a public plan read only, with no way to change it (signed out: only a sign-in link)', async () => {
@@ -81,7 +84,7 @@ describe('PublicTripPage', () => {
 
       await userEvent.click(await screen.findByRole('button', {name: t('trips.like.like')}));
 
-      expect(tripsApi.likePublic).toHaveBeenCalledWith('t1');
+      expect(tripsApi.likePublic).toHaveBeenCalledWith('t1', 'like');
       expect(await screen.findByRole('button', {name: t('trips.like.unlike')})).toHaveAttribute('aria-pressed', 'true');
       expect(screen.getByTestId('likes-count')).toHaveTextContent('3');
     });

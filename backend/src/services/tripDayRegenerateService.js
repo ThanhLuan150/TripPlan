@@ -1,3 +1,4 @@
+import { languageRule } from "../utils/requestLanguage.js";
 import mongoose from "mongoose";
 import tripDayProposalRepository from "../repositories/tripDayProposalRepository.js";
 import tripPlanRepository from "../repositories/tripPlanRepository.js";
@@ -60,7 +61,7 @@ const buildPrompt = (trip, position, total, day, instruction) => `
         Hãy tạo lại lịch trình CHỈ cho ngày này, các địa điểm TRONG PHẠM VI ${trip.location}. Không đề cập tới các ngày khác.
         Trả về DUY NHẤT một chuỗi JSON: {"title":string,"activities":[{"challenge_summary":string,"name_location":string (${PLACE_NAME_RULE}),"province":string (${PROVINCE_RULE}),"level_of_difficult":number (10 to 100)}],"transportCost":number,"foodCost":number,"otherCost":number}
         ${ABROAD_RULE}
-        Có từ 1 đến ${MAX_ACTIVITIES_PER_DAY} hoạt động, chi phí là số >= 0. KHÔNG có văn bản nào khác ngoài JSON, dùng tiếng Việt.`;
+        Có từ 1 đến ${MAX_ACTIVITIES_PER_DAY} hoạt động, chi phí là số >= 0. KHÔNG có văn bản nào khác ngoài JSON, ${languageRule()}`;
 
 // Ids (as strings) of the challenges of the day the user already completed
 const completedIds = async (userId, challenges) => {

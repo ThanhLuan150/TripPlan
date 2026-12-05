@@ -1,16 +1,17 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {Link} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {IoClose, IoEarthOutline, IoOpenOutline} from 'react-icons/io5';
+import {IoAddCircleOutline, IoClose, IoEarthOutline, IoOpenOutline} from 'react-icons/io5';
 import {routes} from '@/app/routes';
 import ConfirmModal from '@/components/ui/ConfirmModal';
 import FieldError from '@/components/ui/FieldError';
 import Spinner from '@/components/ui/Spinner';
 import Toast from '@/components/ui/Toast';
 import {apiMessage, apiStatus, connectionErrorKey} from '@/lib/apiClient';
+import {uploadErrorKey, uploadImage} from '@/lib/upload';
 import {tripsApi} from '../api/tripsApi';
-import {MAX_POST_LENGTH} from '../types';
+import {MAX_POST_IMAGES, MAX_POST_LENGTH} from '../types';
 
 // Share a plan as a post of the Travel Community: write an introduction and publish. The post
 // IS the plan made public (view only), so nothing of the plan is copied. Removing the post
@@ -22,11 +23,40 @@ export default function SharePostDialog({tripId, onClose}: {tripId: string; onCl
   // null: the user did not type yet, so the saved introduction is shown
   const [draft, setDraft] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
+  // photos of the post: null until the user changes them, so the saved ones are shown
+  const [imagesDraft, setImagesDraft] = useState<string[] | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   const status = useQuery({queryKey, queryFn: () => tripsApi.postStatus(tripId)});
   const data = status.data;
   const content = draft ?? data?.content ?? '';
   const tooLong = content.trim().length > MAX_POST_LENGTH;
+  const images = imagesDraft ?? data?.images ?? [];
+
+  const addImages = async (files: FileList | null) => {
+    const picked = Array.from(files ?? []).slice(0, MAX_POST_IMAGES - images.length);
+    if (picked.length === 0) {
+      return;
+    }
+    setUploading(true);
+    const added: string[] = [];
+    try {
+      for (const file of picked) {
+        added.push(await uploadImage(file));
+      }
+    } catch (error) {
+      Toast.show({type: 'error', text1: t('common.failed'), text2: t(uploadErrorKey(error) ?? connectionErrorKey(error) ?? 'trips.post.imageFailed')});
+    } finally {
+      setUploading(false);
+      if (fileInput.current) {
+        fileInput.current.value = '';
+      }
+    }
+    if (added.length > 0) {
+      setImagesDraft([...images, ...added]);
+    }
+  };
 
   const refreshAround = () => {
     // the visibility badge, the share link and the public lists follow the post
@@ -36,10 +66,11 @@ export default function SharePostDialog({tripId, onClose}: {tripId: string; onCl
   };
 
   const share = useMutation({
-    mutationFn: () => tripsApi.sharePost(tripId, content.trim()),
+    mutationFn: () => tripsApi.sharePost(tripId, content.trim(), images),
     onSuccess: result => {
       queryClient.setQueryData(queryKey, result);
       setDraft(null);
+      setImagesDraft(null);
       refreshAround();
       Toast.show({type: 'success', text1: t(data?.isPosted ? 'trips.post.updated' : 'trips.post.shared')});
     },
@@ -59,6 +90,7 @@ export default function SharePostDialog({tripId, onClose}: {tripId: string; onCl
     onSuccess: result => {
       queryClient.setQueryData(queryKey, result);
       setDraft(null);
+      setImagesDraft(null);
       refreshAround();
       Toast.show({type: 'success', text1: t('trips.post.removed')});
     },
@@ -140,6 +172,42 @@ export default function SharePostDialog({tripId, onClose}: {tripId: string; onCl
                   {t('trips.post.counter', {count: content.trim().length, max: MAX_POST_LENGTH})}
                 </span>
               </div>
+            </div>
+
+            <div>
+              <span className="mb-1 block text-sm font-medium text-slate-700">{t('trips.post.photosLabel', {count: images.length, max: MAX_POST_IMAGES})}</span>
+              <div className="flex flex-wrap gap-2">
+                {images.map((url, index) => (
+                  <div key={url} className="relative size-20 overflow-hidden rounded-xl bg-slate-100">
+                    <img src={url} alt="" className="size-full object-cover" />
+                    <button
+                      type="button"
+                      aria-label={t('trips.post.removePhoto', {n: index + 1})}
+                      onClick={() => setImagesDraft(images.filter(item => item !== url))}
+                      className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-black/60 text-white hover:bg-black/80">
+                      <IoClose size={14} />
+                    </button>
+                  </div>
+                ))}
+                {images.length < MAX_POST_IMAGES && (
+                  <button
+                    type="button"
+                    disabled={uploading}
+                    onClick={() => fileInput.current?.click()}
+                    className="grid size-20 place-items-center rounded-xl border-2 border-dashed border-slate-300 text-slate-500 hover:bg-slate-50 disabled:opacity-60">
+                    {uploading ? <Spinner size={20} /> : <IoAddCircleOutline size={26} aria-label={t('trips.post.addPhotos')} />}
+                  </button>
+                )}
+              </div>
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                multiple
+                hidden
+                data-testid="post-photos"
+                onChange={event => addImages(event.target.files)}
+              />
             </div>
 
             <p className="text-xs text-slate-500">{t('trips.post.notice')}</p>

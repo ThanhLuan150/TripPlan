@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,6 +13,7 @@ import {useNavigation, useRoute} from '@react-navigation/native';
 import {useQueryClient} from '@tanstack/react-query';
 import {tripsApi} from '../api';
 import {BackPill, ErrorText} from '../components';
+import CommentSection from '../components/CommentSection';
 import LikeButton from '../components/LikeButton';
 import ReportPostModal from '../components/ReportPostModal';
 import SaveButton from '../components/SaveButton';
@@ -67,10 +69,34 @@ export default function PublicTripDetail() {
           )}`}
         </Text>
         <Text style={styles.meta}>{data.location}</Text>
+        {!!data.author && (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={data.author.fullname}
+            style={styles.author}
+            onPress={() =>
+              navigation.navigate('UserProfile', {id: data.author!.id})
+            }>
+            {data.author.image ? (
+              <Image
+                source={{uri: data.author.image}}
+                style={styles.authorAvatar}
+              />
+            ) : null}
+            <Text style={styles.authorName}>{data.author.fullname}</Text>
+          </TouchableOpacity>
+        )}
         {!!data.postContent && (
           <View style={styles.note}>
             <Text style={styles.noteTitle}>{t('trips.publicAuthorNote')}</Text>
             <Text style={styles.noteText}>{data.postContent}</Text>
+          </View>
+        )}
+        {!!data.postImages?.length && (
+          <View style={styles.photos}>
+            {data.postImages.map(url => (
+              <Image key={url} source={{uri: url}} style={styles.photo} />
+            ))}
           </View>
         )}
         <View style={styles.likeRow}>
@@ -78,6 +104,7 @@ export default function PublicTripDetail() {
             tripId={id}
             liked={data.liked}
             likesCount={data.likesCount}
+            reaction={data.reaction}
           />
           <SaveButton tripId={id} saved={data.saved} />
         </View>
@@ -137,6 +164,7 @@ export default function PublicTripDetail() {
             </Text>
           </View>
         ))}
+        <CommentSection tripId={id} onCount={() => undefined} />
       </ScrollView>
       <ReportPostModal
         tripId={id}
@@ -148,6 +176,17 @@ export default function PublicTripDetail() {
 }
 
 const styles = StyleSheet.create({
+  author: {flexDirection: 'row', alignItems: 'center', gap: 8},
+  authorAvatar: {width: 28, height: 28, borderRadius: 14},
+  authorName: {fontWeight: '700', color: colors.text},
+  photos: {flexDirection: 'row', flexWrap: 'wrap', gap: 4},
+  photo: {
+    flexGrow: 1,
+    flexBasis: '45%',
+    height: 150,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+  },
   container: {flex: 1, backgroundColor: colors.bg, paddingTop: 36},
   content: {padding: 16, paddingTop: 20, gap: 8},
   badge: {

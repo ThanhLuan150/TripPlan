@@ -15,6 +15,7 @@ vi.mock("../../../src/seed/seedAdmin.js", () => ({ default: mocks.seedAdmin }));
 vi.mock("../../../src/seed/seedSampleData.js", () => ({ default: mocks.seedSampleData }));
 vi.mock("../../../src/seed/seedContent.js", () => ({ default: mocks.seedContent }));
 vi.mock("../../../src/seed/backfillLocations.js", () => ({ default: mocks.backfillLocations }));
+vi.mock("../../../src/seed/warmTranslations.js", () => ({ default: vi.fn() }));
 vi.mock("mongoose", () => ({ default: { disconnect: mocks.disconnect } }));
 
 const argv = process.argv;

@@ -1,16 +1,13 @@
 import {useEffect, useState} from 'react';
 import {useQuery, useQueryClient} from '@tanstack/react-query';
-import {Link, useSearchParams} from 'react-router-dom';
+import {useSearchParams} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {IoCalendarOutline, IoClose, IoCompassOutline, IoLocationSharp, IoSearch} from 'react-icons/io5';
-import {routes} from '@/app/routes';
+import {IoClose, IoCompassOutline, IoSearch} from 'react-icons/io5';
 import Spinner from '@/components/ui/Spinner';
 import {connectionErrorKey} from '@/lib/apiClient';
-import {addCommas, formatDate} from '@/lib/date';
 import {SEARCH_HISTORY_KEY, searchHistoryApi} from '../api/searchHistoryApi';
 import {tripsApi} from '../api/tripsApi';
-import LikeButton from '../components/LikeButton';
-import SaveButton from '../components/SaveButton';
+import PostCard from '../components/PostCard';
 import SearchHistoryList from '../components/SearchHistoryList';
 
 // the backend rejects a longer keyword
@@ -82,145 +79,134 @@ export default function ExplorePage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-6 md:px-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900">
-          <IoCompassOutline size={22} className="text-brand-600" />
-          {t('trips.explore.title')}
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">{t('trips.explore.subtitle')}</p>
-      </div>
+    <div className="min-h-full bg-slate-100 shadow-[0_0_0_100vmax_rgb(241_245_249)] [clip-path:inset(0_-100vmax)]">
+      <div className="mx-auto w-full max-w-[680px] space-y-4 px-3 py-5 sm:px-4">
+        <div>
+          <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900">
+            <IoCompassOutline size={22} className="text-brand-600" />
+            {t('trips.explore.title')}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">{t('trips.explore.subtitle')}</p>
+        </div>
 
-      <form
-        role="search"
-        className="relative max-w-xl"
-        onSubmit={event => {
-          event.preventDefault();
-          applyKeyword(text);
-          remember(text);
-        }}>
-        <IoSearch size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400" aria-hidden />
-        <input
-          type="search"
-          value={text}
-          maxLength={MAX_SEARCH_LENGTH}
-          aria-label={t('trips.explore.searchLabel')}
-          placeholder={t('trips.explore.searchPlaceholder')}
-          onChange={event => setText(event.target.value)}
-          className="field w-full pr-11 pl-10 [&::-webkit-search-cancel-button]:appearance-none"
-        />
-        {text !== '' && (
-          <button
-            type="button"
-            aria-label={t('trips.explore.clearSearch')}
-            onClick={clear}
-            className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-slate-500 hover:bg-slate-100">
-            <IoClose size={18} />
-          </button>
-        )}
-      </form>
-
-      {!searching && (
-        <SearchHistoryList
-          onPick={keyword => {
-            setText(keyword);
-            applyKeyword(keyword);
-            remember(keyword);
+        <form
+          role="search"
+          className="relative"
+          onSubmit={event => {
+            event.preventDefault();
+            applyKeyword(text);
+            remember(text);
           }}
-        />
-      )}
+        >
+          <IoSearch
+            size={18}
+            className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={text}
+            maxLength={MAX_SEARCH_LENGTH}
+            aria-label={t('trips.explore.searchLabel')}
+            placeholder={t('trips.explore.searchPlaceholder')}
+            onChange={event => setText(event.target.value)}
+            className="w-full rounded-full border-0 bg-white py-2.5 pr-11 pl-10 text-[15px] shadow-[0_1px_2px_rgba(0,0,0,0.2)] outline-none focus:ring-2 focus:ring-brand-300 [&::-webkit-search-cancel-button]:appearance-none"
+          />
+          {text !== '' && (
+            <button
+              type="button"
+              aria-label={t('trips.explore.clearSearch')}
+              onClick={clear}
+              className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-slate-500 hover:bg-slate-100"
+            >
+              <IoClose size={18} />
+            </button>
+          )}
+        </form>
 
-      {searching && data && data.items.length > 0 && (
-        <p className="text-sm text-slate-600" role="status">
-          {t('trips.explore.results', {q, count: data.total})}
-        </p>
-      )}
+        {!searching && (
+          <SearchHistoryList
+            onPick={keyword => {
+              setText(keyword);
+              applyKeyword(keyword);
+              remember(keyword);
+            }}
+          />
+        )}
 
-      {isLoading && (
-        <div className="grid place-items-center py-16">
-          <Spinner size={32} />
-        </div>
-      )}
-
-      {error && !data && (
-        <div role="alert" className="card flex flex-col items-center gap-3 p-10 text-center">
-          <p className="text-sm text-slate-600">
-            {t(connectionErrorKey(error) ?? (searching ? 'trips.explore.searchFailed' : 'trips.explore.error'))}
+        {searching && data && data.items.length > 0 && (
+          <p className="text-sm text-slate-600" role="status">
+            {t('trips.explore.results', {q, count: data.total})}
           </p>
-          <button type="button" className="btn btn-outline" onClick={() => refetch()}>
-            {t('common.retry')}
-          </button>
-        </div>
-      )}
+        )}
 
-      {data && data.items.length === 0 && (
-        <div className="card flex flex-col items-center gap-3 p-10 text-center">
-          <p className="text-sm text-slate-500">{searching ? t('trips.explore.noResults', {q}) : t('trips.explore.empty')}</p>
-          {searching && (
-            <>
-              <p className="text-xs text-slate-400">{t('trips.explore.noResultsHint')}</p>
-              <button type="button" className="btn btn-outline" onClick={clear}>
-                {t('trips.explore.clearSearch')}
-              </button>
-            </>
-          )}
-        </div>
-      )}
+        {isLoading && (
+          <div className="grid place-items-center py-16">
+            <Spinner size={32} />
+          </div>
+        )}
 
-      {data && data.items.length > 0 && (
-        <>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {data.items.map(item => (
-              <li key={item._id} className="card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
-                <Link to={routes.PublicTrip(item._id)} className="group block">
-                  <div className="relative h-28 bg-gradient-to-br from-brand-300 to-brand-700">
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                    <span className="absolute bottom-3 left-3 flex max-w-[80%] items-center gap-1 text-sm font-semibold text-white">
-                      <IoLocationSharp size={16} className="shrink-0" />
-                      <span className="truncate">{item.location}</span>
-                    </span>
-                  </div>
-                  <div className="space-y-1 p-4">
-                    <p className="truncate font-semibold text-slate-900">{item.nameTrip ?? item.location}</p>
-                    {item.postContent && <p className="line-clamp-2 text-sm text-slate-600">{item.postContent}</p>}
-                    <p className="flex items-center gap-1.5 text-xs text-slate-500">
-                      <IoCalendarOutline size={14} />
-                      {`${formatDate(item.startDate)} - ${formatDate(item.endDate)}`}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {t('trips.explore.cost', {
-                        amount: addCommas(
-                          (item.transportCostTotal ?? 0) + (item.foodCostTotal ?? 0) + (item.otherCostTotal ?? 0),
-                        ),
-                      })}
-                    </p>
-                  </div>
-                </Link>
-                <div className="flex items-center justify-between border-t border-slate-100 px-2 py-1.5">
-                  <LikeButton tripId={item._id} liked={item.liked} likesCount={item.likesCount} />
-                  <SaveButton tripId={item._id} saved={item.saved} />
-                </div>
-              </li>
-            ))}
-          </ul>
+        {error && !data && (
+          <div role="alert" className="card flex flex-col items-center gap-3 p-10 text-center">
+            <p className="text-sm text-slate-600">
+              {t(connectionErrorKey(error) ?? (searching ? 'trips.explore.searchFailed' : 'trips.explore.error'))}
+            </p>
+            <button type="button" className="btn btn-outline" onClick={() => refetch()}>
+              {t('common.retry')}
+            </button>
+          </div>
+        )}
 
-          {pages > 1 && (
-            <nav aria-label={t('trips.explore.pagination')} className="flex items-center justify-center gap-3">
-              <button type="button" className="btn btn-outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                {t('trips.explore.prev')}
-              </button>
-              <span className="text-sm text-slate-600">{t('trips.explore.page', {page, pages})}</span>
-              <button
-                type="button"
-                className="btn btn-outline"
-                disabled={page >= pages}
-                onClick={() => setPage(page + 1)}>
-                {t('trips.explore.next')}
-              </button>
-            </nav>
-          )}
-        </>
-      )}
+        {data && data.items.length === 0 && (
+          <div className="card flex flex-col items-center gap-3 p-10 text-center">
+            <p className="text-sm text-slate-500">
+              {searching ? t('trips.explore.noResults', {q}) : t('trips.explore.empty')}
+            </p>
+            {searching && (
+              <>
+                <p className="text-xs text-slate-400">{t('trips.explore.noResultsHint')}</p>
+                <button type="button" className="btn btn-outline" onClick={clear}>
+                  {t('trips.explore.clearSearch')}
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {data && data.items.length > 0 && (
+          <>
+            <ul className="space-y-4">
+              {data.items.map(item => (
+                <li key={item._id}>
+                  <PostCard item={item} />
+                </li>
+              ))}
+            </ul>
+
+            {pages > 1 && (
+              <nav aria-label={t('trips.explore.pagination')} className="flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  disabled={page <= 1}
+                  onClick={() => setPage(page - 1)}
+                >
+                  {t('trips.explore.prev')}
+                </button>
+                <span className="text-sm text-slate-600">{t('trips.explore.page', {page, pages})}</span>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  disabled={page >= pages}
+                  onClick={() => setPage(page + 1)}
+                >
+                  {t('trips.explore.next')}
+                </button>
+              </nav>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

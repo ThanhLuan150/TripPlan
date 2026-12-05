@@ -1,5 +1,6 @@
 import tripPostService from "../services/tripPostService.js";
 import postReportService from "../services/postReportService.js";
+import env from "../config/env.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
 const getPost = asyncHandler(async (req, res) => {
@@ -7,7 +8,7 @@ const getPost = asyncHandler(async (req, res) => {
 });
 
 const sharePost = asyncHandler(async (req, res) => {
-    res.status(200).json(await tripPostService.sharePost(req.trip, req.body));
+    res.status(200).json(await tripPostService.sharePost(req.trip, req.body, env.publicUrl || `${req.protocol}://${req.get("host")}`));
 });
 
 const removePost = asyncHandler(async (req, res) => {

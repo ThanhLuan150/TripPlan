@@ -38,7 +38,11 @@ describe("sendMessage", () => {
 
         const result = await chatService.sendMessage(USER, { message: "  Gợi ý   đi Đà Lạt " });
 
-        expect(startChat).toHaveBeenCalledWith({ maxOutputTokens: 2048, history: null });
+        expect(startChat).toHaveBeenCalledWith({
+            maxOutputTokens: 2048,
+            history: null,
+            systemInstruction: expect.stringContaining("same language as the user's latest message"),
+        });
         expect(sendMessage).toHaveBeenCalledWith("  Gợi ý   đi Đà Lạt ");
         expect(chatRepository.findOwned).not.toHaveBeenCalled(); // no idChat
         expect(chatRepository.create).toHaveBeenCalledWith({ userId: USER, title: "Gợi ý đi Đà Lạt" });

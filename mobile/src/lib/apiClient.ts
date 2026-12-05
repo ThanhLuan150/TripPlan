@@ -20,6 +20,8 @@ export const setOnUnauthorized = (fn: () => void) => {
 };
 
 api.interceptors.request.use(config => {
+  // the AI answers in the language the app is shown in
+  config.headers['Accept-Language'] = i18n.language || 'vi';
   const t = getAccessToken();
   if (t && !config.headers.Authorization)
     {config.headers.Authorization = `Bearer ${t}`;}

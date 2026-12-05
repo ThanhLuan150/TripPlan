@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
+  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -11,12 +12,15 @@ import {
   View,
 } from 'react-native';
 import {useQueryClient} from '@tanstack/react-query';
-import {MAX_POST_LENGTH, tripsApi} from '../../api';
+import {launchImageLibrary} from 'react-native-image-picker';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import {MAX_POST_IMAGES, MAX_POST_LENGTH, tripsApi} from '../../api';
 import {queryKeys, useTripPost} from '../../hooks/queries';
 import {useApiMutation} from '../../hooks/useApiMutation';
 import {alert} from '../../lib/alert';
 import {apiMessage, apiStatus, errorText} from '../../lib/apiClient';
 import {colors, radius, shadow} from '../../lib/theme';
+import {uploadImage} from '../../lib/upload';
 import ConfirmModal from '../ConfirmModal';
 import FieldError from '../FieldError';
 
@@ -36,10 +40,42 @@ export default function SharePostModal({tripId, visible, onClose}: Props) {
   // null: the user did not type yet, so the saved introduction is shown
   const [draft, setDraft] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
+  // photos of the post: null until the user changes them, so the saved ones are shown
+  const [imagesDraft, setImagesDraft] = useState<string[] | null>(null);
+  const [uploading, setUploading] = useState(false);
   const data = status.data;
   const content = draft ?? data?.content ?? '';
   const length = content.trim().length;
   const tooLong = length > MAX_POST_LENGTH;
+  const images = imagesDraft ?? data?.images ?? [];
+
+  const addPhotos = async () => {
+    const picked = await launchImageLibrary({
+      mediaType: 'photo',
+      selectionLimit: MAX_POST_IMAGES - images.length,
+      quality: 0.8,
+      maxWidth: 1600,
+      maxHeight: 1600,
+    });
+    const assets = picked.assets ?? [];
+    if (assets.length === 0) {
+      return;
+    }
+    setUploading(true);
+    const added: string[] = [];
+    try {
+      for (const asset of assets.slice(0, MAX_POST_IMAGES - images.length)) {
+        added.push(await uploadImage(asset));
+      }
+    } catch (e) {
+      alert.error(t('trips.postPhotoFailed'), errorText(e));
+    } finally {
+      setUploading(false);
+    }
+    if (added.length > 0) {
+      setImagesDraft([...images, ...added]);
+    }
+  };
 
   const refreshAround = () => {
     // the visibility badge, the share link and the public lists follow the post
@@ -49,11 +85,12 @@ export default function SharePostModal({tripId, visible, onClose}: Props) {
   };
 
   const share = useApiMutation(
-    () => tripsApi.sharePost(tripId, content.trim()),
+    () => tripsApi.sharePost(tripId, content.trim(), images),
     {
       onSuccess: result => {
         qc.setQueryData(queryKeys.tripPost(tripId), result);
         setDraft(null);
+        setImagesDraft(null);
         refreshAround();
         alert.success(
           t('common.success'),
@@ -74,6 +111,7 @@ export default function SharePostModal({tripId, visible, onClose}: Props) {
     onSuccess: result => {
       qc.setQueryData(queryKeys.tripPost(tripId), result);
       setDraft(null);
+      setImagesDraft(null);
       refreshAround();
       alert.success(t('common.success'), t('trips.postRemovedOk'));
     },
@@ -131,6 +169,44 @@ export default function SharePostModal({tripId, visible, onClose}: Props) {
                         max: MAX_POST_LENGTH,
                       })}
                     </Text>
+                  </View>
+                  <Text style={styles.label}>
+                    {t('trips.postPhotosLabel', {
+                      count: images.length,
+                      max: MAX_POST_IMAGES,
+                    })}
+                  </Text>
+                  <View style={styles.photos}>
+                    {images.map((url, index) => (
+                      <View key={url} style={styles.photo}>
+                        <Image source={{uri: url}} style={styles.photoImage} />
+                        <TouchableOpacity
+                          accessibilityRole="button"
+                          accessibilityLabel={t('trips.postRemovePhoto', {
+                            n: index + 1,
+                          })}
+                          style={styles.photoRemove}
+                          onPress={() =>
+                            setImagesDraft(images.filter(item => item !== url))
+                          }>
+                          <Ionicons name="close" size={14} color="#fff" />
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                    {images.length < MAX_POST_IMAGES && (
+                      <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityLabel={t('trips.postAddPhotos')}
+                        disabled={uploading}
+                        style={[styles.photo, styles.photoAdd]}
+                        onPress={addPhotos}>
+                        <Ionicons
+                          name="add-circle-outline"
+                          size={26}
+                          color={colors.muted}
+                        />
+                      </TouchableOpacity>
+                    )}
                   </View>
                   <Text style={styles.hint}>{t('trips.postNotice')}</Text>
 
@@ -242,6 +318,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dangerText: {color: colors.error, fontWeight: '700'},
+  photos: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},
+  photo: {width: 72, height: 72, borderRadius: radius.md, overflow: 'hidden'},
+  photoImage: {width: '100%', height: '100%'},
+  photoRemove: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoAdd: {
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   disabled: {opacity: 0.6},
   close: {
     height: 46,

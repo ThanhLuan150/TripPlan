@@ -31,10 +31,12 @@ interface ReadOnlyProps {
   textKeys: {readOnly: string; invalidTitle: string; invalidText: string};
   // e.g. "save a copy" on a public trip
   actions?: ReactNode | ((trip: SharedTrip) => ReactNode);
+  // shown after the days, e.g. the comments of a public post
+  footer?: (trip: SharedTrip) => ReactNode;
 }
 
 // Layout shared by the pages that show a plan to visitors: share link and public trip.
-export function ReadOnlyTripPage({queryKey, id: token, load, textKeys, actions}: ReadOnlyProps) {
+export function ReadOnlyTripPage({queryKey, id: token, load, textKeys, actions, footer}: ReadOnlyProps) {
   const {t} = useTranslation();
   const {data, isLoading, error, refetch} = useQuery({
     queryKey,
@@ -96,6 +98,18 @@ export function ReadOnlyTripPage({queryKey, id: token, load, textKeys, actions}:
             <IoLocationOutline size={16} />
             {trip.location}
           </p>
+          {trip.author && (
+            <Link to={routes.UserProfile(trip.author.id)} className="mt-4 flex w-fit items-center gap-2 text-sm font-semibold text-white hover:underline">
+              {trip.author.image ? (
+                <img src={trip.author.image} alt="" className="size-8 rounded-full object-cover" />
+              ) : (
+                <span aria-hidden className="grid size-8 place-items-center rounded-full bg-white/25">
+                  {trip.author.fullname.charAt(0).toUpperCase()}
+                </span>
+              )}
+              {trip.author.fullname}
+            </Link>
+          )}
           {trip.postContent && (
             <blockquote className="mt-4 rounded-2xl bg-white/15 p-4 text-sm leading-relaxed whitespace-pre-line text-white">
               <p className="mb-1 text-xs font-semibold tracking-wide text-white/75 uppercase">{t('trips.publicTrip.authorNote')}</p>
@@ -104,6 +118,14 @@ export function ReadOnlyTripPage({queryKey, id: token, load, textKeys, actions}:
           )}
           {actions && <div className="mt-4 flex flex-wrap items-center gap-3">{typeof actions === 'function' ? actions(trip) : actions}</div>}
         </div>
+
+        {!!trip.postImages?.length && (
+          <div className="grid grid-cols-2 gap-1 overflow-hidden rounded-3xl" data-testid="post-photos">
+            {trip.postImages.map((url, index) => (
+              <img key={url} src={url} alt="" className={`w-full object-cover ${index === 0 && trip.postImages!.length % 2 === 1 ? "col-span-2 aspect-[16/9]" : "aspect-square"}`} />
+            ))}
+          </div>
+        )}
 
         {trip.dataTripDays.map((day, i) => (
           <section key={i} className="card space-y-3 p-4">
@@ -135,6 +157,8 @@ export function ReadOnlyTripPage({queryKey, id: token, load, textKeys, actions}:
             </p>
           </section>
         ))}
+
+        {footer?.(trip)}
 
         <p className="text-center text-xs text-slate-400">{t('trips.shared.footer')}</p>
       </main>

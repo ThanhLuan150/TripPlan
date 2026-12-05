@@ -11,7 +11,7 @@ vi.mock("../../src/config/db.js", () => ({
     describeDbError: (err) => err.message,
 }));
 vi.mock("../../src/repositories/userRepository.js", () => ({
-    default: { findById: vi.fn(), updateById: vi.fn() },
+    default: { findById: vi.fn(), updateById: vi.fn(), findCardsByIds: vi.fn() },
 }));
 vi.mock("../../src/repositories/tripPlanRepository.js", () => ({
     default: {
@@ -23,6 +23,8 @@ vi.mock("../../src/repositories/tripDayRepository.js", () => ({ default: { findB
 vi.mock("../../src/repositories/challengeRepository.js", () => ({ default: { findByTripDayId: vi.fn() } }));
 vi.mock("../../src/repositories/challengeProgressRepository.js", () => ({ default: {} }));
 vi.mock("../../src/repositories/chatRepository.js", () => ({ default: {} }));
+vi.mock("../../src/repositories/postCommentRepository.js", () => ({ default: { countByTrips: async () => ({}), countByTrip: async () => 0 } }));
+vi.mock("../../src/repositories/postReactionRepository.js", () => ({ default: { statsByTrips: async () => ({}), typesByUser: async () => ({}) } }));
 vi.mock("../../src/repositories/postLikeRepository.js", () => ({
     default: { add: vi.fn(), remove: vi.fn(), exists: vi.fn(), countByTrip: vi.fn(), countByTrips: vi.fn(), likedTripIds: vi.fn() },
 }));
@@ -74,6 +76,7 @@ const wireStore = (initial = {}) => {
 
 beforeEach(() => {
     vi.resetAllMocks();
+    userRepository.findCardsByIds.mockResolvedValue([]);
     postLikeRepository.exists.mockResolvedValue(false);
     postLikeRepository.countByTrip.mockResolvedValue(0);
     postLikeRepository.countByTrips.mockResolvedValue({});

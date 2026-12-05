@@ -18,6 +18,8 @@ vi.mock("../../src/repositories/tripDayRepository.js", () => ({ default: { findB
 vi.mock("../../src/repositories/challengeRepository.js", () => ({ default: { findByTripDayId: vi.fn() } }));
 vi.mock("../../src/repositories/challengeProgressRepository.js", () => ({ default: {} }));
 vi.mock("../../src/repositories/chatRepository.js", () => ({ default: {} }));
+vi.mock("../../src/repositories/postCommentRepository.js", () => ({ default: { countByTrips: async () => ({}), countByTrip: async () => 0 } }));
+vi.mock("../../src/repositories/postReactionRepository.js", () => ({ default: { statsByTrips: async () => ({}), typesByUser: async () => ({}) } }));
 vi.mock("../../src/repositories/postLikeRepository.js", () => ({
     default: { exists: vi.fn(), countByTrip: vi.fn(), countByTrips: vi.fn(), likedTripIds: vi.fn() },
 }));

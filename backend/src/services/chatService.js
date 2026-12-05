@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import chatRepository from "../repositories/chatRepository.js";
 import { startChat, getResponseText } from "../utils/gemini.js";
+import { CHAT_LANGUAGE_INSTRUCTION, currentLanguage, languageName } from "../utils/requestLanguage.js";
 
 const ERROR_MESSAGE = "Đã xảy ra lỗi trong quá trình gửi tin nhắn, thử lại";
 const TITLE_LENGTH = 60;
@@ -34,7 +35,11 @@ const sendMessage = async (userId, { idChat, message }) => {
         ? (await loadMessages(chatAi._id)).map(({ role, text }) => ({ role, parts: [{ text }] }))
         : null;
 
-    const chat = startChat({ maxOutputTokens: 2048, history: history?.length ? history : null });
+    const chat = startChat({
+        maxOutputTokens: 2048,
+        history: history?.length ? history : null,
+        systemInstruction: `${CHAT_LANGUAGE_INSTRUCTION} The user's app language is ${languageName(currentLanguage())}.`,
+    });
     const result = await chat.sendMessage(message);
     const ChatResponse = getResponseText(result);
     if (ChatResponse === null) {

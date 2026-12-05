@@ -100,7 +100,7 @@ describe('ExplorePage', () => {
       expect(unlike).toHaveAttribute('aria-pressed', 'true');
 
       await userEvent.click(screen.getByRole('button', {name: t('trips.like.like')}));
-      expect(tripsApi.likePublic).toHaveBeenCalledWith('b2');
+      expect(tripsApi.likePublic).toHaveBeenCalledWith('b2', 'like');
       await userEvent.click(unlike);
       expect(tripsApi.unlikePublic).toHaveBeenCalledWith('a1');
 

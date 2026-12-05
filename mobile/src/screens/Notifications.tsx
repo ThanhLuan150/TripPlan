@@ -1,4 +1,5 @@
 import {useTranslation} from 'react-i18next';
+import {intlLocale} from '../i18n';
 import {
   FlatList,
   Image,
@@ -66,7 +67,7 @@ export default function Notifications() {
                 {!!item.publishAt && (
                   <Text style={styles.time}>
                     {new Date(item.publishAt).toLocaleString(
-                      i18n.language === 'en' ? 'en-GB' : 'vi-VN',
+                      intlLocale(i18n.language),
                     )}
                   </Text>
                 )}

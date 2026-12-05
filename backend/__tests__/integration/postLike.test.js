@@ -10,7 +10,7 @@ vi.mock("../../src/config/db.js", () => ({
     isDatabaseDown: vi.fn(),
     describeDbError: (err) => err.message,
 }));
-vi.mock("../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn(), updateById: vi.fn() } }));
+vi.mock("../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn(), updateById: vi.fn(), findCardsByIds: vi.fn().mockResolvedValue([]) } }));
 vi.mock("../../src/repositories/tripPlanRepository.js", () => ({
     default: { findPublicById: vi.fn(), listPublic: vi.fn(), countPublic: vi.fn() },
 }));
@@ -18,6 +18,8 @@ vi.mock("../../src/repositories/tripDayRepository.js", () => ({ default: { findB
 vi.mock("../../src/repositories/challengeRepository.js", () => ({ default: { findByTripDayId: vi.fn() } }));
 vi.mock("../../src/repositories/challengeProgressRepository.js", () => ({ default: {} }));
 vi.mock("../../src/repositories/chatRepository.js", () => ({ default: {} }));
+vi.mock("../../src/repositories/postCommentRepository.js", () => ({ default: { countByTrips: async () => ({}), countByTrip: async () => 0 } }));
+vi.mock("../../src/repositories/postReactionRepository.js", () => ({ default: { statsByTrips: async () => ({}), typesByUser: async () => ({}), listByTrip: vi.fn(), countByTripAndType: vi.fn() } }));
 vi.mock("../../src/repositories/postLikeRepository.js", () => ({
     default: { add: vi.fn(), remove: vi.fn(), exists: vi.fn(), countByTrip: vi.fn(), countByTrips: vi.fn(), likedTripIds: vi.fn() },
 }));
@@ -92,7 +94,35 @@ describe("like endpoints", () => {
 
         expect(res.status).toBe(200);
         expect(res.body).toMatchObject({ liked: true, likesCount: 1 });
-        expect(postLikeRepository.add).toHaveBeenCalledWith(USER, POST);
+        expect(postLikeRepository.add).toHaveBeenCalledWith(USER, POST, "like");
+    });
+
+    it("reacts with the type asked for (haha, wow, care...) and rejects an unknown one with 400", async () => {
+        const res = await request(app).post(`/public-trip/${POST}/like`).set("Authorization", auth()).send({ type: "haha" });
+
+        expect(res.status).toBe(200);
+        expect(postLikeRepository.add).toHaveBeenCalledWith(USER, POST, "haha");
+        expect(res.body).toHaveProperty("reactions");
+
+        postLikeRepository.add.mockClear();
+        const bad = await request(app).post(`/public-trip/${POST}/like`).set("Authorization", auth()).send({ type: "fire" });
+        expect(bad.status).toBe(400);
+        expect(postLikeRepository.add).not.toHaveBeenCalled();
+    });
+
+    it("anybody can see who reacted (name, photo, type), narrowed by type, with 400 for an unknown type", async () => {
+        const { default: reactions } = await import("../../src/repositories/postReactionRepository.js");
+        const { default: users } = await import("../../src/repositories/userRepository.js");
+        reactions.listByTrip.mockResolvedValue([{ userId: USER, type: "wow" }]);
+        reactions.countByTripAndType.mockResolvedValue(1);
+        users.findCardsByIds.mockResolvedValue([{ _id: USER, fullname: "Lan Anh", image: "" }]);
+
+        const res = await request(app).get(`/public-trip/${POST}/reactions?type=wow`);
+
+        expect(res.status).toBe(200);
+        expect(res.body).toMatchObject({ total: 1, type: "wow", items: [{ type: "wow", author: { id: USER, fullname: "Lan Anh" } }] });
+        expect(reactions.listByTrip).toHaveBeenCalledWith(POST, "wow", 0, 20);
+        expect((await request(app).get(`/public-trip/${POST}/reactions?type=fire`)).status).toBe(400);
     });
 
     it("never counts a duplicate like twice", async () => {

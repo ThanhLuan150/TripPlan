@@ -36,11 +36,29 @@ const LABELS = {
         page: "Page",
         unnamed: "Trip",
     },
+    fr: {
+        dates: "Dates",
+        location: "Destination",
+        cost: "Coût estimé",
+        transport: "Transport",
+        food: "Repas",
+        other: "Autre",
+        total: "Total",
+        day: "Jour",
+        noPlan: "Ce voyage n'a pas encore d'itinéraire.",
+        noActivity: "Aucune activité.",
+        page: "Page",
+        unnamed: "Voyage",
+    },
 };
+
+// The PDF fonts (DejaVu) have no Chinese / Japanese / Korean glyphs: those languages get the English labels.
+export const PDF_LANGUAGES = ["vi", "en", "zh", "ja", "ko", "fr"];
+export const normalizePdfLang = (lang) => (PDF_LANGUAGES.includes(lang) ? lang : "vi");
 
 const COLOR = { text: "#0f172a", muted: "#64748b", accent: "#0d9488", line: "#cbd5e1" };
 
-export const pdfLabels = (lang) => LABELS[lang] ?? LABELS.vi;
+export const pdfLabels = (lang) => LABELS[lang] ?? (PDF_LANGUAGES.includes(lang) ? LABELS.en : LABELS.vi);
 
 const formatDate = (value) => {
     const date = value ? new Date(value) : null;

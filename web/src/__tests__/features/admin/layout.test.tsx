@@ -208,7 +208,8 @@ describe('language switch', () => {
     const user = userEvent.setup();
     renderLayout();
 
-    await user.click(within(screen.getByRole('banner')).getAllByRole('button', {name: 'EN'})[0]);
+    await user.click(within(screen.getByRole('banner')).getAllByRole('button', {name: t('common.language')})[0]);
+    await user.click(within(screen.getAllByRole('listbox')[0]).getByRole('button', {name: 'English'}));
 
     expect(i18n.resolvedLanguage).toBe('en');
     expect(window.localStorage.getItem('aloca.lang')).toBe('en');
@@ -310,7 +311,7 @@ describe('account menu', () => {
     expect(within(menu).getByRole('link', {name: t('admin.layout.userApp')})).toHaveAttribute('href', '/home');
     expect(within(menu).getByRole('button', {name: t('admin.layout.logout')})).toBeInTheDocument();
     // language switch for phones
-    expect(within(menu).getByRole('group', {name: t('common.language')})).toBeInTheDocument();
+    expect(within(menu).getByRole('button', {name: t('common.language')})).toBeInTheDocument();
   });
 
   it('has no email line when the account has none, and shows the photo when there is one', async () => {

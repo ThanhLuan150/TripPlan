@@ -1,3 +1,4 @@
+import type {ReactionCounts, ReactionType} from './reactions';
 export interface Trip {
   _id: string;
   nameTrip: string;
@@ -42,6 +43,9 @@ export interface PublicTripCard {
   // likes of the post and whether the signed-in viewer liked it
   likesCount?: number;
   liked?: boolean;
+  // what the viewer reacted with and how many of each reaction the post has
+  reaction?: ReactionType | null;
+  reactions?: ReactionCounts;
   // whether the signed-in viewer saved the post (read later)
   saved?: boolean;
   nameTrip?: string;
@@ -54,6 +58,16 @@ export interface PublicTripCard {
   // the author's introduction when the plan was shared as a post
   postContent?: string;
   postedAt?: string;
+  postImages?: string[];
+  commentsCount?: number;
+  // who posted it (name and photo of the public profile); null when the account is gone
+  author?: PostAuthor | null;
+}
+
+export interface PostAuthor {
+  id: string;
+  fullname: string;
+  image: string;
 }
 
 export interface PublicTripsPage {
@@ -80,6 +94,9 @@ export interface TripNote {
 export interface LikeState {
   liked: boolean;
   likesCount: number;
+  // what the viewer reacted with (null: nothing) and how many of each reaction the post has
+  reaction?: ReactionType | null;
+  reactions?: ReactionCounts;
 }
 
 // What save / unsave answers: the real state after the change
@@ -91,12 +108,47 @@ export type TripVisibility = 'public' | 'private';
 
 // A plan shared as a post of the Travel Community (the post is the public plan itself)
 export const MAX_POST_LENGTH = 1000;
+export const MAX_POST_IMAGES = 5;
+export const MAX_COMMENT_LENGTH = 500;
 
 export interface TripPost {
   isPosted: boolean;
   visibility: TripVisibility;
   content: string;
+  // photos chosen for the post (urls of the owner's own uploads)
+  images?: string[];
   postedAt: string | null;
+}
+
+// One person who reacted to a post, with what they reacted with
+export interface ReactionPerson {
+  type: ReactionType;
+  author: PostAuthor | null;
+}
+
+export interface ReactionsPage {
+  type: ReactionType | null;
+  page: number;
+  limit: number;
+  total: number;
+  reactions: ReactionCounts;
+  items: ReactionPerson[];
+}
+
+// A comment on a post; canDelete: the signed-in viewer is its writer, the post's owner or an admin
+export interface PostComment {
+  _id: string;
+  content: string;
+  createdAt: string;
+  author: PostAuthor | null;
+  canDelete: boolean;
+}
+
+export interface PostCommentsPage {
+  page: number;
+  limit: number;
+  total: number;
+  items: PostComment[];
 }
 
 // Why a post can be reported (same list as the backend)
@@ -116,10 +168,15 @@ export interface SharedTrip {
   // like state of a public post (not present on a share link)
   likesCount?: number;
   liked?: boolean;
+  reaction?: ReactionType | null;
+  reactions?: ReactionCounts;
   saved?: boolean;
   // the author's introduction when the plan was shared as a post
   postContent?: string;
   postedAt?: string;
+  postImages?: string[];
+  commentsCount?: number;
+  author?: PostAuthor | null;
   nameTrip?: string;
   location: string;
   startDate: string;

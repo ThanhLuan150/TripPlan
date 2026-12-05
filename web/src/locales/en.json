@@ -19,6 +19,8 @@
     "loading": "Loading",
     "pleaseWait": "Please wait",
     "language": "Language",
+    "translating": "Translating the app into your language with AI… English shows until it is ready.",
+    "translateFailed": "The AI could not translate this language yet. Tap to try again.",
     "watchOnYoutube": "Watch on YouTube",
     "networkError": "Cannot reach the server. Check that the backend is running.",
     "databaseError": "The server cannot reach its database. Please try again later."
@@ -492,6 +494,21 @@
         "clearText": "All your recent searches will be deleted. This cannot be undone."
       }
     },
+    "postCard": {
+      "save": "Save",
+      "saved": "Saved",
+      "share": "Share",
+      "seeMore": "See more",
+      "linkCopied": "Link copied",
+      "copyFailed": "Could not copy the link",
+      "public": "Public",
+      "anonymous": "Traveler",
+      "likes_one": "{{count}} like",
+      "likes_other": "{{count}} likes",
+      "comment": "Comment",
+      "comments_one": "{{count}} comment",
+      "comments_other": "{{count}} comments"
+    },
     "like": {
       "like": "Like",
       "unlike": "Unlike",
@@ -596,7 +613,11 @@
       "failed": "Could not share the plan.",
       "removeFailed": "Could not remove the post.",
       "loadFailed": "Could not load the post status.",
-      "viewPost": "Open the post"
+      "viewPost": "Open the post",
+      "photosLabel": "Photos ({{count}}/{{max}})",
+      "addPhotos": "Add photos",
+      "removePhoto": "Remove photo {{n}}",
+      "imageFailed": "Could not upload the photo"
     },
     "report": {
       "open": "Report",
@@ -625,6 +646,35 @@
       "unavailable": "This post is no longer available.",
       "failed": "Could not send the report.",
       "signIn": "Sign in to report this post"
+    },
+    "comments": {
+      "title": "Comments",
+      "empty": "No comments yet. Be the first.",
+      "placeholder": "Write a comment…",
+      "send": "Send comment",
+      "delete": "Delete",
+      "more": "View more comments",
+      "failed": "Could not post your comment",
+      "deleteFailed": "Could not delete the comment",
+      "loadFailed": "Could not load the comments.",
+      "signIn": "Sign in to comment"
+    },
+    "reactions": {
+      "title": "Reactions",
+      "like": "Like",
+      "love": "Love",
+      "care": "Care",
+      "haha": "Haha",
+      "wow": "Wow",
+      "sad": "Sad",
+      "angry": "Angry",
+      "all": "All",
+      "listTitle": "People who reacted",
+      "listFailed": "Could not load the list.",
+      "empty": "No reactions yet.",
+      "more": "View more",
+      "andOthers_one": "and {{count}} other",
+      "andOthers_other": "and {{count}} others"
     }
   },
   "destinations": {
@@ -778,10 +828,22 @@
       "requiredText": "Important notices about the service (maintenance, security, policies). These are always sent and cannot be turned off.",
       "alwaysOn": "Always on",
       "types": {
-        "updates": {"title": "Product updates", "text": "New features and improvements in Aloca."},
-        "tips": {"title": "Travel tips", "text": "Suggestions and inspiration for your trips."},
-        "promotions": {"title": "Promotions", "text": "Offers, events and campaigns."},
-        "system": {"title": "System notices", "text": "Maintenance, security and policy changes."}
+        "updates": {
+          "title": "Product updates",
+          "text": "New features and improvements in Aloca."
+        },
+        "tips": {
+          "title": "Travel tips",
+          "text": "Suggestions and inspiration for your trips."
+        },
+        "promotions": {
+          "title": "Promotions",
+          "text": "Offers, events and campaigns."
+        },
+        "system": {
+          "title": "System notices",
+          "text": "Maintenance, security and policy changes."
+        }
       },
       "saved": "Notification settings saved",
       "saveFailed": "Could not save the notification settings. Please try again.",
@@ -1595,7 +1657,9 @@
         "manageShowcase": "Managed a home page picture",
         "removePost": "Took a post down",
         "deleteReview": "Deleted a review",
-        "revokeShare": "Turned off a share link"
+        "removeComment": "Removed a comment",
+        "revokeShare": "Turned off a share link",
+        "removeTranslation": "Removed an AI translation"
       }
     },
     "rolesPage": {

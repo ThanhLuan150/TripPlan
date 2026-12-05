@@ -85,7 +85,7 @@ describe("tripPlanRepository: posts", () => {
 
         expect(TripPlan.findByIdAndUpdate.mock.calls[0][1]).toEqual({
             $set: { visibility: "private" },
-            $unset: { postContent: "", postedAt: "" },
+            $unset: { postContent: "", postedAt: "", postImages: "" },
         });
         expect(TripPlan.findByIdAndUpdate.mock.calls[1][1]).toEqual({ $set: { visibility: "public" }, $min: { postedAt: expect.any(Date) } });
     });

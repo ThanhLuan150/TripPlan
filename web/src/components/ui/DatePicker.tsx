@@ -3,6 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {IoCalendarOutline, IoChevronBack, IoChevronForward} from 'react-icons/io5';
 import {useClickOutside} from '@/hooks/useClickOutside';
 import {toInputDate} from '@/lib/date';
+import {intlLocale} from '@/lib/i18n';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const iso = (year: number, month: number, day: number) => `${year}-${pad(month + 1)}-${pad(day)}`;
@@ -55,7 +56,7 @@ export default function DatePicker({
     }
   });
 
-  const locale = i18n.language === 'en' ? 'en-US' : 'vi-VN';
+  const locale = intlLocale(i18n.language);
   const title = new Intl.DateTimeFormat(locale, {month: 'long', year: 'numeric'}).format(new Date(view.year, view.month, 1));
   // Monday first (1 Jan 2024 is a Monday)
   const weekdays = Array.from({length: 7}, (_, i) =>

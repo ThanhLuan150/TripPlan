@@ -13,6 +13,8 @@ vi.mock("../../../src/repositories/postLikeRepository.js", () => ({
         countByTrips: vi.fn().mockResolvedValue({}), likedTripIds: vi.fn().mockResolvedValue([]),
     },
 }));
+vi.mock("../../../src/repositories/postReactionRepository.js", () => ({ default: { statsByTrips: async () => ({}), typesByUser: async () => ({}) } }));
+vi.mock("../../../src/repositories/postCommentRepository.js", () => ({ default: { countByTrips: vi.fn().mockResolvedValue({}), countByTrip: vi.fn().mockResolvedValue(0) } }));
 vi.mock("../../../src/repositories/savedPostRepository.js", () => ({
     default: { exists: vi.fn().mockResolvedValue(false), savedTripIds: vi.fn().mockResolvedValue([]) },
 }));

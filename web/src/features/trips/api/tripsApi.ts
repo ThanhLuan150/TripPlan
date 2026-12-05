@@ -1,12 +1,38 @@
 import {api} from '@/lib/apiClient';
-import type {AddPlaceBody, AddPlaceResult, AiEditProposal, DayRegeneration, BudgetCategoryKey, BudgetEstimate, GenerateTripParams, SpendingLevel, Plan, PlanDay, PublicTripsPage, LikeState, SaveState, RouteProposal, ShareStatus, SharedTrip, Trip, TripDetail, TripNote, TripPost, TripVisibility, ReportReason} from '../types';
+import type {ReactionType} from '../reactions';
+import type {
+  AddPlaceBody,
+  AddPlaceResult,
+  AiEditProposal,
+  DayRegeneration,
+  BudgetCategoryKey,
+  BudgetEstimate,
+  GenerateTripParams,
+  SpendingLevel,
+  Plan,
+  PlanDay,
+  PublicTripsPage,
+  LikeState,
+  PostAuthor,
+  PostComment,
+  PostCommentsPage,
+  ReactionsPage,
+  SaveState,
+  RouteProposal,
+  ShareStatus,
+  SharedTrip,
+  Trip,
+  TripDetail,
+  TripNote,
+  TripPost,
+  TripVisibility,
+  ReportReason,
+} from '../types';
 
 export const tripsApi = {
-  list: async () =>
-    (await api.get<{dataTrip: Trip[]}>('/trip-plan/get-trip')).data.dataTrip,
+  list: async () => (await api.get<{dataTrip: Trip[]}>('/trip-plan/get-trip')).data.dataTrip,
 
-  get: async (id: string) =>
-    (await api.get<{tripDatas: TripDetail}>(`/trip-plan/get-trip/${id}`)).data.tripDatas,
+  get: async (id: string) => (await api.get<{tripDatas: TripDetail}>(`/trip-plan/get-trip/${id}`)).data.tripDatas,
 
   remove: async (id: string) => (await api.delete(`/trip-plan/${id}`)).data,
 
@@ -30,8 +56,7 @@ export const tripsApi = {
   disableShare: async (id: string) => (await api.delete<ShareStatus>(`/trip-plan/${id}/share`)).data,
 
   // visibility (owner only): "public" = anyone can read it, "private" = only the owner
-  visibility: async (id: string) =>
-    (await api.get<{visibility: TripVisibility}>(`/trip-plan/${id}/visibility`)).data,
+  visibility: async (id: string) => (await api.get<{visibility: TripVisibility}>(`/trip-plan/${id}/visibility`)).data,
 
   setVisibility: async (id: string, visibility: TripVisibility) =>
     (await api.put<{visibility: TripVisibility}>(`/trip-plan/${id}/visibility`, {visibility})).data,
@@ -40,8 +65,8 @@ export const tripsApi = {
   // with an introduction; removing it makes the plan private again
   postStatus: async (id: string) => (await api.get<TripPost>(`/trip-plan/${id}/post`)).data,
 
-  sharePost: async (id: string, content: string) =>
-    (await api.post<TripPost>(`/trip-plan/${id}/post`, {content})).data,
+  sharePost: async (id: string, content: string, images?: string[]) =>
+    (await api.post<TripPost>(`/trip-plan/${id}/post`, {content, images})).data,
 
   removePost: async (id: string) => (await api.delete<TripPost>(`/trip-plan/${id}/post`)).data,
 
@@ -56,7 +81,11 @@ export const tripsApi = {
 
   // AI itinerary editing (owner only): propose changes (nothing saved), then apply the accepted proposal
   proposeAiEdit: async (id: string, instruction: string) =>
-    (await api.post<{proposal: AiEditProposal}>(`/trip-plan/${id}/ai-edit`, {instruction})).data.proposal,
+    (
+      await api.post<{proposal: AiEditProposal}>(`/trip-plan/${id}/ai-edit`, {
+        instruction,
+      })
+    ).data.proposal,
 
   // Accept: the server saves the proposal it stored (the client sends only its id)
   applyAiEdit: async (id: string, proposalId: string) =>
@@ -68,7 +97,12 @@ export const tripsApi = {
 
   // AI regeneration of one day (owner only): propose a replacement (nothing saved), then apply it
   proposeDayRegeneration: async (id: string, dayId: string, instruction?: string) =>
-    (await api.post<DayRegeneration>(`/trip-plan/${id}/day-regeneration`, {dayId, ...(instruction ? {instruction} : {})})).data,
+    (
+      await api.post<DayRegeneration>(`/trip-plan/${id}/day-regeneration`, {
+        dayId,
+        ...(instruction ? {instruction} : {}),
+      })
+    ).data,
 
   // Accept: the server saves the day it stored (the client sends only the proposal id)
   applyDayRegeneration: async (id: string, proposalId: string) =>
@@ -80,11 +114,19 @@ export const tripsApi = {
 
   // AI route optimization of one day (owner only): propose an order (nothing saved), then apply it
   proposeRoute: async (id: string, dayId: string) =>
-    (await api.post<RouteProposal>(`/trip-plan/${id}/route-optimization`, {dayId})).data,
+    (
+      await api.post<RouteProposal>(`/trip-plan/${id}/route-optimization`, {
+        dayId,
+      })
+    ).data,
 
   // Accept: the server saves the order it stored (the client sends only the proposal id)
   applyRoute: async (id: string, proposalId: string) =>
-    (await api.post(`/trip-plan/${id}/route-optimization/apply`, {proposalId})).data,
+    (
+      await api.post(`/trip-plan/${id}/route-optimization/apply`, {
+        proposalId,
+      })
+    ).data,
 
   // Reject: the server forgets the proposal
   rejectRoute: async (id: string, proposalId: string) =>
@@ -99,24 +141,27 @@ export const tripsApi = {
 
   // the user corrects amounts; the server recomputes the total
   updateBudgetEstimate: async (id: string, amounts: {key: BudgetCategoryKey; amount: number}[]) =>
-    (await api.put<{estimate: BudgetEstimate}>(`/trip-plan/${id}/budget-estimate`, {categories: amounts})).data.estimate,
+    (await api.put<{estimate: BudgetEstimate}>(`/trip-plan/${id}/budget-estimate`, {categories: amounts})).data
+      .estimate,
 
   // add one place to a day of the trip (owner only)
   addPlace: async (id: string, body: AddPlaceBody) =>
     (await api.post<AddPlaceResult>(`/trip-plan/${id}/places`, body)).data,
 
   // personal notes (owner only; nobody else can read or change them)
-  notes: async (id: string) =>
-    (await api.get<{notes: TripNote[]}>(`/trip-plan/${id}/notes`)).data.notes,
+  notes: async (id: string) => (await api.get<{notes: TripNote[]}>(`/trip-plan/${id}/notes`)).data.notes,
 
   addNote: async (id: string, content: string) =>
     (await api.post<{note: TripNote}>(`/trip-plan/${id}/notes`, {content})).data.note,
 
   updateNote: async (id: string, noteId: string, content: string) =>
-    (await api.put<{note: TripNote}>(`/trip-plan/${id}/notes/${noteId}`, {content})).data.note,
+    (
+      await api.put<{note: TripNote}>(`/trip-plan/${id}/notes/${noteId}`, {
+        content,
+      })
+    ).data.note,
 
-  removeNote: async (id: string, noteId: string) =>
-    (await api.delete(`/trip-plan/${id}/notes/${noteId}`)).data,
+  removeNote: async (id: string, noteId: string) => (await api.delete(`/trip-plan/${id}/notes/${noteId}`)).data,
 
   // public: the trip behind a share link (404 when invalid or turned off)
   getShared: async (token: string) =>
@@ -125,41 +170,83 @@ export const tripsApi = {
   // public: a trip its owner made public (404 when private, deleted or unknown)
   // (carries the like state of the post: likesCount, and liked when signed in)
   getPublic: async (id: string): Promise<SharedTrip> => {
-    const {tripDatas, likesCount, liked, saved} = (
-      await api.get<{tripDatas: SharedTrip} & Partial<LikeState> & Partial<SaveState>>(`/public-trip/${encodeURIComponent(id)}`)
+    const {tripDatas, likesCount, liked, saved, author, commentsCount, reaction, reactions} = (
+      await api.get<
+        {tripDatas: SharedTrip} & Partial<LikeState> &
+          Partial<SaveState> & {
+            author?: PostAuthor | null;
+            commentsCount?: number;
+          }
+      >(`/public-trip/${encodeURIComponent(id)}`)
     ).data;
-    return {...tripDatas, likesCount, liked, saved};
+    return {
+      ...tripDatas,
+      likesCount,
+      liked,
+      saved,
+      author,
+      commentsCount,
+      reaction,
+      reactions,
+    };
   },
 
   // public trips of everyone (cards only), newest first; q (optional) searches name, place and introduction
   listPublic: async (page: number, q = '') =>
-    (await api.get<PublicTripsPage>('/public-trip', {params: q ? {page, q} : {page}})).data,
+    (
+      await api.get<PublicTripsPage>('/public-trip', {
+        params: q ? {page, q} : {page},
+      })
+    ).data,
 
   // keep a private copy of a public trip (signed in)
   copyPublic: async (id: string) =>
     (await api.post<{tripId: string; nameTrip: string}>(`/public-trip/${encodeURIComponent(id)}/copy`)).data,
 
   // like / unlike a public post (signed in); both answer with the real state
-  likePublic: async (id: string) =>
-    (await api.post<LikeState>(`/public-trip/${encodeURIComponent(id)}/like`)).data,
+  likePublic: async (id: string, type?: ReactionType) =>
+    (
+      await (type
+        ? api.post<LikeState>(`/public-trip/${encodeURIComponent(id)}/like`, {
+            type,
+          })
+        : api.post<LikeState>(`/public-trip/${encodeURIComponent(id)}/like`))
+    ).data,
 
-  unlikePublic: async (id: string) =>
-    (await api.delete<LikeState>(`/public-trip/${encodeURIComponent(id)}/like`)).data,
+  unlikePublic: async (id: string) => (await api.delete<LikeState>(`/public-trip/${encodeURIComponent(id)}/like`)).data,
+
+  // who reacted to a public post (anyone reads), newest first, optionally one reaction only
+  listReactions: async (id: string, params: {type?: ReactionType; page?: number; limit?: number} = {}) =>
+    (await api.get<ReactionsPage>(`/public-trip/${encodeURIComponent(id)}/reactions`, {params})).data,
+
+  // comments of a public post (anyone reads, signed in writes); the writer, the post's owner or an admin delete
+  listComments: async (id: string, page = 1) =>
+    (await api.get<PostCommentsPage>(`/public-trip/${encodeURIComponent(id)}/comments`, {params: {page}})).data,
+
+  addComment: async (id: string, content: string) =>
+    (
+      await api.post<{item: PostComment; commentsCount: number}>(`/public-trip/${encodeURIComponent(id)}/comments`, {
+        content,
+      })
+    ).data,
+
+  deleteComment: async (id: string, commentId: string) =>
+    (
+      await api.delete<{commentsCount: number}>(
+        `/public-trip/${encodeURIComponent(id)}/comments/${encodeURIComponent(commentId)}`,
+      )
+    ).data,
 
   // save / unsave a public post to read later (signed in); both answer with the real state
-  savePost: async (id: string) =>
-    (await api.post<SaveState>(`/public-trip/${encodeURIComponent(id)}/save`)).data,
+  savePost: async (id: string) => (await api.post<SaveState>(`/public-trip/${encodeURIComponent(id)}/save`)).data,
 
-  unsavePost: async (id: string) =>
-    (await api.delete<SaveState>(`/public-trip/${encodeURIComponent(id)}/save`)).data,
+  unsavePost: async (id: string) => (await api.delete<SaveState>(`/public-trip/${encodeURIComponent(id)}/save`)).data,
 
   // the signed-in user's own saved posts (private list; deleted / no longer public posts are left out)
-  savedPosts: async (page: number) =>
-    (await api.get<PublicTripsPage>('/user/saved-posts', {params: {page}})).data,
+  savedPosts: async (page: number) => (await api.get<PublicTripsPage>('/user/saved-posts', {params: {page}})).data,
 
   // favorites of the signed-in user (deleted trips are left out by the backend)
-  favorites: async () =>
-    (await api.get<{dataTrip: Trip[]}>('/trip-plan/favorites')).data.dataTrip,
+  favorites: async () => (await api.get<{dataTrip: Trip[]}>('/trip-plan/favorites')).data.dataTrip,
 
   addFavorite: async (id: string) => (await api.post(`/trip-plan/${id}/favorite`)).data,
 
@@ -195,8 +282,7 @@ export const tripsApi = {
 
 export const challengeApi = {
   checkProgress: async (chaId: string, lat: number, lng: number) =>
-    (await api.post<{distance: number; message: string}>('/challenge/checkProgress', {chaId, lat, lng}))
-      .data,
+    (await api.post<{distance: number; message: string}>('/challenge/checkProgress', {chaId, lat, lng})).data,
 
   complete: async (chaId: string, imageUrl: string) =>
     (await api.post('/challenge/updateProgress', {chaId, imageUrl})).data,

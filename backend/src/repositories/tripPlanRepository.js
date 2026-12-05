@@ -39,8 +39,9 @@ const disableShare = (id) =>
 // Public trip (not deleted). Private, deleted or missing -> null.
 const findPublicById = (id) => TripPlan.findOne({ _id: id, visibility: "public", ...ACTIVE });
 
-// Newest public trips first; only what a card needs (no owner).
-const PUBLIC_CARD = "nameTrip location startDate endDate transportCostTotal foodCostTotal otherCostTotal postContent postedAt";
+// Newest public trips first; only what a card needs. userId is only read to find the author's name and photo
+// (postAuthorService turns it into `author` and drops it).
+const PUBLIC_CARD = "nameTrip location startDate endDate transportCostTotal foodCostTotal otherCostTotal postContent postedAt postImages userId";
 
 // What anyone may read: public and not deleted. With a keyword, only the posts whose name, destination
 // or introduction contain it (case and accent insensitive; the keyword is escaped, never a raw regex).
@@ -88,13 +89,14 @@ const countActiveIn = (ids) => (ids.length === 0 ? 0 : TripPlan.countDocuments({
 const setVisibility = (id, visibility) =>
     TripPlan.findByIdAndUpdate(
         id,
-        visibility === "private" ? { $set: { visibility }, $unset: { postContent: "", postedAt: "" } } : { $set: { visibility }, $min: { postedAt: new Date() } },
+        visibility === "private" ? { $set: { visibility }, $unset: { postContent: "", postedAt: "", postImages: "" } } : { $set: { visibility }, $min: { postedAt: new Date() } },
         { new: true },
     );
 
 // Share the trip as a post: public, with the author's introduction.
-const setPost = (id, postContent, postedAt) =>
-    TripPlan.findByIdAndUpdate(id, { $set: { visibility: "public", postContent, postedAt } }, { new: true });
+// images: undefined keeps the current photos, an array replaces them
+const setPost = (id, postContent, postedAt, images) =>
+    TripPlan.findByIdAndUpdate(id, { $set: { visibility: "public", postContent, postedAt, ...(images ? { postImages: images } : {}) } }, { new: true });
 
 export default {
     findPublicById,

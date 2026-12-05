@@ -111,6 +111,41 @@ Những gì admin quản lý được app người dùng đọc trực tiếp:
 | Báo cáo nội dung (người dùng gửi `POST /reports`) | hàng chờ ở `/admin/moderation` |
 | Khóa / xóa / đổi vai trò | tác dụng ngay khi gọi API tiếp theo; bảng xếp hạng chỉ có người dùng thường đang hoạt động |
 
+## Giao diện bài viết kiểu Facebook
+
+Bài viết cộng đồng (Khám phá, Bài viết đã lưu) hiển thị như một bài đăng Facebook, một cột:
+
+- **Đầu bài:** ảnh đại diện (hoặc chữ cái đầu), tên tác giả (mở trang cá nhân `/user/:id`), thời gian đăng dạng tương đối ("3 giờ trước", quá 1 tháng thì ghi ngày) và biểu tượng công khai. Backend gắn `author: {id, fullname, image}` vào thẻ bài (`postAuthorService`, một truy vấn cho cả trang) và vào `GET /public-trip/:id`; tài khoản không còn thì `author = null` (hiện "Du khách"). Không lộ `userId` nào khác.
+- **Thân bài:** lời giới thiệu (dài hơn 180 ký tự thì cắt, có **Xem thêm**), ảnh bìa là kế hoạch (địa điểm, tên, ngày, chi phí) bấm để mở bài, hàng số lượt thích.
+- **Thanh hành động:** Thích / Lưu (web thêm **Chia sẻ** = sao chép liên kết bài). Web: `PostCard`; mobile: `components/PostCard`. Văn bản qua i18n (`trips.postCard.*`, 6 ngôn ngữ).
+- **Test:** backend `postAuthorService.test.js`, `integration/tripPost.test.js` (author); web `PostCard.test.tsx`, `lib/date.test.ts` (`timeAgo`); mobile `postCard.test.tsx`. Admin không cần quản lý thêm (bài vẫn gỡ/kiểm duyệt như trước).
+
+### Ảnh thật và bình luận của bài viết
+
+- **Ảnh đăng kèm (tối đa 5):** khi đăng bài, chủ bài chọn ảnh từ máy (web `SharePostDialog`, mobile `SharePostModal`); ảnh được tải lên qua `POST /upload/image` rồi gửi `images: [url]` cùng `POST /trip-plan/:id/post`. Backend chỉ nhận ảnh **do chính chủ bài tải lên** (kiểm tra GridFS `metadata.userId`), tự dựng lại URL theo máy chủ, từ chối link ngoài / ảnh người khác / quá 5 ảnh (400). Không gửi `images` thì giữ ảnh cũ, `[]` thì xóa hết; gỡ bài thì xóa ảnh khỏi bài (file vẫn là của chủ). Thẻ bài hiển thị ảnh kiểu Facebook (1 ảnh lớn, 2 ảnh song song, hoặc 1 lớn + hàng nhỏ), kế hoạch chuyến đi là dải thông tin bên dưới; bài không có ảnh vẫn hiện ảnh bìa gradient.
+- **Bình luận:** `GET /public-trip/:id/comments` (không cần đăng nhập, `?page&limit`, cũ trước), `POST` `{content}` (đăng nhập, 1-500 ký tự, chỉ bài công khai), `DELETE /public-trip/:id/comments/:commentId` (người viết, **chủ bài** hoặc **admin**; người khác 403). Mỗi bình luận trả `author` (tên + ảnh) và `canDelete`, không lộ user id; thẻ bài có `commentsCount`. Web `CommentSection` (cũng ở trang `/trip/:id`), mobile `components/CommentSection`.
+- **Admin:** admin xóa được mọi bình luận qua cùng API; việc admin gỡ bình luận của người khác được ghi vào nhật ký hoạt động (`removeComment`, mức cảnh báo, hiện trong trang Nhật ký).
+- **Test:** backend `postCommentService.test.js`, `integration/postComment.test.js`, `tripPostService.test.js` (ảnh); web `CommentSection.test.tsx`, `PostCard.test.tsx`, `SharePostDialog.test.tsx` (ảnh), `PublicTripPagePost.test.tsx`; mobile `postCommentsPhotos.test.tsx`.
+
+### Cảm xúc (Like, Yêu thích, Thương thương, Haha, Wow, Buồn, Phẫn nộ)
+
+- Giống Facebook: mỗi người có **một** cảm xúc cho mỗi bài, đổi cảm xúc thì thay thế cái cũ. Backend: `POST /public-trip/:id/like` nhận `{ type? }` (`like|love|care|haha|wow|sad|angry`, mặc định `like`, loại khác 400; gọi lại với loại khác thì đổi, vẫn idempotent), `DELETE` gỡ cảm xúc. Mọi câu trả lời và thẻ bài có thêm `reaction` (cảm xúc của người xem, `null` nếu chưa) và `reactions` (số lượng từng loại); `liked` / `likesCount` (tổng) giữ nguyên nên client cũ vẫn chạy, dòng cũ chưa có `type` tính là `like`.
+- Web `LikeButton`: bấm là thích / gỡ, **rê chuột** (hoặc giữ lâu trên cảm ứng, hoặc phím ↑) mở thanh 7 cảm xúc, Esc đóng; nút hiện cảm xúc đã chọn, dòng thống kê hiện tối đa 3 biểu tượng nhiều nhất cạnh tổng. Mobile: chạm là thích / gỡ, **nhấn giữ** mở bảng 7 cảm xúc. Chữ qua i18n (`trips.reactions.*`, 6 ngôn ngữ).
+- **Danh sách người đã thả cảm xúc** (như Facebook): `GET /public-trip/:id/reactions?type&page&limit` (không cần đăng nhập, chỉ bài công khai, mới nhất trước, có `reactions` đếm từng loại; người dùng đã xoá hiện `author: null`). Web `ReactionSummary`: **rê chuột** vào số lượt tương tác hiện danh sách tên (tối đa 10, kèm "và N người khác"), bấm mở hộp thoại đầy đủ có tab theo từng cảm xúc, "Xem thêm", thử lại khi lỗi. **Rê chuột vào từng biểu tượng** (vd. Haha) thì chỉ hiện những người đã chọn cảm xúc đó, bấm vào mở hộp thoại ở đúng tab. Mobile `ReactionsModal`: chạm vào từng biểu tượng (hoặc số lượng) mở bảng ở đúng tab.
+- Test: backend `postLikeService`, `postReactionRepository`, `postLikeRepository`, `integration/postLike.test.js`; web `LikeButton.test.tsx`, `ReactionSummary.test.tsx`, `PostCard.test.tsx`; mobile `postCommentsPhotos.test.tsx`.
+
+## Đa ngôn ngữ (i18n)
+
+- **Ngôn ngữ giao diện**: vi, en, zh, ja, ko, fr (web `web/src/lib/i18n.ts`, mobile `mobile/src/i18n/index.ts`). Chọn bằng dropdown có cờ quốc gia (web: header; mobile: màn Tài khoản). Lựa chọn được lưu (`aloca.lang` / AsyncStorage). Ngôn ngữ ngoài vi/en được tải lười trên web.
+- **Độ phủ bản dịch**: mobile 100% cho zh/ja/ko/fr; web 100% cho zh/ja/ko/fr, kể cả trang admin (`admin.*`, dịch bằng AI từ bản tiếng Anh, nên nên có người rà lại thuật ngữ).
+- **Dịch sẵn mọi ngôn ngữ:** `npm run i18n:warm` (trong `backend`) dịch bằng AI toàn bộ văn bản web + mobile cho tất cả ngôn ngữ chưa đóng gói (~90) và lưu vào MongoDB, để người dùng chọn ngôn ngữ là có ngay, không phải chờ. Chạy lại được: bản dịch còn mới thì bỏ qua, lỗi / hết hạn mức thì chạy lại sau để làm nốt phần thiếu. Chỉ một vài ngôn ngữ: `npm run i18n:warm -- th id`; chỉ web: `-- --platform=web`. Test: `i18nService.test.js` (`warmAll`).
+- **Key chưa dịch** tự hiện tiếng Anh (không hiện tiếng Việt). File ngôn ngữ mới chỉ cần là tập con của `en.json`; test `locales.test.ts` kiểm tra không có key lạ, không chuỗi rỗng, giữ nguyên `{{placeholder}}`.
+- **Mọi ngôn ngữ khác (~90 ngôn ngữ, mỗi nước một cờ)**: dịch bằng AI theo yêu cầu. Lần đầu chọn một ngôn ngữ, client gọi `GET /i18n/:platform/:lang`; backend (`services/i18nService.js`) dịch bản tiếng Anh theo từng cụm 60 chuỗi, kiểm tra giữ nguyên `{{placeholder}}` (sai thì dùng tiếng Anh), lưu vào MongoDB (`Translation`) và dùng lại cho mọi người. Trong lúc chờ app hiện tiếng Anh, client hỏi lại mỗi 5 giây. Mobile lưu thêm một bản trên máy (dùng offline) và tự dịch theo ngôn ngữ của điện thoại. Admin: `GET /admin/translations`, `DELETE /admin/translations/:platform/:lang` (xóa bản dịch xấu, log `removeTranslation`). Danh sách mã ngôn ngữ ở `backend/src/utils/worldLanguages.js`, `web/src/lib/worldLanguages.ts`, `mobile/src/i18n/worldLanguages.ts`; bản sao tiếng Anh ở `backend/src/locales/*.en.json` (test báo lệch nếu quên cập nhật).
+- **Thêm một ngôn ngữ đóng gói sẵn**: tạo `locales/<mã>.json`, thêm vào `languages` (+ `lazyLocales` trên web, + `Flag.tsx` cho cờ), mobile thêm vào `LANGUAGES`/`resources`.
+- **AI trả lời theo ngôn ngữ người dùng (mọi ngôn ngữ)**: client gửi `Accept-Language` = ngôn ngữ đang dùng; backend (`utils/requestLanguage.js`) đưa vào prompt gợi ý điểm đến, tạo/sửa lịch trình, tạo lại một ngày, ước tính ngân sách; chat AI có system instruction "trả lời đúng ngôn ngữ của tin nhắn người dùng".
+- **PDF**: nhãn vi/en/fr; zh/ja/ko dùng nhãn tiếng Anh (font DejaVu không có chữ CJK).
+- Ngày/giờ/số dùng `intlLocale()` theo ngôn ngữ.
+
 ## Kiểm thử (unit test)
 
 Cả hai thư mục dùng [Vitest](https://vitest.dev). Không cần MongoDB, Gemini, HERE hay Gmail: database và dịch vụ ngoài đều được mock.

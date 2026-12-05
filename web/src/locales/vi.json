@@ -19,6 +19,8 @@
     "loading": "Đang tải",
     "pleaseWait": "Vui lòng chờ",
     "language": "Ngôn ngữ",
+    "translating": "Đang dịch ứng dụng sang ngôn ngữ của bạn bằng AI… Tạm hiển thị tiếng Anh cho đến khi xong.",
+    "translateFailed": "AI chưa dịch được ngôn ngữ này. Nhấn để thử lại.",
     "watchOnYoutube": "Xem trên YouTube",
     "networkError": "Không kết nối được máy chủ. Hãy kiểm tra backend đã chạy chưa.",
     "databaseError": "Máy chủ chưa kết nối được cơ sở dữ liệu. Vui lòng thử lại sau."
@@ -492,6 +494,19 @@
         "clearText": "Toàn bộ từ khóa tìm kiếm gần đây sẽ bị xóa. Hành động này không thể hoàn tác."
       }
     },
+    "postCard": {
+      "save": "Lưu",
+      "saved": "Đã lưu",
+      "share": "Chia sẻ",
+      "seeMore": "Xem thêm",
+      "linkCopied": "Đã sao chép liên kết",
+      "copyFailed": "Không sao chép được liên kết",
+      "public": "Công khai",
+      "anonymous": "Du khách",
+      "likes_other": "{{count}} lượt thích",
+      "comment": "Bình luận",
+      "comments_other": "{{count}} bình luận"
+    },
     "like": {
       "like": "Thích",
       "unlike": "Bỏ thích",
@@ -531,7 +546,8 @@
       "pointsEarned": "Điểm đạt được",
       "days": "Số ngày",
       "dayLabel": "Ngày",
-      "challengeCount": "{{count}} thử thách",
+      "challengeCount_one": "{{count}} thử thách",
+      "challengeCount_other": "{{count}} thử thách",
       "done": "Hoàn thành",
       "todo": "Chưa hoàn thành",
       "points": "Điểm: {{count}}",
@@ -545,13 +561,16 @@
       "earned": "Bạn đã nhận được {{points}} điểm",
       "updateFailed": "Không thể cập nhật thử thách",
       "loadFailed": "Không tải được kế hoạch.",
-      "challengeNoLocation": "Địa điểm này chưa có tọa độ nên chưa thể kiểm tra vị trí. Vui lòng thử thử thách khác hoặc quay lại sau."
+      "challengeNoLocation": "Địa điểm này chưa có tọa độ nên chưa thể kiểm tra vị trí. Vui lòng thử thử thách khác hoặc quay lại sau.",
+      "challengeCount": "{{count}} thử thách"
     },
     "map": {
       "back": "Quay lại kế hoạch",
-      "places": "{{count}} địa điểm",
+      "places_one": "{{count}} địa điểm",
+      "places_other": "{{count}} địa điểm",
       "you": "Vị trí của bạn",
-      "myLocation": "Vị trí của tôi"
+      "myLocation": "Vị trí của tôi",
+      "places": "{{count}} địa điểm"
     },
     "savePost": {
       "save": "Lưu",
@@ -594,7 +613,11 @@
       "failed": "Không thể chia sẻ kế hoạch.",
       "removeFailed": "Không thể xóa bài viết.",
       "loadFailed": "Không thể tải trạng thái bài viết.",
-      "viewPost": "Mở bài viết"
+      "viewPost": "Mở bài viết",
+      "photosLabel": "Ảnh ({{count}}/{{max}})",
+      "addPhotos": "Thêm ảnh",
+      "removePhoto": "Bỏ ảnh {{n}}",
+      "imageFailed": "Không tải ảnh lên được"
     },
     "report": {
       "open": "Báo cáo",
@@ -623,6 +646,34 @@
       "unavailable": "Bài viết này không còn khả dụng.",
       "failed": "Không thể gửi báo cáo.",
       "signIn": "Đăng nhập để báo cáo bài viết này"
+    },
+    "comments": {
+      "title": "Bình luận",
+      "empty": "Chưa có bình luận. Hãy là người đầu tiên.",
+      "placeholder": "Viết bình luận…",
+      "send": "Gửi bình luận",
+      "delete": "Xóa",
+      "more": "Xem thêm bình luận",
+      "failed": "Không đăng được bình luận",
+      "deleteFailed": "Không xóa được bình luận",
+      "loadFailed": "Không tải được bình luận.",
+      "signIn": "Đăng nhập để bình luận"
+    },
+    "reactions": {
+      "title": "Cảm xúc",
+      "like": "Thích",
+      "love": "Yêu thích",
+      "care": "Thương thương",
+      "haha": "Haha",
+      "wow": "Wow",
+      "sad": "Buồn",
+      "angry": "Phẫn nộ",
+      "all": "Tất cả",
+      "listTitle": "Người đã bày tỏ cảm xúc",
+      "listFailed": "Không tải được danh sách.",
+      "empty": "Chưa có cảm xúc nào.",
+      "more": "Xem thêm",
+      "andOthers_other": "và {{count}} người khác"
     }
   },
   "destinations": {
@@ -776,10 +827,22 @@
       "requiredText": "Các thông báo quan trọng về dịch vụ (bảo trì, bảo mật, chính sách). Luôn được gửi và không thể tắt.",
       "alwaysOn": "Luôn bật",
       "types": {
-        "updates": {"title": "Cập nhật sản phẩm", "text": "Tính năng mới và cải tiến của Aloca."},
-        "tips": {"title": "Mẹo du lịch", "text": "Gợi ý và cảm hứng cho chuyến đi của bạn."},
-        "promotions": {"title": "Khuyến mãi", "text": "Ưu đãi, sự kiện và chương trình."},
-        "system": {"title": "Thông báo hệ thống", "text": "Bảo trì, bảo mật và thay đổi chính sách."}
+        "updates": {
+          "title": "Cập nhật sản phẩm",
+          "text": "Tính năng mới và cải tiến của Aloca."
+        },
+        "tips": {
+          "title": "Mẹo du lịch",
+          "text": "Gợi ý và cảm hứng cho chuyến đi của bạn."
+        },
+        "promotions": {
+          "title": "Khuyến mãi",
+          "text": "Ưu đãi, sự kiện và chương trình."
+        },
+        "system": {
+          "title": "Thông báo hệ thống",
+          "text": "Bảo trì, bảo mật và thay đổi chính sách."
+        }
       },
       "saved": "Đã lưu cài đặt thông báo",
       "saveFailed": "Không thể lưu cài đặt thông báo. Vui lòng thử lại.",
@@ -984,10 +1047,16 @@
       "notificationsLabel": "Thông báo ({{count}} chưa đọc)",
       "markAllRead": "Đánh dấu tất cả đã đọc",
       "alerts": {
+        "newUsers_one": "{{count}} người dùng mới đăng ký hôm nay",
+        "newUsers_other": "{{count}} người dùng mới đăng ký hôm nay",
+        "pendingModeration_one": "{{count}} mục đang chờ kiểm duyệt",
+        "pendingModeration_other": "{{count}} mục đang chờ kiểm duyệt",
+        "aiErrors_one": "{{count}} lỗi trợ lý AI trong giờ qua",
+        "aiErrors_other": "{{count}} lỗi trợ lý AI trong giờ qua",
+        "reportReady": "Báo cáo tuần đã sẵn sàng",
         "newUsers": "{{count}} người dùng mới đăng ký hôm nay",
         "pendingModeration": "{{count}} nội dung đang chờ kiểm duyệt",
-        "aiErrors": "{{count}} lỗi trợ lý AI trong giờ qua",
-        "reportReady": "Báo cáo tuần đã sẵn sàng"
+        "aiErrors": "{{count}} lỗi trợ lý AI trong giờ qua"
       },
       "account": "Tài khoản",
       "userApp": "Về trang người dùng",
@@ -1067,9 +1136,13 @@
       "newUsersHint": "Số tài khoản đăng ký mỗi tháng, 12 tháng gần nhất",
       "topDestinations": "Điểm đến phổ biến",
       "topDestinationsHint": "Theo số kế hoạch đã tạo",
-      "tripsCount": "{{value}} chuyến",
+      "tripsCount_one": "{{value}} chuyến đi",
+      "tripsCount_other": "{{value}} chuyến đi",
       "recentActivity": "Hoạt động gần đây",
       "pendingModeration": "Chờ kiểm duyệt",
+      "pendingCount_one": "{{count}} mục đang chờ",
+      "pendingCount_other": "{{count}} mục đang chờ",
+      "tripsCount": "{{value}} chuyến",
       "pendingCount": "{{count}} mục đang chờ xử lý"
     },
     "users": {
@@ -1157,14 +1230,17 @@
         "recentlyActive": "Hoạt động gần đây",
         "points": "Điểm cao nhất"
       },
-      "points": "{{value}} điểm",
+      "points_one": "{{value}} điểm",
+      "points_other": "{{value}} điểm",
       "bulk": {
         "label": "Thao tác hàng loạt",
-        "selected": "Đã chọn {{count}} người dùng",
+        "selected_one": "{{count}} người dùng đã chọn",
+        "selected_other": "{{count}} người dùng đã chọn",
         "export": "Xuất đã chọn (PDF)",
         "suspend": "Khóa đã chọn",
         "reactivate": "Mở khóa đã chọn",
-        "clear": "Bỏ chọn"
+        "clear": "Bỏ chọn",
+        "selected": "Đã chọn {{count}} người dùng"
       },
       "tabs": {
         "label": "Chi tiết người dùng",
@@ -1234,13 +1310,15 @@
         "deleteText": "Tài khoản sẽ bị vô hiệu hóa và người dùng không thể đăng nhập vào Aloca.",
         "deleteWarning": "Thao tác này không thể hoàn tác từ giao diện quản trị.",
         "deleteMany": "Xóa {{count}} tài khoản",
-        "selectedCount": "{{count}} người dùng được chọn",
+        "selectedCount_one": "{{count}} người dùng đã chọn",
+        "selectedCount_other": "{{count}} người dùng đã chọn",
         "andMore": "và {{count}} người khác",
         "changePhoto": "Đổi ảnh đại diện",
         "uploading": "Đang tải ảnh…",
         "createText": "Tạo tài khoản đã kích hoạt sẵn. Người dùng có thể đổi mật khẩu bằng \"Quên mật khẩu\".",
         "createAccount": "Tạo tài khoản",
-        "passwordHint": "Ít nhất 8 ký tự."
+        "passwordHint": "Ít nhất 8 ký tự.",
+        "selectedCount": "{{count}} người dùng được chọn"
       },
       "errors": {
         "generic": "Không thể hoàn tất thao tác. Vui lòng thử lại.",
@@ -1261,15 +1339,26 @@
       "toasts": {
         "updated": "Đã cập nhật người dùng",
         "roleChanged": "Đã đổi vai trò",
+        "suspended_one": "{{count}} tài khoản đã bị đình chỉ",
+        "suspended_other": "{{count}} tài khoản đã bị đình chỉ",
+        "reactivated_one": "{{count}} tài khoản đã được kích hoạt lại",
+        "reactivated_other": "{{count}} tài khoản đã được kích hoạt lại",
+        "deleted_one": "{{count}} tài khoản đã bị xóa",
+        "deleted_other": "{{count}} tài khoản đã bị xóa",
+        "skipped_one": "{{count}} tài khoản không thể thay đổi (chính bạn, quản trị viên hoặc đã ở trạng thái đó).",
+        "skipped_other": "{{count}} tài khoản không thể thay đổi (chính bạn, các quản trị viên hoặc đã ở trạng thái đó).",
+        "exported_one": "{{count}} người dùng đã xuất",
+        "exported_other": "{{count}} người dùng đã xuất",
+        "created": "Đã tạo tài khoản",
         "suspended": "Đã khóa {{count}} tài khoản",
         "reactivated": "Đã mở khóa {{count}} tài khoản",
         "deleted": "Đã xóa {{count}} tài khoản",
         "skipped": "{{count}} tài khoản không thể thay đổi (chính bạn, quản trị viên hoặc đã ở trạng thái này).",
-        "exported": "Đã xuất {{count}} người dùng",
-        "created": "Đã tạo tài khoản"
+        "exported": "Đã xuất {{count}} người dùng"
       },
       "add": "Thêm người dùng",
-      "community": "Cộng đồng"
+      "community": "Cộng đồng",
+      "points": "{{value}} điểm"
     },
     "trips": {
       "title": "Chuyến đi",
@@ -1287,7 +1376,8 @@
         "visibility": "Cộng đồng",
         "activity": "Thích / lưu"
       },
-      "days": "{{count}} ngày",
+      "days_one": "{{count}} ngày",
+      "days_other": "{{count}} ngày",
       "deleteTitle": "Xóa chuyến đi?",
       "deleteText": "Kế hoạch \"{{name}}\" sẽ bị ẩn khỏi danh sách của người dùng.",
       "deleted": "Đã xóa chuyến đi \"{{name}}\"",
@@ -1308,7 +1398,8 @@
       "revokeTitle": "Tắt link chia sẻ này?",
       "revokeText": "Link của \"{{name}}\" sẽ ngừng hoạt động vĩnh viễn. Chủ sở hữu có thể chia sẻ lại và sẽ có link mới.",
       "revoke": "Tắt link",
-      "revoked": "Đã tắt link chia sẻ: {{name}}"
+      "revoked": "Đã tắt link chia sẻ: {{name}}",
+      "days": "{{count}} ngày"
     },
     "challenges": {
       "title": "Thử thách",
@@ -1379,7 +1470,8 @@
       "description": "Video du lịch hiển thị trên trang chủ và trang video.",
       "upload": "Tải video lên",
       "search": "Tìm theo tiêu đề, địa điểm",
-      "views": "{{value}} lượt xem",
+      "views_one": "{{value}} lượt xem",
+      "views_other": "{{value}} lượt xem",
       "deleteTitle": "Xóa video?",
       "deleteText": "Video \"{{name}}\" sẽ bị gỡ khỏi ứng dụng.",
       "add": "Thêm video",
@@ -1399,7 +1491,8 @@
         "titleRequired": "Vui lòng nhập tiêu đề.",
         "linkInvalid": "Liên kết phải bắt đầu bằng http:// hoặc https://.",
         "duration": "Thời lượng là số nguyên không âm."
-      }
+      },
+      "views": "{{value}} lượt xem"
     },
     "notifications": {
       "title": "Thông báo",
@@ -1578,7 +1671,9 @@
         "manageShowcase": "Quản lý ảnh trang chủ",
         "removePost": "Gỡ một bài viết",
         "deleteReview": "Xóa một đánh giá",
-        "revokeShare": "Tắt một link chia sẻ"
+        "removeComment": "Gỡ một bình luận",
+        "revokeShare": "Tắt một link chia sẻ",
+        "removeTranslation": "Xóa một bản dịch AI"
       }
     },
     "rolesPage": {
@@ -1647,7 +1742,8 @@
         "aiErrorAlert": "Khi tỉ lệ lỗi AI vượt 5% trong một giờ",
         "requireEmailVerification": "Tài khoản mới phải nhập mã gửi qua email"
       },
-      "minutes": "{{count}} phút",
+      "minutes_one": "{{count}} phút",
+      "minutes_other": "{{count}} phút",
       "unsaved": "Bạn có thay đổi chưa lưu.",
       "saved": "Mọi thay đổi đã được lưu.",
       "reset": "Hoàn tác",
@@ -1657,7 +1753,8 @@
         "appName": "Vui lòng nhập tên ứng dụng.",
         "email": "Email không hợp lệ.",
         "hotline": "Số hotline không hợp lệ."
-      }
+      },
+      "minutes": "{{count}} phút"
     },
     "showcase": {
       "title": "Trang chủ app",

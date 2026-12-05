@@ -1,4 +1,4 @@
-import {screen, waitFor} from '@testing-library/react';
+import {screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {saveSession} from '@/features/auth/store/session';
@@ -22,6 +22,19 @@ describe('LikeButton', () => {
       expect(screen.getByTestId('likes-count')).toHaveTextContent('7');
       expect(screen.queryByRole('button')).not.toBeInTheDocument();
       await userEvent.click(link);
+      expect(tripsApi.likePublic).not.toHaveBeenCalled();
+    });
+
+    it('pointing at it shows the reactions too, and each one leads to sign in', async () => {
+      renderWithProviders(<LikeButton tripId="t1" likesCount={7} />);
+
+      await userEvent.hover(screen.getByRole('link', {name: t('trips.like.signIn')}));
+
+      const group = await screen.findByRole('group', {name: t('trips.reactions.title')}, {timeout: 2000});
+      const love = within(group).getByRole('link', {name: t('trips.reactions.love')});
+      expect(within(group).getAllByRole('link')).toHaveLength(7);
+      expect(love).toHaveAttribute('href', '/login');
+      await userEvent.click(love);
       expect(tripsApi.likePublic).not.toHaveBeenCalled();
     });
   });
@@ -48,7 +61,7 @@ describe('LikeButton', () => {
 
       await userEvent.click(screen.getByRole('button', {name: t('trips.like.like')}));
 
-      expect(tripsApi.likePublic).toHaveBeenCalledWith('t1');
+      expect(tripsApi.likePublic).toHaveBeenCalledWith('t1', 'like');
       expect(await screen.findByRole('button', {name: t('trips.like.unlike')})).toHaveAttribute('aria-pressed', 'true');
       expect(screen.getByTestId('likes-count')).toHaveTextContent('4');
     });
@@ -100,5 +113,47 @@ describe('LikeButton', () => {
       expect(screen.getByTestId('likes-count')).toHaveTextContent('3');
     });
 
+  });
+});
+
+describe('LikeButton reactions', () => {
+  it('opens the seven reactions on hover and sends the chosen one; the button then shows it', async () => {
+    signIn();
+    vi.mocked(tripsApi.likePublic).mockResolvedValue({liked: true, likesCount: 1, reaction: 'haha', reactions: {haha: 1}});
+    const onChange = vi.fn();
+    renderWithProviders(<LikeButton tripId="t1" liked={false} likesCount={0} variant="bar" onChange={onChange} />);
+
+    await userEvent.hover(screen.getByRole('button', {name: t('trips.like.like')}));
+    const picker = await screen.findByRole('group', {name: t('trips.reactions.title')}, {timeout: 2000});
+    expect(within(picker).getAllByRole('button')).toHaveLength(7);
+    await userEvent.click(within(picker).getByRole('button', {name: t('trips.reactions.haha')}));
+
+    await waitFor(() => expect(tripsApi.likePublic).toHaveBeenCalledWith('t1', 'haha'));
+    expect(await screen.findByRole('button', {name: t('trips.like.unlike')})).toHaveTextContent(t('trips.reactions.haha'));
+    expect(onChange).toHaveBeenCalledWith({liked: true, likesCount: 1, reaction: 'haha', reactions: {haha: 1}});
+  });
+
+  it('shows the reaction the viewer already made and tapping takes it back', async () => {
+    signIn();
+    vi.mocked(tripsApi.unlikePublic).mockResolvedValue({liked: false, likesCount: 0, reaction: null, reactions: {}});
+    renderWithProviders(<LikeButton tripId="t1" liked likesCount={2} reaction="angry" variant="bar" />);
+
+    const button = screen.getByRole('button', {name: t('trips.like.unlike')});
+    expect(button).toHaveTextContent(t('trips.reactions.angry'));
+    await userEvent.click(button);
+
+    await waitFor(() => expect(tripsApi.unlikePublic).toHaveBeenCalledWith('t1'));
+    expect(await screen.findByRole('button', {name: t('trips.like.like')})).toBeInTheDocument();
+  });
+
+  it('the up arrow opens the reactions and Escape closes them', async () => {
+    signIn();
+    renderWithProviders(<LikeButton tripId="t1" />);
+
+    screen.getByRole('button', {name: t('trips.like.like')}).focus();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(screen.getByRole('group', {name: t('trips.reactions.title')})).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('group', {name: t('trips.reactions.title')})).not.toBeInTheDocument();
   });
 });

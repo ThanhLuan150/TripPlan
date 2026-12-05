@@ -303,6 +303,8 @@
     "exploreError": "Could not load public plans",
     "exploreMore": "Load more",
     "exploreCost": "About {{amount}} VND",
+    "postCardAnonymous": "Traveler",
+    "postCardSeeMore": "See more",
     "publicReadOnly": "Public plan · view only",
     "publicNotAvailable": "This plan is not available. It does not exist, or the owner made it private.",
     "publicSave": "Save to my plans",
@@ -383,7 +385,41 @@
     "searchHistoryFailed": "Could not update your search history.",
     "searchHistoryClearTitle": "Clear search history?",
     "searchHistoryClearAction": "Clear all",
-    "searchHistoryClearText": "All your recent searches will be deleted. This cannot be undone."
+    "searchHistoryClearText": "All your recent searches will be deleted. This cannot be undone.",
+    "postCardPhoto": "Photo {{n}}",
+    "postCardComment": "Comment",
+    "postCardComments_one": "{{count}} comment",
+    "postCardComments_other": "{{count}} comments",
+    "commentPlaceholder": "Write a comment…",
+    "commentSend": "Send comment",
+    "commentDelete": "Delete",
+    "commentsMore": "View more comments",
+    "commentsEmpty": "No comments yet. Be the first.",
+    "commentsLoadFailed": "Could not load the comments. Tap to retry.",
+    "commentSignIn": "Sign in to comment",
+    "commentFailed": "Could not post your comment",
+    "commentDeleteFailed": "Could not delete the comment",
+    "postPhotosLabel": "Photos ({{count}}/{{max}})",
+    "postAddPhotos": "Add photos",
+    "postRemovePhoto": "Remove photo {{n}}",
+    "postPhotoFailed": "Could not upload the photo",
+    "reactions": {
+      "like": "Like",
+      "love": "Love",
+      "care": "Care",
+      "haha": "Haha",
+      "wow": "Wow",
+      "sad": "Sad",
+      "angry": "Angry",
+      "all": "All",
+      "listTitle": "People who reacted",
+      "listFailed": "Could not load the list.",
+      "empty": "No reactions yet.",
+      "more": "View more",
+      "andOthers_one": "and {{count}} other",
+      "andOthers_other": "and {{count}} others"
+    },
+    "postCardReactions": "{{count}} reactions"
   },
   "recommend": {
     "open": "Get destination ideas from AI",
@@ -671,10 +707,22 @@
       "requiredText": "Important notices about the service (maintenance, security, policies). These are always sent and cannot be turned off.",
       "alwaysOn": "Always on",
       "types": {
-        "updates": {"title": "Product updates", "text": "New features and improvements in Aloca."},
-        "tips": {"title": "Travel tips", "text": "Suggestions and inspiration for your trips."},
-        "promotions": {"title": "Promotions", "text": "Offers, events and campaigns."},
-        "system": {"title": "System notices", "text": "Maintenance, security and policy changes."}
+        "updates": {
+          "title": "Product updates",
+          "text": "New features and improvements in Aloca."
+        },
+        "tips": {
+          "title": "Travel tips",
+          "text": "Suggestions and inspiration for your trips."
+        },
+        "promotions": {
+          "title": "Promotions",
+          "text": "Offers, events and campaigns."
+        },
+        "system": {
+          "title": "System notices",
+          "text": "Maintenance, security and policy changes."
+        }
       },
       "saved": "Notification settings saved",
       "saveFailed": "Could not save the notification settings. Please try again.",
@@ -777,6 +825,8 @@
     "loading": "Loading",
     "pleaseWait": "Please wait",
     "language": "Language",
+    "translating": "Translating the app into your language with AI… English shows until it is ready.",
+    "translateFailed": "The AI could not translate this language yet. Tap to try again.",
     "watchOnYoutube": "Watch on YouTube",
     "networkError": "Cannot reach the server. Check that the backend is running.",
     "databaseError": "The server cannot reach its database. Please try again later.",
