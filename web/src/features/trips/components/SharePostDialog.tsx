@@ -116,7 +116,7 @@ export default function SharePostDialog({tripId, onClose}: {tripId: string; onCl
   return (
     <div className="fixed inset-0 z-[900] grid place-items-center p-4" role="dialog" aria-modal="true" aria-label={t('trips.post.title')}>
       <div className="absolute inset-0 animate-fade-in bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-md animate-pop-in rounded-3xl bg-white p-6 shadow-2xl">
+      <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md animate-pop-in overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
         <button
           type="button"
           aria-label={t('common.close')}

@@ -41,7 +41,7 @@ describe('share a trip as a post', () => {
       cy.findByRole('button', {name: t('trips.post.share')}).click();
     });
 
-    expectCall(calls, 'POST', '/trip-plan/t1/post').its('body').should('deep.eq', {content: 'Ba ngày ăn uống', images: []});
+    expectCall(calls, 'POST', '/trip-plan/t1/post').its('body').should('deep.eq', {content: 'Ba ngày ăn uống', images: [], audience: 'public'});
     cy.findByText(t('trips.post.posted')).should('be.visible');
     cy.findByRole('link', {name: t('trips.post.viewPost')}).should('have.attr', 'href', '/trip/t1');
   });
@@ -50,7 +50,7 @@ describe('share a trip as a post', () => {
     const calls = mockApi({...base(off), 'POST /trip-plan/t1/post': {...on, content: ''}});
     open().within(() => cy.findByRole('button', {name: t('trips.post.share')}).click());
 
-    expectCall(calls, 'POST', '/trip-plan/t1/post').its('body').should('deep.eq', {content: '', images: []});
+    expectCall(calls, 'POST', '/trip-plan/t1/post').its('body').should('deep.eq', {content: '', images: [], audience: 'public'});
   });
 
   it('shows the introduction of a plan that is already a post and updates it', () => {
@@ -60,7 +60,7 @@ describe('share a trip as a post', () => {
       cy.findByRole('button', {name: t('trips.post.update')}).click();
     });
 
-    expectCall(calls, 'POST', '/trip-plan/t1/post').its('body').should('deep.eq', {content: 'Mới', images: []});
+    expectCall(calls, 'POST', '/trip-plan/t1/post').its('body').should('deep.eq', {content: 'Mới', images: [], audience: 'public'});
   });
 
   it('refuses an introduction that is too long without sending it', () => {
