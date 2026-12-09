@@ -95,6 +95,16 @@ describe('BudgetOverviewPage', () => {
     expect(screen.getByTestId('share-food')).toBeInTheDocument();
   });
 
+  it('copes with a category that has no budget and a budget without a percentage', async () => {
+    const data = summary({percentUsed: null, status: 'near'});
+    data.comparison.push({key: 'shopping', budget: null, spent: 20000, remaining: null, over: false} as never);
+    vi.mocked(tripsApi.expenseSummary).mockResolvedValue(data);
+    render();
+
+    expect(await screen.findByTestId('compare-shopping')).toHaveTextContent('20.000 / 0');
+    expect(screen.getByRole('alert')).toHaveTextContent(t('trips.expenses.summary.nearWarning', {percent: 0}));
+  });
+
   it('says so when nothing was spent yet', async () => {
     vi.mocked(tripsApi.expenseSummary).mockResolvedValue(summary({count: 0, total: 0, remaining: 1000000, percentUsed: 0, byCategory: [], byDay: []}));
     render();

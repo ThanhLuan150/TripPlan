@@ -1,4 +1,4 @@
-import {screen, waitFor, within} from '@testing-library/react';
+import {fireEvent, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {tripsApi} from '@/features/trips/api/tripsApi';
@@ -104,6 +104,17 @@ describe('TripExpenses: list and totals', () => {
 });
 
 describe('TripExpenses: AI budget', () => {
+  it('offers to retry when the summary cannot be loaded', async () => {
+    vi.mocked(tripsApi.expenseSummary).mockRejectedValueOnce(httpError(500)).mockResolvedValue(summary());
+    render();
+    await screen.findByText('Taxi');
+
+    const retries = await screen.findAllByRole('button', {name: t('trips.expenses.retry')});
+    await userEvent.click(retries[retries.length - 1]);
+
+    expect(await screen.findByTestId('expense-total')).toBeInTheDocument();
+  });
+
   it('shows what was spent, the AI budget (marked as an estimate) and what is left', async () => {
     render();
 
@@ -201,6 +212,35 @@ describe('TripExpenses: add', () => {
 
     expect(await screen.findByText(t('trips.expenses.errors.saveFailed'))).toBeInTheDocument();
     expect(within(form).getByLabelText(t('trips.expenses.form.name'))).toHaveValue('Keep me');
+  });
+
+  it('saves the day picked on the calendar', async () => {
+    vi.mocked(tripsApi.addExpense).mockResolvedValue(expense({_id: 'e3'}));
+    render();
+    const form = await open();
+
+    await fill(form, 'Coffee', '30000');
+    await userEvent.click(within(form).getByRole('button', {name: t('trips.expenses.form.date')}));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', {name: '15'}));
+    await userEvent.click(within(form).getByRole('button', {name: t('trips.expenses.form.save')}));
+
+    await waitFor(() => expect(tripsApi.addExpense).toHaveBeenCalled());
+    expect(vi.mocked(tripsApi.addExpense).mock.calls[0][1].date).toMatch(/-15$/);
+  });
+
+  it('rejects a note that is too long', async () => {
+    render();
+    const form = await open();
+
+    await fill(form, 'Lunch', '5000');
+    fireEvent.change(form.querySelector('#expense-note')!, {target: {value: 'x'.repeat(505)}});
+    fireEvent.change(form.querySelector('#expense-location')!, {target: {value: 'x'.repeat(205)}});
+    await userEvent.click(within(form).getByRole('button', {name: t('trips.expenses.form.save')}));
+
+    expect(form.querySelector('#expense-note')).toHaveAttribute('aria-invalid', 'true');
+    expect(form.querySelector('#expense-location')).toHaveAttribute('aria-invalid', 'true');
+    expect(tripsApi.addExpense).not.toHaveBeenCalled();
   });
 
   it('cancel closes the form without saving', async () => {

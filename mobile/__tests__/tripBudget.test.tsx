@@ -1,6 +1,7 @@
 import {TouchableOpacity} from 'react-native';
 import i18n from '../src/i18n';
 import {ExpenseSummary, tripsApi} from '../src/api';
+import {BackPill} from '../src/components';
 import TripBudget from '../src/screens/TripBudget';
 import {subscribeAlert} from '../src/lib/alert';
 import * as pdf from '../src/lib/exportPdf';
@@ -108,6 +109,18 @@ describe('TripBudget screen', () => {
     expect(text).not.toContain(t('trips.expenses.charts.compare'));
   });
 
+  it('copes with a category without budget, one over budget and a missing percentage', async () => {
+    const data = summary({percentUsed: null, status: 'near'});
+    data.comparison[2] = {key: 'transport', budget: 100000, spent: 150000, remaining: -50000, over: true};
+    data.comparison.push({key: 'shopping', budget: null, spent: 20000, remaining: null, over: false} as never);
+    (tripsApi.expenseSummary as jest.Mock).mockResolvedValue(data);
+    const text = allText(await mount());
+
+    expect(text).toContain('20.000 / 0');
+    expect(text).toContain('150.000 / 100.000');
+    expect(text).toContain(t('trips.expenses.summary.nearWarning', {percent: 0}));
+  });
+
   it('says so when nothing was spent yet', async () => {
     (tripsApi.expenseSummary as jest.Mock).mockResolvedValue(
       summary({count: 0, total: 0, remaining: 1000000, percentUsed: 0, byCategory: [], byDay: []}),
@@ -138,6 +151,10 @@ describe('TripBudget screen', () => {
 
   it('goes back to the trip from the back button and from "Manage expenses"', async () => {
     const tree = await mount();
+
+    press(tree.root.findByType(BackPill));
+    expect(nav.goBack).toHaveBeenCalledTimes(1);
+    nav.goBack.mockClear();
 
     press(button(tree, t('trips.expenses.overview.manage')));
     expect(nav.goBack).toHaveBeenCalledTimes(1);

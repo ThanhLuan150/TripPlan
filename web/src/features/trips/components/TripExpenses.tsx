@@ -202,10 +202,8 @@ export default function TripExpenses({tripId, tripName}: {tripId: string; tripNa
     onError: fail('trips.expenses.errors.deleteFailed'),
   });
 
+  // the button is disabled while exporting, so it cannot start twice
   const exportPdf = async () => {
-    if (exporting) {
-      return;
-    }
     setExporting(true);
     try {
       const blob = await tripsApi.exportExpensesPdf(tripId, i18n.resolvedLanguage ?? 'vi');

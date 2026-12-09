@@ -78,7 +78,7 @@ describe('trip expense tracker', () => {
 
         post(url(tripId), token, expense({amount: 100}));
         get(url(tripId, '/summary'), token).then(res => {
-          expect(res.body).to.include({total: 100, remaining: 1900, status: 'ok'});
+          expect(res.body).to.include({total: 100, remaining: 2000, status: 'ok'});
           expect(res.body.budget).to.include({isEstimate: true, total: 2100});
           expect(res.body.comparison.find((c: any) => c.key === 'transport')).to.include({budget: 300, spent: 100, over: false});
         });

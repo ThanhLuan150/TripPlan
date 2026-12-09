@@ -19,6 +19,7 @@ function Bar({value, max, color, label}: {value: number; max: number; color: str
 export default function ExpenseSummaryView({summary, compact = false}: {summary: ExpenseSummary; compact?: boolean}) {
   const {t} = useTranslation();
   const {budget, remaining, status} = summary;
+  const percent = summary.percentUsed ?? 0;
   const maxCategory = Math.max(0, ...summary.byCategory.map(c => c.spent));
   const maxCompared = Math.max(1, ...summary.comparison.map(c => Math.max(c.budget ?? 0, c.spent)));
   const barColor = status === 'over' ? colors.error : status === 'near' ? colors.warning : colors.primary;
@@ -46,8 +47,8 @@ export default function ExpenseSummaryView({summary, compact = false}: {summary:
 
       {budget ? (
         <View style={styles.block}>
-          <Bar value={summary.total} max={budget.total || 1} color={barColor} label={t('trips.expenses.summary.usedPercent', {percent: summary.percentUsed ?? 0})} />
-          <Text style={styles.hint}>{t('trips.expenses.summary.usedPercent', {percent: summary.percentUsed ?? 0})}</Text>
+          <Bar value={summary.total} max={budget.total || 1} color={barColor} label={t('trips.expenses.summary.usedPercent', {percent})} />
+          <Text style={styles.hint}>{t('trips.expenses.summary.usedPercent', {percent})}</Text>
         </View>
       ) : (
         <Text style={styles.hint}>{t('trips.expenses.summary.noBudget')}</Text>
@@ -59,7 +60,7 @@ export default function ExpenseSummaryView({summary, compact = false}: {summary:
       )}
       {status === 'near' && (
         <Text accessibilityRole="alert" style={[styles.warning, styles.warningNear]}>
-          {t('trips.expenses.summary.nearWarning', {percent: summary.percentUsed ?? 0})}
+          {t('trips.expenses.summary.nearWarning', {percent})}
         </Text>
       )}
       <Text style={styles.hint}>{t('trips.expenses.summary.neverOverwrites')}</Text>

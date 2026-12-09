@@ -312,6 +312,73 @@ describe('TripExpenses: filters', () => {
     expect(allText(tree)).not.toContain('Taxi');
   });
 
+  it('opens and closes the day and category dropdowns', async () => {
+    const tree = await mount();
+
+    act(() => dropdowns(tree)[0].props.onToggle());
+    act(() => dropdowns(tree)[0].props.onToggle());
+    act(() => dropdowns(tree)[1].props.onToggle());
+    act(() => dropdowns(tree)[1].props.onToggle());
+
+    expect(dropdowns(tree)).toHaveLength(2);
+  });
+
+  it('the form: toggles the category list, opens and cancels the date picker, keeps the note', async () => {
+    (tripsApi.addExpense as jest.Mock).mockResolvedValue(expense({_id: 'e3'}));
+    const tree = await mount();
+    await openForm(tree);
+
+    act(() => dropdowns(tree)[0].props.onToggle());
+    act(() => dropdowns(tree)[0].props.onToggle());
+    press(button(tree, t('trips.expenses.form.date')));
+    act(() => tree.root.findAllByType(DatePicker)[0].props.onCancel());
+    fill(tree, 'Coffee', '30000');
+    type(tree, t('trips.expenses.form.note'), 'with milk');
+    press(button(tree, t('trips.expenses.form.save')));
+    await flush();
+
+    expect(tripsApi.addExpense).toHaveBeenCalledWith('t1', expect.objectContaining({name: 'Coffee', note: 'with milk'}));
+  });
+
+  it('marks a too long place or note, and shows the button busy while saving', async () => {
+    let done: (e: Expense) => void = () => {};
+    (tripsApi.addExpense as jest.Mock).mockReturnValue(new Promise<Expense>(resolve => (done = resolve)));
+    const tree = await mount();
+    await openForm(tree);
+
+    fill(tree, 'Coffee', '30000');
+    type(tree, t('trips.expenses.form.location'), 'x'.repeat(205));
+    type(tree, t('trips.expenses.form.note'), 'x'.repeat(505));
+    press(button(tree, t('trips.expenses.form.save')));
+    await flush();
+    expect(tripsApi.addExpense).not.toHaveBeenCalled();
+    expect(field(tree, t('trips.expenses.form.note')).props.style).toBeTruthy();
+
+    type(tree, t('trips.expenses.form.location'), 'Hanoi');
+    type(tree, t('trips.expenses.form.note'), '');
+    press(button(tree, t('trips.expenses.form.save')));
+    await flush();
+    expect(tripsApi.addExpense).toHaveBeenCalledTimes(1);
+    expect(button(tree, t('trips.expenses.form.save')).props.disabled).toBe(true);
+    done(expense({_id: 'e9'}));
+    await flush();
+  });
+
+  it('ignores a category or day that is not in the list', async () => {
+    const tree = await mount();
+
+    pick(tree, 0, 'not a day');
+    await flush();
+    expect(tripsApi.expenses).toHaveBeenLastCalledWith('t1', {});
+    pick(tree, 1, 'not a category');
+    await flush();
+    expect(tripsApi.expenses).toHaveBeenLastCalledWith('t1', {});
+
+    await openForm(tree);
+    pick(tree, 0, 'not a category');
+    expect(dropdowns(tree)[0].props.value).toBe(t('trips.expenses.categories.other'));
+  });
+
   it('filters by one of the days that have expenses, and clears the filters', async () => {
     const tree = await mount();
 

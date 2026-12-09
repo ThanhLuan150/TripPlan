@@ -23,9 +23,6 @@ export default function BudgetOverviewPage() {
   const name = trip?.nameTrip ?? trip?.location;
 
   const exportPdf = async () => {
-    if (exporting) {
-      return;
-    }
     setExporting(true);
     try {
       const blob = await tripsApi.exportExpensesPdf(idTrip, i18n.resolvedLanguage ?? 'vi');

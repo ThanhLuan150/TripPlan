@@ -18,6 +18,7 @@ function Bar({value, max, color, label}: {value: number; max: number; color: str
 export default function ExpenseSummaryCard({summary, compact = false}: {summary: ExpenseSummary; compact?: boolean}) {
   const {t} = useTranslation();
   const {budget, remaining, status} = summary;
+  const percent = summary.percentUsed ?? 0;
   const barColor = status === 'over' ? 'bg-rose-500' : status === 'near' ? 'bg-amber-500' : 'bg-brand-500';
   const maxCategory = Math.max(0, ...summary.byCategory.map(c => c.spent));
   const maxCompared = Math.max(1, ...summary.comparison.map(c => Math.max(c.budget ?? 0, c.spent)));
@@ -54,9 +55,9 @@ export default function ExpenseSummaryCard({summary, compact = false}: {summary:
             value={summary.total}
             max={budget.total || 1}
             color={barColor}
-            label={t('trips.expenses.summary.usedPercent', {percent: summary.percentUsed ?? 0})}
+            label={t('trips.expenses.summary.usedPercent', {percent})}
           />
-          <p className="text-xs text-slate-500">{t('trips.expenses.summary.usedPercent', {percent: summary.percentUsed ?? 0})}</p>
+          <p className="text-xs text-slate-500">{t('trips.expenses.summary.usedPercent', {percent})}</p>
         </div>
       ) : (
         <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">{t('trips.expenses.summary.noBudget')}</p>
@@ -71,7 +72,7 @@ export default function ExpenseSummaryCard({summary, compact = false}: {summary:
       {status === 'near' && (
         <p role="alert" className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700">
           <IoWarningOutline size={18} className="mt-0.5 shrink-0" />
-          {t('trips.expenses.summary.nearWarning', {percent: summary.percentUsed ?? 0})}
+          {t('trips.expenses.summary.nearWarning', {percent})}
         </p>
       )}
       <p className="text-xs text-slate-500">{t('trips.expenses.summary.neverOverwrites')}</p>

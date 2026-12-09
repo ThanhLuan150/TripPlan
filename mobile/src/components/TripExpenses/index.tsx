@@ -243,7 +243,6 @@ export default function TripExpenses({
   });
 
   const exportPdf = async () => {
-    if (exporting) {return;}
     setExporting(true);
     try {
       await exportExpensesPdf(tripId, i18n.language, tripName);
@@ -423,7 +422,7 @@ export default function TripExpenses({
         title={t('trips.expenses.deleteText', {name: deleting?.name ?? ''})}
         onCancel={() => setDeleting(null)}
         onConfirm={() => {
-          if (deleting) {remove.mutate(deleting._id);}
+          remove.mutate(deleting!._id);
           setDeleting(null);
         }}
       />

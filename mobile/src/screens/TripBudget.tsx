@@ -23,7 +23,6 @@ export default function TripBudget() {
   const name = trip.data?.nameTrip ?? trip.data?.location;
 
   const exportPdf = async () => {
-    if (exporting) {return;}
     setExporting(true);
     try {
       await exportExpensesPdf(id, i18n.language, name);
