@@ -1,6 +1,6 @@
 import {Platform} from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import {exportTripPdf, safeFileName} from '../src/lib/exportPdf';
+import {exportExpensesPdf, exportTripPdf, safeFileName} from '../src/lib/exportPdf';
 import * as session from '../src/store/session';
 
 const blob = ReactNativeBlobUtil as any;
@@ -56,5 +56,29 @@ describe('exportTripPdf', () => {
     expect(blob.fs.unlink).toHaveBeenCalledWith('/cache/x.pdf');
     expect(blob.android.actionViewIntent).not.toHaveBeenCalled();
     expect(blob.ios.openDocument).not.toHaveBeenCalled();
+  });
+});
+
+describe('exportExpensesPdf', () => {
+  it('downloads the expense report with the token, then opens it', async () => {
+    Platform.OS = 'android';
+    fetchMock.mockResolvedValue({info: () => ({status: 200})});
+
+    await exportExpensesPdf('t1', 'en', 'Hue');
+
+    expect(blob.config).toHaveBeenCalledWith({path: '/cache/Hue expenses.pdf'});
+    expect(fetchMock).toHaveBeenCalledWith(
+      'GET',
+      expect.stringMatching(/\/trip-plan\/t1\/expenses\/export-pdf\?lang=en$/),
+      {Authorization: 'Bearer tok'},
+    );
+    expect(blob.android.actionViewIntent).toHaveBeenCalledWith('/cache/Hue expenses.pdf', 'application/pdf');
+  });
+
+  it('fails and removes the file when the backend refuses', async () => {
+    fetchMock.mockResolvedValue({info: () => ({status: 404})});
+
+    await expect(exportExpensesPdf('t1', 'vi', undefined)).rejects.toThrow('404');
+    expect(blob.fs.unlink).toHaveBeenCalledWith('/cache/trip expenses.pdf');
   });
 });

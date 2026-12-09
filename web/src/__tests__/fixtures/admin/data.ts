@@ -204,7 +204,7 @@ export const mockAiOverview: AdminAiOverview = {
     activeUsers: {value: 9_870},
     avgMessages: {value: 6.9},
   },
-  features: {destinationSearches: 4_210, plansFromSuggestions: 1_386, budgetEstimates: 912, usersWithPreferences: 2_047},
+  features: {destinationSearches: 4_210, plansFromSuggestions: 1_386, budgetEstimates: 912, expensesTracked: 3_580, expenseTrackers: 264, usersWithPreferences: 2_047},
   dailyMessages: series(300, 14, 1, 4_800, 1_400),
   chats: Array.from({length: 26}, (_, i) => ({
     id: mockId('chat', i),

@@ -17,6 +17,7 @@ import AiEditPanel from '../components/AiEditPanel';
 import BudgetEstimatePanel from '../components/BudgetEstimatePanel';
 import DayRegeneratePanel from '../components/DayRegeneratePanel';
 import RouteOptimizePanel from '../components/RouteOptimizePanel';
+import TripExpenses from '../components/TripExpenses';
 import TripNotes from '../components/TripNotes';
 import {queryKeys, useTrip, useTripVisibility} from '../hooks/queries';
 import {tripsApi, TripVisibility} from '../api';
@@ -194,6 +195,11 @@ export default function TripDetail() {
             <DayRegeneratePanel tripId={id} days={trip.data?.dataTripDays ?? []} />
             <RouteOptimizePanel tripId={id} days={trip.data?.dataTripDays ?? []} />
             <BudgetEstimatePanel tripId={id} days={trip.data?.dataTripDays ?? []} />
+            <TripExpenses
+              tripId={id}
+              tripName={trip.data?.nameTrip ?? trip.data?.location}
+              onOpenOverview={() => navigation.navigate('TripBudget', {id})}
+            />
             <TripNotes tripId={id} />
           </>
         }

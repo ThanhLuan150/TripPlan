@@ -1,7 +1,13 @@
 import {tripDetail, trips} from '../../support/fixtures';
 import {expectCall, expectNoCall, mockApi, reply, signIn, t, visit} from '../../support/helpers';
 
-const api = {'GET /trip-plan/get-trip/t1': {tripDatas: tripDetail}, 'GET /trip-plan/get-trip': {dataTrip: trips}};
+const noSpending = {currency: 'VND', count: 0, total: 0, budget: null, remaining: null, percentUsed: null, status: 'none', comparison: [], byCategory: [], byDay: []};
+const api = {
+  'GET /trip-plan/get-trip/t1': {tripDatas: tripDetail},
+  'GET /trip-plan/get-trip': {dataTrip: trips},
+  'GET /trip-plan/t1/expenses': {currency: 'VND', total: 0, expenses: []},
+  'GET /trip-plan/t1/expenses/summary': noSpending,
+};
 
 // value of a stat card ("challenges", "points earned", "days")
 const stat = (labelKey: string) => cy.findByText(t(labelKey)).prev();

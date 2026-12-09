@@ -354,3 +354,62 @@ export interface RouteProposal {
   improved: boolean;
   proposalId: string | null;
 }
+
+// Expense tracker: money the user ACTUALLY spent on a trip. Compared with the AI budget estimate
+// above but never written into it.
+export const EXPENSE_CATEGORIES = ['transport', 'accommodation', 'food', 'activities', 'shopping', 'other'] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+export const MAX_EXPENSE_AMOUNT = 100_000_000_000;
+export const MAX_EXPENSE_NAME = 120;
+export const MAX_EXPENSE_LOCATION = 200;
+export const MAX_EXPENSE_NOTE = 500;
+
+export interface Expense {
+  _id: string;
+  tripId: string;
+  name: string;
+  amount: number;
+  category: ExpenseCategory;
+  // yyyy-mm-dd
+  date: string;
+  location: string;
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ExpenseList {
+  currency: string;
+  total: number;
+  expenses: Expense[];
+}
+
+export interface ExpenseInput {
+  name: string;
+  amount: number;
+  category: ExpenseCategory;
+  date: string;
+  location: string;
+  note: string;
+}
+
+export interface ExpenseFilter {
+  from?: string;
+  to?: string;
+  category?: ExpenseCategory;
+}
+
+export interface ExpenseSummary {
+  currency: string;
+  count: number;
+  total: number;
+  // the AI estimate it is compared with; null when there is none yet
+  budget: {isEstimate: true; total: number; source: 'ai' | 'manual'} | null;
+  // budget total - spent (negative: over budget); null without an estimate
+  remaining: number | null;
+  percentUsed: number | null;
+  status: 'none' | 'ok' | 'near' | 'over';
+  comparison: {key: BudgetCategoryKey; budget: number | null; spent: number; remaining: number | null; over: boolean}[];
+  byCategory: {key: ExpenseCategory; spent: number}[];
+  byDay: {date: string; total: number}[];
+}

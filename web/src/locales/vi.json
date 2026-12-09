@@ -747,6 +747,86 @@
       "unsave": "Bỏ lưu bài viết",
       "copyLink": "Sao chép liên kết",
       "report": "Báo cáo bài viết"
+    },
+    "expenses": {
+      "title": "Theo dõi chi tiêu",
+      "hint": "Ghi lại số tiền bạn thực sự chi trong chuyến đi này. Chỉ mình bạn xem được.",
+      "fileSuffix": "chi-tieu",
+      "exportPdf": "Xuất báo cáo (PDF)",
+      "exporting": "Đang xuất…",
+      "add": "Thêm khoản chi",
+      "edit": "Sửa khoản chi",
+      "remove": "Xóa khoản chi",
+      "empty": "Chưa có khoản chi nào. Hãy thêm khoản đầu tiên.",
+      "emptyFiltered": "Không có khoản chi nào khớp bộ lọc.",
+      "loadFailed": "Không tải được các khoản chi",
+      "retry": "Thử lại",
+      "deleteTitle": "Xóa khoản chi này?",
+      "deleteText": "Khoản \"{{name}}\" sẽ bị xóa. Không thể hoàn tác.",
+      "categories": {
+        "transport": "Di chuyển",
+        "accommodation": "Lưu trú",
+        "food": "Ăn uống",
+        "activities": "Hoạt động",
+        "shopping": "Mua sắm",
+        "other": "Khác"
+      },
+      "summary": {
+        "spent": "Tổng đã chi",
+        "budget": "Ngân sách AI",
+        "remaining": "Còn lại",
+        "over": "Vượt ngân sách",
+        "usedPercent": "Đã dùng {{percent}}% ngân sách AI",
+        "noBudget": "Chuyến đi này chưa có ngân sách AI. Hãy ước tính ở phía trên để so sánh với chi tiêu.",
+        "overWarning": "Bạn đã chi vượt ngân sách AI {{amount}}.",
+        "nearWarning": "Bạn đã dùng {{percent}}% ngân sách AI.",
+        "neverOverwrites": "Các khoản chi không bao giờ thay đổi ngân sách AI đã ước tính."
+      },
+      "charts": {
+        "byCategory": "Chi tiêu theo danh mục",
+        "compare": "Ngân sách AI và chi tiêu thực tế",
+        "planned": "Ngân sách AI",
+        "actual": "Đã chi"
+      },
+      "filters": {
+        "day": "Lọc theo ngày",
+        "category": "Lọc theo danh mục",
+        "allDays": "Tất cả các ngày",
+        "allCategories": "Tất cả danh mục",
+        "clear": "Xóa bộ lọc",
+        "total": "Tổng: {{amount}}"
+      },
+      "form": {
+        "addTitle": "Khoản chi mới",
+        "editTitle": "Sửa khoản chi",
+        "name": "Tên khoản chi",
+        "amount": "Số tiền (VND)",
+        "category": "Danh mục",
+        "date": "Ngày chi",
+        "location": "Địa điểm",
+        "note": "Ghi chú",
+        "optional": "không bắt buộc",
+        "save": "Lưu",
+        "saving": "Đang lưu…"
+      },
+      "errors": {
+        "nameRequired": "Vui lòng nhập tên khoản chi",
+        "nameTooLong": "Tên quá dài (tối đa {{max}} ký tự)",
+        "amountInvalid": "Nhập số tiền nguyên lớn hơn 0",
+        "categoryInvalid": "Hãy chọn danh mục",
+        "dateInvalid": "Hãy chọn ngày hợp lệ",
+        "locationTooLong": "Địa điểm quá dài (tối đa {{max}} ký tự)",
+        "noteTooLong": "Ghi chú quá dài (tối đa {{max}} ký tự)",
+        "saveFailed": "Không lưu được khoản chi",
+        "deleteFailed": "Không xóa được khoản chi",
+        "exportFailed": "Không xuất được báo cáo"
+      },
+      "overviewLink": "Xem tổng quan ngân sách",
+      "overview": {
+        "title": "Tổng quan ngân sách",
+        "back": "Về chuyến đi",
+        "manage": "Quản lý chi tiêu"
+      }
     }
   },
   "destinations": {
@@ -1535,7 +1615,9 @@
         "destinationSearches": "Lượt gợi ý điểm đến",
         "plansFromSuggestions": "Kế hoạch tạo từ gợi ý",
         "budgetEstimates": "Ước tính ngân sách",
-        "usersWithPreferences": "Tài khoản đã đặt sở thích du lịch"
+        "usersWithPreferences": "Tài khoản đã đặt sở thích du lịch",
+        "expensesTracked": "Khoản chi đã ghi",
+        "expenseTrackers": "Người theo dõi chi tiêu"
       }
     },
     "videos": {

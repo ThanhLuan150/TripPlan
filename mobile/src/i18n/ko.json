@@ -417,7 +417,87 @@
       "more": "더 보기",
       "andOthers_other": "외 {{count}}명"
     },
-    "postCardReactions": "반응 {{count}}개"
+    "postCardReactions": "반응 {{count}}개",
+    "expenses": {
+      "title": "지출 관리",
+      "hint": "이 여행에서 실제로 쓴 금액을 기록하세요. 나만 볼 수 있습니다.",
+      "fileSuffix": "expenses",
+      "exportPdf": "보고서 내보내기 (PDF)",
+      "exporting": "내보내는 중…",
+      "add": "지출 추가",
+      "edit": "지출 수정",
+      "remove": "지출 삭제",
+      "empty": "아직 지출이 없습니다. 첫 지출을 추가해 보세요.",
+      "emptyFiltered": "필터에 맞는 지출이 없습니다.",
+      "loadFailed": "지출을 불러오지 못했습니다",
+      "retry": "다시 시도",
+      "deleteTitle": "이 지출을 삭제할까요?",
+      "deleteText": "\"{{name}}\"이(가) 삭제됩니다. 되돌릴 수 없습니다.",
+      "categories": {
+        "transport": "교통",
+        "accommodation": "숙박",
+        "food": "식비",
+        "activities": "활동",
+        "shopping": "쇼핑",
+        "other": "기타"
+      },
+      "summary": {
+        "spent": "총 지출",
+        "budget": "AI 예산",
+        "remaining": "남은 금액",
+        "over": "예산 초과",
+        "usedPercent": "AI 예산의 {{percent}}% 사용",
+        "noBudget": "이 여행에는 아직 AI 예산이 없습니다. 위에서 예산을 추정하면 지출과 비교할 수 있습니다.",
+        "overWarning": "AI 예산을 {{amount}} 초과했습니다.",
+        "nearWarning": "AI 예산의 {{percent}}%를 사용했습니다.",
+        "neverOverwrites": "지출을 기록해도 AI 예산 추정치는 바뀌지 않습니다."
+      },
+      "charts": {
+        "byCategory": "카테고리별 지출",
+        "compare": "AI 예산과 실제 지출",
+        "planned": "AI 예산",
+        "actual": "지출"
+      },
+      "filters": {
+        "day": "날짜별 필터",
+        "category": "카테고리별 필터",
+        "allDays": "모든 날짜",
+        "allCategories": "모든 카테고리",
+        "clear": "필터 지우기",
+        "total": "합계: {{amount}}"
+      },
+      "form": {
+        "addTitle": "새 지출",
+        "editTitle": "지출 수정",
+        "name": "이름",
+        "amount": "금액 (VND)",
+        "category": "카테고리",
+        "date": "날짜",
+        "location": "장소",
+        "note": "메모",
+        "optional": "선택",
+        "save": "저장",
+        "saving": "저장 중…"
+      },
+      "errors": {
+        "nameRequired": "이름을 입력해 주세요",
+        "nameTooLong": "이름이 너무 깁니다 (최대 {{max}}자)",
+        "amountInvalid": "0보다 큰 정수를 입력하세요",
+        "categoryInvalid": "카테고리를 선택하세요",
+        "dateInvalid": "올바른 날짜를 선택하세요",
+        "locationTooLong": "장소가 너무 깁니다 (최대 {{max}}자)",
+        "noteTooLong": "메모가 너무 깁니다 (최대 {{max}}자)",
+        "saveFailed": "지출을 저장하지 못했습니다",
+        "deleteFailed": "지출을 삭제하지 못했습니다",
+        "exportFailed": "보고서를 내보내지 못했습니다"
+      },
+      "overviewLink": "예산 개요 보기",
+      "overview": {
+        "title": "예산 개요",
+        "back": "여행으로 돌아가기",
+        "manage": "지출 관리"
+      }
+    }
   },
   "recommend": {
     "title": "AI 여행지 아이디어",

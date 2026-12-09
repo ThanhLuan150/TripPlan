@@ -88,7 +88,7 @@ Admin quản lý được những gì của Follow / Like / Save / Search / Revi
 
 - **Xuất PDF thay cho CSV** ở Người dùng (cả danh sách đã lọc và các dòng đã chọn), Nhật ký hoạt động (danh sách đã lọc) và Báo cáo (kỳ đang xem). Web gửi đúng bảng đang hiển thị (tiêu đề cột đã dịch, giá trị đã định dạng: ngày giờ, tiền, phần trăm, nhãn hành động / vai trò / trạng thái) tới `POST /admin/export/pdf` `{ title, subtitle?, columns[], rows[][], lang? }`; backend dựng PDF A4 ngang bằng `pdfkit` với font DejaVu Sans (có tiếng Việt), **lặp lại dòng tiêu đề ở mỗi trang**, dòng xen kẽ màu, số trang, ngày giờ xuất và số dòng, trả file đính kèm. Giới hạn: tối đa 2000 dòng, 16 cột, mỗi ô 300 ký tự, chỉ nhận chuỗi / số (loại khác hoặc dòng sai độ dài -> 400); chỉ admin (401 / 403 cho người khác). Lỗi tạo PDF hiện thông báo, không tải gì về. Mã CSV cũ đã được bỏ.
 - **Link chia sẻ (Trip Sharing):** `GET /admin/trips` có thêm `shared`; trang Chuyến đi hiện "Đang bật link chia sẻ" và nút **Tắt link** (`DELETE /admin/trips/:id/share`, có hộp xác nhận, idempotent, link cũ ngừng hoạt động hẳn, ghi nhật ký `revokeShare`) cho trường hợp link bị chia sẻ lung tung. Kế hoạch được giữ cho chủ sở hữu.
-- **Các công cụ AI (AI Recommend, Budget Estimate, Travel Preferences):** trang Trợ lý AI có thêm mục "Các công cụ AI khác" (`features` trong `GET /admin/ai`): số lượt gợi ý điểm đến, số kế hoạch tạo từ gợi ý, số ước tính ngân sách và số tài khoản đã đặt sở thích du lịch. Đề xuất chỉnh sửa / tạo lại ngày / tối ưu tuyến hết hạn sau 1 giờ nên không có số liệu bền để đếm.
+- **Các công cụ AI (AI Recommend, Budget Estimate, Travel Preferences):** trang Trợ lý AI có thêm mục "Các công cụ AI khác" (`features` trong `GET /admin/ai`): số lượt gợi ý điểm đến, số kế hoạch tạo từ gợi ý, số ước tính ngân sách, số khoản chi đã ghi và số người đang theo dõi chi tiêu (chỉ số tổng, không xem nội dung chi tiêu) và số tài khoản đã đặt sở thích du lịch. Đề xuất chỉnh sửa / tạo lại ngày / tối ưu tuyến hết hạn sau 1 giờ nên không có số liệu bền để đếm.
 - **Không cần trang quản trị riêng:** Duplicate Trip (bản sao là kế hoạch bình thường, đã có ở Chuyến đi và nhật ký `createTrip`), Favorite Trip, Trip Notes và Travel Preferences (dữ liệu riêng tư của từng người dùng: admin không đọc nội dung, chỉ xem số liệu tổng), Export PDF của một kế hoạch (thao tác đọc của chủ sở hữu), Follow / Unfollow / Like / Save (xem ở mục cộng đồng phía trên).
 
 ### Quản lý người dùng
@@ -304,7 +304,7 @@ services/        logic nghiệp vụ (đăng ký/đăng nhập, gọi Gemini, l�
                  adminService: người dùng + số liệu, contentService: video / thông báo / cài đặt / báo cáo nội dung, activityLogService)
 repositories/    toàn bộ truy vấn Mongoose
 models/          schema Mongoose (User, TripPlan, TripDay, Challenge, UserChallengeProgress, ChatAi, Question, Response, Notification,
-                 ActivityLog, Announcement, ContentReport, Setting, Showcase, Video, FavoriteTrip, TripNote, TripAiProposal, Follow, PostLike, SavedPost, DestinationReview, DestinationView, SearchHistory, RolePermission)
+                 ActivityLog, Announcement, ContentReport, Setting, Showcase, Video, FavoriteTrip, TripNote, TripExpense, TripBudgetEstimate, TripAiProposal, Follow, PostLike, SavedPost, DestinationReview, DestinationView, SearchHistory, RolePermission)
 middleware/      auth (JWT + tự cấp lại access token), requireRole, requirePermission (quyền admin có thể tắt cho user), ownership (chủ sở hữu trip/chat/challenge), logActivity (ghi nhật ký), errorHandler
 seed/            seedAdmin, seedSampleData, index.js (chạy bằng npm run seed / seed:sample)
 utils/           jwt, mailer, gemini, geocode (HERE), HttpError, asyncHandler, ...
@@ -420,6 +420,29 @@ Collection `tripnotes` (`tripId`, `userId`, `content` tối đa 2000 ký tự, t
 | `DELETE /trip-plan/:id/notes/:noteId` | Chỉ ghi chú của mình |
 
 - Cần là chủ sở hữu kế hoạch (`ownTrip`) và chủ sở hữu ghi chú (`ownNote`). Ghi chú không bị sao chép theo kế hoạch và không bao giờ có trong chế độ xem chia sẻ / công khai.
+
+### Theo dõi chi tiêu (Expense Tracker & AI Budget, AI-007)
+
+Ghi lại **số tiền thực chi** trong từng chuyến đi và so với ngân sách AI đã ước tính. Hai thứ là hai model riêng: `TripBudgetEstimate` (dự báo của AI, `isEstimate: true`, giữ nguyên như cũ) và `TripExpense` (số tiền thật). Thêm / sửa / xóa chi tiêu **không bao giờ ghi vào ngân sách AI** và không đổi chi phí dự kiến của chuyến đi.
+
+Collection `tripexpenses`: `tripId`, `userId`, `name` (tối đa 120 ký tự), `amount` (số nguyên VND, 1 đến 100 tỷ), `category`, `date` (ngày, lưu 00:00 UTC, trả về `yyyy-mm-dd`), `location` (tùy chọn, tối đa 200), `note` (tùy chọn, tối đa 500). Tối đa 1000 khoản mỗi chuyến đi.
+
+Danh mục: `transport` (Transportation), `accommodation`, `food`, `activities`, `shopping`, `other`. Ngân sách AI không có `shopping`, nên khi so sánh, mua sắm được tính vào nhóm `other` của ngân sách.
+
+| Endpoint | Mô tả |
+| --- | --- |
+| `GET /trip-plan/:id/expenses?from&to&category` | Chi tiêu của chính người gọi, ngày mới trước, kèm `total` của danh sách đã lọc. `from` / `to` là `yyyy-mm-dd` (gồm cả hai ngày), `category` một trong sáu danh mục; sai trả 400 |
+| `GET /trip-plan/:id/expenses/summary` | So với ngân sách AI (chỉ đọc): `total`, `budget` (`null` nếu chưa ước tính), `remaining` (âm = vượt), `percentUsed`, `status` (`none` / `ok` / `near` từ 80% / `over`), `comparison` theo 5 nhóm ngân sách (`budget`, `spent`, `remaining`, `over`), `byCategory` (6 danh mục), `byDay` |
+| `POST /trip-plan/:id/expenses` | `{ name, amount, category, date, location?, note? }` |
+| `PUT /trip-plan/:id/expenses/:expenseId` | Cùng body với POST, chỉ khoản chi của mình |
+| `DELETE /trip-plan/:id/expenses/:expenseId` | Chỉ khoản chi của mình |
+| `GET /trip-plan/:id/expenses/export-pdf?lang` | Báo cáo PDF: tổng chi, ngân sách AI, còn lại / vượt, theo danh mục, so sánh, danh sách theo ngày (đúng quy ước xuất PDF của `export-pdf`: font DejaVu, `vi` / `en` / `fr`, ngôn ngữ CJK dùng nhãn tiếng Anh) |
+
+- Quyền: chủ sở hữu chuyến đi (`ownTrip`) và chủ sở hữu khoản chi (`ownExpense`); người khác nhận 404 và không ghi gì. Không có chia sẻ để cùng chỉnh sửa. Chi tiêu không bị sao chép theo kế hoạch và không bao giờ có trong chế độ xem chia sẻ / công khai.
+- Số tiền phải là **số** (chuỗi, `NaN`, <= 0 hoặc quá lớn trả 400), ngày phải là ngày có thật `yyyy-mm-dd` trong năm 2000 đến 2100, danh mục phải nằm trong danh sách, văn bản vượt giới hạn trả 400. Chỉ đọc các trường đã biết (không thể gửi `userId` / `tripId` giả).
+- **Trang tổng quan ngân sách** (web `BudgetOverviewPage`, route `/assistant/trips/:idTrip/budget`; mobile màn hình `TripBudget`): tổng đã chi, ngân sách AI (gắn nhãn *Ước tính*), còn lại / vượt, thanh % đã dùng, cảnh báo khi dùng từ 80% và khi vượt ngân sách, biểu đồ chi tiêu theo danh mục, biểu đồ ngân sách so với thực chi theo nhóm (thanh CSS, không thêm thư viện) và nút xuất báo cáo PDF. Chỉ đọc; dùng `GET .../expenses/summary`.
+- **Web (`TripExpenses`) và mobile (`TripExpenses`):** thẻ "Theo dõi chi tiêu" ở chi tiết chuyến đi (quản lý chi tiêu): tóm tắt ngắn (đã chi, ngân sách AI, còn lại, cảnh báo) kèm liên kết sang trang tổng quan, bộ lọc ngày + danh mục (`DropdownSelect` / `DropdownInput`), danh sách nhóm theo ngày, form thêm / sửa (chọn ngày bằng `DatePicker`), xác nhận xóa bằng `ConfirmModal` và nút xuất báo cáo PDF.
+- **Quản trị:** chi tiêu là dữ liệu riêng tư của từng người nên admin **không xem nội dung từng khoản chi**; trang Trợ lý AI chỉ có thêm hai số tổng trong `features` của `GET /admin/ai`: `expensesTracked` (số khoản chi đã ghi) và `expenseTrackers` (số người dùng đang ghi chi tiêu). Khi chuyến đi bị xóa (kể cả bởi admin) chi tiêu không còn truy cập được vì mọi route đều qua `ownTrip`.
 
 ### Chỉnh sửa lịch trình bằng AI (AI Itinerary Editing)
 
@@ -773,7 +796,7 @@ Mỗi tính năng (ticket) làm đủ các lớp trong **cùng một lượt**, 
 6. **Quản trị (admin):** xem tính năng có cần admin quản lý không và làm luôn trong cùng lượt nếu cần: nội dung người khác thấy thì admin phải gỡ được; báo cáo thì xử lý phải có tác dụng thật; số liệu đáng theo dõi thì thêm vào Dashboard / Báo cáo / chi tiết người dùng; link hay quyền thì admin thu hồi được. Dữ liệu riêng tư của từng người dùng chỉ hiện số tổng. Route `/admin/*`, hành động ghi nhật ký (thêm vào `LOG_ACTIONS` và nhãn web), trang / cột / nút ở `web/src/features/admin`, i18n vi + en, test và Cypress; xuất dữ liệu dùng PDF (`POST /admin/export/pdf`). Nếu không cần thì ghi rõ lý do khi báo xong.
 7. **Cập nhật README này:** thêm mục mô tả tính năng (endpoint, quyền, giới hạn, hành vi khi lỗi, nơi hiển thị trên web / mobile) và cập nhật danh sách model / bảng phân quyền.
 
-Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005), Manage User Roles (ADMIN-001), Manage Permissions (ADMIN-002), Content Moderation History (ADMIN-004).
+Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, Expense Tracker & AI Budget (AI-007), AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005), Manage User Roles (ADMIN-001), Manage Permissions (ADMIN-002), Content Moderation History (ADMIN-004).
 
 ### API quản trị — `/admin/*` (role admin)
 

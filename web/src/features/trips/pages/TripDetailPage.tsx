@@ -33,6 +33,7 @@ import BudgetEstimatePanel from '../components/BudgetEstimatePanel';
 import ChallengeLocationDialog from '../components/ChallengeLocationDialog';
 import ShareTripDialog from '../components/ShareTripDialog';
 import SharePostDialog from '../components/SharePostDialog';
+import TripExpenses from '../components/TripExpenses';
 import TripNotes from '../components/TripNotes';
 import TripVisibilityButton from '../components/TripVisibilityButton';
 import {images} from '../data/provinceImages';
@@ -383,6 +384,8 @@ export default function TripDetailPage() {
       {idTrip && <RouteOptimizePanel tripId={idTrip} days={result.dataTripDays} />}
 
       {idTrip && <BudgetEstimatePanel tripId={idTrip} days={result.dataTripDays} />}
+
+      {idTrip && <TripExpenses tripId={idTrip} tripName={result?.nameTrip ?? result?.location} />}
 
       {idTrip && <TripNotes tripId={idTrip} />}
 

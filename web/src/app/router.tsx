@@ -14,6 +14,7 @@ import HomePage from '@/features/home/pages/HomePage';
 import TripListPage from '@/features/trips/pages/TripListPage';
 import CreateTripPage from '@/features/trips/pages/CreateTripPage';
 import GenerateTripsPage from '@/features/trips/pages/GenerateTripsPage';
+import BudgetOverviewPage from '@/features/trips/pages/BudgetOverviewPage';
 import TripDetailPage from '@/features/trips/pages/TripDetailPage';
 import TripMapPage from '@/features/trips/pages/TripMapPage';
 import ExplorePage from '@/features/trips/pages/ExplorePage';
@@ -70,6 +71,7 @@ export default function AppRouter() {
               <Route path="trips/generate" element={<GenerateTripsPage />} />
               <Route path="trips/:idTrip" element={<TripDetailPage />} />
               <Route path="trips/:idTrip/map" element={<TripMapPage />} />
+              <Route path="trips/:idTrip/budget" element={<BudgetOverviewPage />} />
             </Route>
             {/* public plans of everyone: a main tab (the old address still works) */}
             <Route path={routes.Explore} element={<ExplorePage />} />

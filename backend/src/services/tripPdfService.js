@@ -4,8 +4,8 @@ import PDFDocument from "pdfkit";
 
 // DejaVu Sans covers Vietnamese; the 14 built-in PDF fonts do not.
 const fontDir = path.join(path.dirname(createRequire(import.meta.url).resolve("dejavu-fonts-ttf/package.json")), "ttf");
-const FONT_REGULAR = path.join(fontDir, "DejaVuSans.ttf");
-const FONT_BOLD = path.join(fontDir, "DejaVuSans-Bold.ttf");
+export const FONT_REGULAR = path.join(fontDir, "DejaVuSans.ttf");
+export const FONT_BOLD = path.join(fontDir, "DejaVuSans-Bold.ttf");
 
 const LABELS = {
     vi: {
@@ -56,11 +56,11 @@ const LABELS = {
 export const PDF_LANGUAGES = ["vi", "en", "zh", "ja", "ko", "fr"];
 export const normalizePdfLang = (lang) => (PDF_LANGUAGES.includes(lang) ? lang : "vi");
 
-const COLOR = { text: "#0f172a", muted: "#64748b", accent: "#0d9488", line: "#cbd5e1" };
+export const COLOR = { text: "#0f172a", muted: "#64748b", accent: "#0d9488", line: "#cbd5e1" };
 
 export const pdfLabels = (lang) => LABELS[lang] ?? (PDF_LANGUAGES.includes(lang) ? LABELS.en : LABELS.vi);
 
-const formatDate = (value) => {
+export const formatDate = (value) => {
     const date = value ? new Date(value) : null;
     if (!date || Number.isNaN(date.getTime())) {
         return "";
@@ -69,7 +69,7 @@ const formatDate = (value) => {
     return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
 };
 
-const formatMoney = (value) => `${Number(value || 0).toLocaleString("en-US")} VND`;
+export const formatMoney = (value) => `${Number(value || 0).toLocaleString("en-US")} VND`;
 
 // File name made from the trip name: no characters a file system / header rejects.
 export const pdfFileName = (nameTrip, lang) => {
