@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import tripPlanRepository from "../repositories/tripPlanRepository.js";
 import tripNoteRepository from "../repositories/tripNoteRepository.js";
+import tripExpenseRepository from "../repositories/tripExpenseRepository.js";
 import chatRepository from "../repositories/chatRepository.js";
 import challengeProgressRepository from "../repositories/challengeProgressRepository.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -38,6 +39,19 @@ export const ownNote = asyncHandler(async (req, res, next) => {
         throw new HttpError(404, "Note not found!");
     }
     req.note = note;
+    next();
+});
+
+// req.params.expenseId is an expense of req.trip recorded by the user -> req.expense (run after ownTrip)
+export const ownExpense = asyncHandler(async (req, res, next) => {
+    const { expenseId } = req.params;
+    const expense = mongoose.isValidObjectId(expenseId)
+        ? await tripExpenseRepository.findOwned(expenseId, req.trip._id, req.user._id)
+        : null;
+    if (!expense) {
+        throw new HttpError(404, "Expense not found!");
+    }
+    req.expense = expense;
     next();
 });
 

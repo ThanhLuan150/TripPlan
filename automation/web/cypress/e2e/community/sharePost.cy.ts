@@ -1,6 +1,7 @@
 import {expectCall, expectNoCall, mockApi, reply, signIn, t, visit} from '../../support/helpers';
 import {tripDetail} from '../../support/fixtures';
 
+const noSpending = {currency: 'VND', count: 0, total: 0, budget: null, remaining: null, percentUsed: null, status: 'none', comparison: [], byCategory: [], byDay: []};
 const off = {isPosted: false, visibility: 'private', content: '', postedAt: null};
 const on = {isPosted: true, visibility: 'public', content: 'Ba ngày ăn uống', postedAt: '2026-03-01T09:00:00.000Z'};
 
@@ -10,6 +11,8 @@ const base = (post: unknown) => ({
   'GET /trip-plan/t1/visibility': {visibility: 'private'},
   'GET /trip-plan/t1/notes': {notes: []},
   'GET /trip-plan/t1/budget-estimate': {estimate: null},
+  'GET /trip-plan/t1/expenses': {currency: 'VND', total: 0, expenses: []},
+  'GET /trip-plan/t1/expenses/summary': {...noSpending},
   'GET /trip-plan/t1/post': post,
 });
 

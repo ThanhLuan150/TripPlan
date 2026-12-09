@@ -417,7 +417,87 @@
       "more": "查看更多",
       "andOthers_other": "以及其他 {{count}} 人"
     },
-    "postCardReactions": "{{count}} 个回应"
+    "postCardReactions": "{{count}} 个回应",
+    "expenses": {
+      "title": "支出记录",
+      "hint": "记录你在这次旅行中实际花费的金额，仅你本人可见。",
+      "fileSuffix": "expenses",
+      "exportPdf": "导出报告 (PDF)",
+      "exporting": "导出中…",
+      "add": "添加支出",
+      "edit": "编辑支出",
+      "remove": "删除支出",
+      "empty": "还没有支出，添加第一笔吧。",
+      "emptyFiltered": "没有符合筛选条件的支出。",
+      "loadFailed": "无法加载支出",
+      "retry": "重试",
+      "deleteTitle": "删除这笔支出？",
+      "deleteText": "“{{name}}”将被删除，且无法撤销。",
+      "categories": {
+        "transport": "交通",
+        "accommodation": "住宿",
+        "food": "餐饮",
+        "activities": "活动",
+        "shopping": "购物",
+        "other": "其他"
+      },
+      "summary": {
+        "spent": "总支出",
+        "budget": "AI 预算",
+        "remaining": "剩余",
+        "over": "超出预算",
+        "usedPercent": "已使用 AI 预算的 {{percent}}%",
+        "noBudget": "这次旅行还没有 AI 预算。请先在上方估算预算，以便与支出对比。",
+        "overWarning": "你已超出 AI 预算 {{amount}}。",
+        "nearWarning": "你已使用 AI 预算的 {{percent}}%。",
+        "neverOverwrites": "记录支出不会更改 AI 预算估算。"
+      },
+      "charts": {
+        "byCategory": "按类别的支出",
+        "compare": "AI 预算与实际支出",
+        "planned": "AI 预算",
+        "actual": "已支出"
+      },
+      "filters": {
+        "day": "按日期筛选",
+        "category": "按类别筛选",
+        "allDays": "所有日期",
+        "allCategories": "所有类别",
+        "clear": "清除筛选",
+        "total": "合计：{{amount}}"
+      },
+      "form": {
+        "addTitle": "新支出",
+        "editTitle": "编辑支出",
+        "name": "名称",
+        "amount": "金额 (VND)",
+        "category": "类别",
+        "date": "日期",
+        "location": "地点",
+        "note": "备注",
+        "optional": "可选",
+        "save": "保存",
+        "saving": "保存中…"
+      },
+      "errors": {
+        "nameRequired": "请输入名称",
+        "nameTooLong": "名称太长（最多 {{max}} 个字符）",
+        "amountInvalid": "请输入大于 0 的整数",
+        "categoryInvalid": "请选择类别",
+        "dateInvalid": "请选择有效日期",
+        "locationTooLong": "地点太长（最多 {{max}} 个字符）",
+        "noteTooLong": "备注太长（最多 {{max}} 个字符）",
+        "saveFailed": "无法保存支出",
+        "deleteFailed": "无法删除支出",
+        "exportFailed": "无法导出报告"
+      },
+      "overviewLink": "查看预算概览",
+      "overview": {
+        "title": "预算概览",
+        "back": "返回行程",
+        "manage": "管理支出"
+      }
+    }
   },
   "recommend": {
     "title": "AI 目的地灵感",

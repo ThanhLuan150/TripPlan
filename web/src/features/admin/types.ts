@@ -170,6 +170,8 @@ export interface AdminAiOverview {
     destinationSearches: number;
     plansFromSuggestions: number;
     budgetEstimates: number;
+    expensesTracked: number;
+    expenseTrackers: number;
     usersWithPreferences: number;
   };
   dailyMessages: SeriesPoint[];

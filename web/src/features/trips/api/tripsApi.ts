@@ -7,6 +7,11 @@ import type {
   DayRegeneration,
   BudgetCategoryKey,
   BudgetEstimate,
+  Expense,
+  ExpenseFilter,
+  ExpenseInput,
+  ExpenseList,
+  ExpenseSummary,
   GenerateTripParams,
   SpendingLevel,
   Plan,
@@ -154,6 +159,26 @@ export const tripsApi = {
   // add one place to a day of the trip (owner only)
   addPlace: async (id: string, body: AddPlaceBody) =>
     (await api.post<AddPlaceResult>(`/trip-plan/${id}/places`, body)).data,
+
+  // expense tracker (owner only): what the user really spent. Never changes the AI budget estimate
+  expenses: async (id: string, filter: ExpenseFilter = {}) =>
+    (await api.get<ExpenseList>(`/trip-plan/${id}/expenses`, {params: filter})).data,
+
+  expenseSummary: async (id: string) =>
+    (await api.get<ExpenseSummary>(`/trip-plan/${id}/expenses/summary`)).data,
+
+  addExpense: async (id: string, body: ExpenseInput) =>
+    (await api.post<{expense: Expense}>(`/trip-plan/${id}/expenses`, body)).data.expense,
+
+  updateExpense: async (id: string, expenseId: string, body: ExpenseInput) =>
+    (await api.put<{expense: Expense}>(`/trip-plan/${id}/expenses/${expenseId}`, body)).data.expense,
+
+  removeExpense: async (id: string, expenseId: string) =>
+    (await api.delete(`/trip-plan/${id}/expenses/${expenseId}`)).data,
+
+  // PDF report of the spending (read only)
+  exportExpensesPdf: async (id: string, lang: string) =>
+    (await api.get<Blob>(`/trip-plan/${id}/expenses/export-pdf`, {params: {lang}, responseType: 'blob'})).data,
 
   // personal notes (owner only; nobody else can read or change them)
   notes: async (id: string) => (await api.get<{notes: TripNote[]}>(`/trip-plan/${id}/notes`)).data.notes,

@@ -3,6 +3,7 @@ import {
   GenerateParams,
   chatApi,
   communityApi,
+  ExpenseFilter,
   FollowKind,
   contentApi,
   profileApi,
@@ -27,6 +28,8 @@ export const queryKeys = {
   tripVisibility: (id: string) => ['tripVisibility', id] as const,
   tripNotes: (id: string) => ['tripNotes', id] as const,
   tripBudget: (id: string) => ['tripBudget', id] as const,
+  tripExpenses: (id: string) => ['tripExpenses', id] as const,
+  tripExpenseSummary: (id: string) => ['tripExpenseSummary', id] as const,
   publicTrips: ['publicTrips'] as const,
   tripPost: (id: string) => ['tripPost', id] as const,
   destinationReviews: (destination: string) =>
@@ -123,6 +126,18 @@ export const useTripNotes = (id: string) =>
   useQuery({
     queryKey: queryKeys.tripNotes(id),
     queryFn: () => tripsApi.notes(id),
+  });
+
+export const useTripExpenses = (id: string, filter: ExpenseFilter = {}) =>
+  useQuery({
+    queryKey: [...queryKeys.tripExpenses(id), filter],
+    queryFn: () => tripsApi.expenses(id, filter),
+  });
+
+export const useTripExpenseSummary = (id: string) =>
+  useQuery({
+    queryKey: queryKeys.tripExpenseSummary(id),
+    queryFn: () => tripsApi.expenseSummary(id),
   });
 
 export const useTripBudget = (id: string) =>

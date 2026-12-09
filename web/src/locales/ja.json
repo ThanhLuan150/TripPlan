@@ -647,6 +647,86 @@
       "empty": "まだリアクションはありません。",
       "more": "もっと見る",
       "andOthers_other": "ほか {{count}} 人"
+    },
+    "expenses": {
+      "title": "支出トラッカー",
+      "hint": "この旅行で実際に使った金額を記録します。あなただけが見られます。",
+      "fileSuffix": "expenses",
+      "exportPdf": "レポートを出力 (PDF)",
+      "exporting": "出力中…",
+      "add": "支出を追加",
+      "edit": "支出を編集",
+      "remove": "支出を削除",
+      "empty": "まだ支出がありません。最初の支出を追加しましょう。",
+      "emptyFiltered": "条件に一致する支出がありません。",
+      "loadFailed": "支出を読み込めませんでした",
+      "retry": "再試行",
+      "deleteTitle": "この支出を削除しますか？",
+      "deleteText": "「{{name}}」を削除します。元に戻せません。",
+      "categories": {
+        "transport": "交通",
+        "accommodation": "宿泊",
+        "food": "食事",
+        "activities": "アクティビティ",
+        "shopping": "買い物",
+        "other": "その他"
+      },
+      "summary": {
+        "spent": "支出合計",
+        "budget": "AI予算",
+        "remaining": "残り",
+        "over": "予算超過",
+        "usedPercent": "AI予算の{{percent}}%を使用",
+        "noBudget": "この旅行にはまだAI予算がありません。上で見積もると支出と比較できます。",
+        "overWarning": "AI予算を{{amount}}超過しました。",
+        "nearWarning": "AI予算の{{percent}}%を使用しました。",
+        "neverOverwrites": "支出を記録してもAI予算の見積もりは変わりません。"
+      },
+      "charts": {
+        "byCategory": "カテゴリ別の支出",
+        "compare": "AI予算と実際の支出",
+        "planned": "AI予算",
+        "actual": "支出"
+      },
+      "filters": {
+        "day": "日付で絞り込み",
+        "category": "カテゴリで絞り込み",
+        "allDays": "すべての日",
+        "allCategories": "すべてのカテゴリ",
+        "clear": "絞り込みを解除",
+        "total": "合計: {{amount}}"
+      },
+      "form": {
+        "addTitle": "新しい支出",
+        "editTitle": "支出を編集",
+        "name": "名称",
+        "amount": "金額 (VND)",
+        "category": "カテゴリ",
+        "date": "日付",
+        "location": "場所",
+        "note": "メモ",
+        "optional": "任意",
+        "save": "保存",
+        "saving": "保存中…"
+      },
+      "errors": {
+        "nameRequired": "名称を入力してください",
+        "nameTooLong": "名称が長すぎます（最大{{max}}文字）",
+        "amountInvalid": "0より大きい整数を入力してください",
+        "categoryInvalid": "カテゴリを選択してください",
+        "dateInvalid": "有効な日付を選択してください",
+        "locationTooLong": "場所が長すぎます（最大{{max}}文字）",
+        "noteTooLong": "メモが長すぎます（最大{{max}}文字）",
+        "saveFailed": "支出を保存できませんでした",
+        "deleteFailed": "支出を削除できませんでした",
+        "exportFailed": "レポートを出力できませんでした"
+      },
+      "overviewLink": "予算の概要を見る",
+      "overview": {
+        "title": "予算の概要",
+        "back": "旅行に戻る",
+        "manage": "支出を管理"
+      }
     }
   },
   "destinations": {
@@ -1421,7 +1501,9 @@
         "destinationSearches": "目的地の提案",
         "plansFromSuggestions": "提案から開始されたプラン",
         "budgetEstimates": "予算見積もり",
-        "usersWithPreferences": "旅行の好みが設定されているアカウント"
+        "usersWithPreferences": "旅行の好みが設定されているアカウント",
+        "expensesTracked": "記録された支出",
+        "expenseTrackers": "支出を記録している人"
       }
     },
     "videos": {

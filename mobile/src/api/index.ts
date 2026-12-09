@@ -349,6 +349,18 @@ export const tripsApi = {
   // add one place to a day of the trip (owner only)
   addPlace: async (id: string, body: AddPlaceBody) =>
     (await api.post<AddPlaceResult>(`/trip-plan/${id}/places`, body)).data,
+  // expense tracker (owner only): what the user really spent. Never changes the AI budget estimate
+  expenses: async (id: string, filter: ExpenseFilter = {}) =>
+    (await api.get<ExpenseList>(`/trip-plan/${id}/expenses`, {params: filter})).data,
+  expenseSummary: async (id: string) =>
+    (await api.get<ExpenseSummary>(`/trip-plan/${id}/expenses/summary`)).data,
+  addExpense: async (id: string, body: ExpenseInput) =>
+    (await api.post<{expense: Expense}>(`/trip-plan/${id}/expenses`, body)).data.expense,
+  updateExpense: async (id: string, expenseId: string, body: ExpenseInput) =>
+    (await api.put<{expense: Expense}>(`/trip-plan/${id}/expenses/${expenseId}`, body)).data.expense,
+  removeExpense: async (id: string, expenseId: string) =>
+    (await api.delete(`/trip-plan/${id}/expenses/${expenseId}`)).data,
+
   // personal notes of the trip (owner only; nobody else can read or change them)
   notes: async (id: string) =>
     (await api.get<{notes: TripNote[]}>(`/trip-plan/${id}/notes`)).data.notes,
@@ -443,6 +455,66 @@ export interface BudgetEstimate {
   // "manual": the user adjusted the amounts after the AI answered
   source: 'ai' | 'manual';
   updatedAt: string;
+}
+
+// Expense tracker: money the user ACTUALLY spent on a trip. Compared with the AI budget estimate
+// above but never written into it.
+export const EXPENSE_CATEGORIES = ['transport', 'accommodation', 'food', 'activities', 'shopping', 'other'] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+export const MAX_EXPENSE_AMOUNT = 100_000_000_000;
+export const MAX_EXPENSE_NAME = 120;
+export const MAX_EXPENSE_LOCATION = 200;
+export const MAX_EXPENSE_NOTE = 500;
+export interface Expense {
+  _id: string;
+  tripId: string;
+  name: string;
+  amount: number;
+  category: ExpenseCategory;
+  // yyyy-mm-dd
+  date: string;
+  location: string;
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface ExpenseList {
+  currency: string;
+  total: number;
+  expenses: Expense[];
+}
+export interface ExpenseInput {
+  name: string;
+  amount: number;
+  category: ExpenseCategory;
+  date: string;
+  location: string;
+  note: string;
+}
+export interface ExpenseFilter {
+  from?: string;
+  to?: string;
+  category?: ExpenseCategory;
+}
+export interface ExpenseSummary {
+  currency: string;
+  count: number;
+  total: number;
+  // the AI estimate it is compared with; null when there is none yet
+  budget: {isEstimate: true; total: number; source: 'ai' | 'manual'} | null;
+  // budget total - spent (negative: over budget); null without an estimate
+  remaining: number | null;
+  percentUsed: number | null;
+  status: 'none' | 'ok' | 'near' | 'over';
+  comparison: {
+    key: BudgetCategoryKey;
+    budget: number | null;
+    spent: number;
+    remaining: number | null;
+    over: boolean;
+  }[];
+  byCategory: {key: ExpenseCategory; spent: number}[];
+  byDay: {date: string; total: number}[];
 }
 
 export const MAX_PLACES_PER_DAY = 10;

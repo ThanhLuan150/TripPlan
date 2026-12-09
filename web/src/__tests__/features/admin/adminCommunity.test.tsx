@@ -377,6 +377,8 @@ describe('AiPage: other AI tools', () => {
     expect(tools.getByText(t('admin.ai.features.destinationSearches')).closest('div.rounded-xl')).toHaveTextContent(nf.format(4210));
     expect(tools.getByText(t('admin.ai.features.plansFromSuggestions')).closest('div.rounded-xl')).toHaveTextContent(nf.format(1386));
     expect(tools.getByText(t('admin.ai.features.budgetEstimates')).closest('div.rounded-xl')).toHaveTextContent('912');
+    expect(tools.getByText(t('admin.ai.features.expensesTracked')).closest('div.rounded-xl')).toHaveTextContent(nf.format(3580));
+    expect(tools.getByText(t('admin.ai.features.expenseTrackers')).closest('div.rounded-xl')).toHaveTextContent('264');
     expect(tools.getByText(t('admin.ai.features.usersWithPreferences')).closest('div.rounded-xl')).toHaveTextContent(nf.format(2047));
   });
 
@@ -388,5 +390,6 @@ describe('AiPage: other AI tools', () => {
 
     const tools = within(await screen.findByRole('region', {name: t('admin.ai.tools')}));
     expect(tools.getByText(t('admin.ai.features.budgetEstimates')).closest('div.rounded-xl')).toHaveTextContent('0');
+    expect(tools.getByText(t('admin.ai.features.expensesTracked')).closest('div.rounded-xl')).toHaveTextContent('0');
   });
 });

@@ -18,6 +18,7 @@ import CreateTrip from '../src/screens/CreateTrip';
 import GenerateTrips from '../src/screens/GenerateTrips';
 import Home from '../src/screens/Home';
 import TripDetail from '../src/screens/TripDetail';
+import TripExpenses from '../src/components/TripExpenses';
 import TripMap from '../src/screens/TripMap';
 import Trips from '../src/screens/Trips';
 import {nav, resetNav} from './helpers/nav';
@@ -387,6 +388,12 @@ describe('TripDetail', () => {
     await act(async () => rows[0].props.onAddPhoto());
     await flush(4);
   };
+
+  it('opens the budget overview screen from the expense tracker', async () => {
+    const tree = await mount();
+    act(() => tree.root.findByType(TripExpenses).props.onOpenOverview());
+    expect(nav.navigate).toHaveBeenCalledWith('TripBudget', {id: 'trip1'});
+  });
 
   it('shows a loader, then the trip, and opens the map / goes back', async () => {
     resetNav({id: 'trip1'});

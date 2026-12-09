@@ -17,18 +17,22 @@ export const safeFileName = (name: string | undefined, fallback: string) => {
 
 // Downloads the PDF the backend builds from the saved trip (read only, owner only) into the
 // app cache, then opens it with the system PDF viewer.
-export async function exportTripPdf(
-  id: string,
-  lang: string,
-  name: string | undefined,
-) {
-  const path = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/${safeFileName(
-    name,
-    'trip',
-  )}.pdf`;
+export const exportTripPdf = (id: string, lang: string, name: string | undefined) =>
+  downloadPdf(`/trip-plan/${id}/export-pdf`, lang, safeFileName(name, 'trip'));
+
+// Same for the expense report of a trip (spending against the AI budget; read only, owner only)
+export const exportExpensesPdf = (id: string, lang: string, name: string | undefined) =>
+  downloadPdf(
+    `/trip-plan/${id}/expenses/export-pdf`,
+    lang,
+    `${safeFileName(name, 'trip')} expenses`,
+  );
+
+async function downloadPdf(route: string, lang: string, fileName: string) {
+  const path = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/${fileName}.pdf`;
   const res = await ReactNativeBlobUtil.config({path}).fetch(
     'GET',
-    `${API_URL}/trip-plan/${id}/export-pdf?lang=${lang === 'en' ? 'en' : 'vi'}`,
+    `${API_URL}${route}?lang=${lang === 'en' ? 'en' : 'vi'}`,
     {Authorization: `Bearer ${getAccessToken()}`},
   );
   const status = res.info().status;

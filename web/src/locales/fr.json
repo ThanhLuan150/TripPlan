@@ -650,6 +650,86 @@
       "more": "Voir plus",
       "andOthers_one": "et {{count}} autre",
       "andOthers_other": "et {{count}} autres"
+    },
+    "expenses": {
+      "title": "Suivi des dépenses",
+      "hint": "Notez ce que vous dépensez réellement pendant ce voyage. Vous seul pouvez le voir.",
+      "fileSuffix": "depenses",
+      "exportPdf": "Exporter le rapport (PDF)",
+      "exporting": "Export…",
+      "add": "Ajouter une dépense",
+      "edit": "Modifier la dépense",
+      "remove": "Supprimer la dépense",
+      "empty": "Aucune dépense pour le moment. Ajoutez la première.",
+      "emptyFiltered": "Aucune dépense ne correspond à ces filtres.",
+      "loadFailed": "Impossible de charger les dépenses",
+      "retry": "Réessayer",
+      "deleteTitle": "Supprimer cette dépense ?",
+      "deleteText": "« {{name}} » sera supprimée. Cette action est irréversible.",
+      "categories": {
+        "transport": "Transport",
+        "accommodation": "Hébergement",
+        "food": "Repas",
+        "activities": "Activités",
+        "shopping": "Achats",
+        "other": "Autre"
+      },
+      "summary": {
+        "spent": "Total dépensé",
+        "budget": "Budget IA",
+        "remaining": "Restant",
+        "over": "Dépassement de",
+        "usedPercent": "{{percent}} % du budget IA utilisé",
+        "noBudget": "Ce voyage n'a pas encore de budget IA. Estimez-en un ci-dessus pour le comparer à vos dépenses.",
+        "overWarning": "Vous avez dépassé le budget IA de {{amount}}.",
+        "nearWarning": "Vous avez utilisé {{percent}} % du budget IA.",
+        "neverOverwrites": "Vos dépenses ne modifient jamais l'estimation du budget IA."
+      },
+      "charts": {
+        "byCategory": "Dépenses par catégorie",
+        "compare": "Budget IA et dépenses réelles",
+        "planned": "Budget IA",
+        "actual": "Dépensé"
+      },
+      "filters": {
+        "day": "Filtrer par jour",
+        "category": "Filtrer par catégorie",
+        "allDays": "Tous les jours",
+        "allCategories": "Toutes les catégories",
+        "clear": "Effacer les filtres",
+        "total": "Total : {{amount}}"
+      },
+      "form": {
+        "addTitle": "Nouvelle dépense",
+        "editTitle": "Modifier la dépense",
+        "name": "Nom",
+        "amount": "Montant (VND)",
+        "category": "Catégorie",
+        "date": "Date",
+        "location": "Lieu",
+        "note": "Note",
+        "optional": "facultatif",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…"
+      },
+      "errors": {
+        "nameRequired": "Veuillez saisir un nom",
+        "nameTooLong": "Le nom est trop long ({{max}} caractères maximum)",
+        "amountInvalid": "Saisissez un montant entier supérieur à 0",
+        "categoryInvalid": "Choisissez une catégorie",
+        "dateInvalid": "Choisissez une date valide",
+        "locationTooLong": "Le lieu est trop long ({{max}} caractères maximum)",
+        "noteTooLong": "La note est trop longue ({{max}} caractères maximum)",
+        "saveFailed": "Impossible d'enregistrer la dépense",
+        "deleteFailed": "Impossible de supprimer la dépense",
+        "exportFailed": "Impossible d'exporter le rapport"
+      },
+      "overviewLink": "Voir l'aperçu du budget",
+      "overview": {
+        "title": "Aperçu du budget",
+        "back": "Retour au voyage",
+        "manage": "Gérer les dépenses"
+      }
     }
   },
   "destinations": {
@@ -1424,7 +1504,9 @@
         "destinationSearches": "Suggestions de destination",
         "plansFromSuggestions": "Plans démarrés à partir d'une suggestion",
         "budgetEstimates": "Estimations de budget",
-        "usersWithPreferences": "Comptes avec préférences de voyage"
+        "usersWithPreferences": "Comptes avec préférences de voyage",
+        "expensesTracked": "Dépenses enregistrées",
+        "expenseTrackers": "Personnes suivant leurs dépenses"
       }
     },
     "videos": {

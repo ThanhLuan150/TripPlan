@@ -2,6 +2,7 @@ import { Router } from "express";
 import tripPlanController from "../controllers/tripPlanController.js";
 import tripPostController from "../controllers/tripPostController.js";
 import tripNoteController from "../controllers/tripNoteController.js";
+import tripExpenseController from "../controllers/tripExpenseController.js";
 import tripBudgetController from "../controllers/tripBudgetController.js";
 import tripRouteController from "../controllers/tripRouteController.js";
 import tripDayRegenerateController from "../controllers/tripDayRegenerateController.js";
@@ -9,7 +10,7 @@ import authenticate from "../middleware/auth.js";
 import requireRole from "../middleware/requireRole.js";
 import requirePermission from "../middleware/requirePermission.js";
 import logActivity from "../middleware/logActivity.js";
-import { ownNote, ownTrip, validTripId } from "../middleware/ownership.js";
+import { ownExpense, ownNote, ownTrip, validTripId } from "../middleware/ownership.js";
 import { apiLimiter } from "../middleware/rateLimit.js";
 
 const router = Router();
@@ -54,6 +55,12 @@ router.delete("/:id/day-regeneration/:proposalId", ownTrip, tripDayRegenerateCon
 router.get("/:id/budget-estimate", ownTrip, tripBudgetController.getEstimate);  // role: user|admin + owner of the trip — the saved AI estimate or null
 router.post("/:id/budget-estimate", ownTrip, tripBudgetController.estimate);     // role: user|admin + owner of the trip — { travelers?, spendingLevel? }; AI estimate, saved as an estimate (never an expense)
 router.put("/:id/budget-estimate", ownTrip, tripBudgetController.updateEstimate); // role: user|admin + owner of the trip — { categories: [{ key, amount }] }; total recomputed
+router.get("/:id/expenses", ownTrip, tripExpenseController.listExpenses);     // role: user|admin + owner of the trip — ?from=&to=&category=; the caller's own expenses + their total
+router.get("/:id/expenses/summary", ownTrip, tripExpenseController.summary);   // role: user|admin + owner of the trip — spent vs the AI budget (read only), by category and by day
+router.get("/:id/expenses/export-pdf", ownTrip, tripExpenseController.exportPdf); // role: user|admin + owner of the trip — ?lang=; PDF report, read only
+router.post("/:id/expenses", ownTrip, tripExpenseController.createExpense);    // role: user|admin + owner of the trip — { name, amount, category, date, location?, note? }; never touches the AI estimate
+router.put("/:id/expenses/:expenseId", ownTrip, ownExpense, tripExpenseController.updateExpense);    // role: user|admin + owner of the trip and of the expense — same body as create
+router.delete("/:id/expenses/:expenseId", ownTrip, ownExpense, tripExpenseController.deleteExpense); // role: user|admin + owner of the trip and of the expense
 router.delete("/:id", ownTrip, tripPlanController.deleteTrip);           // role: user|admin + owner of the trip — soft delete
 router.get("/location/:id", ownTrip, tripPlanController.getTripLocations); // role: user|admin + owner of the trip
 

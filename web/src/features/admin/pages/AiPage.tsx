@@ -6,6 +6,7 @@ import {
   IoOptionsOutline,
   IoSparklesOutline,
   IoPeopleOutline,
+  IoReceiptOutline,
   IoRocketOutline,
 } from 'react-icons/io5';
 import AdminBarChart from '../components/AdminBarChart';
@@ -94,10 +95,12 @@ export default function AiPage() {
           </div>
           <section aria-label={t('admin.ai.tools')} className="mb-6">
             <h2 className="mb-3 text-sm font-semibold text-slate-700">{t('admin.ai.tools')}</h2>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
               <AdminStatCard label={t('admin.ai.features.destinationSearches')} value={format.number(data.features?.destinationSearches ?? 0)} icon={IoCompassOutline} />
               <AdminStatCard label={t('admin.ai.features.plansFromSuggestions')} value={format.number(data.features?.plansFromSuggestions ?? 0)} icon={IoRocketOutline} />
               <AdminStatCard label={t('admin.ai.features.budgetEstimates')} value={format.number(data.features?.budgetEstimates ?? 0)} icon={IoCalculatorOutline} />
+              <AdminStatCard label={t('admin.ai.features.expensesTracked')} value={format.number(data.features?.expensesTracked ?? 0)} icon={IoReceiptOutline} />
+              <AdminStatCard label={t('admin.ai.features.expenseTrackers')} value={format.number(data.features?.expenseTrackers ?? 0)} icon={IoPeopleOutline} />
               <AdminStatCard label={t('admin.ai.features.usersWithPreferences')} value={format.number(data.features?.usersWithPreferences ?? 0)} icon={IoOptionsOutline} />
             </div>
           </section>

@@ -302,7 +302,7 @@ describe('admin: share links and AI tools', () => {
         get('/admin/ai', admin.token).then(before => {
           put('/user/preferences', user.token, {categories: ['food'], notes: 'street food'}).its('status').should('eq', 200);
           get('/admin/ai', admin.token).then(after => {
-            expect(after.body.features).to.have.all.keys('destinationSearches', 'plansFromSuggestions', 'budgetEstimates', 'usersWithPreferences');
+            expect(after.body.features).to.have.all.keys('destinationSearches', 'plansFromSuggestions', 'budgetEstimates', 'expensesTracked', 'expenseTrackers', 'usersWithPreferences');
             expect(after.body.features.usersWithPreferences).to.eq(before.body.features.usersWithPreferences + 1);
           });
         });

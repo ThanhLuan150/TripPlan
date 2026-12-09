@@ -10,6 +10,7 @@ import savedPostRepository from "../repositories/savedPostRepository.js";
 import followRepository from "../repositories/followRepository.js";
 import destinationSearchRepository from "../repositories/destinationSearchRepository.js";
 import tripBudgetEstimateRepository from "../repositories/tripBudgetEstimateRepository.js";
+import tripExpenseRepository from "../repositories/tripExpenseRepository.js";
 import { audienceOf } from "./postAccessService.js";
 import tripVisibilityService, { visibilityOf } from "./tripVisibilityService.js";
 import { ROLES } from "../models/User.js";
@@ -704,7 +705,7 @@ const aiOverview = async () => {
     const today = startOfUtcDay(now);
     const chartFrom = today - (AI_CHART_DAYS - 1) * DAY_MS;
 
-    const [conversations, now30, prev30, messages, chatUsers, perDay, chats, searches, fromSuggestions, estimates, withPreferences] = await Promise.all([
+    const [conversations, now30, prev30, messages, chatUsers, perDay, chats, searches, fromSuggestions, estimates, expenses, withPreferences] = await Promise.all([
         adminRepository.countChats(),
         adminRepository.countChatsBetween(last30, to),
         adminRepository.countChatsBetween(previous30, last30),
@@ -715,6 +716,7 @@ const aiOverview = async () => {
         destinationSearchRepository.countAll(),
         destinationSearchRepository.countCreated(),
         tripBudgetEstimateRepository.countAll(),
+        tripExpenseRepository.statsAll(),
         userRepository.countWithPreferences(),
     ]);
     const [people, perChat] = await Promise.all([
@@ -736,6 +738,9 @@ const aiOverview = async () => {
             destinationSearches: searches,
             plansFromSuggestions: fromSuggestions,
             budgetEstimates: estimates,
+            // expense tracker: counts only, what users spent is private and never shown to an admin
+            expensesTracked: expenses.count,
+            expenseTrackers: expenses.users,
             usersWithPreferences: withPreferences,
         },
         dailyMessages: Array.from({ length: AI_CHART_DAYS }, (_, i) => {
