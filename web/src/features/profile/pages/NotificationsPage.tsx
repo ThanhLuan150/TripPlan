@@ -48,6 +48,8 @@ const ICONS: Record<NotificationKind, typeof IoAlarmOutline> = {
   mention: IoAtOutline,
   post_save: IoBookmarkOutline,
   trip_invite: IoPeopleOutline,
+  trip_invite_accepted: IoPeopleOutline,
+  trip_invite_declined: IoPeopleOutline,
 };
 
 // Notification center: what happened on the account (likes, comments, replies, follows, mentions) and its

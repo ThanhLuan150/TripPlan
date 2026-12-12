@@ -34,6 +34,7 @@ const role = (key: 'view' | 'edit' | 'owner') => t(`trips.members.role.${key}`);
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(tripsApi.history).mockResolvedValue({items: [], page: 1, limit: 20, total: 0});
+  vi.mocked(tripsApi.invitations).mockResolvedValue([]);
 });
 
 describe('TripMembersDialog as the owner', () => {
@@ -88,6 +89,7 @@ describe('TripMembersDialog as the owner', () => {
   it.each([
     ['USER_NOT_FOUND', 404, 'trips.members.errors.notFound'],
     ['ALREADY_MEMBER', 409, 'trips.members.errors.already'],
+    ['ALREADY_INVITED', 409, 'trips.members.errors.alreadyInvited'],
     ['MEMBER_LIMIT', 409, 'trips.members.errors.limit'],
     ['CANNOT_INVITE_OWNER', 400, 'trips.members.errors.owner'],
   ])('explains the server answer %s', async (code, status, key) => {
@@ -171,7 +173,7 @@ describe('TripMembersDialog as the owner', () => {
 
     expect(await screen.findByText(t('trips.members.loadFailed'))).toBeInTheDocument();
     vi.mocked(tripsApi.members).mockResolvedValue(members('owner', null));
-    await userEvent.click(screen.getByRole('button', {name: t('common.retry')}));
+    await userEvent.click(screen.getAllByRole('button', {name: t('common.retry')})[0]);
     expect(await screen.findByText('Lan Anh')).toBeInTheDocument();
   });
 });

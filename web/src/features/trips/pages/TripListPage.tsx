@@ -1,5 +1,6 @@
 import {useState} from 'react';
-import {Link, useNavigate} from 'react-router-dom';
+import {Link, useNavigate, useSearchParams} from 'react-router-dom';
+import {useQuery} from '@tanstack/react-query';
 import {useTranslation} from 'react-i18next';
 import {
   IoAdd,
@@ -20,6 +21,9 @@ import {formatShortDate} from '@/lib/date';
 import {images} from '../data/provinceImages';
 import {useDeleteTrip, useDuplicateTrip, useFavoriteTrips, useToggleFavorite, useTrips} from '../hooks/useTrips';
 import SharedWithMeList from '../components/SharedWithMeList';
+import PendingInvitations from '../components/PendingInvitations';
+import {INVITATION_COUNT_KEY} from '../invitationKeys';
+import {tripsApi} from '../api/tripsApi';
 import type {Trip} from '../types';
 
 // Saved plans ("AddNewTrip" on mobile).
@@ -32,7 +36,12 @@ export default function TripListPage() {
   const duplicateTrip = useDuplicateTrip();
   const favorites = useFavoriteTrips();
   const toggleFavorite = useToggleFavorite();
-  const [tab, setTab] = useState<'all' | 'favorites' | 'shared'>('all');
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<'all' | 'favorites' | 'shared' | 'invitations'>(
+    params.get('tab') === 'invitations' ? 'invitations' : 'all',
+  );
+  // badge on the invitations tab (TRIP-002)
+  const invitationCount = useQuery({queryKey: INVITATION_COUNT_KEY, queryFn: tripsApi.myInvitationCount}).data ?? 0;
 
   // Inverted FlatList on mobile: newest plan first
   const allTrips = (result ?? [])
@@ -107,7 +116,7 @@ export default function TripListPage() {
       </div>
 
       <div role="tablist" className="flex gap-2">
-        {(['all', 'favorites', 'shared'] as const).map(key => (
+        {(['all', 'favorites', 'shared', 'invitations'] as const).map(key => (
           <button
             key={key}
             type="button"
@@ -122,15 +131,25 @@ export default function TripListPage() {
                 ? 'trips.list.tabAll'
                 : key === 'favorites'
                   ? 'trips.list.tabFavorites'
-                  : 'trips.list.tabShared',
+                  : key === 'shared'
+                    ? 'trips.list.tabShared'
+                    : 'trips.list.tabInvitations',
+            )}
+            {key === 'invitations' && invitationCount > 0 && (
+              <span
+                aria-label={String(invitationCount)}
+                className="ml-1.5 inline-grid min-w-5 place-items-center rounded-full bg-rose-500 px-1.5 text-xs text-white">
+                {invitationCount}
+              </span>
             )}
           </button>
         ))}
       </div>
 
       {tab === 'shared' && <SharedWithMeList />}
+      {tab === 'invitations' && <PendingInvitations />}
 
-      {tab !== 'shared' && loading && (
+      {tab !== 'shared' && tab !== 'invitations' && loading && (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map(i => (
             <li key={i} className="card animate-pulse overflow-hidden">
@@ -144,7 +163,7 @@ export default function TripListPage() {
         </ul>
       )}
 
-      {tab !== 'shared' && failed && (
+      {tab !== 'shared' && tab !== 'invitations' && failed && (
         <div role="alert" className="card flex flex-col items-center gap-3 p-10 text-center">
           <IoAlertCircleOutline size={40} className="text-rose-400" />
           <p className="font-medium text-slate-700">{t('trips.list.favoritesError')}</p>
@@ -154,7 +173,7 @@ export default function TripListPage() {
         </div>
       )}
 
-      {tab !== 'shared' && loaded && !failed && trips.length === 0 && (
+      {tab !== 'shared' && tab !== 'invitations' && loaded && !failed && trips.length === 0 && (
         <div className="card flex flex-col items-center gap-2 p-10 text-center">
           {showFavorites ? (
             <IoHeartOutline size={40} className="text-slate-300" />
@@ -171,7 +190,7 @@ export default function TripListPage() {
       )}
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {tab !== 'shared' &&
+        {tab !== 'shared' && tab !== 'invitations' &&
           !failed &&
           trips.map((item, index) => (
             <li key={item._id ?? item.nameTrip + index}>

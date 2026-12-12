@@ -531,7 +531,9 @@
         "required": "招待する人のユーザー名またはメールを入力してください。",
         "invite": "この人を招待できませんでした。",
         "role": "権限を変更できませんでした。",
-        "remove": "この人を削除できませんでした。"
+        "remove": "この人を削除できませんでした。",
+        "alreadyInvited": "この人にはすでに保留中の招待があります。",
+        "revoke": "この招待を取り消せませんでした。"
       },
       "loadFailed": "メンバーを読み込めませんでした",
       "list": "この旅行のメンバー",
@@ -569,11 +571,55 @@
           "inviteMember": "がメンバーを招待しました",
           "changeMemberRole": "がメンバーの権限を変更しました",
           "removeMember": "がメンバーを削除しました",
-          "leaveTrip": "が旅行から退出しました"
+          "leaveTrip": "が旅行から退出しました",
+          "revokeInvitation": "招待を取り消しました",
+          "acceptInvitation": "招待を承諾しました",
+          "declineInvitation": "招待を辞退しました"
         }
       },
-      "sharedEmpty": "まだ共有されたプランはありません. 他の人から招待された旅行がここに表示されます。"
-    }
+      "sharedEmpty": "まだ共有されたプランはありません. 他の人から招待された旅行がここに表示されます。",
+      "creator": "旅行の作成者",
+      "joined": "{{date}} に参加",
+      "invitations": {
+        "title": "招待",
+        "empty": "送信した招待はまだありません。",
+        "loadFailed": "招待を読み込めませんでした",
+        "expires": "{{date}} に期限切れ",
+        "revoke": "取り消す",
+        "revokeLabel": "{{name}} への招待を取り消す",
+        "revokeTitle": "{{name}} への招待を取り消しますか？",
+        "revokeText": "この招待では参加できなくなります。後でもう一度招待できます。",
+        "revoked": "招待を取り消しました",
+        "status": {
+          "pending": "保留中",
+          "accepted": "承諾済み",
+          "declined": "辞退済み",
+          "revoked": "取り消し済み",
+          "expired": "期限切れ"
+        }
+      }
+    },
+    "invitations": {
+      "title": "旅行への招待",
+      "emptyTitle": "保留中の招待はありません",
+      "emptyText": "誰かに旅行へ招待されると、ここで承諾または辞退できます。",
+      "error": "招待を読み込めませんでした。",
+      "from": "{{name}} さんがあなたを招待しました",
+      "expires": "{{date}} に期限切れ",
+      "accept": "承諾",
+      "decline": "辞退",
+      "accepted": "「{{trip}}」に参加しました",
+      "declined": "招待を辞退しました",
+      "errors": {
+        "expired": "この招待は期限切れです。オーナーに再招待を依頼してください。",
+        "notPending": "この招待はすでに回答済みか取り消されています。",
+        "tripGone": "この旅行はもう存在しません。",
+        "limit": "この旅行はメンバーの上限に達しています。",
+        "generic": "この招待に回答できませんでした。"
+      },
+      "pageSubtitle": "他の人からの旅行への招待に回答します。"
+    },
+    "tabInvitations": "招待"
   },
   "recommend": {
     "title": "AI による目的地アイデア",
@@ -926,6 +972,12 @@
     "activity": {
       "trip_invite": {
         "title": "{{name}}さんが旅行「{{trip}}」にあなたを招待しました"
+      },
+      "trip_invite_accepted": {
+        "title": "{{name}} さんが「{{trip}}」への招待を承諾しました"
+      },
+      "trip_invite_declined": {
+        "title": "{{name}} さんが「{{trip}}」への招待を辞退しました"
       }
     }
   },

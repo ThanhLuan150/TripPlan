@@ -38,6 +38,7 @@ import TripDetail from '../screens/TripDetail';
 import TripMap from '../screens/TripMap';
 import PublicTrips from '../screens/PublicTrips';
 import PublicTripDetail from '../screens/PublicTripDetail';
+import Invitations from '../screens/Invitations';
 import SavedPosts from '../screens/SavedPosts';
 import RecentDestinations from '../screens/RecentDestinations';
 import DestinationReviews from '../screens/DestinationReviews';
@@ -60,6 +61,7 @@ export type RootStackParams = {
   Recommend: undefined;
   PublicTripDetail: {id: string};
   SavedPosts: undefined;
+  Invitations: undefined;
   RecentDestinations: undefined;
   DestinationReviews: {destination: string};
   Notifications: undefined;
@@ -177,6 +179,7 @@ export default function RootNavigator() {
           <Stack.Screen name="Recommend" component={Recommend} />
           <Stack.Screen name="PublicTripDetail" component={PublicTripDetail} />
           <Stack.Screen name="SavedPosts" component={SavedPosts} />
+          <Stack.Screen name="Invitations" component={Invitations} />
           <Stack.Screen
             name="RecentDestinations"
             component={RecentDestinations}

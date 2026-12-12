@@ -119,3 +119,63 @@ describe('admin: an answer without data', () => {
     expect(screen.queryByRole('list')).toBeNull();
   });
 });
+
+describe('admin: invitations of a trip (TRIP-002)', () => {
+  const person = (id: string, name: string) => ({id, fullname: name, username: name.toLowerCase().replace(/\s/g, ''), image: ''});
+  const inv = (id: string, name: string, status: 'pending' | 'accepted' | 'revoked') => ({
+    id, tripId: 't1', role: 'edit' as const, status, invitee: person(`u-${id}`, name), inviter: person('o1', 'Chủ Nhà'),
+    expiresAt: '2026-12-20T00:00:00.000Z', createdAt: '2026-12-13T00:00:00.000Z', respondedAt: null,
+  });
+  beforeEach(() => {
+    vi.mocked(adminApi.fetchTripInvitations).mockResolvedValue({items: [inv('i1', 'Hoa Binh', 'pending'), inv('i2', 'Bao Chau', 'accepted'), inv('i3', 'Cam Tu', 'revoked')]});
+  });
+
+  it('lists every invitation with its status and offers to revoke only the pending one', async () => {
+    renderWithProviders(<TripSharingSection tripId="t1" canRemove />);
+
+    expect(await screen.findByText(/Hoa Binh/)).toBeInTheDocument();
+    expect(adminApi.fetchTripInvitations).toHaveBeenCalledWith('t1');
+    expect(screen.getByText(t('trips.members.invitations.status.accepted'))).toBeInTheDocument();
+    expect(screen.getByText(t('trips.members.invitations.status.revoked'))).toBeInTheDocument();
+    expect(screen.getAllByRole('button', {name: /./}).filter(b => b.getAttribute('aria-label')?.includes('Hoa Binh'))).toHaveLength(1);
+    expect(screen.queryByRole('button', {name: t('admin.trips.sharing.revokeItem', {name: 'Bao Chau'})})).toBeNull();
+  });
+
+  it('revokes only after the admin confirms and tells the result', async () => {
+    vi.mocked(adminApi.revokeTripInvitation).mockResolvedValue({});
+    const user = userEvent.setup();
+    renderWithProviders(<TripSharingSection tripId="t1" canRemove />);
+
+    await user.click(await screen.findByRole('button', {name: t('admin.trips.sharing.revokeItem', {name: 'Hoa Binh'})}));
+    expect(adminApi.revokeTripInvitation).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', {name: t('admin.trips.sharing.revoke')}));
+
+    await waitFor(() => expect(adminApi.revokeTripInvitation).toHaveBeenCalledWith('t1', 'i1'));
+    expect(await screen.findByText(t('admin.trips.sharing.revoked', {name: 'Hoa Binh'}))).toBeInTheDocument();
+  });
+
+  it('reports a failed revoke, can cancel, and hides revoking without the permission', async () => {
+    vi.mocked(adminApi.revokeTripInvitation).mockRejectedValue(httpError(409));
+    const user = userEvent.setup();
+    const {unmount} = renderWithProviders(<TripSharingSection tripId="t1" canRemove />);
+
+    await user.click(await screen.findByRole('button', {name: t('admin.trips.sharing.revokeItem', {name: 'Hoa Binh'})}));
+    await user.click(screen.getByRole('button', {name: t('common.cancel')}));
+    expect(adminApi.revokeTripInvitation).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', {name: t('admin.trips.sharing.revokeItem', {name: 'Hoa Binh'})}));
+    await user.click(screen.getByRole('button', {name: t('admin.trips.sharing.revoke')}));
+    await waitFor(() => expect(adminApi.revokeTripInvitation).toHaveBeenCalled());
+    unmount();
+
+    renderWithProviders(<TripSharingSection tripId="t1" canRemove={false} />);
+    await screen.findByText(/Hoa Binh/);
+    expect(screen.queryByRole('button', {name: t('admin.trips.sharing.revokeItem', {name: 'Hoa Binh'})})).toBeNull();
+  });
+
+  it('says so when a trip has no invitation', async () => {
+    vi.mocked(adminApi.fetchTripInvitations).mockResolvedValue({items: []});
+    renderWithProviders(<TripSharingSection tripId="t1" canRemove />);
+
+    expect(await screen.findByText(t('admin.trips.sharing.noInvitations'))).toBeInTheDocument();
+  });
+});

@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
   ActivityIndicator,
@@ -10,14 +10,20 @@ import {
 } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import {useNavigation} from '@react-navigation/native';
+import {useNavigation, useRoute} from '@react-navigation/native';
 import {useQueryClient} from '@tanstack/react-query';
 import {Trip, tripsApi} from '../api';
 import EmptyState from '../components/EmptyState';
 import ErrorText from '../components/ErrorText';
+import PendingInvitationsList from '../components/PendingInvitationsList';
 import SharedWithMeList from '../components/SharedWithMeList';
 import TripItem from '../components/TripItem';
-import {queryKeys, useFavoriteTrips, useTrips} from '../hooks/queries';
+import {
+  queryKeys,
+  useFavoriteTrips,
+  useMyInvitationCount,
+  useTrips,
+} from '../hooks/queries';
 import {useApiMutation} from '../hooks/useApiMutation';
 import {alert} from '../lib/alert';
 import {errorText} from '../lib/apiClient';
@@ -41,7 +47,18 @@ export default function Trips() {
       alert.error(t('trips.duplicateFailed'), errorText(error)),
   });
   const favorites = useFavoriteTrips();
-  const [tab, setTab] = useState<'all' | 'favorites' | 'shared'>('all');
+  const route = useRoute<any>();
+  const wantsInvitations = route?.params?.tab === 'invitations';
+  const [tab, setTab] = useState<'all' | 'favorites' | 'shared' | 'invitations'>(
+    wantsInvitations ? 'invitations' : 'all',
+  );
+  // a notification about an invitation opens the invitations tab
+  useEffect(() => {
+    if (wantsInvitations) {
+      setTab('invitations');
+    }
+  }, [wantsInvitations, route?.params]);
+  const invitationCount = useMyInvitationCount().data ?? 0;
   const favoriteIds = new Set((favorites.data ?? []).map(item => item._id));
   // Heart: changes at once, goes back if the server refuses, reloaded afterwards.
   const toggleFavorite = useApiMutation(
@@ -102,7 +119,7 @@ export default function Trips() {
         <Text style={styles.exploreText}>{t('recommend.open')}</Text>
       </TouchableOpacity>
       <View style={styles.tabs}>
-        {(['all', 'favorites', 'shared'] as const).map(key => (
+        {(['all', 'favorites', 'shared', 'invitations'] as const).map(key => (
           <TouchableOpacity
             key={key}
             accessibilityRole="tab"
@@ -115,8 +132,13 @@ export default function Trips() {
                   ? 'trips.tabAll'
                   : key === 'favorites'
                     ? 'trips.tabFavorites'
-                    : 'trips.tabShared',
-              )}
+                    : key === 'shared'
+                      ? 'trips.tabShared'
+                      : 'trips.tabInvitations',
+              ) +
+                (key === 'invitations' && invitationCount > 0
+                  ? ` (${invitationCount})`
+                  : '')}
             </Text>
           </TouchableOpacity>
         ))}
@@ -126,7 +148,12 @@ export default function Trips() {
           <SharedWithMeList />
         </View>
       ) : null}
-      {tab !== 'shared' && (list.length > 0 || (showFavorites && favorites.isError)) && (
+      {tab === 'invitations' ? (
+        <View style={styles.sharedWrap}>
+          <PendingInvitationsList />
+        </View>
+      ) : null}
+      {tab !== 'shared' && tab !== 'invitations' && (list.length > 0 || (showFavorites && favorites.isError)) && (
         <View style={styles.created}>
           <Text style={styles.createdText}>{t('trips.created')}</Text>
           <TouchableOpacity onPress={() => source.refetch()}>
@@ -134,7 +161,7 @@ export default function Trips() {
           </TouchableOpacity>
         </View>
       )}
-      {tab === 'shared' ? null : source.isLoading ? (
+      {tab === 'shared' || tab === 'invitations' ? null : source.isLoading ? (
         <ActivityIndicator
           size={30}
           color={colors.primary}

@@ -3,6 +3,7 @@ import tripPlanController from "../controllers/tripPlanController.js";
 import tripPostController from "../controllers/tripPostController.js";
 import tripNoteController from "../controllers/tripNoteController.js";
 import tripExpenseController from "../controllers/tripExpenseController.js";
+import tripInvitationController from "../controllers/tripInvitationController.js";
 import tripMemberController from "../controllers/tripMemberController.js";
 import tripBudgetController from "../controllers/tripBudgetController.js";
 import tripRouteController from "../controllers/tripRouteController.js";
@@ -27,6 +28,10 @@ router.post("/save-trip", logActivity("createTrip", (req) => req.body?.nameTrip)
 router.get("/get-trip", tripPlanController.listTrips);                   // role: user|admin — own trips
 router.get("/get-trip/:id", viewTrip, tripPlanController.getTripDetail);  // role: user|admin + owner of the trip
 router.get("/shared-with-me", tripMemberController.listSharedWithMe); // role: user|admin — trips other people shared with the caller (view / edit)
+router.get("/invitations", tripInvitationController.listMine);           // role: user|admin — pending invitations sent to the caller
+router.get("/invitations/count", tripInvitationController.countMine);    // role: user|admin — { count } of pending invitations (badge)
+router.post("/invitations/:invitationId/accept", tripInvitationController.accept);   // role: user|admin + the invited person — becomes a member with the invited role
+router.post("/invitations/:invitationId/decline", tripInvitationController.decline); // role: user|admin + the invited person
 router.get("/favorites", tripPlanController.listFavoriteTrips);          // role: user|admin — own favorite trips (deleted trips left out)
 router.post("/:id/favorite", ownTrip, tripPlanController.addFavoriteTrip);  // role: user|admin + owner of the trip — idempotent
 router.delete("/:id/favorite", validTripId, tripPlanController.removeFavoriteTrip); // role: user|admin — removes only the caller's own favorite
@@ -37,6 +42,9 @@ router.post("/:id/share", ownTrip, tripPlanController.enableShare);      // role
 router.delete("/:id/share", ownTrip, tripPlanController.disableShare);   // role: user|admin + owner of the trip — revokes the link
 router.get("/:id/members", viewTrip, tripMemberController.list);           // role: user|admin + owner or member — owner and members with their roles
 router.post("/:id/members", ownTrip, tripMemberController.invite);          // role: user|admin + owner of the trip — { identifier: username | e-mail, role?: "view" | "edit" }
+router.get("/:id/invitations", ownTrip, tripInvitationController.listForTrip);   // role: user|admin + owner of the trip — invitations with their status
+router.post("/:id/invitations", ownTrip, tripInvitationController.invite);          // role: user|admin + owner of the trip — { identifier, role? }; sends a pending invitation (7 days)
+router.delete("/:id/invitations/:invitationId", ownTrip, tripInvitationController.revoke); // role: user|admin + owner of the trip — revokes a pending invitation
 router.patch("/:id/members/:userId", ownTrip, tripMemberController.changeRole); // role: user|admin + owner of the trip — { role: "view" | "edit" }; the owner can never be changed
 router.delete("/:id/members/:userId", viewTrip, tripMemberController.remove);   // role: user|admin + owner (anybody) or member (only themself = leave the trip)
 router.get("/:id/history", ownTrip, tripMemberController.history);          // role: user|admin + owner of the trip — change history, newest first (?page &limit)

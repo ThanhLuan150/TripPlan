@@ -64,16 +64,38 @@ describe('admin: trips', () => {
         owner: {id: 'u1', fullname: 'Chủ Nhà', username: 'chunha', image: '', role: 'owner'},
         members: [{id: 'm1', fullname: 'Lan Anh', username: 'lananh', image: '', role: 'edit'}],
       },
+      [`GET /admin/trips/${trip.id}/invitations`]: {
+        items: [{id: 'v1', tripId: trip.id, role: 'view', status: 'pending', invitee: {id: 'i1', fullname: 'Minh Khoa', username: 'minhkhoa', image: ''}, inviter: null, expiresAt: '2026-12-20T00:00:00.000Z', createdAt: '2026-12-13T00:00:00.000Z', respondedAt: null}],
+      },
     });
 
     cy.findByRole('button', {name: t('admin.common.viewItem', {name: trip.nameTrip})}).click();
 
     cy.findByRole('dialog', {name: trip.nameTrip}).within(() => {
       cy.findByText('Dạo phố').should('be.visible');
-      cy.findByRole('region', {name: t('admin.trips.sharing.title')}).should('contain.text', 'Lan Anh');
+      cy.findByRole('region', {name: t('admin.trips.sharing.title')}).should('contain.text', 'Lan Anh').and('contain.text', 'Minh Khoa');
       cy.findAllByRole('button', {name: t('common.close')}).first().click();
     });
     cy.findByRole('dialog').should('not.exist');
+  });
+
+  it('revokes a pending invitation of a trip only after the admin confirms', () => {
+    const calls = openAdmin('/admin/trips', {
+      [`GET /admin/trips/${trip.id}`]: {...trip, ownerId: 'u1', plan: []},
+      [`GET /admin/trips/${trip.id}/members`]: {role: 'admin', me: null, maxMembers: 20, owner: {id: 'u1', fullname: 'Chủ Nhà', username: 'chunha', image: '', role: 'owner'}, members: []},
+      [`GET /admin/trips/${trip.id}/invitations`]: {
+        items: [{id: 'v1', tripId: trip.id, role: 'view', status: 'pending', invitee: {id: 'i1', fullname: 'Minh Khoa', username: 'minhkhoa', image: ''}, inviter: null, expiresAt: '2026-12-20T00:00:00.000Z', createdAt: '2026-12-13T00:00:00.000Z', respondedAt: null}],
+      },
+      [`DELETE /admin/trips/${trip.id}/invitations/v1`]: {status: 'revoked'},
+    });
+
+    cy.findByRole('button', {name: t('admin.common.viewItem', {name: trip.nameTrip})}).click();
+    cy.findByRole('button', {name: t('admin.trips.sharing.revokeItem', {name: 'Minh Khoa'})}).click();
+    cy.then(() => expectNoCall(calls, 'DELETE'));
+    cy.findByRole('alertdialog').findByRole('button', {name: t('admin.trips.sharing.revoke')}).click();
+
+    cy.findByText(t('admin.trips.sharing.revoked', {name: 'Minh Khoa'})).should('be.visible');
+    cy.wrap(calls).should(list => expect(callsTo(list, 'DELETE', `/admin/trips/${trip.id}/invitations/v1`)).to.have.length(1));
   });
 
   it('asks before deleting, and deletes', () => {

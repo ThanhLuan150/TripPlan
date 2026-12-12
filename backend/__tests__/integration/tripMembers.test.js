@@ -19,6 +19,9 @@ vi.mock("../../src/repositories/tripPlanRepository.js", () => ({
 vi.mock("../../src/repositories/tripMemberRepository.js", () => ({
     default: { findOne: vi.fn(), findByTrip: vi.fn(), countByTrip: vi.fn(), create: vi.fn(), setRole: vi.fn(), remove: vi.fn(), findByUser: vi.fn() },
 }));
+vi.mock("../../src/repositories/tripInvitationRepository.js", () => ({
+    default: { create: vi.fn(), findPending: vi.fn(), countOpenByTrip: vi.fn(), transition: vi.fn(), findById: vi.fn(), listByTrip: vi.fn() },
+}));
 vi.mock("../../src/repositories/tripChangeRepository.js", () => ({ default: { create: vi.fn(), listByTrip: vi.fn(), countByTrip: vi.fn() } }));
 vi.mock("../../src/repositories/notificationRepository.js", () => ({ default: { createOnce: vi.fn() } }));
 vi.mock("../../src/repositories/tripDayRepository.js", () => ({ default: { findByTripId: vi.fn() } }));
@@ -34,6 +37,7 @@ const db = await import("../../src/config/db.js");
 const { default: userRepository } = await import("../../src/repositories/userRepository.js");
 const { default: tripPlanRepository } = await import("../../src/repositories/tripPlanRepository.js");
 const { default: tripMemberRepository } = await import("../../src/repositories/tripMemberRepository.js");
+const { default: tripInvitationRepository } = await import("../../src/repositories/tripInvitationRepository.js");
 const { default: tripChangeRepository } = await import("../../src/repositories/tripChangeRepository.js");
 const { default: notificationRepository } = await import("../../src/repositories/notificationRepository.js");
 const { default: tripDayRepository } = await import("../../src/repositories/tripDayRepository.js");
@@ -50,6 +54,7 @@ const STRANGER = "64b000000000000000000004";
 const ADMIN = "64b000000000000000000009";
 const TRIP_ID = "64b0000000000000000000a1";
 const DAY_ID = "64b0000000000000000000d1";
+const INVITATION = "64b0000000000000000000e1";
 const PROPOSAL = "64b0000000000000000000f1";
 const roleOf = { [ADMIN]: "admin" };
 const account = (id) => ({ _id: id, username: `u${id.slice(-1)}`, isActive: "active", role: roleOf[id] ?? "user", refreshToken: generateRefreshToken({ _id: id }) });
@@ -108,6 +113,9 @@ beforeEach(() => {
         { userId: VIEWER, role: "view", createdAt: "2026-12-02" },
     ]);
     tripMemberRepository.create.mockResolvedValue({ createdAt: new Date("2026-12-05") });
+    tripInvitationRepository.findPending.mockResolvedValue(null);
+    tripInvitationRepository.countOpenByTrip.mockResolvedValue(0);
+    tripInvitationRepository.create.mockImplementation(async (data) => ({ _id: INVITATION, createdAt: new Date("2026-12-05"), status: "pending", ...data }));
     tripMemberRepository.remove.mockResolvedValue(true);
     tripDayRepository.findByTripId.mockResolvedValue([{ _id: DAY_ID, title: "Ngày 1", toObject: () => ({ _id: DAY_ID, tripId: TRIP_ID }) }]);
     challengeRepository.findByTripDayId.mockResolvedValue([{ nameLocation: "Hồ Xuân Hương", toObject: () => ({ _id: "c1", tripDayId: DAY_ID }) }]);
@@ -210,24 +218,25 @@ describe("GET /trip-plan/:id/members", () => {
     });
 });
 
-describe("POST /trip-plan/:id/members (invite)", () => {
+describe("POST /trip-plan/:id/members (invite, same as /invitations)", () => {
     beforeEach(() => {
         userRepository.findByUsernameOrEmail.mockResolvedValue({ _id: STRANGER, username: "u4", fullname: "User 4", isActive: "active" });
     });
 
-    it("the owner invites a person: member created, notification sent, history written", async () => {
+    it("the owner invites a person: a pending invitation (NOT a member yet), notification sent, history written", async () => {
         const res = await send("post", `${base}/members`, OWNER, { identifier: "u4", role: "edit" });
 
         expect(res.status).toBe(201);
-        expect(res.body.member).toMatchObject({ id: STRANGER, role: "edit" });
-        expect(tripMemberRepository.create).toHaveBeenCalledWith({ tripId: TRIP_ID, userId: STRANGER, role: "edit", invitedBy: OWNER });
+        expect(res.body.invitation).toMatchObject({ id: INVITATION, status: "pending", role: "edit", invitee: { id: STRANGER } });
+        expect(tripInvitationRepository.create).toHaveBeenCalledWith(expect.objectContaining({ tripId: TRIP_ID, inviteeId: STRANGER, inviterId: OWNER, role: "edit" }));
+        expect(tripMemberRepository.create).not.toHaveBeenCalled();
         expect(notificationRepository.createOnce).toHaveBeenCalledWith(expect.objectContaining({ userId: STRANGER, type: "trip_invite", tripId: TRIP_ID }));
         expect(await lastHistory()).toMatchObject({ action: "inviteMember", actorId: OWNER });
     });
 
     it.each([[{}], [{ identifier: "u4", role: "owner" }], [{ identifier: "u4", role: "admin" }]])("answers 400 for %j", async (body) => {
         expect((await send("post", `${base}/members`, OWNER, body)).status).toBe(400);
-        expect(tripMemberRepository.create).not.toHaveBeenCalled();
+        expect(tripInvitationRepository.create).not.toHaveBeenCalled();
     });
 
     it("answers 404 for an unknown account, 409 for a member already in", async () => {
@@ -236,7 +245,7 @@ describe("POST /trip-plan/:id/members (invite)", () => {
 
         userRepository.findByUsernameOrEmail.mockResolvedValue({ _id: VIEWER, username: "u3", isActive: "active" });
         expect((await send("post", `${base}/members`, OWNER, { identifier: "u3" })).status).toBe(409);
-        expect(tripMemberRepository.create).not.toHaveBeenCalled();
+        expect(tripInvitationRepository.create).not.toHaveBeenCalled();
     });
 
     it("the owner cannot invite themself", async () => {

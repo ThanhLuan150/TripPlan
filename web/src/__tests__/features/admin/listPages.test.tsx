@@ -77,6 +77,24 @@ describe('TripsPage', () => {
   const page = () => renderWithProviders(<TripsPage />);
   const trip = mockTrips[0];
 
+  it('shows the invitation statistics: every status, the total and the acceptance rate', async () => {
+    page();
+    const stats = await screen.findByRole('region', {name: t('admin.trips.invitationStats.title')});
+
+    expect(stats).toHaveTextContent(`${t('admin.trips.invitationStats.total')}: 6`);
+    expect(stats).toHaveTextContent(`${t('trips.members.invitations.status.accepted')}: 3`);
+    expect(stats).toHaveTextContent(`${t('trips.members.invitations.status.expired')}: 1`);
+    expect(stats).toHaveTextContent(`${t('admin.trips.invitationStats.acceptRate')}: 75%`);
+  });
+
+  it('hides the acceptance rate before anybody answered', async () => {
+    vi.mocked(adminApi.fetchInvitationStats).mockResolvedValue({total: 1, byStatus: {pending: 1, accepted: 0, declined: 0, revoked: 0, expired: 0}, acceptRate: null});
+    page();
+    const stats = await screen.findByRole('region', {name: t('admin.trips.invitationStats.title')});
+
+    expect(stats).not.toHaveTextContent(t('admin.trips.invitationStats.acceptRate'));
+  });
+
   it('lists the trips with their place, owner and status, without the deleted ones', async () => {
     page();
     await screen.findByRole('table', {name: t('admin.trips.title')});

@@ -194,7 +194,8 @@
       "favoritesEmptyTitle": "Aucun plan favori pour l'instant",
       "favoritesEmptyText": "Touchez le cœur d'un plan pour le retrouver rapidement ici.",
       "favoritesError": "Impossible de charger vos plans favoris",
-      "tabShared": "Partagés avec moi"
+      "tabShared": "Partagés avec moi",
+      "tabInvitations": "Invitations"
     },
     "create": {
       "title": "Planifier un voyage",
@@ -764,7 +765,9 @@
         "required": "Saisissez le nom d'utilisateur ou l'e-mail de la personne à inviter.",
         "invite": "Impossible d'inviter cette personne.",
         "role": "Impossible de changer le rôle.",
-        "remove": "Impossible de retirer cette personne."
+        "remove": "Impossible de retirer cette personne.",
+        "alreadyInvited": "Cette personne a déjà une invitation en attente.",
+        "revoke": "Impossible d'annuler cette invitation."
       },
       "loadFailed": "Impossible de charger les personnes de ce voyage",
       "list": "Personnes sur ce voyage",
@@ -802,9 +805,52 @@
           "inviteMember": "a invité un membre",
           "changeMemberRole": "a changé le rôle d'un membre",
           "removeMember": "a retiré un membre",
-          "leaveTrip": "a quitté le voyage"
+          "leaveTrip": "a quitté le voyage",
+          "revokeInvitation": "a annulé une invitation",
+          "acceptInvitation": "a accepté l'invitation",
+          "declineInvitation": "a refusé l'invitation"
+        }
+      },
+      "creator": "Créateur du voyage",
+      "joined": "A rejoint le {{date}}",
+      "invitations": {
+        "title": "Invitations",
+        "empty": "Aucune invitation envoyée.",
+        "loadFailed": "Impossible de charger les invitations",
+        "expires": "Expire le {{date}}",
+        "revoke": "Annuler",
+        "revokeLabel": "Annuler l'invitation de {{name}}",
+        "revokeTitle": "Annuler l'invitation de {{name}} ?",
+        "revokeText": "Cette personne ne pourra plus rejoindre avec cette invitation. Vous pourrez la réinviter plus tard.",
+        "revoked": "Invitation annulée",
+        "status": {
+          "pending": "En attente",
+          "accepted": "Acceptée",
+          "declined": "Refusée",
+          "revoked": "Annulée",
+          "expired": "Expirée"
         }
       }
+    },
+    "invitations": {
+      "title": "Invitations à des voyages",
+      "emptyTitle": "Aucune invitation en attente",
+      "emptyText": "Quand quelqu'un vous invite à un voyage, vous pouvez l'accepter ou la refuser ici.",
+      "error": "Impossible de charger vos invitations.",
+      "from": "{{name}} vous a invité",
+      "expires": "Expire le {{date}}",
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "accepted": "Vous avez rejoint « {{trip}} »",
+      "declined": "Invitation refusée",
+      "errors": {
+        "expired": "Cette invitation a expiré. Demandez au propriétaire de vous réinviter.",
+        "notPending": "Cette invitation a déjà reçu une réponse ou a été annulée.",
+        "tripGone": "Ce voyage n'existe plus.",
+        "limit": "Ce voyage a atteint le nombre maximal de membres.",
+        "generic": "Impossible de répondre à cette invitation."
+      },
+      "pageSubtitle": "Répondez aux invitations à rejoindre les voyages des autres."
     }
   },
   "destinations": {
@@ -1062,6 +1108,12 @@
     "activity": {
       "trip_invite": {
         "title": "{{name}} vous a invité au voyage « {{trip}} »"
+      },
+      "trip_invite_accepted": {
+        "title": "{{name}} a accepté votre invitation à « {{trip}} »"
+      },
+      "trip_invite_declined": {
+        "title": "{{name}} a refusé votre invitation à « {{trip}} »"
       }
     }
   },
@@ -1532,7 +1584,19 @@
         "removeText": "{{name}} perdra l'accès à ce voyage. Le propriétaire pourra le réinviter.",
         "remove": "Retirer le membre",
         "removed": "{{name}} a été retiré du voyage",
-        "history": "Dernières modifications ({{count}})"
+        "history": "Dernières modifications ({{count}})",
+        "invitations": "Invitations",
+        "noInvitations": "Aucune invitation.",
+        "revokeItem": "Annuler l'invitation de {{name}}",
+        "revokeTitle": "Annuler cette invitation ?",
+        "revokeText": "{{name}} ne pourra plus rejoindre avec cette invitation.",
+        "revoke": "Annuler l'invitation",
+        "revoked": "Invitation de {{name}} annulée"
+      },
+      "invitationStats": {
+        "title": "Invitations aux voyages",
+        "total": "Total",
+        "acceptRate": "Taux d'acceptation"
       }
     },
     "challenges": {
@@ -1808,7 +1872,8 @@
         "deleteReview": "Avis supprimé",
         "removeComment": "Commentaire supprimé",
         "revokeShare": "Lien de partage désactivé",
-        "removeTranslation": "Traduction AI supprimée"
+        "removeTranslation": "Traduction AI supprimée",
+        "revokeInvitation": "Invitation à un voyage annulée"
       }
     },
     "rolesPage": {

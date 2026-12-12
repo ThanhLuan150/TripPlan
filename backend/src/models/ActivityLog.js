@@ -23,6 +23,7 @@ export const LOG_ACTIONS = [
     "removePost",
     "revokeShare",
     "removeMember",
+    "revokeInvitation",
     "removeTranslation",
     "removeComment",
     "deleteReview",

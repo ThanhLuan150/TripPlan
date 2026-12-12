@@ -15,7 +15,7 @@ import Spinner from '@/components/ui/Spinner';
 import Toast from '@/components/ui/Toast';
 import {apiBody, connectionErrorKey} from '@/lib/apiClient';
 import {tripsApi} from '../api/tripsApi';
-import type {MemberRole, TripMember, TripRole} from '../types';
+import type {InvitationStatus, MemberRole, TripInvitation, TripMember, TripRole} from '../types';
 
 // The role of a person on a trip: a clear badge so VIEW (read only) and EDIT (can change the plan) never look alike.
 export function RoleBadge({role}: {role: TripRole}) {
@@ -41,6 +41,7 @@ export function RoleBadge({role}: {role: TripRole}) {
 const INVITE_ERRORS: Record<string, string> = {
   USER_NOT_FOUND: 'trips.members.errors.notFound',
   ALREADY_MEMBER: 'trips.members.errors.already',
+  ALREADY_INVITED: 'trips.members.errors.alreadyInvited',
   MEMBER_LIMIT: 'trips.members.errors.limit',
   CANNOT_INVITE_OWNER: 'trips.members.errors.owner',
   IDENTIFIER_REQUIRED: 'trips.members.errors.required',
@@ -48,7 +49,7 @@ const INVITE_ERRORS: Record<string, string> = {
 
 const initials = (name: string) => (name.trim()[0] ?? '?').toUpperCase();
 
-function Avatar({name, image}: {name: string; image: string}) {
+export function Avatar({name, image}: {name: string; image: string}) {
   return image ? (
     <img src={image} alt="" className="size-9 shrink-0 rounded-full object-cover" />
   ) : (
@@ -57,6 +58,92 @@ function Avatar({name, image}: {name: string; image: string}) {
       className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
       {initials(name)}
     </span>
+  );
+}
+
+// Status of an invitation: pending / accepted / declined / revoked / expired
+export function InvitationStatusBadge({status}: {status: InvitationStatus}) {
+  const {t} = useTranslation();
+  const style = {
+    pending: 'bg-sky-100 text-sky-700',
+    accepted: 'bg-emerald-100 text-emerald-700',
+    declined: 'bg-rose-100 text-rose-700',
+    revoked: 'bg-slate-100 text-slate-600',
+    expired: 'bg-amber-100 text-amber-800',
+  }[status];
+  return (
+    <span
+      data-status={status}
+      className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-semibold ${style}`}>
+      {t(`trips.members.invitations.status.${status}`)}
+    </span>
+  );
+}
+
+// Invitations sent for this trip with their status (owner only); a pending one can be revoked.
+function Invitations({
+  invitations,
+  onRevoke,
+}: {
+  invitations: {isLoading: boolean; isError: boolean; data?: TripInvitation[]; refetch: () => unknown};
+  onRevoke: (item: TripInvitation) => void;
+}) {
+  const {t, i18n} = useTranslation();
+  const items = invitations.data ?? [];
+  return (
+    <section aria-label={t('trips.members.invitations.title')} className="space-y-2">
+      <h3 className="text-sm font-semibold text-slate-900">{t('trips.members.invitations.title')}</h3>
+      {invitations.isLoading && (
+        <div className="grid place-items-center py-4">
+          <Spinner size={22} />
+        </div>
+      )}
+      {invitations.isError && (
+        <div className="space-y-2 text-center">
+          <p className="text-sm text-slate-600">{t('trips.members.invitations.loadFailed')}</p>
+          <button type="button" className="btn btn-outline" onClick={() => invitations.refetch()}>
+            {t('common.retry')}
+          </button>
+        </div>
+      )}
+      {!invitations.isLoading && !invitations.isError && !items.length && (
+        <p className="text-sm text-slate-500">{t('trips.members.invitations.empty')}</p>
+      )}
+      {!!items.length && (
+        <ul className="divide-y divide-slate-100">
+          {items.map(item => {
+            const name = item.invitee.fullname || item.invitee.username;
+            return (
+              <li key={item.id} data-invitation={item.id} className="flex items-center gap-3 py-2.5">
+                <Avatar name={name} image={item.invitee.image} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-slate-900">{name}</p>
+                  <p className="truncate text-xs text-slate-500">
+                    @{item.invitee.username}
+                    {item.status === 'pending' &&
+                      ` · ${t('trips.members.invitations.expires', {
+                        date: new Date(item.expiresAt).toLocaleDateString(i18n.resolvedLanguage),
+                      })}`}
+                  </p>
+                </div>
+                <RoleBadge role={item.role} />
+                <InvitationStatusBadge status={item.status} />
+                {item.status === 'pending' && (
+                  <button
+                    type="button"
+                    aria-label={t('trips.members.invitations.revokeLabel', {name})}
+                    title={t('trips.members.invitations.revoke')}
+                    onClick={() => onRevoke(item)}
+                    className="grid size-9 shrink-0 place-items-center rounded-full text-slate-400 transition hover:bg-rose-50 hover:text-rose-600">
+                    <IoClose size={18} />
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -152,7 +239,7 @@ export default function TripMembersDialog({
   // a member left the trip: they cannot open it any more
   onLeft?: () => void;
 }) {
-  const {t} = useTranslation();
+  const {t, i18n} = useTranslation();
   const queryClient = useQueryClient();
   const isOwner = role === 'owner';
   const [tab, setTab] = useState<'members' | 'history'>('members');
@@ -160,6 +247,7 @@ export default function TripMembersDialog({
   const [inviteRole, setInviteRole] = useState<MemberRole>('view');
   const [error, setError] = useState('');
   const [removing, setRemoving] = useState<TripMember | null>(null);
+  const [revoking, setRevoking] = useState<TripInvitation | null>(null);
   const [leaving, setLeaving] = useState(false);
   const queryKey = ['tripMembers', tripId];
 
@@ -167,8 +255,14 @@ export default function TripMembersDialog({
     queryKey,
     queryFn: () => tripsApi.members(tripId),
   });
+  const invitations = useQuery({
+    queryKey: ['tripInvitations', tripId],
+    queryFn: () => tripsApi.invitations(tripId),
+    enabled: isOwner,
+  });
   const refresh = () => {
     queryClient.invalidateQueries({queryKey});
+    queryClient.invalidateQueries({queryKey: ['tripInvitations', tripId]});
     queryClient.invalidateQueries({queryKey: ['tripHistory', tripId]});
   };
   const fail = (key: string) => (e: unknown) =>
@@ -204,6 +298,18 @@ export default function TripMembersDialog({
     onSuccess: refresh,
     onError: fail('trips.members.errors.role'),
   });
+  const revoke = useMutation({
+    mutationFn: (invitationId: string) => tripsApi.revokeInvitation(tripId, invitationId),
+    onSuccess: () => {
+      Toast.show({type: 'success', text1: t('common.success'), text2: t('trips.members.invitations.revoked')});
+      refresh();
+    },
+    onError: e => {
+      fail('trips.members.errors.revoke')(e);
+      // already answered meanwhile: show what really happened
+      refresh();
+    },
+  });
   const remove = useMutation({
     mutationFn: (userId: string) => tripsApi.removeMember(tripId, userId),
     onSuccess: (_data, userId) => {
@@ -217,10 +323,10 @@ export default function TripMembersDialog({
   });
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !removing && !leaving && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !removing && !leaving && !revoking && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, removing, leaving]);
+  }, [onClose, removing, leaving, revoking]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -345,7 +451,9 @@ export default function TripMembersDialog({
                     <p className="truncate text-sm font-semibold text-slate-900">
                       {data.owner.fullname || data.owner.username}
                     </p>
-                    <p className="truncate text-xs text-slate-500">@{data.owner.username}</p>
+                    <p className="truncate text-xs text-slate-500">
+                      @{data.owner.username} · {t('trips.members.creator')}
+                    </p>
                   </div>
                   <RoleBadge role="owner" />
                 </li>
@@ -356,7 +464,11 @@ export default function TripMembersDialog({
                       <p className="truncate text-sm font-semibold text-slate-900">
                         {member.fullname || member.username}
                       </p>
-                      <p className="truncate text-xs text-slate-500">@{member.username}</p>
+                      <p className="truncate text-xs text-slate-500">
+                        @{member.username}
+                        {member.addedAt &&
+                          ` · ${t('trips.members.joined', {date: new Date(member.addedAt).toLocaleDateString(i18n.resolvedLanguage)})}`}
+                      </p>
                     </div>
                     {isOwner ? (
                       <>
@@ -398,6 +510,8 @@ export default function TripMembersDialog({
               </ul>
             )}
 
+            {isOwner && <Invitations invitations={invitations} onRevoke={setRevoking} />}
+
             {!isOwner && data && (
               <button type="button" className="btn btn-outline w-full text-rose-600" onClick={() => setLeaving(true)}>
                 {t('trips.members.leave')}
@@ -422,6 +536,22 @@ export default function TripMembersDialog({
           setRemoving(null);
         }}>
         <p className="text-sm text-slate-600">{t('trips.members.removeText')}</p>
+      </ConfirmModal>
+      <ConfirmModal
+        visible={revoking !== null}
+        title={t('trips.members.invitations.revokeTitle', {
+          name: revoking?.invitee.fullname || revoking?.invitee.username || '',
+        })}
+        confirmText={t('trips.members.invitations.revoke')}
+        danger
+        onCancel={() => setRevoking(null)}
+        onConfirm={() => {
+          if (revoking) {
+            revoke.mutate(revoking.id);
+          }
+          setRevoking(null);
+        }}>
+        <p className="text-sm text-slate-600">{t('trips.members.invitations.revokeText')}</p>
       </ConfirmModal>
       <ConfirmModal
         visible={leaving}

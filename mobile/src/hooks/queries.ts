@@ -30,6 +30,9 @@ export const queryKeys = {
   tripMembers: (id: string) => ['tripMembers', id] as const,
   tripHistory: (id: string, page: number) => ['tripHistory', id, page] as const,
   sharedWithMe: ['sharedWithMe'] as const,
+  tripInvitations: (id: string) => ['tripInvitations', id] as const,
+  myInvitations: ['myInvitations'] as const,
+  myInvitationCount: ['myInvitationCount'] as const,
   tripVisibility: (id: string) => ['tripVisibility', id] as const,
   tripNotes: (id: string) => ['tripNotes', id] as const,
   tripBudget: (id: string) => ['tripBudget', id] as const,
@@ -136,6 +139,22 @@ export const useTripHistory = (id: string, page: number, enabled: boolean) =>
     queryKey: queryKeys.tripHistory(id, page),
     queryFn: () => tripsApi.history(id, page),
     enabled,
+  });
+
+export const useTripInvitations = (id: string, enabled: boolean) =>
+  useQuery({
+    queryKey: queryKeys.tripInvitations(id),
+    queryFn: () => tripsApi.invitations(id),
+    enabled,
+  });
+
+export const useMyInvitations = () =>
+  useQuery({queryKey: queryKeys.myInvitations, queryFn: tripsApi.myInvitations});
+
+export const useMyInvitationCount = () =>
+  useQuery({
+    queryKey: queryKeys.myInvitationCount,
+    queryFn: tripsApi.myInvitationCount,
   });
 
 export const useSharedWithMe = () =>

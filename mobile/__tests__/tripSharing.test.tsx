@@ -111,7 +111,7 @@ describe('tripsApi member methods', () => {
       '/trip-plan/t1/members',
       '/trip-plan/t1/history',
     ]);
-    expect(post).toHaveBeenCalledWith('/trip-plan/t1/members', {identifier: 'lananh', role: 'edit'});
+    expect(post).toHaveBeenCalledWith('/trip-plan/t1/invitations', {identifier: 'lananh', role: 'edit'});
     expect(patch).toHaveBeenCalledWith('/trip-plan/t1/members/u1', {role: 'view'});
     expect(del).toHaveBeenCalledWith('/trip-plan/t1/members/u1');
   });
@@ -148,7 +148,7 @@ describe('TripMembersModal - owner', () => {
     pickOption(tree, t('trips.members.role.edit'));
     press(byLabel(tree, t('trips.members.invite')));
     await flush();
-    expect(post).toHaveBeenCalledWith('/trip-plan/t1/members', {identifier: 'lananh', role: 'edit'});
+    expect(post).toHaveBeenCalledWith('/trip-plan/t1/invitations', {identifier: 'lananh', role: 'edit'});
   });
 
   it('asks for the person first and shows the server error codes', async () => {
@@ -160,6 +160,7 @@ describe('TripMembersModal - owner', () => {
     for (const [code, key] of [
       ['USER_NOT_FOUND', 'notFound'],
       ['ALREADY_MEMBER', 'already'],
+      ['ALREADY_INVITED', 'alreadyInvited'],
       ['MEMBER_LIMIT', 'limit'],
       ['CANNOT_INVITE_OWNER', 'owner'],
     ]) {
@@ -317,13 +318,14 @@ describe('trip_invite notification', () => {
       readAt: null,
     }) as any;
 
-  it('names the inviter and the role, and opens the trip', () => {
+  it('names the inviter and the role, and opens the invitations', () => {
     const edit = reminderMessage(t, invite('edit'), d => d);
     expect(edit.title).toContain('Chủ Nhà');
     expect(edit.body).toBe(t('trips.members.invitedAs.edit'));
     expect(reminderMessage(t, invite('view'), d => d).body).toBe(t('trips.members.invitedAs.view'));
-    expect(notificationTarget(invite('edit'))).toEqual({screen: 'TripDetail', params: {id: 't1'}});
-    expect(notificationTarget({...invite('edit'), tripId: null})).toBeNull();
+    // not a member yet: the invitation is answered on the invitations page
+    expect(notificationTarget(invite('edit'))).toEqual({screen: 'Invitations', params: {}});
+    expect(notificationTarget({...invite('edit'), tripId: null})).toEqual({screen: 'Invitations', params: {}});
   });
 });
 

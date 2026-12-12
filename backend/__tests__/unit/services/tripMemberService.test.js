@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import tripMemberService, { MAX_MEMBERS } from "../../../src/services/tripMemberService.js";
+import tripMemberService from "../../../src/services/tripMemberService.js";
 import tripMemberRepository from "../../../src/repositories/tripMemberRepository.js";
 import tripPlanRepository from "../../../src/repositories/tripPlanRepository.js";
 import userRepository from "../../../src/repositories/userRepository.js";
-import notificationRepository from "../../../src/repositories/notificationRepository.js";
 import tripChangeService from "../../../src/services/tripChangeService.js";
 
 vi.mock("../../../src/repositories/tripMemberRepository.js", () => ({
@@ -11,7 +10,6 @@ vi.mock("../../../src/repositories/tripMemberRepository.js", () => ({
 }));
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({ default: { findActiveByIds: vi.fn() } }));
 vi.mock("../../../src/repositories/userRepository.js", () => ({ default: { findByUsernameOrEmail: vi.fn(), findCardsByIds: vi.fn() } }));
-vi.mock("../../../src/repositories/notificationRepository.js", () => ({ default: { createOnce: vi.fn() } }));
 vi.mock("../../../src/services/tripChangeService.js", () => ({ default: { record: vi.fn() } }));
 
 const OWNER = "64b000000000000000000001";
@@ -21,85 +19,12 @@ const trip = { _id: "64b0000000000000000000a1", userId: OWNER, nameTrip: "Đà L
 const owner = { _id: OWNER, username: "owner" };
 const lan = { _id: LAN, username: "lan", fullname: "Lan", isActive: "active" };
 
-const expectNoWrite = () => {
-    expect(tripMemberRepository.create).not.toHaveBeenCalled();
-    expect(notificationRepository.createOnce).not.toHaveBeenCalled();
-};
-
 beforeEach(() => {
     vi.resetAllMocks();
     userRepository.findByUsernameOrEmail.mockResolvedValue(lan);
     tripMemberRepository.findOne.mockResolvedValue(null);
     tripMemberRepository.countByTrip.mockResolvedValue(0);
     tripMemberRepository.create.mockResolvedValue({ createdAt: new Date("2026-12-01") });
-});
-
-describe("invite", () => {
-    it("adds the member with the chosen role, notifies them and writes the history", async () => {
-        const result = await tripMemberService.invite(trip, owner, { identifier: "  LAN ", role: "edit" });
-
-        expect(userRepository.findByUsernameOrEmail).toHaveBeenCalledWith("lan", "lan");
-        expect(tripMemberRepository.create).toHaveBeenCalledWith({ tripId: trip._id, userId: LAN, role: "edit", invitedBy: OWNER });
-        expect(notificationRepository.createOnce).toHaveBeenCalledWith(expect.objectContaining({
-            userId: LAN, type: "trip_invite", actorId: OWNER, tripId: trip._id, data: { tripName: "Đà Lạt", role: "edit" },
-        }));
-        expect(tripChangeService.record).toHaveBeenCalledWith(expect.objectContaining({ action: "inviteMember", actor: owner }));
-        expect(result.member).toMatchObject({ id: LAN, role: "edit", username: "lan" });
-    });
-
-    it("defaults to the view role", async () => {
-        await tripMemberService.invite(trip, owner, { identifier: "lan" });
-        expect(tripMemberRepository.create).toHaveBeenCalledWith(expect.objectContaining({ role: "view" }));
-    });
-
-    it.each([[{}], [{ identifier: "   " }], [{ identifier: 5 }], [{ identifier: "x".repeat(121) }]])("requires a username or e-mail (%j)", async (body) => {
-        await expect(tripMemberService.invite(trip, owner, body)).rejects.toMatchObject({ status: 400 });
-        expectNoWrite();
-    });
-
-    it.each(["owner", "admin", "", null, "EDIT"])("rejects the role %j (only view / edit exist)", async (role) => {
-        await expect(tripMemberService.invite(trip, owner, { identifier: "lan", role })).rejects.toMatchObject({ status: 400 });
-        expectNoWrite();
-    });
-
-    it("answers 404 for an unknown or not active account, the same way", async () => {
-        userRepository.findByUsernameOrEmail.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...lan, isActive: "inactive" });
-        await expect(tripMemberService.invite(trip, owner, { identifier: "x" })).rejects.toMatchObject({ status: 404 });
-        await expect(tripMemberService.invite(trip, owner, { identifier: "lan" })).rejects.toMatchObject({ status: 404 });
-        expectNoWrite();
-    });
-
-    it("does not invite the owner", async () => {
-        userRepository.findByUsernameOrEmail.mockResolvedValue({ ...lan, _id: OWNER });
-        await expect(tripMemberService.invite(trip, owner, { identifier: "owner" })).rejects.toMatchObject({ status: 400 });
-        expectNoWrite();
-    });
-
-    it("answers 409 for somebody who is already a member (also on a unique index race)", async () => {
-        tripMemberRepository.findOne.mockResolvedValueOnce({ role: "view" });
-        await expect(tripMemberService.invite(trip, owner, { identifier: "lan" })).rejects.toMatchObject({ status: 409 });
-
-        tripMemberRepository.create.mockRejectedValueOnce({ code: 11000 });
-        await expect(tripMemberService.invite(trip, owner, { identifier: "lan" })).rejects.toMatchObject({ status: 409 });
-        expect(notificationRepository.createOnce).not.toHaveBeenCalled();
-    });
-
-    it("limits the number of members", async () => {
-        tripMemberRepository.countByTrip.mockResolvedValue(MAX_MEMBERS);
-        await expect(tripMemberService.invite(trip, owner, { identifier: "lan" })).rejects.toMatchObject({ status: 409 });
-        expectNoWrite();
-    });
-
-    it("still adds the member when the notification cannot be written", async () => {
-        notificationRepository.createOnce.mockRejectedValue(new Error("db"));
-        vi.spyOn(console, "error").mockImplementation(() => {});
-        await expect(tripMemberService.invite(trip, owner, { identifier: "lan" })).resolves.toMatchObject({ message: "Member invited" });
-    });
-
-    it("passes an unexpected database error on", async () => {
-        tripMemberRepository.create.mockRejectedValueOnce(new Error("boom"));
-        await expect(tripMemberService.invite(trip, owner, { identifier: "lan" })).rejects.toThrow("boom");
-    });
 });
 
 describe("changeRole", () => {

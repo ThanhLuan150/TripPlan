@@ -42,12 +42,12 @@ describe('trip invitation notification', () => {
     });
   });
 
-  it('opens the trip itself (not a community post)', () => {
-    expect(notificationPath(invite())).toBe('/assistant/trips/trip9');
-    expect(notificationPath(invite({tripId: null}))).toBeNull();
+  it('opens the invitations to answer (the person is not a member yet)', () => {
+    expect(notificationPath(invite())).toBe('/invitations');
+    expect(notificationPath(invite({tripId: null}))).toBe('/invitations');
   });
 
-  it('shows in the notification center and opens the invited trip', async () => {
+  it('shows in the notification center and opens the invitations tab', async () => {
     vi.mocked(profileApi.reminders).mockResolvedValue(page([invite()]));
     vi.mocked(profileApi.markReminderRead).mockResolvedValue({notification: invite({isRead: true}), unreadCount: 0});
     const user = userEvent.setup();
@@ -56,6 +56,27 @@ describe('trip invitation notification', () => {
     await user.click(await screen.findByText(t('profile.activity.trip_invite.title', {name: 'Lan Anh', trip: 'Đà Lạt 3N2Đ'})));
 
     expect(profileApi.markReminderRead).toHaveBeenCalledWith('i1');
-    expect(await currentPath()).toBe('/assistant/trips/trip9');
+    expect(await currentPath()).toBe('/invitations');
+  });
+});
+
+describe('answers to an invitation (told to the owner)', () => {
+  const answer = (type: 'trip_invite_accepted' | 'trip_invite_declined', extra: Partial<ReminderNotification> = {}) =>
+    invite({type, actor: {id: 'm1', fullname: 'Minh Khoa', image: ''}, ...extra});
+
+  it.each(['trip_invite_accepted', 'trip_invite_declined'] as const)('%s names the person, the trip and the role', type => {
+    expect(reminderMessage(t, answer(type), (iso: string) => iso)).toEqual({
+      title: t(`profile.activity.${type}.title`, {name: 'Minh Khoa', trip: 'Đà Lạt 3N2Đ'}),
+      body: t('trips.members.role.edit'),
+    });
+    expect(reminderMessage(t, answer(type, {actor: null, data: {tripName: 'X', role: 'view'}}), (iso: string) => iso)).toEqual({
+      title: t(`profile.activity.${type}.title`, {name: t('profile.activity.someone'), trip: 'X'}),
+      body: t('trips.members.role.view'),
+    });
+  });
+
+  it.each(['trip_invite_accepted', 'trip_invite_declined'] as const)('%s opens the trip', type => {
+    expect(notificationPath(answer(type))).toBe('/assistant/trips/trip9');
+    expect(notificationPath(answer(type, {tripId: null}))).toBeNull();
   });
 });

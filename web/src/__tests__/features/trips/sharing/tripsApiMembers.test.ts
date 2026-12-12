@@ -38,7 +38,7 @@ describe('tripsApi: members and history (TRIP-001)', () => {
     await tripsApi.changeMemberRole('t1', 'u1', 'view');
     await tripsApi.removeMember('t1', 'u1');
 
-    expect(post).toHaveBeenCalledWith('/trip-plan/t1/members', {identifier: 'lan', role: 'edit'});
+    expect(post).toHaveBeenCalledWith('/trip-plan/t1/invitations', {identifier: 'lan', role: 'edit'});
     expect(patch).toHaveBeenCalledWith('/trip-plan/t1/members/u1', {role: 'view'});
     expect(del).toHaveBeenCalledWith('/trip-plan/t1/members/u1');
   });
@@ -49,5 +49,33 @@ describe('tripsApi: members and history (TRIP-001)', () => {
 
     expect(await tripsApi.get('t1')).toEqual({location: 'A', role: 'view'});
     expect(await tripsApi.get('t1')).toEqual({location: 'A'});
+  });
+});
+
+describe('tripsApi: invitations (TRIP-002)', () => {
+  it('lists and revokes the invitations of a trip', async () => {
+    get.mockResolvedValue(reply({items: [{id: 'i1'}]}));
+    del.mockResolvedValue(reply({}));
+
+    expect(await tripsApi.invitations('t1')).toEqual([{id: 'i1'}]);
+    await tripsApi.revokeInvitation('t1', 'i1');
+
+    expect(get).toHaveBeenCalledWith('/trip-plan/t1/invitations');
+    expect(del).toHaveBeenCalledWith('/trip-plan/t1/invitations/i1');
+  });
+
+  it('reads my invitations and their count, and answers one', async () => {
+    get.mockResolvedValueOnce(reply({items: [{id: 'i1'}]})).mockResolvedValueOnce(reply({count: 3}));
+    post.mockResolvedValue(reply({tripId: 't1'}));
+
+    expect(await tripsApi.myInvitations()).toEqual([{id: 'i1'}]);
+    expect(await tripsApi.myInvitationCount()).toBe(3);
+    expect(await tripsApi.acceptInvitation('i1')).toEqual({tripId: 't1'});
+    await tripsApi.declineInvitation('i1');
+
+    expect(get).toHaveBeenNthCalledWith(1, '/trip-plan/invitations');
+    expect(get).toHaveBeenNthCalledWith(2, '/trip-plan/invitations/count');
+    expect(post).toHaveBeenNthCalledWith(1, '/trip-plan/invitations/i1/accept');
+    expect(post).toHaveBeenNthCalledWith(2, '/trip-plan/invitations/i1/decline');
   });
 });

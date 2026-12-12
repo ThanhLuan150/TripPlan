@@ -5,8 +5,9 @@ export const REMINDER_TYPES = ["trip_start", "trip_end", "daily_itinerary"];
 // Community activity (COMMUNITY-010): somebody else did something on the user's account or content
 // (see activityNotificationService). Same collection and same endpoints as the reminders.
 export const ACTIVITY_TYPES = ["post_like", "post_comment", "comment_reply", "comment_like", "new_follower", "mention", "post_save"];
-// TRIP-001: the owner of a trip invited the user as a member (always delivered, no preference switches it off)
-export const SHARING_TYPES = ["trip_invite"];
+// TRIP-001 / TRIP-002: the owner invited the user to a trip, and the invited person accepted or declined
+// (always delivered, no preference switches them off)
+export const SHARING_TYPES = ["trip_invite", "trip_invite_accepted", "trip_invite_declined"];
 export const NOTIFICATION_TYPES = [...REMINDER_TYPES, ...ACTIVITY_TYPES, ...SHARING_TYPES];
 
 // An in-app notification of ONE user (the reminder history shown in the notification center).

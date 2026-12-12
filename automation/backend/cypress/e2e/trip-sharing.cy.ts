@@ -7,7 +7,13 @@ const MISSING = '64b0000000000000000000ff';
 const detail = (token: string | undefined, tripId: string) => get(`/trip-plan/get-trip/${tripId}`, token);
 const dayId = (token: string, tripId: string) => detail(token, tripId).then(res => res.body.tripDatas.dataTripDays[1]._id as string);
 const invite = (token: string | undefined, tripId: string, identifier: string, role?: string) =>
-  post(`/trip-plan/${tripId}/members`, token, {identifier, ...(role ? {role} : {})});
+  post(`/trip-plan/${tripId}/invitations`, token, {identifier, ...(role ? {role} : {})});
+// the owner invites and the person accepts: only then is the person a member (TRIP-002)
+const join = (ownerToken: string, person: {token: string; user: {username: string}}, tripId: string, role: string) =>
+  invite(ownerToken, tripId, person.user.username, role).then(res => {
+    expect(res.status).to.eq(201);
+    return post(`/trip-plan/invitations/${res.body.invitation.id}/accept`, person.token).its('status').should('eq', 200);
+  });
 const addPlace = (token: string | undefined, tripId: string, day: string, name = 'Bà Nà Hills') =>
   post(`/trip-plan/${tripId}/places`, token, {name, dayId: day, province: 'Đà Nẵng'});
 const members = (token: string | undefined, tripId: string) => get(`/trip-plan/${tripId}/members`, token);
@@ -21,9 +27,15 @@ describe('Trip sharing: roles and members', () => {
           saveTrip(owner.token).then(({tripId}) => {
             invite(owner.token, tripId, lan.user.username, 'edit').then(res => {
               expect(res.status).to.eq(201);
-              expect(res.body.member).to.include({id: lan.user.id, role: 'edit'});
+              expect(res.body.invitation).to.include({role: 'edit', status: 'pending'});
+              expect(res.body.invitation.invitee).to.include({id: lan.user.id});
+              post(`/trip-plan/invitations/${res.body.invitation.id}/accept`, lan.token).its('status').should('eq', 200);
             });
-            invite(owner.token, tripId, minh.user.email.toUpperCase()).its('body.member.role').should('eq', 'view'); // default role, e-mail in any case
+            // default role, e-mail in any case
+            invite(owner.token, tripId, minh.user.email.toUpperCase()).then(res => {
+              expect(res.body.invitation.role).to.eq('view');
+              post(`/trip-plan/invitations/${res.body.invitation.id}/accept`, minh.token).its('status').should('eq', 200);
+            });
 
             for (const who of [owner, lan, minh]) {
               members(who.token, tripId).then(res => {
@@ -49,6 +61,13 @@ describe('Trip sharing: roles and members', () => {
           invite(owner.token, tripId, lan.user.username, 'admin').its('status').should('eq', 400);
           invite(owner.token, tripId, '   ').its('status').should('eq', 400);
           invite(owner.token, tripId, lan.user.username).its('status').should('eq', 201);
+          // an invitation is open: no second one, and the person is not a member until they accept
+          invite(owner.token, tripId, lan.user.username).then(res => {
+            expect(res.status).to.eq(409);
+            expect(res.body.code).to.eq('ALREADY_INVITED');
+          });
+          members(owner.token, tripId).its('body.members').should('have.length', 0);
+          get('/trip-plan/invitations', lan.token).its('body.items.0.id').then(id => post(`/trip-plan/invitations/${id}/accept`, lan.token).its('status').should('eq', 200));
           invite(owner.token, tripId, lan.user.username).then(res => {
             expect(res.status).to.eq(409);
             expect(res.body.code).to.eq('ALREADY_MEMBER');
@@ -70,6 +89,7 @@ describe('Trip sharing: roles and members', () => {
             expect(body.items[0]).to.include({type: 'trip_invite', tripId, isRead: false});
             expect(body.items[0].actor).to.deep.include({id: owner.user.id, fullname: 'Chủ Nhà'});
             expect(body.items[0].data).to.include({tripName: 'Chuyến Hội An', role: 'edit'});
+            expect(body.items[0].data.invitationId).to.be.a('string');
           });
           // the owner is not notified about their own invitation
           get('/notifications', owner.token).its('body.items').should('have.length', 0);
@@ -82,7 +102,7 @@ describe('Trip sharing: roles and members', () => {
     signIn().then(owner => {
       signIn().then(lan => {
         saveTrip(owner.token).then(({tripId}) => {
-          invite(owner.token, tripId, lan.user.username, 'view');
+          join(owner.token, lan, tripId, 'view');
 
           patch(`/trip-plan/${tripId}/members/${lan.user.id}`, owner.token, {role: 'edit'}).its('status').should('eq', 200);
           members(owner.token, tripId).its('body.members.0.role').should('eq', 'edit');
@@ -100,7 +120,7 @@ describe('Trip sharing: roles and members', () => {
     signIn().then(owner => {
       signIn().then(lan => {
         saveTrip(owner.token).then(({tripId}) => {
-          invite(owner.token, tripId, lan.user.username, 'edit');
+          join(owner.token, lan, tripId, 'edit');
           detail(lan.token, tripId).its('status').should('eq', 200);
 
           del(`/trip-plan/${tripId}/members/${lan.user.id}`, owner.token).its('status').should('eq', 200);
@@ -119,8 +139,8 @@ describe('Trip sharing: roles and members', () => {
       signIn().then(lan => {
         signIn().then(minh => {
           saveTrip(owner.token).then(({tripId}) => {
-            invite(owner.token, tripId, lan.user.username, 'edit');
-            invite(owner.token, tripId, minh.user.username, 'view');
+            join(owner.token, lan, tripId, 'edit');
+            join(owner.token, minh, tripId, 'view');
 
             del(`/trip-plan/${tripId}/members/${minh.user.id}`, lan.token).its('status').should('eq', 403);
             del(`/trip-plan/${tripId}/members/${owner.user.id}`, lan.token).its('status').should('eq', 403);
@@ -140,7 +160,7 @@ describe('Trip sharing: roles and members', () => {
     signIn({fullname: 'Chủ Nhà'}).then(owner => {
       signIn().then(lan => {
         saveTrip(owner.token, 'Trip chia sẻ').then(({tripId}) => {
-          invite(owner.token, tripId, lan.user.username, 'view');
+          join(owner.token, lan, tripId, 'view');
 
           get('/trip-plan/shared-with-me', lan.token).its('body.items').then(items => {
             expect(items).to.have.length(1);
@@ -161,7 +181,7 @@ describe('Trip sharing: what each role may do', () => {
     signIn().then(owner => {
       signIn().then(viewer => {
         saveTrip(owner.token).then(({tripId}) => {
-          invite(owner.token, tripId, viewer.user.username, 'view');
+          join(owner.token, viewer, tripId, 'view');
           dayId(owner.token, tripId).then(day => {
             detail(viewer.token, tripId).then(res => {
               expect(res.status).to.eq(200);
@@ -195,7 +215,7 @@ describe('Trip sharing: what each role may do', () => {
     signIn().then(owner => {
       signIn().then(editor => {
         saveTrip(owner.token).then(({tripId}) => {
-          invite(owner.token, tripId, editor.user.username, 'edit');
+          join(owner.token, editor, tripId, 'edit');
           dayId(owner.token, tripId).then(day => {
             addPlace(editor.token, tripId, day).its('status').should('eq', 201);
 
@@ -212,7 +232,7 @@ describe('Trip sharing: what each role may do', () => {
       signIn().then(editor => {
         signIn().then(stranger => {
           saveTrip(owner.token).then(({tripId}) => {
-            invite(owner.token, tripId, editor.user.username, 'edit');
+            join(owner.token, editor, tripId, 'edit');
 
             const ownerOnly: [string, string, unknown][] = [
               ['post', `/trip-plan/${tripId}/members`, {identifier: stranger.user.username, role: 'edit'}],
@@ -262,7 +282,7 @@ describe('Trip sharing: what each role may do', () => {
     signIn().then(owner => {
       signIn().then(editor => {
         saveTrip(owner.token).then(({tripId}) => {
-          invite(owner.token, tripId, editor.user.username, 'edit');
+          join(owner.token, editor, tripId, 'edit');
           del(`/trip-plan/${tripId}`, owner.token).its('status').should('eq', 200);
 
           detail(editor.token, tripId).its('status').should('eq', 404);
@@ -278,7 +298,7 @@ describe('Trip sharing: change history', () => {
     signIn({fullname: 'Chủ Nhà'}).then(owner => {
       signIn({fullname: 'Lan Anh'}).then(editor => {
         saveTrip(owner.token).then(({tripId}) => {
-          invite(owner.token, tripId, editor.user.username, 'edit');
+          join(owner.token, editor, tripId, 'edit');
           dayId(owner.token, tripId).then(day => {
             addPlace(editor.token, tripId, day, 'Bà Nà Hills').its('status').should('eq', 201);
             addPlace(owner.token, tripId, day, 'Chợ Hàn').its('status').should('eq', 201);
@@ -290,9 +310,9 @@ describe('Trip sharing: change history', () => {
           history(owner.token, tripId).then(res => {
             expect(res.status).to.eq(200);
             expect(res.headers['cache-control']).to.contain('no-store');
-            // newest first: role change, owner's place, editor's place, invitation
-            expect(res.body.items.map((i: any) => i.action)).to.deep.eq(['changeMemberRole', 'addPlace', 'addPlace', 'inviteMember']);
-            const [roleChange, ownerPlace, editorPlace, invitation] = res.body.items;
+            // newest first: role change, owner's place, editor's place, acceptance, invitation
+            expect(res.body.items.map((i: any) => i.action)).to.deep.eq(['changeMemberRole', 'addPlace', 'addPlace', 'acceptInvitation', 'inviteMember']);
+            const [roleChange, ownerPlace, editorPlace, , invitation] = res.body.items;
             expect(editorPlace).to.include({summary: 'Bà Nà Hills', actorRole: 'edit'});
             expect(editorPlace.actor).to.deep.include({id: editor.user.id, fullname: 'Lan Anh'});
             expect(ownerPlace).to.include({summary: 'Chợ Hàn', actorRole: 'owner'});
@@ -302,7 +322,7 @@ describe('Trip sharing: change history', () => {
               expect(new Date(item.createdAt).getTime()).to.be.greaterThan(0);
             }
           });
-          history(owner.token, tripId).then(res => expect(res.body.items).to.have.length(4));
+          history(owner.token, tripId).then(res => expect(res.body.items).to.have.length(5));
           get(`/trip-plan/${tripId}/history?limit=2&page=2`, owner.token).its('body').should(body => {
             expect(body.items).to.have.length(2);
             expect(body.page).to.eq(2);
@@ -318,11 +338,11 @@ describe('Trip sharing: change history', () => {
     signIn().then(owner => {
       signIn().then(viewer => {
         saveTrip(owner.token).then(({tripId}) => {
-          invite(owner.token, tripId, viewer.user.username, 'view');
+          join(owner.token, viewer, tripId, 'view');
           dayId(owner.token, tripId).then(day => addPlace(viewer.token, tripId, day).its('status').should('eq', 403));
 
           history(owner.token, tripId).its('body.items').should(items => {
-            expect(items.map((i: any) => i.action)).to.deep.eq(['inviteMember']);
+            expect(items.map((i: any) => i.action)).to.deep.eq(['acceptInvitation', 'inviteMember']);
           });
         });
       });
@@ -336,7 +356,7 @@ describe('Trip sharing: admin', () => {
       signIn().then(owner => {
         signIn().then(viewer => {
           saveTrip(owner.token).then(({tripId}) => {
-            invite(owner.token, tripId, viewer.user.username, 'view');
+            join(owner.token, viewer, tripId, 'view');
 
             get(`/admin/trips/${tripId}/members`, owner.token).its('status').should('eq', 403);
             get(`/admin/trips/${tripId}/members`).its('status').should('eq', 401);
@@ -346,7 +366,7 @@ describe('Trip sharing: admin', () => {
               expect(res.body.owner.id).to.eq(owner.user.id);
               expect(res.body.members.map((m: any) => m.id)).to.deep.eq([viewer.user.id]);
             });
-            get(`/admin/trips/${tripId}/history`, admin.token).its('body.items.0.action').should('eq', 'inviteMember');
+            get(`/admin/trips/${tripId}/history`, admin.token).its('body.items.0.action').should('eq', 'acceptInvitation');
 
             del(`/admin/trips/${tripId}/members/${owner.user.id}`, admin.token).its('status').should('eq', 403);
             del(`/admin/trips/${tripId}/members/${viewer.user.id}`, owner.token).its('status').should('eq', 403);

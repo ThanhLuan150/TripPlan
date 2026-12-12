@@ -129,6 +129,21 @@ export const useAdminTripHistory = (id: string) =>
     queryKey: ['admin', 'trip-history', id],
     queryFn: () => api.fetchTripHistory(id),
   });
+export const useInvitationStats = () =>
+  useQuery({
+    queryKey: ['admin', 'invitation-stats'],
+    queryFn: api.fetchInvitationStats,
+  });
+export const useAdminTripInvitations = (id: string) =>
+  useQuery({
+    queryKey: ['admin', 'trip-invitations', id],
+    queryFn: () => api.fetchTripInvitations(id),
+  });
+export const useRevokeTripInvitation = () =>
+  useChange(
+    ({id, invitationId}: {id: string; invitationId: string}) => api.revokeTripInvitation(id, invitationId),
+    ['trip-invitations', 'trip-history', 'invitation-stats'],
+  );
 export const useRemoveTripMember = () =>
   useChange(
     ({id, userId}: {id: string; userId: string}) => api.removeTripMember(id, userId),

@@ -18,6 +18,7 @@ import BudgetOverviewPage from '@/features/trips/pages/BudgetOverviewPage';
 import TripDetailPage from '@/features/trips/pages/TripDetailPage';
 import TripMapPage from '@/features/trips/pages/TripMapPage';
 import ExplorePage from '@/features/trips/pages/ExplorePage';
+import InvitationsPage from '@/features/trips/pages/InvitationsPage';
 import SavedPostsPage from '@/features/trips/pages/SavedPostsPage';
 import RecentDestinationsPage from '@/features/destinations/pages/RecentDestinationsPage';
 import RecommendPage from '@/features/destinations/pages/RecommendPage';
@@ -78,6 +79,7 @@ export default function AppRouter() {
             <Route path={routes.Explore} element={<ExplorePage />} />
             <Route path="/assistant/explore" element={<Navigate to={routes.Explore} replace />} />
             <Route path={routes.SavedPosts} element={<SavedPostsPage />} />
+            <Route path={routes.TripInvitations} element={<InvitationsPage />} />
             <Route path={routes.RecentDestinations} element={<RecentDestinationsPage />} />
             <Route path={routes.Ranking} element={<RankingPage />} />
             <Route path={routes.Profile} element={<ProfilePage />} />
