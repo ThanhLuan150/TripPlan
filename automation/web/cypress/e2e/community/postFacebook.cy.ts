@@ -38,8 +38,11 @@ describe('post menu and audience, like Facebook', () => {
 
     cy.findByRole('button', {name: t('trips.postMenu.open')}).click();
     cy.findByRole('menuitem', {name: t('trips.postMenu.audience')}).click();
-    cy.findByRole('radio', {name: new RegExp(t('trips.audience.followers'))}).click();
-    cy.findByRole('button', {name: t('trips.audience.save')}).click();
+    // the post card behind the dialog has a button with the same name
+    cy.findByRole('dialog').within(() => {
+      cy.findByRole('radio', {name: new RegExp(t('trips.audience.followers'))}).click();
+      cy.findByRole('button', {name: t('trips.audience.save')}).click();
+    });
 
     expectCall(calls, 'PUT', '/trip-plan/p1/post/audience').its('body').should('deep.equal', {audience: 'followers'});
   });
@@ -71,7 +74,8 @@ describe('comments like Facebook', () => {
     cy.findByRole('button', {name: t('trips.postCard.comment')}).click();
     cy.findByText('Đẹp quá').should('be.visible');
 
-    cy.findByRole('button', {name: t('trips.comments.like')}).click();
+    // the post card has a like button with the same name: the comment's comes after it
+    cy.findAllByRole('button', {name: t('trips.comments.like')}).last().click();
     expectCall(calls, 'POST', '/public-trip/p1/comments/c1/like');
 
     cy.findByRole('button', {name: t('trips.comments.reply')}).click();
