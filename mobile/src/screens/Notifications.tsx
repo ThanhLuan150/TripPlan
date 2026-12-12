@@ -38,6 +38,7 @@ const ICONS: Record<NotificationKind, string> = {
   new_follower: 'person-add-outline',
   mention: 'at-outline',
   post_save: 'bookmark-outline',
+  trip_invite: 'people-outline',
 };
 
 // Notification center: what happened on the account (likes, comments, replies, follows, mentions) and its

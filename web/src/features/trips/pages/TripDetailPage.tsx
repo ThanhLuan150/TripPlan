@@ -14,6 +14,7 @@ import {
   IoHeartOutline,
   IoLocationOutline,
   IoMap,
+  IoPeopleOutline,
   IoShareSocialOutline,
   IoTimeOutline,
 } from 'react-icons/io5';
@@ -33,6 +34,7 @@ import BudgetEstimatePanel from '../components/BudgetEstimatePanel';
 import ChallengeLocationDialog from '../components/ChallengeLocationDialog';
 import ShareTripDialog from '../components/ShareTripDialog';
 import SharePostDialog from '../components/SharePostDialog';
+import TripMembersDialog, {RoleBadge} from '../components/TripMembersDialog';
 import TripExpenses from '../components/TripExpenses';
 import TripNotes from '../components/TripNotes';
 import TripVisibilityButton from '../components/TripVisibilityButton';
@@ -71,6 +73,7 @@ export default function TripDetailPage() {
   const [exporting, setExporting] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [posting, setPosting] = useState(false);
+  const [managing, setManaging] = useState(false);
   const {data: result, isLoading, isError} = useTripDetail(idTrip);
   const favorites = useFavoriteTrips();
   const toggleFavorite = useToggleFavorite();
@@ -113,7 +116,10 @@ export default function TripDetailPage() {
     const key = String(index + 1);
     setOpenDays(prev => (prev.includes(key) ? prev : [...prev, key]));
     // after the day has opened
-    const timer = setTimeout(() => document.getElementById(`day-${targetDay}`)?.scrollIntoView?.({behavior: 'smooth', block: 'start'}), 50);
+    const timer = setTimeout(
+      () => document.getElementById(`day-${targetDay}`)?.scrollIntoView?.({behavior: 'smooth', block: 'start'}),
+      50,
+    );
     return () => clearTimeout(timer);
   }, [result, targetDay]);
 
@@ -182,6 +188,11 @@ export default function TripDetailPage() {
   const earned = challenges.filter(isDone).reduce((s, c) => s + (c.points ?? 0), 0);
   const totalPoints = challenges.reduce((s, c) => s + (c.points ?? 0), 0);
   const cover = images[result.location];
+  // TRIP-001: the owner can do everything, an EDIT member changes the plan, a VIEW member only reads it.
+  // (The backend refuses what the role does not allow; the screen just does not offer it.)
+  const role = result.role ?? 'owner';
+  const isOwner = role === 'owner';
+  const canEdit = role !== 'view';
 
   return (
     <div className="space-y-4 px-4 pt-2 pb-6 md:px-6">
@@ -205,52 +216,66 @@ export default function TripDetailPage() {
             <IoArrowBack size={20} />
           </button>
           <div className="flex flex-wrap items-center justify-end gap-2 [&>*]:shrink-0">
-            <button
-              type="button"
-              aria-label={t(isFavorite ? 'trips.list.unfavorite' : 'trips.list.favorite')}
-              aria-pressed={isFavorite}
-              onClick={() =>
-                toggleFavorite.mutate(
-                  {
-                    trip: {
-                      _id: idTrip!,
-                      nameTrip: result.nameTrip ?? result.location,
-                      location: result.location,
-                      startDate: result.startDate,
-                      endDate: result.endDate,
-                      status: 'active',
+            {isOwner && (
+              <button
+                type="button"
+                aria-label={t(isFavorite ? 'trips.list.unfavorite' : 'trips.list.favorite')}
+                aria-pressed={isFavorite}
+                onClick={() =>
+                  toggleFavorite.mutate(
+                    {
+                      trip: {
+                        _id: idTrip!,
+                        nameTrip: result.nameTrip ?? result.location,
+                        location: result.location,
+                        startDate: result.startDate,
+                        endDate: result.endDate,
+                        status: 'active',
+                      },
+                      favorite: !isFavorite,
                     },
-                    favorite: !isFavorite,
-                  },
-                  {
-                    onError: () =>
-                      Toast.show({
-                        type: 'error',
-                        text1: t('common.failed'),
-                        text2: t('trips.list.favoriteFailed'),
-                      }),
-                  },
-                )
-              }
-              className="grid size-10 place-items-center rounded-full bg-white/90 text-slate-800 backdrop-blur transition hover:bg-white">
-              {isFavorite ? <IoHeart size={20} className="text-rose-500" /> : <IoHeartOutline size={20} />}
-            </button>
-            {idTrip && <TripVisibilityButton tripId={idTrip} />}
+                    {
+                      onError: () =>
+                        Toast.show({
+                          type: 'error',
+                          text1: t('common.failed'),
+                          text2: t('trips.list.favoriteFailed'),
+                        }),
+                    },
+                  )
+                }
+                className="grid size-10 place-items-center rounded-full bg-white/90 text-slate-800 backdrop-blur transition hover:bg-white">
+                {isFavorite ? <IoHeart size={20} className="text-rose-500" /> : <IoHeartOutline size={20} />}
+              </button>
+            )}
+            {isOwner && idTrip && <TripVisibilityButton tripId={idTrip} />}
+            {isOwner && (
+              <button
+                type="button"
+                aria-label={t('trips.post.openLabel')}
+                onClick={() => setPosting(true)}
+                className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold text-slate-800 backdrop-blur transition hover:bg-white md:px-4">
+                <IoEarthOutline size={18} className="text-brand-600" />
+                <span className="hidden sm:inline">{t('trips.post.open')}</span>
+              </button>
+            )}
+            {isOwner && (
+              <button
+                type="button"
+                aria-label={t('trips.share.open')}
+                onClick={() => setSharing(true)}
+                className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold text-slate-800 backdrop-blur transition hover:bg-white md:px-4">
+                <IoShareSocialOutline size={18} className="text-brand-600" />
+                <span className="hidden sm:inline">{t('trips.share.open')}</span>
+              </button>
+            )}
             <button
               type="button"
-              aria-label={t('trips.post.openLabel')}
-              onClick={() => setPosting(true)}
+              aria-label={t('trips.members.open')}
+              onClick={() => setManaging(true)}
               className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold text-slate-800 backdrop-blur transition hover:bg-white md:px-4">
-              <IoEarthOutline size={18} className="text-brand-600" />
-              <span className="hidden sm:inline">{t('trips.post.open')}</span>
-            </button>
-            <button
-              type="button"
-              aria-label={t('trips.share.open')}
-              onClick={() => setSharing(true)}
-              className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold text-slate-800 backdrop-blur transition hover:bg-white md:px-4">
-              <IoShareSocialOutline size={18} className="text-brand-600" />
-              <span className="hidden sm:inline">{t('trips.share.open')}</span>
+              <IoPeopleOutline size={18} className="text-brand-600" />
+              <span className="hidden sm:inline">{t('trips.members.open')}</span>
             </button>
             <button
               type="button"
@@ -279,6 +304,11 @@ export default function TripDetailPage() {
             {`${formatDate(result.startDate)} - ${formatDate(result.endDate)}`}
           </p>
           <h1 className="mt-1 text-2xl font-bold md:text-3xl">{result.location}</h1>
+          {!isOwner && (
+            <p className="mt-1.5 flex items-center gap-2 text-xs text-white/85">
+              {t('trips.members.sharedWithYou')} <RoleBadge role={role} />
+            </p>
+          )}
         </div>
       </div>
 
@@ -317,13 +347,12 @@ export default function TripDetailPage() {
                 <span className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
                   <IoTimeOutline size={13} />
                   {formatDate(day.date)} ·{' '}
-                  {t('trips.detail.challengeCount', {count: day.challenges.length})}
+                  {t('trips.detail.challengeCount', {
+                    count: day.challenges.length,
+                  })}
                 </span>
               </span>
-              <IoChevronDown
-                size={20}
-                className={`shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`}
-              />
+              <IoChevronDown size={20} className={`shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`} />
             </button>
 
             {open && (
@@ -352,7 +381,9 @@ export default function TripDetailPage() {
                             {done ? t('trips.detail.done') : t('trips.detail.todo')}
                           </span>
                           <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold text-brand-700">
-                            {t('trips.detail.points', {count: activity.points})}
+                            {t('trips.detail.points', {
+                              count: activity.points,
+                            })}
                           </span>
                         </div>
                       </div>
@@ -368,7 +399,7 @@ export default function TripDetailPage() {
                             className="h-40 w-full overflow-hidden rounded-lg sm:h-20 disabled:cursor-default disabled:opacity-100">
                             <img src={image} alt={activity.challengeSummary} className="size-full object-cover" />
                           </button>
-                        ) : (
+                        ) : isOwner ? (
                           <button
                             type="button"
                             className="btn btn-primary w-full px-2 py-2 text-xs"
@@ -376,7 +407,7 @@ export default function TripDetailPage() {
                             <IoCamera size={16} />
                             {t('trips.detail.addPhoto')}
                           </button>
-                        )}
+                        ) : null}
                       </div>
                     </div>
                   );
@@ -392,17 +423,19 @@ export default function TripDetailPage() {
         );
       })}
 
-      {idTrip && <AiEditPanel tripId={idTrip} days={result.dataTripDays} />}
+      {/* editing tools: owner and EDIT members only */}
+      {canEdit && idTrip && <AiEditPanel tripId={idTrip} days={result.dataTripDays} />}
 
-      {idTrip && <DayRegeneratePanel tripId={idTrip} days={result.dataTripDays} />}
+      {canEdit && idTrip && <DayRegeneratePanel tripId={idTrip} days={result.dataTripDays} />}
 
-      {idTrip && <RouteOptimizePanel tripId={idTrip} days={result.dataTripDays} />}
+      {canEdit && idTrip && <RouteOptimizePanel tripId={idTrip} days={result.dataTripDays} />}
 
-      {idTrip && <BudgetEstimatePanel tripId={idTrip} days={result.dataTripDays} />}
+      {/* budget, expenses and notes are private to the owner */}
+      {isOwner && idTrip && <BudgetEstimatePanel tripId={idTrip} days={result.dataTripDays} />}
 
-      {idTrip && <TripExpenses tripId={idTrip} tripName={result?.nameTrip ?? result?.location} />}
+      {isOwner && idTrip && <TripExpenses tripId={idTrip} tripName={result?.nameTrip ?? result?.location} />}
 
-      {idTrip && <TripNotes tripId={idTrip} />}
+      {isOwner && idTrip && <TripNotes tripId={idTrip} />}
 
       <ConfirmModal
         visible={retake !== null}
@@ -416,6 +449,14 @@ export default function TripDetailPage() {
 
       {sharing && idTrip && <ShareTripDialog tripId={idTrip} onClose={() => setSharing(false)} />}
       {posting && idTrip && <SharePostDialog tripId={idTrip} onClose={() => setPosting(false)} />}
+      {managing && idTrip && (
+        <TripMembersDialog
+          tripId={idTrip}
+          role={role}
+          onClose={() => setManaging(false)}
+          onLeft={() => navigate(routes.AddNewTrip)}
+        />
+      )}
 
       {locating && (
         <ChallengeLocationDialog

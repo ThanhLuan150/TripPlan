@@ -6,6 +6,7 @@ import {adminButton} from '../components/styles';
 import {useAdminFormat} from '../hooks/useAdminFormat';
 import {tripPhaseBadge} from '../status';
 import {useAdminTrip} from './hooks';
+import TripSharingSection from './TripSharingSection';
 
 // Details of one trip of the user: dates, cost and the plan day by day.
 export default function TripDetailDialog({tripId, onClose}: {tripId: string; onClose: () => void}) {
@@ -26,7 +27,11 @@ export default function TripDetailDialog({tripId, onClose}: {tripId: string; onC
         </button>
       }>
       {isLoading && <AdminLoadingState />}
-      {isError && <p role="alert" className="text-sm text-rose-700">{t('admin.users.errors.loadFailed')}</p>}
+      {isError && (
+        <p role="alert" className="text-sm text-rose-700">
+          {t('admin.users.errors.loadFailed')}
+        </p>
+      )}
       {trip && (
         <div className="space-y-4">
           <dl className="grid grid-cols-2 gap-3 text-sm">
@@ -50,7 +55,9 @@ export default function TripDetailDialog({tripId, onClose}: {tripId: string; onC
               <dt className="text-slate-500">{t('admin.users.trips.phaseLabel')}</dt>
               <dd>
                 {trip.phase && (
-                  <AdminStatusBadge tone={tripPhaseBadge[trip.phase].tone}>{t(tripPhaseBadge[trip.phase].labelKey)}</AdminStatusBadge>
+                  <AdminStatusBadge tone={tripPhaseBadge[trip.phase].tone}>
+                    {t(tripPhaseBadge[trip.phase].labelKey)}
+                  </AdminStatusBadge>
                 )}
               </dd>
             </div>
@@ -67,7 +74,9 @@ export default function TripDetailDialog({tripId, onClose}: {tripId: string; onC
                     {day.day}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-slate-900">{day.title || t('admin.users.trips.dayN', {day: day.day})}</p>
+                    <p className="truncate text-sm font-medium text-slate-900">
+                      {day.title || t('admin.users.trips.dayN', {day: day.day})}
+                    </p>
                     {day.date && <p className="text-xs text-slate-500">{format.date(day.date)}</p>}
                   </div>
                   <span className="text-sm text-slate-600 tabular-nums">{format.currency(day.cost)}</span>
@@ -77,6 +86,7 @@ export default function TripDetailDialog({tripId, onClose}: {tripId: string; onC
           ) : (
             <p className="text-sm text-slate-500">{t('admin.users.trips.noDays')}</p>
           )}
+          {trip.status === 'active' && <TripSharingSection tripId={tripId} canRemove />}
         </div>
       )}
     </AdminModal>

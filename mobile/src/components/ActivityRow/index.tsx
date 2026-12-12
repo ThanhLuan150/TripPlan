@@ -16,6 +16,8 @@ interface Props {
   challenge: Challenge;
   busy: boolean;
   disabled: boolean;
+  // a member who is not the owner has no progress of their own: nothing to add or retake
+  readOnly?: boolean;
   onAddPhoto: () => void;
   // tapping a photo that is not completed yet asks to retake it
   onRetake: () => void;
@@ -26,6 +28,7 @@ export default function ActivityRow({
   challenge: c,
   busy,
   disabled,
+  readOnly = false,
   onAddPhoto,
   onRetake,
 }: Props) {
@@ -57,7 +60,7 @@ export default function ActivityRow({
       <View style={styles.right}>
         {c.imageUrl ? (
           <TouchableOpacity
-            disabled={c.completed}
+            disabled={c.completed || readOnly}
             style={styles.photoButton}
             onPress={onRetake}>
             <Image
@@ -66,7 +69,7 @@ export default function ActivityRow({
               resizeMode="cover"
             />
           </TouchableOpacity>
-        ) : (
+        ) : readOnly ? null : (
           <TouchableOpacity onPress={onAddPhoto} disabled={disabled}>
             {busy ? (
               <ActivityIndicator color={colors.primary} />

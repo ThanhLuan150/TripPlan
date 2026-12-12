@@ -34,6 +34,7 @@ vi.mock("../../src/repositories/imageRepository.js", () => ({
 vi.mock("../../src/services/activityLogService.js", () => ({ default: { record: vi.fn() } }));
 vi.mock("../../src/utils/mailer.js", () => ({ sendVerificationCodeEmail: vi.fn() }));
 
+vi.mock("../../src/repositories/tripMemberRepository.js", () => ({ default: { findOne: vi.fn() } })); // not a member of anything
 const { default: app } = await import("../../src/app.js");
 const db = await import("../../src/config/db.js");
 const { default: userRepository } = await import("../../src/repositories/userRepository.js");

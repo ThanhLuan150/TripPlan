@@ -304,7 +304,7 @@ services/        logic nghiệp vụ (đăng ký/đăng nhập, gọi Gemini, l�
                  adminService: người dùng + số liệu, contentService: video / thông báo / cài đặt / báo cáo nội dung, activityLogService)
 repositories/    toàn bộ truy vấn Mongoose
 models/          schema Mongoose (User, TripPlan, TripDay, Challenge, UserChallengeProgress, ChatAi, Question, Response, Notification,
-                 ActivityLog, Announcement, ContentReport, Setting, Showcase, Video, FavoriteTrip, TripNote, TripExpense, TripBudgetEstimate, TripAiProposal, Follow, PostLike, SavedPost, DestinationReview, DestinationView, SearchHistory, RolePermission)
+                 ActivityLog, Announcement, ContentReport, Setting, Showcase, Video, FavoriteTrip, TripNote, TripMember, TripChange, TripExpense, TripBudgetEstimate, TripAiProposal, Follow, PostLike, SavedPost, DestinationReview, DestinationView, SearchHistory, RolePermission)
 middleware/      auth (JWT + tự cấp lại access token), requireRole, requirePermission (quyền admin có thể tắt cho user), ownership (chủ sở hữu trip/chat/challenge), logActivity (ghi nhật ký), errorHandler
 seed/            seedAdmin, seedSampleData, index.js (chạy bằng npm run seed / seed:sample)
 utils/           jwt, mailer, gemini, geocode (HERE), HttpError, asyncHandler, ...
@@ -642,6 +642,38 @@ Người dùng nhận thông báo trong app khi **người khác** thích, bình
 
 **Test:** backend `unit/services/activityNotificationService` (người thực hiện, tài khoản không hoạt động, cài đặt tắt, trùng lặp, mention, một thông báo cho một bình luận, quyền đọc bài, không ném lỗi), `notificationService` (actor đọc live), `notificationPreferenceService`, `postLikeService` / `postCommentService` / `followService` / `savedPostService` (gọi đúng sự kiện), `unit/repositories/notificationRepository`, `integration/activityNotifications.test.js` (thích, bình luận, trả lời, mention, theo dõi, lưu qua HTTP); web `__tests__/features/profile/activityNotifications.test.tsx`, `NotificationPreferencesPage.test.tsx`, `reminders.test.tsx`, `CommentSectionFacebook.test.tsx`; mobile `__tests__/activityNotifications.test.tsx`, `notificationPreferences.test.tsx`, `reminders.test.tsx`; automation `backend/.../activityNotifications.cy.ts` (thông báo thật trên MongoDB: thích, bình luận, trả lời, mention, theo dõi, lưu, chống trùng, phân trang, đã đọc / chưa đọc, quyền truy cập, tắt từng loại, xóa bình luận) và `web/.../profile/activity-notifications.cy.ts`, `notification-preferences.cy.ts`.
 
+### Chia sẻ chuyến đi có quyền chỉnh sửa (Editable Trip Sharing, TRIP-001)
+
+Chủ chuyến đi mời người khác bằng **tên đăng nhập hoặc e-mail** với quyền **VIEW** (chỉ xem) hoặc **EDIT** (xem và sửa kế hoạch). **Chủ sở hữu luôn có toàn quyền** và không nằm trong danh sách thành viên (`Tripplan.userId`). Không làm cộng tác thời gian thực (realtime collaboration). Link chia sẻ công khai cũ (`sharePermission`) giữ nguyên, chỉ xem, **không có link chỉnh sửa ẩn danh**.
+
+| Việc | Owner | EDIT | VIEW | Người lạ |
+| --- | --- | --- | --- | --- |
+| Xem chuyến đi, xuất PDF, danh sách thành viên | có | có | có | 404 |
+| Thêm địa điểm, chỉnh sửa bằng AI, tối ưu lộ trình, tạo lại ngày (và áp dụng / xóa đề xuất) | có | có | **403 `VIEW_ONLY`** | 404 |
+| Ghi chú, chi phí, ngân sách, link chia sẻ, hiển thị công khai, đăng bài, yêu thích, nhân bản, xóa, check-in ảnh | có | 404 | 404 | 404 |
+| Mời, đổi quyền, xóa thành viên, xem lịch sử thay đổi | có | không | không | 404 |
+| Rời chuyến đi (tự xóa mình) | – | có | có | – |
+
+- Backend: middleware `viewTrip` / `editTrip` (`middleware/ownership.js`) nạp `req.trip` và `req.tripRole` (`owner|edit|view`); chuyến đi không tồn tại, đã xóa hoặc người lạ → 404, VIEW trên route sửa → 403 `VIEW_ONLY`. `GET /trip-plan/get-trip/:id` trả thêm `role`. Không thể đổi quyền của chủ (403 `OWNER_PROTECTED`).
+- API: `GET /trip-plan/shared-with-me` · `GET /trip-plan/:id/members` (mọi thành viên) · `POST /trip-plan/:id/members` `{ identifier, role }` (owner; mặc định `view`; lỗi `USER_NOT_FOUND` 404, `CANNOT_INVITE_OWNER` 400, `ALREADY_MEMBER` / `MEMBER_LIMIT` 409, tối đa 20 thành viên) · `PATCH /trip-plan/:id/members/:userId` `{ role }` (owner) · `DELETE /trip-plan/:id/members/:userId` (owner xóa bất kỳ ai; thành viên chỉ tự xóa mình) · `GET /trip-plan/:id/history?page&limit` (owner).
+- **Lịch sử thay đổi:** mỗi thay đổi thành công ghi *ai, vai trò, hành động, nội dung, thời gian* (`addPlace`, `applyAiEdit`, `applyRoute`, `applyDayRegeneration`, `inviteMember`, `changeMemberRole`, `removeMember`, `leaveTrip`). Ghi lỗi không làm hỏng thao tác chính.
+- **Thông báo:** mời xong người được mời nhận thông báo `trip_invite` (kèm quyền) trong trung tâm thông báo; luôn gửi, không phụ thuộc cài đặt thông báo.
+- **Admin:** trong chi tiết chuyến đi (`/admin/trips`) xem thành viên, lịch sử và xóa thành viên: `GET /admin/trips/:id/members`, `DELETE /admin/trips/:id/members/:userId` (ghi nhật ký `removeMember`; không xóa được chủ), `GET /admin/trips/:id/history`.
+- **Database:** collection `tripmembers` (`tripId`, `userId`, `role: view|edit`, `invitedBy`, timestamps; unique `(tripId, userId)`, index `(userId, createdAt)`) và `tripchanges` (`tripId`, `actorId`, `actorRole: owner|edit|admin`, `action`, `summary` ≤ 300, `createdAt`). `Notification.type` thêm `trip_invite`; `ActivityLog.action` thêm `removeMember`.
+- **Giao diện:** web: nút "Thành viên" ở chi tiết chuyến đi (`TripMembersDialog`: form mời, `DropdownSelect` đổi quyền, `ConfirmModal` xóa, tab Lịch sử), tab "Được chia sẻ" ở danh sách, huy hiệu quyền VIEW / EDIT, ẩn công cụ sửa với VIEW; mobile: `TripMembersModal`, tab "Được chia sẻ" ở màn Chuyến đi (`DropdownInput`, `ConfirmModal`). Không dùng `window.confirm` hay `<select>`.
+
+**Schema database (TRIP-001):**
+
+| Collection | Trường | Index / ràng buộc |
+| --- | --- | --- |
+| `tripmembers` | `tripId` (ref Tripplan), `userId` (ref User), `role`: `view` \| `edit`, `invitedBy`, `createdAt`, `updatedAt` | unique `(tripId, userId)`; index `(userId, createdAt)`; tối đa 20 thành viên mỗi chuyến; chủ chuyến **không** có dòng ở đây |
+| `tripchanges` | `tripId`, `actorId`, `actorRole`: `owner` \| `edit` \| `admin`, `action` (xem danh sách trên), `summary` ≤ 300, `createdAt` | index `(tripId, createdAt)` |
+| `notifications` | thêm `type: trip_invite`, `data: { tripName, role }` | `dedupeKey = trip_invite:<trip>:<user>:<ms>` |
+| `activitylogs` | thêm `action: removeMember` (admin xóa thành viên) | – |
+| `tripplans` | **không đổi**: `sharePermission` vẫn chỉ `view` (link công khai chỉ xem) | – |
+
+**Test:** backend `unit/models/tripMemberChange`, `unit/repositories/tripMemberChangeRepository`, `unit/services/tripMemberService`, `tripChangeService`, `unit/middleware/tripAccess`, `integration/tripMembers.test.js` (ma trận quyền, 403 VIEW_ONLY, 404 người lạ, mời / đổi quyền / xóa, lịch sử, admin); web `__tests__/features/trips/sharing/*`, `features/admin/tripSharing.test.tsx`; mobile `__tests__/tripSharing.test.tsx`, `tripDetailRoles.test.tsx`; automation `backend/cypress/e2e/trip-sharing.cy.ts` (mời, đổi quyền, thu hồi, rời, thông báo, truy cập trái phép, lịch sử, admin) và `web/cypress/e2e/trips/sharing.cy.ts` (mời, lỗi mời, đổi quyền, thu hồi có xác nhận, lịch sử, thành viên VIEW chỉ đọc và rời chuyến, tab được chia sẻ).
+
 ### Quản lý vai trò người dùng (Manage User Roles, ADMIN-001)
 
 Admin đổi vai trò của tài khoản. **Hệ thống role đã có sẵn và được giữ nguyên**: `User.role` ∈ `ROLES = ["user", "admin"]` (`backend/src/models/User.js`), mặc định `user`; **không thêm role mới** (xác minh trong source: `requireRole("user", "admin")` và `requireRole("admin")` chỉ biết hai role này). Ticket chỉ thêm route riêng và siết quy tắc.
@@ -884,7 +916,7 @@ Mỗi tính năng (ticket) làm đủ các lớp trong **cùng một lượt**, 
 6. **Quản trị (admin):** xem tính năng có cần admin quản lý không và làm luôn trong cùng lượt nếu cần: nội dung người khác thấy thì admin phải gỡ được; báo cáo thì xử lý phải có tác dụng thật; số liệu đáng theo dõi thì thêm vào Dashboard / Báo cáo / chi tiết người dùng; link hay quyền thì admin thu hồi được. Dữ liệu riêng tư của từng người dùng chỉ hiện số tổng. Route `/admin/*`, hành động ghi nhật ký (thêm vào `LOG_ACTIONS` và nhãn web), trang / cột / nút ở `web/src/features/admin`, i18n vi + en, test và Cypress; xuất dữ liệu dùng PDF (`POST /admin/export/pdf`). Nếu không cần thì ghi rõ lý do khi báo xong.
 7. **Cập nhật README này:** thêm mục mô tả tính năng (endpoint, quyền, giới hạn, hành vi khi lỗi, nơi hiển thị trên web / mobile) và cập nhật danh sách model / bảng phân quyền.
 
-Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, Expense Tracker & AI Budget (AI-007), AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005), Trip Schedule Reminders (NOTIFICATION-001), In-app Activity Notifications (COMMUNITY-010), Manage User Roles (ADMIN-001), Manage Permissions (ADMIN-002), Content Moderation History (ADMIN-004).
+Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, Expense Tracker & AI Budget (AI-007), AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005), Trip Schedule Reminders (NOTIFICATION-001), In-app Activity Notifications (COMMUNITY-010), Editable Trip Sharing (TRIP-001), Manage User Roles (ADMIN-001), Manage Permissions (ADMIN-002), Content Moderation History (ADMIN-004).
 
 ### API quản trị — `/admin/*` (role admin)
 

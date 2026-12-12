@@ -3,6 +3,7 @@ import tripPlanController from "../controllers/tripPlanController.js";
 import tripPostController from "../controllers/tripPostController.js";
 import tripNoteController from "../controllers/tripNoteController.js";
 import tripExpenseController from "../controllers/tripExpenseController.js";
+import tripMemberController from "../controllers/tripMemberController.js";
 import tripBudgetController from "../controllers/tripBudgetController.js";
 import tripRouteController from "../controllers/tripRouteController.js";
 import tripDayRegenerateController from "../controllers/tripDayRegenerateController.js";
@@ -10,7 +11,8 @@ import authenticate from "../middleware/auth.js";
 import requireRole from "../middleware/requireRole.js";
 import requirePermission from "../middleware/requirePermission.js";
 import logActivity from "../middleware/logActivity.js";
-import { ownExpense, ownNote, ownTrip, validTripId } from "../middleware/ownership.js";
+import recordChange from "../middleware/recordChange.js";
+import { editTrip, ownExpense, ownNote, ownTrip, validTripId, viewTrip } from "../middleware/ownership.js";
 import { apiLimiter } from "../middleware/rateLimit.js";
 
 const router = Router();
@@ -23,15 +25,21 @@ router.use(authenticate, requireRole("user", "admin"), requirePermission("planTr
 router.post("/", tripPlanController.generatePlans);                      // role: user|admin — AI suggestions, nothing saved
 router.post("/save-trip", logActivity("createTrip", (req) => req.body?.nameTrip), tripPlanController.saveTrip);                  // role: user|admin — saves the chosen plan for req.user
 router.get("/get-trip", tripPlanController.listTrips);                   // role: user|admin — own trips
-router.get("/get-trip/:id", ownTrip, tripPlanController.getTripDetail);  // role: user|admin + owner of the trip
+router.get("/get-trip/:id", viewTrip, tripPlanController.getTripDetail);  // role: user|admin + owner of the trip
+router.get("/shared-with-me", tripMemberController.listSharedWithMe); // role: user|admin — trips other people shared with the caller (view / edit)
 router.get("/favorites", tripPlanController.listFavoriteTrips);          // role: user|admin — own favorite trips (deleted trips left out)
 router.post("/:id/favorite", ownTrip, tripPlanController.addFavoriteTrip);  // role: user|admin + owner of the trip — idempotent
 router.delete("/:id/favorite", validTripId, tripPlanController.removeFavoriteTrip); // role: user|admin — removes only the caller's own favorite
 router.post("/:id/duplicate", ownTrip, logActivity("createTrip", (req) => `${req.trip?.nameTrip} (duplicate)`), tripPlanController.duplicateTrip); // role: user|admin + owner of the trip — copy owned by req.user
-router.get("/:id/export-pdf", ownTrip, tripPlanController.exportTripPdf); // role: user|admin + owner of the trip — read only, PDF download
+router.get("/:id/export-pdf", viewTrip, tripPlanController.exportTripPdf); // role: user|admin + owner of the trip — read only, PDF download
 router.get("/:id/share", ownTrip, tripPlanController.getShareStatus);    // role: user|admin + owner of the trip
 router.post("/:id/share", ownTrip, tripPlanController.enableShare);      // role: user|admin + owner of the trip — idempotent
 router.delete("/:id/share", ownTrip, tripPlanController.disableShare);   // role: user|admin + owner of the trip — revokes the link
+router.get("/:id/members", viewTrip, tripMemberController.list);           // role: user|admin + owner or member — owner and members with their roles
+router.post("/:id/members", ownTrip, tripMemberController.invite);          // role: user|admin + owner of the trip — { identifier: username | e-mail, role?: "view" | "edit" }
+router.patch("/:id/members/:userId", ownTrip, tripMemberController.changeRole); // role: user|admin + owner of the trip — { role: "view" | "edit" }; the owner can never be changed
+router.delete("/:id/members/:userId", viewTrip, tripMemberController.remove);   // role: user|admin + owner (anybody) or member (only themself = leave the trip)
+router.get("/:id/history", ownTrip, tripMemberController.history);          // role: user|admin + owner of the trip — change history, newest first (?page &limit)
 router.get("/:id/visibility", ownTrip, tripPlanController.getVisibility);   // role: user|admin + owner of the trip
 router.put("/:id/visibility", ownTrip, tripPlanController.setVisibility);   // role: user|admin + owner of the trip — { visibility: "public" | "private" }
 router.get("/:id/post", ownTrip, tripPostController.getPost);              // role: user|admin + owner of the trip — is the trip shared as a post, and its introduction
@@ -42,16 +50,16 @@ router.get("/:id/notes", ownTrip, tripNoteController.listNotes);         // role
 router.post("/:id/notes", ownTrip, tripNoteController.createNote);       // role: user|admin + owner of the trip — { content }
 router.put("/:id/notes/:noteId", ownTrip, ownNote, tripNoteController.updateNote);    // role: user|admin + owner of the trip and of the note — { content }
 router.delete("/:id/notes/:noteId", ownTrip, ownNote, tripNoteController.deleteNote); // role: user|admin + owner of the trip and of the note
-router.post("/:id/places", ownTrip, tripPlanController.addPlace);              // role: user|admin + owner of the trip — { name, dayId, province?, summary? }; adds one place to a day
-router.post("/:id/ai-edit", ownTrip, tripPlanController.proposeAiEdit);         // role: user|admin + owner of the trip — { instruction }; AI proposal, NOTHING is saved
-router.post("/:id/ai-edit/apply", ownTrip, tripPlanController.applyAiEdit);     // role: user|admin + owner of the trip — { proposalId }; saves the stored proposal the user accepted
-router.delete("/:id/ai-edit/:proposalId", ownTrip, tripPlanController.discardAiEdit); // role: user|admin + owner of the trip — Reject: forgets the proposal
-router.post("/:id/route-optimization", ownTrip, tripRouteController.propose);          // role: user|admin + owner of the trip — { dayId }; proposed visiting order of one day, NOTHING is saved
-router.post("/:id/route-optimization/apply", ownTrip, tripRouteController.apply);      // role: user|admin + owner of the trip — { proposalId }; saves the stored order the user accepted
-router.delete("/:id/route-optimization/:proposalId", ownTrip, tripRouteController.discard); // role: user|admin + owner of the trip — Reject: forgets the proposal
-router.post("/:id/day-regeneration", ownTrip, tripDayRegenerateController.propose);          // role: user|admin + owner of the trip — { dayId, instruction? }; AI replacement of ONE day, NOTHING is saved
-router.post("/:id/day-regeneration/apply", ownTrip, tripDayRegenerateController.apply);      // role: user|admin + owner of the trip — { proposalId }; saves the stored day the user accepted (that day only)
-router.delete("/:id/day-regeneration/:proposalId", ownTrip, tripDayRegenerateController.discard); // role: user|admin + owner of the trip — Reject: forgets the proposal
+router.post("/:id/places", editTrip, recordChange("addPlace", (req) => req.body?.name), tripPlanController.addPlace);              // role: user|admin + owner of the trip — { name, dayId, province?, summary? }; adds one place to a day
+router.post("/:id/ai-edit", editTrip, tripPlanController.proposeAiEdit);         // role: user|admin + owner of the trip — { instruction }; AI proposal, NOTHING is saved
+router.post("/:id/ai-edit/apply", editTrip, recordChange("applyAiEdit"), tripPlanController.applyAiEdit);     // role: user|admin + owner of the trip — { proposalId }; saves the stored proposal the user accepted
+router.delete("/:id/ai-edit/:proposalId", editTrip, tripPlanController.discardAiEdit); // role: user|admin + owner of the trip — Reject: forgets the proposal
+router.post("/:id/route-optimization", editTrip, tripRouteController.propose);          // role: user|admin + owner of the trip — { dayId }; proposed visiting order of one day, NOTHING is saved
+router.post("/:id/route-optimization/apply", editTrip, recordChange("applyRoute"), tripRouteController.apply);      // role: user|admin + owner of the trip — { proposalId }; saves the stored order the user accepted
+router.delete("/:id/route-optimization/:proposalId", editTrip, tripRouteController.discard); // role: user|admin + owner of the trip — Reject: forgets the proposal
+router.post("/:id/day-regeneration", editTrip, tripDayRegenerateController.propose);          // role: user|admin + owner of the trip — { dayId, instruction? }; AI replacement of ONE day, NOTHING is saved
+router.post("/:id/day-regeneration/apply", editTrip, recordChange("applyDayRegeneration"), tripDayRegenerateController.apply);      // role: user|admin + owner of the trip — { proposalId }; saves the stored day the user accepted (that day only)
+router.delete("/:id/day-regeneration/:proposalId", editTrip, tripDayRegenerateController.discard); // role: user|admin + owner of the trip — Reject: forgets the proposal
 router.get("/:id/budget-estimate", ownTrip, tripBudgetController.getEstimate);  // role: user|admin + owner of the trip — the saved AI estimate or null
 router.post("/:id/budget-estimate", ownTrip, tripBudgetController.estimate);     // role: user|admin + owner of the trip — { travelers?, spendingLevel? }; AI estimate, saved as an estimate (never an expense)
 router.put("/:id/budget-estimate", ownTrip, tripBudgetController.updateEstimate); // role: user|admin + owner of the trip — { categories: [{ key, amount }] }; total recomputed
@@ -62,6 +70,6 @@ router.post("/:id/expenses", ownTrip, tripExpenseController.createExpense);    /
 router.put("/:id/expenses/:expenseId", ownTrip, ownExpense, tripExpenseController.updateExpense);    // role: user|admin + owner of the trip and of the expense — same body as create
 router.delete("/:id/expenses/:expenseId", ownTrip, ownExpense, tripExpenseController.deleteExpense); // role: user|admin + owner of the trip and of the expense
 router.delete("/:id", ownTrip, tripPlanController.deleteTrip);           // role: user|admin + owner of the trip — soft delete
-router.get("/location/:id", ownTrip, tripPlanController.getTripLocations); // role: user|admin + owner of the trip
+router.get("/location/:id", viewTrip, tripPlanController.getTripLocations); // role: user|admin + owner of the trip
 
 export default router;

@@ -193,7 +193,8 @@
       "favoriteFailed": "无法更新你的收藏",
       "favoritesEmptyTitle": "还没有收藏的行程",
       "favoritesEmptyText": "点按行程上的爱心，即可在这里快速找到它。",
-      "favoritesError": "无法加载你收藏的行程"
+      "favoritesError": "无法加载你收藏的行程",
+      "tabShared": "与我共享"
     },
     "create": {
       "title": "规划行程",
@@ -727,6 +728,80 @@
         "back": "返回行程",
         "manage": "管理支出"
       }
+    },
+    "members": {
+      "open": "成员",
+      "title": "此行程的成员",
+      "yourRole": "你的权限：",
+      "role": {
+        "owner": "所有者",
+        "view": "仅查看",
+        "edit": "可编辑"
+      },
+      "roleHint": {
+        "view": "可以打开计划，但不能更改任何内容。",
+        "edit": "可以编辑计划（添加地点、使用 AI 工具），但不能分享、删除或更改成员。"
+      },
+      "tab": {
+        "members": "成员",
+        "history": "历史"
+      },
+      "inviteTitle": "邀请成员",
+      "identifier": "用户名或邮箱",
+      "identifierPlaceholder": "对方的用户名或邮箱",
+      "inviteRole": "新成员的权限",
+      "invite": "邀请",
+      "inviting": "邀请中...",
+      "invited": "邀请已发送",
+      "errors": {
+        "notFound": "没有与此用户名或邮箱匹配的有效账号。",
+        "already": "此人已在行程中。",
+        "limit": "行程成员数已达上限。",
+        "owner": "你已经是此行程的所有者。",
+        "required": "请输入要邀请的人的用户名或邮箱。",
+        "invite": "无法邀请此人。",
+        "role": "无法更改权限。",
+        "remove": "无法移除此人。"
+      },
+      "loadFailed": "无法加载成员",
+      "list": "此行程的成员",
+      "empty": "还没有其他成员。",
+      "changeRole": "{{name}} 的权限",
+      "removeLabel": "将 {{name}} 移出行程",
+      "remove": "移除",
+      "removeTitle": "移除 {{name}}？",
+      "removeText": "对方将立即失去对此行程的访问权限。你以后可以再次邀请。",
+      "leave": "退出此行程",
+      "leaveTitle": "退出此行程？",
+      "leaveText": "在所有者再次邀请你之前，你将无法访问此行程。",
+      "sharedWithYou": "与你共享",
+      "sharedBy": "由 {{name}} 共享",
+      "sharedError": "无法加载与你共享的行程。",
+      "sharedEmptyTitle": "还没有与你共享的行程",
+      "sharedEmptyText": "他人邀请你加入的行程会显示在这里。",
+      "invitedAs": {
+        "view": "你可以查看此行程。",
+        "edit": "你可以查看并编辑此行程。"
+      },
+      "history": {
+        "title": "更改历史",
+        "empty": "还没有更改。",
+        "loadFailed": "无法加载历史",
+        "unknownActor": "某人",
+        "prev": "上一页",
+        "next": "下一页",
+        "page": "第 {{page}} / {{pages}} 页",
+        "action": {
+          "addPlace": "添加了一个地点",
+          "applyAiEdit": "应用了 AI 修改",
+          "applyRoute": "优化了某天的路线",
+          "applyDayRegeneration": "重新生成了某一天",
+          "inviteMember": "邀请了一位成员",
+          "changeMemberRole": "更改了成员权限",
+          "removeMember": "移除了一位成员",
+          "leaveTrip": "退出了行程"
+        }
+      }
     }
   },
   "destinations": {
@@ -980,7 +1055,12 @@
       "setupIntro": "欢迎来到 Aloca！告诉我们你喜欢什么，以便为你个性化旅行。你可以现在跳过，稍后在账户中设置。"
     },
     "savedPosts": "收藏的帖子",
-    "recentDestinations": "最近浏览的目的地"
+    "recentDestinations": "最近浏览的目的地",
+    "activity": {
+      "trip_invite": {
+        "title": "{{name}} 邀请你加入行程“{{trip}}”"
+      }
+    }
   },
   "videos": {
     "title": "旅行视频",
@@ -1438,7 +1518,19 @@
       "revokeTitle": "确定要关闭此分享链接吗？",
       "revokeText": "“{{name}}”的链接将永久失效。所有者可以重新分享计划以生成新链接。",
       "revoke": "关闭链接",
-      "revoked": "分享链接已关闭：{{name}}"
+      "revoked": "分享链接已关闭：{{name}}",
+      "sharing": {
+        "title": "成员与更改",
+        "loading": "加载中...",
+        "loadFailed": "无法加载此行程的成员",
+        "none": "没有其他成员。",
+        "removeItem": "将 {{name}} 移出行程",
+        "removeTitle": "移除此成员？",
+        "removeText": "{{name}} 将失去对此行程的访问权限。所有者可以再次邀请。",
+        "remove": "移除成员",
+        "removed": "已将 {{name}} 移出行程",
+        "history": "最近的更改（{{count}}）"
+      }
     },
     "challenges": {
       "title": "挑战",

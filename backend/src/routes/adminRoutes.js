@@ -28,6 +28,9 @@ router.delete("/translations/:platform/:lang", adminController.removeTranslation
 
 router.get("/trips", adminController.listTrips);
 router.get("/trips/:id", adminController.getTrip);                      // trip + its days
+router.get("/trips/:id/members", adminController.listTripMembers);       // the owner and the members (view / edit) of a trip
+router.delete("/trips/:id/members/:userId", adminController.removeTripMember); // removes a member (never the owner); logged
+router.get("/trips/:id/history", adminController.getTripHistory);        // change history of a trip (?page &limit)
 router.delete("/trips/:id/share", adminController.revokeShare);       // turns the share link of a trip off (the old link stops working)
 router.post("/export/pdf", adminController.exportPdf);                 // { title, subtitle?, columns[], rows[][], lang? } -> PDF of that table
 router.post("/trips/:id/unpublish", adminController.unpublishTrip);    // takes a community post down: the trip goes back to private (kept, share link revoked)

@@ -54,6 +54,10 @@ export const apiMessage = (e: unknown): string | undefined =>
   (e as {response?: {data?: {message?: string}}})?.response?.data?.message;
 
 // HTTP status of a failed request (undefined: no answer, e.g. the network is down)
+// JSON body of an error answer (e.g. its `code`)
+export const apiBody = <T = Record<string, unknown>>(e: unknown): T | undefined =>
+  (e as {response?: {data?: T}})?.response?.data;
+
 export const apiStatus = (e: unknown): number | undefined =>
   (e as {response?: {status?: number}})?.response?.status;
 

@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import tripPlanRepository from "../repositories/tripPlanRepository.js";
+import tripMemberRepository from "../repositories/tripMemberRepository.js";
 import tripNoteRepository from "../repositories/tripNoteRepository.js";
 import tripExpenseRepository from "../repositories/tripExpenseRepository.js";
 import chatRepository from "../repositories/chatRepository.js";
@@ -9,6 +10,42 @@ import HttpError from "../utils/HttpError.js";
 
 // Ownership checks, after `authenticate`: the resource must belong to req.user.
 // Each one loads the resource onto req so the controller does not query it again.
+
+// Access to a trip for its owner OR a member (TRIP-001). Loads the trip onto req.trip and the caller's
+// role onto req.tripRole: "owner", "edit" or "view".
+//   needed "view": the owner and every member; needed "edit": the owner and "edit" members.
+// A person with no access gets 404 (the trip is not revealed); a "view" member who tries to change
+// something gets 403, so a read only share can never edit through the API.
+const tripAccess = (needed) =>
+    asyncHandler(async (req, res, next) => {
+        const { id } = req.params;
+        let trip = null;
+        let role = null;
+        if (mongoose.isValidObjectId(id)) {
+            trip = await tripPlanRepository.findOwnedById(id, req.user._id);
+            role = trip ? "owner" : null;
+            if (!trip) {
+                const member = await tripMemberRepository.findOne(id, req.user._id);
+                const shared = member ? await tripPlanRepository.findById(id) : null;
+                if (shared && shared.status !== "delete") {
+                    trip = shared;
+                    role = member.role;
+                }
+            }
+        }
+        if (!trip) {
+            throw new HttpError(404, "Data Trip not found!");
+        }
+        if (needed === "edit" && role === "view") {
+            throw new HttpError(403, "You only have view access to this trip", { code: "VIEW_ONLY" });
+        }
+        req.trip = trip;
+        req.tripRole = role;
+        next();
+    });
+
+export const viewTrip = tripAccess("view");
+export const editTrip = tripAccess("edit");
 
 // req.params.id is a (not deleted) trip of the user -> req.trip
 export const ownTrip = asyncHandler(async (req, res, next) => {

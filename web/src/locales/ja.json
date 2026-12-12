@@ -193,7 +193,8 @@
       "favoriteFailed": "お気に入りを更新できませんでした",
       "favoritesEmptyTitle": "お気に入りのプランはまだありません",
       "favoritesEmptyText": "プランのハートをタップすると、ここですぐに見つけられます。",
-      "favoritesError": "お気に入りのプランを読み込めませんでした"
+      "favoritesError": "お気に入りのプランを読み込めませんでした",
+      "tabShared": "共有されたプラン"
     },
     "create": {
       "title": "旅行を計画",
@@ -727,6 +728,80 @@
         "back": "旅行に戻る",
         "manage": "支出を管理"
       }
+    },
+    "members": {
+      "open": "メンバー",
+      "title": "この旅行のメンバー",
+      "yourRole": "あなたの権限：",
+      "role": {
+        "owner": "オーナー",
+        "view": "閲覧のみ",
+        "edit": "編集可"
+      },
+      "roleHint": {
+        "view": "プランを開けますが、何も変更できません。",
+        "edit": "プランを編集できます（場所の追加、AIツールの利用）。共有・削除・メンバーの変更はできません。"
+      },
+      "tab": {
+        "members": "メンバー",
+        "history": "履歴"
+      },
+      "inviteTitle": "メンバーを招待",
+      "identifier": "ユーザー名またはメール",
+      "identifierPlaceholder": "相手のユーザー名またはメール",
+      "inviteRole": "新しいメンバーの権限",
+      "invite": "招待",
+      "inviting": "招待中...",
+      "invited": "招待を送信しました",
+      "errors": {
+        "notFound": "このユーザー名またはメールに一致する有効なアカウントがありません。",
+        "already": "この人はすでに参加しています。",
+        "limit": "メンバー数の上限に達しました。",
+        "owner": "あなたはすでにこの旅行のオーナーです。",
+        "required": "招待する人のユーザー名またはメールを入力してください。",
+        "invite": "この人を招待できませんでした。",
+        "role": "権限を変更できませんでした。",
+        "remove": "この人を削除できませんでした。"
+      },
+      "loadFailed": "メンバーを読み込めませんでした",
+      "list": "この旅行のメンバー",
+      "empty": "まだ他に誰も参加していません。",
+      "changeRole": "{{name}}の権限",
+      "removeLabel": "{{name}}を旅行から削除",
+      "remove": "削除",
+      "removeTitle": "{{name}}を削除しますか？",
+      "removeText": "この人はすぐにこの旅行にアクセスできなくなります。後でもう一度招待できます。",
+      "leave": "この旅行から退出",
+      "leaveTitle": "この旅行から退出しますか？",
+      "leaveText": "オーナーが再度招待するまで、この旅行にアクセスできなくなります。",
+      "sharedWithYou": "あなたと共有",
+      "sharedBy": "{{name}}さんが共有",
+      "sharedError": "共有されたプランを読み込めませんでした。",
+      "sharedEmptyTitle": "まだ共有されたプランはありません",
+      "sharedEmptyText": "他の人から招待された旅行がここに表示されます。",
+      "invitedAs": {
+        "view": "この旅行を閲覧できます。",
+        "edit": "この旅行を閲覧・編集できます。"
+      },
+      "history": {
+        "title": "変更履歴",
+        "empty": "まだ変更はありません。",
+        "loadFailed": "履歴を読み込めませんでした",
+        "unknownActor": "誰か",
+        "prev": "前へ",
+        "next": "次へ",
+        "page": "{{page}} / {{pages}} ページ",
+        "action": {
+          "addPlace": "が場所を追加しました",
+          "applyAiEdit": "がAIの編集を適用しました",
+          "applyRoute": "が1日のルートを最適化しました",
+          "applyDayRegeneration": "が1日を再生成しました",
+          "inviteMember": "がメンバーを招待しました",
+          "changeMemberRole": "がメンバーの権限を変更しました",
+          "removeMember": "がメンバーを削除しました",
+          "leaveTrip": "が旅行から退出しました"
+        }
+      }
     }
   },
   "destinations": {
@@ -980,7 +1055,12 @@
       "setupIntro": "Aloca へようこそ！好きなことを教えていただければ、旅行をパーソナライズできます。今はスキップして、後でアカウントから設定することもできます。"
     },
     "savedPosts": "保存した投稿",
-    "recentDestinations": "最近見た目的地"
+    "recentDestinations": "最近見た目的地",
+    "activity": {
+      "trip_invite": {
+        "title": "{{name}}さんが旅行「{{trip}}」にあなたを招待しました"
+      }
+    }
   },
   "videos": {
     "title": "旅行動画",
@@ -1438,7 +1518,19 @@
       "revokeTitle": "この共有リンクを無効にしますか？",
       "revokeText": "「{{name}}」のリンクは完全に無効になります。所有者がプランを再度共有すると、新しいリンクが作成されます。",
       "revoke": "リンクを無効にする",
-      "revoked": "共有リンクを無効にしました: {{name}}"
+      "revoked": "共有リンクを無効にしました: {{name}}",
+      "sharing": {
+        "title": "メンバーと変更",
+        "loading": "読み込み中...",
+        "loadFailed": "この旅行のメンバーを読み込めませんでした",
+        "none": "他のメンバーはいません。",
+        "removeItem": "{{name}}を旅行から削除",
+        "removeTitle": "このメンバーを削除しますか？",
+        "removeText": "{{name}}はこの旅行にアクセスできなくなります。オーナーは再度招待できます。",
+        "remove": "メンバーを削除",
+        "removed": "{{name}}を旅行から削除しました",
+        "history": "最近の変更（{{count}}）"
+      }
     },
     "challenges": {
       "title": "チャレンジ",

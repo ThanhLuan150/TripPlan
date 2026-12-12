@@ -40,6 +40,9 @@ export default {
         await activityLogService.record({ actor: req.user, action: "removeTranslation", target: `${req.params.lang} (${req.params.platform})`, level: "warning" });
         return result;
     }),
+    listTripMembers: ok((req) => adminService.listTripMembers(req.params.id)),
+    getTripHistory: ok((req) => adminService.getTripHistory(req.params.id, req.query)),
+    removeTripMember: ok((req) => adminService.removeTripMember(req.user, req.params.id, req.params.userId)),
     revokeShare: ok((req) => adminService.revokeShare(req.user, req.params.id)),
     unpublishTrip: ok((req) => adminService.unpublishTrip(req.user, req.params.id)),
 
