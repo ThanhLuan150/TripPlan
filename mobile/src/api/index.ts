@@ -860,7 +860,10 @@ export interface Announcement {
 
 // Optional notification types of an account (same as the backend). "system" notices are required:
 // always sent, never switchable.
-export const OPTIONAL_NOTIFICATION_TYPES = ['updates', 'tips', 'promotions'] as const;
+export const ANNOUNCEMENT_NOTIFICATION_TYPES = ['updates', 'tips', 'promotions'] as const;
+// community activity (COMMUNITY-010): likes, comments, replies, follows, mentions, other interactions
+export const ACTIVITY_NOTIFICATION_TYPES = ['likes', 'comments', 'replies', 'follows', 'mentions', 'interactions'] as const;
+export const OPTIONAL_NOTIFICATION_TYPES = [...ANNOUNCEMENT_NOTIFICATION_TYPES, ...ACTIVITY_NOTIFICATION_TYPES] as const;
 export type NotificationType = (typeof OPTIONAL_NOTIFICATION_TYPES)[number];
 export type NotificationPreferences = Record<NotificationType, boolean>;
 export interface NotificationPreferencesState {
@@ -950,8 +953,8 @@ export const profileApi = {
 // Schedule reminders of the signed-in user: the notification center (history, badge, read, delete)
 // and the reminder settings. All of them concern the caller's own account.
 export const reminderApi = {
-  list: async (page = 1, limit = 20) =>
-    (await api.get<ReminderPage>('/notifications', {params: {page, limit}})).data,
+  list: async (page = 1, limit = 20, unread = false) =>
+    (await api.get<ReminderPage>('/notifications', {params: {page, limit, ...(unread ? {unread: true} : {})}})).data,
   unread: async () =>
     (await api.get<{unreadCount: number}>('/notifications/unread-count')).data.unreadCount,
   markRead: async (id: string) =>

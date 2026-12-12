@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import savedPostService from "../../../src/services/savedPostService.js";
+import activityNotificationService from "../../../src/services/activityNotificationService.js";
 import savedPostRepository from "../../../src/repositories/savedPostRepository.js";
 import tripPlanRepository from "../../../src/repositories/tripPlanRepository.js";
 
+vi.mock("../../../src/services/activityNotificationService.js", () => ({ default: { notify: vi.fn(), postLiked: vi.fn(), postSaved: vi.fn(), followed: vi.fn(), commentLiked: vi.fn(), commentAdded: vi.fn(), commentEdited: vi.fn(), commentsRemoved: vi.fn() } }));
 vi.mock("../../../src/repositories/followRepository.js", () => ({ default: { followingIds: async () => [], exists: async () => false } }));
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({
     default: { findPublicById: vi.fn(), findPublicIdsIn: vi.fn(), listPublicByIds: vi.fn() },
@@ -156,5 +158,17 @@ describe("decorate", () => {
 
         expect(result.every((item) => item.saved === false)).toBe(true);
         expect(savedPostRepository.savedTripIds).not.toHaveBeenCalled();
+    });
+});
+
+describe("activity notification (COMMUNITY-010)", () => {
+    it("tells the owner when somebody saves the post, and nothing when it is refused", async () => {
+        await savedPostService.save(actor, POST);
+        expect(activityNotificationService.postSaved).toHaveBeenCalledWith(actor, expect.objectContaining({ _id: POST }));
+
+        activityNotificationService.postSaved.mockClear();
+        tripPlanRepository.findPublicById.mockResolvedValue(null);
+        await expect(savedPostService.save(actor, POST)).rejects.toMatchObject({ status: 404 });
+        expect(activityNotificationService.postSaved).not.toHaveBeenCalled();
     });
 });

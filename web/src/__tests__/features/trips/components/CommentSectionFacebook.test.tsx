@@ -252,3 +252,25 @@ describe('CommentSection edit and delete', () => {
     await waitFor(() => expect(tripsApi.deleteComment).toHaveBeenCalled());
   });
 });
+
+describe('CommentSection opened from a notification (COMMUNITY-010)', () => {
+  it('brings the comment named in ?comment= into view', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    vi.mocked(tripsApi.listComments).mockResolvedValue(page([comment('c1', 'Hay'), comment('c2', 'Đẹp quá')]));
+    renderWithProviders(<CommentSection tripId="p1" onCount={vi.fn()} />, {route: '/trip/p1', search: '?comment=c2'});
+
+    await screen.findByText('Đẹp quá');
+    await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
+    expect(document.getElementById('comment-c2')).toContainElement(screen.getByText('Đẹp quá'));
+  });
+
+  it('does nothing when there is no ?comment= or the comment is not loaded', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    vi.mocked(tripsApi.listComments).mockResolvedValue(page([comment('c1', 'Hay')]));
+    renderWithProviders(<CommentSection tripId="p1" onCount={vi.fn()} />, {route: '/trip/p1', search: '?comment=zzz'});
+    await screen.findByText('Hay');
+    expect(scroll).not.toHaveBeenCalled();
+  });
+});

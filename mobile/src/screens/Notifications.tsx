@@ -20,26 +20,37 @@ import {useApiMutation} from '../hooks/useApiMutation';
 import {alert} from '../lib/alert';
 import {
   REMINDER_PAGE_SIZE,
+  NotificationKind,
+  notificationTarget,
   ReminderNotification,
   reminderMessage,
 } from '../lib/reminders';
 import {colors, radius, shadow} from '../lib/theme';
 
-const ICONS = {
+const ICONS: Record<NotificationKind, string> = {
   trip_start: 'alarm-outline',
   trip_end: 'flag-outline',
   daily_itinerary: 'calendar-outline',
-} as const;
+  post_like: 'heart-outline',
+  post_comment: 'chatbubble-outline',
+  comment_reply: 'chatbubble-outline',
+  comment_like: 'thumbs-up-outline',
+  new_follower: 'person-add-outline',
+  mention: 'at-outline',
+  post_save: 'bookmark-outline',
+};
 
-// Notification center: the schedule reminders of the account (read / unread, delete, open the trip)
-// and the announcements published by the admin.
+// Notification center: what happened on the account (likes, comments, replies, follows, mentions) and its
+// schedule reminders (read / unread, delete, open the post, the profile or the trip), then the announcements
+// published by the admin.
 export default function Notifications() {
   const {t, i18n} = useTranslation();
   const navigation = useNavigation<any>();
   const qc = useQueryClient();
   const list = useNotifications();
   const [limit, setLimit] = useState(REMINDER_PAGE_SIZE);
-  const reminders = useReminders(limit);
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const reminders = useReminders(limit, unreadOnly);
   const items = reminders.data?.items ?? [];
   const unreadCount = reminders.data?.unreadCount ?? 0;
   const locale = intlLocale(i18n.language);
@@ -78,17 +89,14 @@ export default function Notifications() {
     onError: failed,
   });
 
-  // tapping a reminder reads it and opens its trip
+  // tapping a notification reads it and opens what it is about
   const open = (item: ReminderNotification) => {
     if (!item.isRead) {
       markRead.mutate(item.id);
     }
-    if (item.tripId) {
-      // a daily reminder opens that day of the trip
-      navigation.navigate('TripDetail', {
-        id: item.tripId,
-        ...(item.tripDayId ? {dayId: item.tripDayId} : {}),
-      });
+    const target = notificationTarget(item);
+    if (target) {
+      navigation.navigate(target.screen, target.params);
     }
   };
   const confirmClear = () =>
@@ -127,6 +135,17 @@ export default function Notifications() {
           <Text style={styles.count}>{t('home.unread', {count: unreadCount})}</Text>
         )}
         <View style={styles.sectionActions}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityState={{selected: unreadOnly}}
+            onPress={() => {
+              setUnreadOnly(!unreadOnly);
+              setLimit(REMINDER_PAGE_SIZE);
+            }}>
+            <Text style={[styles.link, !unreadOnly && styles.linkMuted]}>
+              {t('profile.reminders.unreadOnly')}
+            </Text>
+          </TouchableOpacity>
           {unreadCount > 0 && (
             <TouchableOpacity onPress={() => markAll.mutate()}>
               <Text style={styles.link}>{t('profile.reminders.markAllRead')}</Text>
@@ -145,7 +164,11 @@ export default function Notifications() {
         <Text style={styles.error}>{t('profile.reminders.loadFailed')}</Text>
       )}
       {reminders.isSuccess && items.length === 0 && (
-        <Text style={styles.empty}>{t('profile.reminders.empty')}</Text>
+        <Text style={styles.empty}>
+          {unreadOnly
+            ? t('profile.reminders.emptyUnread')
+            : t('profile.reminders.empty')}
+        </Text>
       )}
       {items.map(item => {
         const {title, body} = reminderMessage(t as any, item, formatDate);
@@ -158,11 +181,19 @@ export default function Notifications() {
               accessibilityLabel={title}
               onPress={() => open(item)}>
               <View style={[styles.icon, !item.isRead && styles.iconOn]}>
-                <Ionicons
-                  name={ICONS[item.type ?? 'trip_start'] ?? 'alarm-outline'}
-                  size={22}
-                  color={item.isRead ? colors.body : colors.primaryDark}
-                />
+                {item.actor?.image ? (
+                  <Image
+                    source={{uri: item.actor.image}}
+                    style={styles.avatar}
+                    accessibilityIgnoresInvertColors
+                  />
+                ) : (
+                  <Ionicons
+                    name={ICONS[item.type ?? 'trip_start'] ?? 'alarm-outline'}
+                    size={22}
+                    color={item.isRead ? colors.body : colors.primaryDark}
+                  />
+                )}
               </View>
               <View style={styles.texts}>
                 <View style={styles.titleRow}>
@@ -293,6 +324,8 @@ const styles = StyleSheet.create({
   },
   sectionActions: {flexDirection: 'row', gap: 14, marginLeft: 'auto'},
   link: {color: colors.primaryDark, fontSize: 13, fontWeight: '700'},
+  linkMuted: {color: colors.body},
+  avatar: {width: 44, height: 44, borderRadius: 22},
   danger: {color: colors.error},
   error: {color: colors.error, textAlign: 'center', fontSize: 14},
   empty: {color: colors.body, textAlign: 'center', fontSize: 14, padding: 16},

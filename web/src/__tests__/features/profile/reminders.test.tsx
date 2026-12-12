@@ -261,7 +261,7 @@ describe('NotificationsPage - reminders', () => {
 
     await user.click(await screen.findByRole('button', {name: t('profile.reminders.loadMore')}));
 
-    await waitFor(() => expect(profileApi.reminders).toHaveBeenCalledWith(1, 40));
+    await waitFor(() => expect(profileApi.reminders).toHaveBeenCalledWith(1, 40, false));
   });
 
   it('still shows the announcements of the admin', async () => {

@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import notificationService from "../../../src/services/notificationService.js";
 import notificationRepository from "../../../src/repositories/notificationRepository.js";
+import userRepository from "../../../src/repositories/userRepository.js";
 
+vi.mock("../../../src/repositories/userRepository.js", () => ({ default: { findCardsByIds: vi.fn() } }));
 vi.mock("../../../src/repositories/notificationRepository.js", () => ({
     default: { listByUser: vi.fn(), countByUser: vi.fn(), countUnread: vi.fn(), markRead: vi.fn(), markUnread: vi.fn(), markAllRead: vi.fn(), removeOne: vi.fn(), removeAll: vi.fn() },
 }));
@@ -27,6 +29,8 @@ describe("list", () => {
             type: "trip_start",
             tripId: "64b0000000000000000000a1",
             tripDayId: null,
+            commentId: null,
+            actor: null,
             data: { tripName: "Đà Lạt" },
             isRead: false,
             createdAt: new Date("2026-12-17T01:00:00Z"),
@@ -110,5 +114,45 @@ describe("delete", () => {
     it("clears the whole history", async () => {
         await expect(notificationService.clear(USER)).resolves.toEqual({ message: "All notifications deleted", unreadCount: 0 });
         expect(notificationRepository.removeAll).toHaveBeenCalledWith(USER);
+    });
+});
+
+describe("community activity (COMMUNITY-010)", () => {
+    const ACTOR = "64b000000000000000000009";
+    const activity = (extra = {}) => row({ type: "post_comment", actorId: ACTOR, commentId: "64b0000000000000000000c1", data: { postTitle: "Da Lat", snippet: "Hay quá" }, ...extra });
+
+    it("shows who did it, read live from the account (one query for the page)", async () => {
+        notificationRepository.listByUser.mockResolvedValue([activity(), activity({ _id: "x" }), row()]);
+        notificationRepository.countByUser.mockResolvedValue(3);
+        userRepository.findCardsByIds.mockResolvedValue([{ _id: ACTOR, fullname: "Lan Anh", username: "lan", image: "a.png" }]);
+
+        const res = await notificationService.list(USER, {});
+        expect(res.items[0]).toMatchObject({ type: "post_comment", commentId: "64b0000000000000000000c1", actor: { id: ACTOR, fullname: "Lan Anh", image: "a.png" } });
+        expect(res.items[1].actor.id).toBe(ACTOR);
+        expect(res.items[2].actor).toBeNull();
+        expect(userRepository.findCardsByIds).toHaveBeenCalledTimes(1);
+        expect(userRepository.findCardsByIds).toHaveBeenCalledWith([ACTOR]);
+    });
+
+    it("falls back on the username and has no actor for an account that is gone", async () => {
+        notificationRepository.listByUser.mockResolvedValue([activity()]);
+        notificationRepository.countByUser.mockResolvedValue(1);
+        userRepository.findCardsByIds.mockResolvedValue([{ _id: ACTOR, username: "lan" }]);
+        expect((await notificationService.list(USER, {})).items[0].actor).toEqual({ id: ACTOR, fullname: "lan", image: "" });
+
+        userRepository.findCardsByIds.mockResolvedValue([]);
+        expect((await notificationService.list(USER, {})).items[0].actor).toBeNull();
+    });
+
+    it("accepts the new types as a filter and the actor comes with a read / unread answer", async () => {
+        notificationRepository.listByUser.mockResolvedValue([]);
+        notificationRepository.countByUser.mockResolvedValue(0);
+        for (const type of ["post_like", "post_comment", "comment_reply", "comment_like", "new_follower", "mention", "post_save"]) {
+            await notificationService.list(USER, { type });
+            expect(notificationRepository.listByUser).toHaveBeenLastCalledWith(USER, { unreadOnly: false, type }, 0, 20);
+        }
+        notificationRepository.markRead.mockResolvedValue(activity({ isRead: true }));
+        userRepository.findCardsByIds.mockResolvedValue([{ _id: ACTOR, fullname: "Lan Anh" }]);
+        expect((await notificationService.markRead(USER, ID)).notification.actor).toMatchObject({ fullname: "Lan Anh" });
     });
 });

@@ -19,6 +19,7 @@ const db = await import("../../src/config/db.js");
 const { default: userRepository } = await import("../../src/repositories/userRepository.js");
 const { default: contentRepository } = await import("../../src/repositories/contentRepository.js");
 const { generateAccessToken, generateRefreshToken } = await import("../../src/utils/jwt.js");
+const ALL_ON = { updates: true, tips: true, promotions: true, likes: true, comments: true, replies: true, follows: true, mentions: true, interactions: true };
 
 const USER = "64b000000000000000000001";
 const OTHER = "64b000000000000000000002";
@@ -47,7 +48,7 @@ describe("/user/notification-preferences", () => {
     it("gives a new account the defaults (everything on) and lists the mandatory types", async () => {
         const res = await request(app).get(url).set("Authorization", auth);
         expect(res.status).toBe(200);
-        expect(res.body).toEqual({ preferences: { updates: true, tips: true, promotions: true }, mandatory: ["system"] });
+        expect(res.body).toEqual({ preferences: { ...ALL_ON }, mandatory: ["system"] });
     });
 
     it.each(["updates", "tips", "promotions"])("saves %s off, reads it back, then on again", async (type) => {
@@ -65,7 +66,7 @@ describe("/user/notification-preferences", () => {
         }
 
         const back = await request(app).put(url).set("Authorization", auth).send({ [type]: true });
-        expect(back.body.preferences).toEqual({ updates: true, tips: true, promotions: true });
+        expect(back.body.preferences).toEqual({ ...ALL_ON });
     });
 
     it.each([
@@ -101,7 +102,7 @@ describe("GET /announcements applies the preferences", () => {
     });
 
     it.each(["updates", "tips", "promotions"])("does not send the %s type once it is turned off", async (type) => {
-        account.notificationPreferences = { updates: true, tips: true, promotions: true, [type]: false };
+        account.notificationPreferences = { ...ALL_ON, [type]: false };
         const res = await list();
         expect(res.status).toBe(200);
         expect(excluded()).toEqual([type]);

@@ -8,7 +8,8 @@ import {currentPath, httpError, networkError, renderWithProviders, t} from '../.
 
 vi.mock('@/features/profile/api/profileApi');
 
-const allOn = {updates: true, tips: true, promotions: true};
+const TYPES = ['updates', 'tips', 'promotions', 'likes', 'comments', 'replies', 'follows', 'mentions', 'interactions'] as const;
+const allOn = {updates: true, tips: true, promotions: true, likes: true, comments: true, replies: true, follows: true, mentions: true, interactions: true};
 const state = (preferences = allOn) => ({preferences, mandatory: ['system']});
 const toggle = (type: string) => screen.getByRole('switch', {name: t(`profile.notificationPreferences.types.${type}.title`)});
 const page = () => renderWithProviders(<NotificationPreferencesPage />, {route: '/profile/notification-preferences'});
@@ -22,21 +23,23 @@ describe('NotificationPreferencesPage', () => {
     vi.mocked(profileApi.notificationPreferences).mockResolvedValue(state());
     page();
 
-    for (const type of ['updates', 'tips', 'promotions']) {
+    for (const type of TYPES) {
       expect(await screen.findByRole('switch', {name: t(`profile.notificationPreferences.types.${type}.title`)})).toHaveAttribute('aria-checked', 'true');
     }
   });
 
   it('shows the saved choices', async () => {
-    vi.mocked(profileApi.notificationPreferences).mockResolvedValue(state({updates: true, tips: false, promotions: false}));
+    vi.mocked(profileApi.notificationPreferences).mockResolvedValue(state({...allOn, tips: false, promotions: false, mentions: false}));
     page();
 
     await waitFor(() => expect(toggle('tips')).toHaveAttribute('aria-checked', 'false'));
     expect(toggle('promotions')).toHaveAttribute('aria-checked', 'false');
+    expect(toggle('mentions')).toHaveAttribute('aria-checked', 'false');
+    expect(toggle('likes')).toHaveAttribute('aria-checked', 'true');
     expect(toggle('updates')).toHaveAttribute('aria-checked', 'true');
   });
 
-  it.each(['updates', 'tips', 'promotions'])('turns %s off and back on, saving only that type', async type => {
+  it.each(TYPES)('turns %s off and back on, saving only that type', async type => {
     vi.mocked(profileApi.notificationPreferences).mockResolvedValue(state());
     vi.mocked(profileApi.saveNotificationPreferences)
       .mockResolvedValueOnce({message: 'ok', ...state({...allOn, [type]: false})})
@@ -62,7 +65,7 @@ describe('NotificationPreferencesPage', () => {
     expect(await screen.findByText(t('profile.notificationPreferences.types.system.title'))).toBeInTheDocument();
     expect(screen.getByText(t('profile.notificationPreferences.alwaysOn'))).toBeInTheDocument();
     expect(screen.queryByRole('switch', {name: t('profile.notificationPreferences.types.system.title')})).not.toBeInTheDocument();
-    expect(screen.getAllByRole('switch')).toHaveLength(3);
+    expect(screen.getAllByRole('switch')).toHaveLength(TYPES.length);
   });
 
   it('puts the switch back and says so when saving fails', async () => {

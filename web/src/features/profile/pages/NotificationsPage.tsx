@@ -3,9 +3,15 @@ import {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
   IoAlarmOutline,
+  IoAtOutline,
+  IoBookmarkOutline,
   IoCalendarOutline,
+  IoChatbubbleOutline,
   IoChevronForward,
   IoFlagOutline,
+  IoHeartOutline,
+  IoPersonAddOutline,
+  IoThumbsUpOutline,
   IoNotificationsOffOutline,
   IoSettingsOutline,
   IoTrashOutline,
@@ -22,20 +28,29 @@ import {
   REMINDER_UNREAD_KEY,
   REMINDERS_KEY,
   reminderMessage,
+  notificationPath,
+  type NotificationKind,
   type ReminderNotification,
-  type ReminderType,
 } from '../reminders';
 import {useNotifications} from '../useNotifications';
 import genz from '@/assets/images/Genz.png';
 
-const ICONS: Record<ReminderType, typeof IoAlarmOutline> = {
+const ICONS: Record<NotificationKind, typeof IoAlarmOutline> = {
   trip_start: IoAlarmOutline,
   trip_end: IoFlagOutline,
   daily_itinerary: IoCalendarOutline,
+  post_like: IoHeartOutline,
+  post_comment: IoChatbubbleOutline,
+  comment_reply: IoChatbubbleOutline,
+  comment_like: IoThumbsUpOutline,
+  new_follower: IoPersonAddOutline,
+  mention: IoAtOutline,
+  post_save: IoBookmarkOutline,
 };
 
-// Notification center: the schedule reminders of the account (read / unread, delete, open the trip)
-// and the announcements published by the admin.
+// Notification center: what happened on the account (likes, comments, replies, follows, mentions) and its
+// schedule reminders (read / unread, delete, open the post, the profile or the trip), then the announcements
+// published by the admin.
 export default function NotificationsPage() {
   const {t} = useTranslation();
   const format = useAdminFormat();
@@ -43,6 +58,7 @@ export default function NotificationsPage() {
   const queryClient = useQueryClient();
   const {items: data, isLoading, isError, markAllSeen, isSuccess} = useNotifications();
   const [limit, setLimit] = useState(REMINDER_PAGE_SIZE);
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   // opening the screen reads all the announcements
   useEffect(() => {
@@ -53,8 +69,8 @@ export default function NotificationsPage() {
   }, [isSuccess, data.length]);
 
   const reminders = useQuery({
-    queryKey: [...REMINDERS_KEY, limit],
-    queryFn: () => profileApi.reminders(1, limit),
+    queryKey: [...REMINDERS_KEY, limit, unreadOnly],
+    queryFn: () => profileApi.reminders(1, limit, unreadOnly),
     refetchOnWindowFocus: true,
   });
   const list = reminders.data?.items ?? [];
@@ -86,14 +102,14 @@ export default function NotificationsPage() {
     onError: failed,
   });
 
-  // tapping a reminder reads it and opens its trip
+  // tapping a notification reads it and opens what it is about
   const open = (item: ReminderNotification) => {
     if (!item.isRead) {
       markRead.mutate(item.id);
     }
-    if (item.tripId) {
-      // a daily reminder opens that day of the trip
-      navigate(`${routes.DetailTripScreen(item.tripId)}${item.tripDayId ? `?day=${item.tripDayId}` : ''}`);
+    const path = notificationPath(item);
+    if (path) {
+      navigate(path);
     }
   };
 
@@ -121,6 +137,16 @@ export default function NotificationsPage() {
               </span>
             )}
             <div className="ml-auto flex gap-3 text-sm font-semibold">
+              <button
+                type="button"
+                aria-pressed={unreadOnly}
+                className={unreadOnly ? 'text-slate-900 underline' : 'text-slate-500 hover:underline'}
+                onClick={() => {
+                  setUnreadOnly(!unreadOnly);
+                  setLimit(REMINDER_PAGE_SIZE);
+                }}>
+                {t('profile.reminders.unreadOnly')}
+              </button>
               {unreadCount > 0 && (
                 <button type="button" className="text-brand-600 hover:underline" onClick={() => markAll.mutate()}>
                   {t('profile.reminders.markAllRead')}
@@ -142,7 +168,7 @@ export default function NotificationsPage() {
           {reminders.isSuccess && !list.length && (
             <div className="card flex flex-col items-center gap-2 p-8 text-center text-sm text-slate-500">
               <IoAlarmOutline size={32} className="text-slate-300" />
-              {t('profile.reminders.empty')}
+              {unreadOnly ? t('profile.reminders.emptyUnread') : t('profile.reminders.empty')}
             </div>
           )}
           {list.map(item => {
@@ -154,8 +180,13 @@ export default function NotificationsPage() {
                 data-unread={!item.isRead}
                 className={`card flex items-start gap-3 p-4 transition hover:shadow-md ${item.isRead ? '' : 'ring-1 ring-brand-200'}`}>
                 <button type="button" onClick={() => open(item)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
-                  <span className={`grid size-11 shrink-0 place-items-center rounded-full ${item.isRead ? 'bg-slate-100 text-slate-500' : 'bg-brand-50 text-brand-600'}`}>
-                    <Icon size={22} />
+                  <span className={`relative grid size-11 shrink-0 place-items-center rounded-full ${item.isRead ? 'bg-slate-100 text-slate-500' : 'bg-brand-50 text-brand-600'}`}>
+                    {item.actor?.image ? <img src={item.actor.image} alt="" className="size-11 rounded-full object-cover" /> : <Icon size={22} />}
+                    {item.actor?.image && (
+                      <span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-white text-brand-600 shadow">
+                        <Icon size={12} />
+                      </span>
+                    )}
                   </span>
                   <span className="min-w-0">
                     <span className="flex items-center gap-2">

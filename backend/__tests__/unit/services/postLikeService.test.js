@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import postLikeService from "../../../src/services/postLikeService.js";
+import activityNotificationService from "../../../src/services/activityNotificationService.js";
 import postLikeRepository from "../../../src/repositories/postLikeRepository.js";
 import postReactionRepository from "../../../src/repositories/postReactionRepository.js";
 import userRepository from "../../../src/repositories/userRepository.js";
 import tripPlanRepository from "../../../src/repositories/tripPlanRepository.js";
 
+vi.mock("../../../src/services/activityNotificationService.js", () => ({ default: { notify: vi.fn(), postLiked: vi.fn(), postSaved: vi.fn(), followed: vi.fn(), commentLiked: vi.fn(), commentAdded: vi.fn(), commentEdited: vi.fn(), commentsRemoved: vi.fn() } }));
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({ default: { findPublicById: vi.fn() } }));
 vi.mock("../../../src/repositories/postReactionRepository.js", () => ({ default: { statsByTrips: vi.fn(), typesByUser: vi.fn(), listByTrip: vi.fn(), countByTripAndType: vi.fn() } }));
 vi.mock("../../../src/repositories/userRepository.js", () => ({ default: { findCardsByIds: vi.fn() } }));
@@ -192,5 +194,19 @@ describe("listReactions", () => {
         tripPlanRepository.findPublicById.mockResolvedValue(null);
         await expect(postLikeService.listReactions(POST)).rejects.toMatchObject({ status: 404 });
         await expect(postLikeService.listReactions("abc")).rejects.toMatchObject({ status: 404 });
+    });
+});
+
+describe("activity notification (COMMUNITY-010)", () => {
+    it("tells the owner about a new reaction, with its type", async () => {
+        await postLikeService.like(actor, POST, { type: "love" });
+        expect(activityNotificationService.postLiked).toHaveBeenCalledWith(actor, expect.objectContaining({ _id: POST }), "love");
+    });
+
+    it("does not notify when the like is refused or removed", async () => {
+        tripPlanRepository.findPublicById.mockResolvedValue(null);
+        await expect(postLikeService.like(actor, POST)).rejects.toMatchObject({ status: 404 });
+        await postLikeService.unlike(actor, POST).catch(() => {});
+        expect(activityNotificationService.postLiked).not.toHaveBeenCalled();
     });
 });

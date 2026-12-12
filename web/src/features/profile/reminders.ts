@@ -1,8 +1,24 @@
 import type {TFunction} from 'i18next';
+import {routes} from '@/app/routes';
 
 // Schedule reminders created by the server (NOTIFICATION-001): the history of the notification center
 // and the settings. The server stores the facts (type + data); the text is built here in the user's language.
 export type ReminderType = 'trip_start' | 'trip_end' | 'daily_itinerary';
+
+// Community activity (COMMUNITY-010): somebody else did something on the user's account or posts. They share the
+// notification center, the badge and the read / unread / delete endpoints with the reminders.
+export const ACTIVITY_TYPES = ['post_like', 'post_comment', 'comment_reply', 'comment_like', 'new_follower', 'mention', 'post_save'] as const;
+export type ActivityType = (typeof ACTIVITY_TYPES)[number];
+export type NotificationKind = ReminderType | ActivityType;
+
+export const isActivity = (type: string | null | undefined): type is ActivityType => ACTIVITY_TYPES.includes(type as ActivityType);
+
+// who did it (read live by the server); null when the account is gone
+export interface NotificationActor {
+  id: string;
+  fullname: string;
+  image: string;
+}
 
 export interface ReminderData {
   tripName?: string;
@@ -17,13 +33,20 @@ export interface ReminderData {
   title?: string;
   activities?: string[];
   activityCount?: number;
+  // activity: the post, the start of the comment, the reaction type
+  postTitle?: string;
+  snippet?: string;
+  reaction?: string;
 }
 
 export interface ReminderNotification {
   id: string;
-  type: ReminderType | null;
+  type: NotificationKind | null;
+  // for an activity, tripId is the post
   tripId: string | null;
   tripDayId: string | null;
+  commentId?: string | null;
+  actor?: NotificationActor | null;
   data: ReminderData;
   isRead: boolean;
   createdAt: string | null;
@@ -67,6 +90,24 @@ export const REMINDERS_KEY = ['notifications', 'reminders'] as const;
 export const REMINDER_UNREAD_KEY = ['notifications', 'reminders', 'unread'] as const;
 export const REMINDER_PAGE_SIZE = 20;
 
+// Where tapping a notification goes: the post (with the comment), the profile of the follower, or the trip.
+export const notificationPath = (item: ReminderNotification): string | null => {
+  if (item.type === 'new_follower') {
+    return item.actor ? routes.UserProfile(item.actor.id) : null;
+  }
+  if (isActivity(item.type)) {
+    if (!item.tripId) {
+      return null;
+    }
+    return `${routes.PublicTrip(item.tripId)}${item.commentId ? `?comment=${item.commentId}` : ''}`;
+  }
+  if (item.tripId) {
+    // a daily reminder opens that day of the trip
+    return `${routes.DetailTripScreen(item.tripId)}${item.tripDayId ? `?day=${item.tripDayId}` : ''}`;
+  }
+  return null;
+};
+
 // The title and the text of a reminder, from its type and data.
 export const reminderMessage = (
   t: TFunction,
@@ -75,6 +116,12 @@ export const reminderMessage = (
 ): {title: string; body: string} => {
   const d = item.data ?? {};
   const base = {tripName: d.tripName ?? '', location: d.location ?? ''};
+  if (isActivity(item.type)) {
+    const name = item.actor?.fullname || t('profile.activity.someone');
+    const title = t(`profile.activity.${item.type}.title`, {name, post: d.postTitle ?? ''});
+    // what it is about: the start of the comment, else the post
+    return {title, body: d.snippet ? `“${d.snippet}”` : (d.postTitle ?? '')};
+  }
   if (item.type === 'trip_start' || item.type === 'trip_end') {
     const prefix = item.type === 'trip_start' ? 'profile.reminders.tripStart' : 'profile.reminders.tripEnd';
     const days = d.daysBefore ?? 0;

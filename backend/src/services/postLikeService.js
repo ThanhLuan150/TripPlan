@@ -5,6 +5,7 @@ import { REACTIONS } from "../models/PostLike.js";
 import tripPlanRepository from "../repositories/tripPlanRepository.js";
 import postAuthorService from "./postAuthorService.js";
 import postAccessService from "./postAccessService.js";
+import activityNotificationService from "./activityNotificationService.js";
 import HttpError from "../utils/HttpError.js";
 
 // Likes on posts. A post is a public trip. Every function takes the CALLER from the token
@@ -53,6 +54,7 @@ const like = async (actor, tripId, body = {}) => {
     const type = cleanType(body?.type);
     const post = await findPost(tripId, actor);
     await postLikeRepository.add(actor._id, post._id, type);
+    await activityNotificationService.postLiked(actor, post, type);
     return { message: "Liked", ...(await state(actor._id, post._id)) };
 };
 

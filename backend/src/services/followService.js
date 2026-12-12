@@ -3,6 +3,7 @@ import followRepository from "../repositories/followRepository.js";
 import userRepository from "../repositories/userRepository.js";
 import tripPlanRepository from "../repositories/tripPlanRepository.js";
 import favoriteTripRepository from "../repositories/favoriteTripRepository.js";
+import activityNotificationService from "./activityNotificationService.js";
 import HttpError from "../utils/HttpError.js";
 import { cleanKeyword } from "../utils/searchPattern.js";
 
@@ -73,6 +74,7 @@ const follow = async (actor, targetId) => {
         throw new HttpError(400, "You cannot follow yourself");
     }
     await followRepository.add(actor._id, target._id);
+    await activityNotificationService.followed(actor, target);
     return { message: "Followed", ...(await state(actor._id, target._id)) };
 };
 

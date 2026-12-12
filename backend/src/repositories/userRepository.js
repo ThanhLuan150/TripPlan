@@ -6,6 +6,10 @@ const findById = (id) => User.findById(id);
 // Name and photo of these accounts (a post author).
 const findCardsByIds = (ids) => User.find({ _id: { $in: ids } }).select("fullname username image").lean();
 
+// Active accounts with these (lowercase) usernames, for @mentions: only what a notification needs.
+const findActiveByUsernames = (usernames) =>
+    User.find({ username: { $in: usernames }, isActive: "active" }).select("username isActive notificationPreferences").lean();
+
 // Accounts that can receive reminders (the scheduler): their schedule settings only.
 const findActiveReminderTargets = (ids) =>
     User.find({ _id: { $in: ids }, isActive: "active" }).select("reminderSettings").lean();
@@ -69,6 +73,7 @@ const countWithPreferences = () => User.countDocuments({ travelPreferences: { $e
 
 export default {
     findActiveReminderTargets,
+    findActiveByUsernames,
     findPeopleByIds,
     searchPeople,
     findCardsByIds,

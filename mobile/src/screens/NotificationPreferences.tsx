@@ -14,7 +14,8 @@ import {
   NotificationPreferences as Preferences,
   NotificationPreferencesState,
   NotificationType,
-  OPTIONAL_NOTIFICATION_TYPES,
+  ACTIVITY_NOTIFICATION_TYPES,
+  ANNOUNCEMENT_NOTIFICATION_TYPES,
   profileApi,
 } from '../api';
 import {BackHeader, Loading} from '../components';
@@ -105,31 +106,38 @@ export default function NotificationPreferences() {
             <Ionicons name="chevron-forward" size={18} color={colors.faint} />
           </TouchableOpacity>
 
-          <Text style={styles.section}>
-            {t('profile.notificationPreferences.optional')}
-          </Text>
-          <View style={[styles.card, shadow]}>
-            {OPTIONAL_NOTIFICATION_TYPES.map(type => (
-              <View key={type} style={styles.row}>
-                <View style={styles.texts}>
-                  <Text style={styles.title}>
-                    {t(`profile.notificationPreferences.types.${type}.title`)}
-                  </Text>
-                  <Text style={styles.text}>
-                    {t(`profile.notificationPreferences.types.${type}.text`)}
-                  </Text>
-                </View>
-                <Switch
-                  accessibilityLabel={t(
-                    `profile.notificationPreferences.types.${type}.title`,
-                  )}
-                  value={preferences[type]}
-                  onValueChange={value => toggle(type, value)}
-                  trackColor={{true: colors.primary}}
-                />
+          {[
+            {key: 'optional', types: ANNOUNCEMENT_NOTIFICATION_TYPES},
+            {key: 'activity', types: ACTIVITY_NOTIFICATION_TYPES},
+          ].map(group => (
+            <View key={group.key} style={styles.group}>
+              <Text style={styles.section}>
+                {t(`profile.notificationPreferences.${group.key}`)}
+              </Text>
+              <View style={[styles.card, shadow]}>
+                {group.types.map(type => (
+                  <View key={type} style={styles.row}>
+                    <View style={styles.texts}>
+                      <Text style={styles.title}>
+                        {t(`profile.notificationPreferences.types.${type}.title`)}
+                      </Text>
+                      <Text style={styles.text}>
+                        {t(`profile.notificationPreferences.types.${type}.text`)}
+                      </Text>
+                    </View>
+                    <Switch
+                      accessibilityLabel={t(
+                        `profile.notificationPreferences.types.${type}.title`,
+                      )}
+                      value={preferences[type]}
+                      onValueChange={value => toggle(type, value)}
+                      trackColor={{true: colors.primary}}
+                    />
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
+            </View>
+          ))}
 
           <Text style={styles.section}>
             {t('profile.notificationPreferences.required')}
@@ -159,6 +167,7 @@ export default function NotificationPreferences() {
 const styles = StyleSheet.create({
   container: {flex: 1, backgroundColor: colors.surface},
   content: {padding: 16, paddingBottom: 40, gap: 12},
+  group: {gap: 12},
   intro: {color: colors.body, fontSize: 14, lineHeight: 20},
   section: {
     color: colors.faint,

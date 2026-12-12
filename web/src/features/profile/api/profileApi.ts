@@ -48,8 +48,8 @@ export const profileApi = {
     (await api.put<NotificationPreferencesState & {message: string}>('/user/notification-preferences', changes)).data,
 
   // ---- schedule reminders (the caller's own notification center) ----
-  reminders: async (page = 1, limit = 20) =>
-    (await api.get<ReminderPage>('/notifications', {params: {page, limit}})).data,
+  reminders: async (page = 1, limit = 20, unread = false) =>
+    (await api.get<ReminderPage>('/notifications', {params: {page, limit, ...(unread ? {unread: true} : {})}})).data,
 
   reminderUnread: async () => (await api.get<{unreadCount: number}>('/notifications/unread-count')).data.unreadCount,
 

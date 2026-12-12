@@ -51,4 +51,7 @@ const removeAll = (userId) => Notification.updateMany({ userId, ...VISIBLE }, { 
 // Trip deleted: its reminders have nowhere to go any more.
 const removeByTrip = (tripId) => Notification.deleteMany({ tripId });
 
-export default { createOnce, listByUser, countByUser, countUnread, markRead, markUnread, markAllRead, removeOne, removeAll, removeByTrip };
+// Comment removed: the notifications about it are removed too (hard delete: the comment id is never reused).
+const removeByComments = (commentIds) => Notification.deleteMany({ commentId: { $in: commentIds } });
+
+export default { removeByComments, createOnce, listByUser, countByUser, countUnread, markRead, markUnread, markAllRead, removeOne, removeAll, removeByTrip };

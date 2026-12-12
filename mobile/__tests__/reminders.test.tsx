@@ -163,7 +163,7 @@ describe('Notifications - reminders', () => {
     expect(text).toContain('Cột cờ Lũng Cú');
     expect(text).toContain(t('home.unread', {count: 1}));
     expect(text).toContain('Bảo trì');
-    expect(reminderApi.list).toHaveBeenCalledWith(1, 20);
+    expect(reminderApi.list).toHaveBeenCalledWith(1, 20, false);
   });
 
   it('links to the reminder settings', async () => {
@@ -265,7 +265,7 @@ describe('Notifications - reminders', () => {
     const tree = await mount([note()], {total: 45});
     pressText(tree, t('profile.reminders.loadMore'));
     await flush();
-    expect(reminderApi.list).toHaveBeenCalledWith(1, 40);
+    expect(reminderApi.list).toHaveBeenCalledWith(1, 40, false);
   });
 });
 

@@ -29,6 +29,7 @@ set the AI answer, switch the rate limits on, take the database away.
 | `admin.cy.ts` | 401 / 403 / 200 per admin route, users (create, suspend, bulk, edit), trips, challenges, announcements, videos, settings, logs, moderation, showcase |
 | `errors.cy.ts` | error format, CORS, the database going down |
 | `limits.cy.ts` | the 429 rate limit of the sign-in routes |
+| `activityNotifications.cy.ts` | community activity notifications (COMMUNITY-010): like, comment, reply, mention, follow, save and comment like on the real database; no self-notification, no duplicates, paging, read / unread, ownership, per-kind switches, cleanup when a comment is removed |
 | `notifications.cy.ts` | schedule reminders (NOTIFICATION-001): the scheduler run at fixed moments through `POST /__test/reminders/run`, time zones, no duplicates, settings on / off, read / unread / delete, ownership |
 
 ## Run

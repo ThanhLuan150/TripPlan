@@ -7,9 +7,13 @@ import HttpError from "../utils/HttpError.js";
 // cannot be disabled. A new account has no stored value and gets DEFAULT_PREFERENCES (all on).
 // Every function takes the id of the CALLER, never an id from the client.
 
-export const OPTIONAL_TYPES = ["updates", "tips", "promotions"];
+// updates / tips / promotions are announcement categories; the others switch community activity
+// notifications (COMMUNITY-010): likes, comments, replies, follows, mentions, interactions (comment likes, saves).
+export const ANNOUNCEMENT_TYPES = ["updates", "tips", "promotions"];
+export const ACTIVITY_PREFERENCES = ["likes", "comments", "replies", "follows", "mentions", "interactions"];
+export const OPTIONAL_TYPES = [...ANNOUNCEMENT_TYPES, ...ACTIVITY_PREFERENCES];
 export const MANDATORY_TYPES = ["system"];
-export const DEFAULT_PREFERENCES = Object.freeze({ updates: true, tips: true, promotions: true });
+export const DEFAULT_PREFERENCES = Object.freeze(Object.fromEntries(OPTIONAL_TYPES.map((type) => [type, true])));
 
 const bad = (message) => new HttpError(400, message);
 
@@ -45,11 +49,14 @@ const validate = (body) => {
 // listed, so a turned-off type is never delivered.
 const disabledCategories = (user) => {
     const prefs = present(user?.notificationPreferences);
-    return OPTIONAL_TYPES.filter((type) => !prefs[type]);
+    return ANNOUNCEMENT_TYPES.filter((type) => !prefs[type]);
 };
 
 // Should an announcement of this category reach this account? Missing/unknown category = mandatory.
 const isEnabled = (user, category) => !disabledCategories(user).includes(category);
+
+// Does this account want this kind of community notification (one of ACTIVITY_PREFERENCES)?
+const wants = (user, preference) => present(user?.notificationPreferences)[preference] !== false;
 
 const get = async (userId) => {
     const user = await userRepository.findById(userId);
@@ -70,4 +77,4 @@ const save = async (userId, body) => {
     return { message: "Notification preferences saved", ...view(next) };
 };
 
-export default { get, save, validate, disabledCategories, isEnabled };
+export default { get, save, validate, disabledCategories, isEnabled, wants };
