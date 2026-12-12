@@ -5,6 +5,7 @@ import postAuthorService from "./postAuthorService.js";
 import postCommentService from "./postCommentService.js";
 import postLikeService from "./postLikeService.js";
 import postAccessService from "./postAccessService.js";
+import activityNotificationService from "./activityNotificationService.js";
 import HttpError from "../utils/HttpError.js";
 
 // Saved posts ("read later"). A post is a public trip. Every function takes the CALLER from
@@ -29,6 +30,7 @@ const findPost = async (tripId, viewer = null) => {
 const save = async (actor, tripId) => {
     const post = await findPost(tripId, actor);
     await savedPostRepository.add(actor._id, post._id);
+    await activityNotificationService.postSaved(actor, post);
     return { message: "Saved", saved: true };
 };
 

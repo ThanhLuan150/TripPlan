@@ -6,6 +6,7 @@ import postAuthorService from "./postAuthorService.js";
 import { MAX_COMMENT_LENGTH } from "../models/PostComment.js";
 import { REACTIONS } from "../models/PostLike.js";
 import postAccessService from "./postAccessService.js";
+import activityNotificationService from "./activityNotificationService.js";
 import HttpError from "../utils/HttpError.js";
 
 // Comments on posts, like Facebook: a comment of the post, replies to it (one level), likes, an edit by the
@@ -150,11 +151,13 @@ const add = async (actor, tripId, body = {}) => {
     const post = await findPost(tripId, actor);
     const content = cleanContent(body.content);
     let parentId = null;
+    let replied = null;
     if (body.parentId !== undefined && body.parentId !== null && body.parentId !== "") {
-        const parent = await findComment(post, body.parentId);
-        parentId = parent.parentId ?? parent._id;
+        replied = await findComment(post, body.parentId);
+        parentId = replied.parentId ?? replied._id;
     }
     const created = await postCommentRepository.create(post._id, actor._id, content, parentId);
+    await activityNotificationService.commentAdded(actor, post, created, replied);
     const [item] = await present([created], post, actor);
     return { message: parentId ? "Reply added" : "Comment added", item, commentsCount: await postCommentRepository.countByTrip(post._id) };
 };
@@ -167,6 +170,7 @@ const edit = async (actor, tripId, commentId, body = {}) => {
         throw new HttpError(403, "You can only edit your own comment");
     }
     const updated = await postCommentRepository.updateContent(comment._id, cleanContent(body.content));
+    await activityNotificationService.commentEdited(actor, post, updated ?? { ...comment, content: body.content.trim() });
     const [item] = await present([updated ?? { ...comment, content: body.content.trim(), editedAt: new Date() }], post, actor);
     return { message: "Comment updated", item };
 };
@@ -179,6 +183,9 @@ const setLike = (liked) => async (actor, tripId, commentId, body) => {
     const comment = await findComment(post, commentId);
     await (liked ? postCommentRepository.setReaction(comment._id, actor._id, type) : postCommentRepository.removeLike(comment._id, actor._id));
     const fresh = (await postCommentRepository.findById(comment._id)) ?? comment;
+    if (liked) {
+        await activityNotificationService.commentLiked(actor, post, comment, type);
+    }
     return { message: liked ? "Liked" : "Unliked", liked, likesCount: fresh.likesCount ?? 0, ...reactionsOf(fresh, liked ? actor : null) };
 };
 const like = setLike(true);
@@ -190,7 +197,9 @@ const remove = async (actor, tripId, commentId) => {
     if (!canRemove(actor, post, comment.userId)) {
         throw new HttpError(403, "You cannot remove this comment");
     }
+    const replyIds = comment.parentId ? [] : await postCommentRepository.replyIds(comment._id);
     await postCommentRepository.deleteById(comment._id);
+    await activityNotificationService.commentsRemoved([comment._id, ...replyIds]);
     // a moderator removing somebody else's comment goes to the activity log
     if (actor.role === "admin" && String(comment.userId) !== String(actor._id)) {
         await activityLogService.record({ actor, action: "removeComment", target: `${post.nameTrip}: ${comment.content.slice(0, 80)}`, level: "warning" });

@@ -1,7 +1,8 @@
 import {get, put, signIn} from '../support/api';
 
 const url = '/user/notification-preferences';
-const allOn = {updates: true, tips: true, promotions: true};
+const TYPES = ['updates', 'tips', 'promotions', 'likes', 'comments', 'replies', 'follows', 'mentions', 'interactions'];
+const allOn = Object.fromEntries(TYPES.map(type => [type, true]));
 
 describe('Notification preferences', () => {
   it('requires sign-in', () => {
@@ -21,7 +22,7 @@ describe('Notification preferences', () => {
 
   it('turns each optional type off and on, and keeps the choice', () => {
     signIn().then(({token}) => {
-      for (const type of ['updates', 'tips', 'promotions']) {
+      for (const type of TYPES) {
         put(url, token, {[type]: false}).then(res => {
           expect(res.status).to.eq(200);
           expect(res.body.preferences[type]).to.eq(false);

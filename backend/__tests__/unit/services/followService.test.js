@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import followService from "../../../src/services/followService.js";
+import activityNotificationService from "../../../src/services/activityNotificationService.js";
 import followRepository from "../../../src/repositories/followRepository.js";
 import userRepository from "../../../src/repositories/userRepository.js";
 import tripPlanRepository from "../../../src/repositories/tripPlanRepository.js";
 import favoriteTripRepository from "../../../src/repositories/favoriteTripRepository.js";
 
+vi.mock("../../../src/services/activityNotificationService.js", () => ({ default: { notify: vi.fn(), postLiked: vi.fn(), postSaved: vi.fn(), followed: vi.fn(), commentLiked: vi.fn(), commentAdded: vi.fn(), commentEdited: vi.fn(), commentsRemoved: vi.fn() } }));
 vi.mock("../../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn(), searchPeople: vi.fn(), findPeopleByIds: vi.fn() } }));
 vi.mock("../../../src/repositories/followRepository.js", () => ({
     default: { add: vi.fn(), remove: vi.fn(), exists: vi.fn(), countFollowers: vi.fn(), countFollowing: vi.fn(), followedAmong: vi.fn(), followerCounts: vi.fn(), listIds: vi.fn() },
@@ -46,6 +48,7 @@ describe("follow", () => {
     it("refuses to follow yourself", async () => {
         userRepository.findById.mockResolvedValue(account({ _id: ME }));
 
+        userRepository.findById.mockResolvedValueOnce(account({ _id: ME }));
         await expect(followService.follow(actor, ME)).rejects.toMatchObject({ status: 400 });
         expect(followRepository.add).not.toHaveBeenCalled();
     });
@@ -311,5 +314,18 @@ describe("listFollows", () => {
         userRepository.findById.mockResolvedValue(account({ isActive: "suspended" }));
         await expect(followService.listFollows(actor, OTHER, "followers")).rejects.toMatchObject({ status: 403 });
         expect(followRepository.listIds).not.toHaveBeenCalled();
+    });
+});
+
+describe("activity notification (COMMUNITY-010)", () => {
+    it("tells the followed account, and nothing when the follow is refused", async () => {
+        await followService.follow(actor, OTHER);
+        expect(activityNotificationService.followed).toHaveBeenCalledWith(actor, expect.objectContaining({ _id: OTHER }));
+
+        activityNotificationService.followed.mockClear();
+        userRepository.findById.mockResolvedValueOnce(account({ _id: ME }));
+        await expect(followService.follow(actor, ME)).rejects.toMatchObject({ status: 400 });
+        await expect(followService.follow(actor, "abc")).rejects.toMatchObject({ status: 404 });
+        expect(activityNotificationService.followed).not.toHaveBeenCalled();
     });
 });

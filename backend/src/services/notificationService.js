@@ -1,9 +1,10 @@
 import mongoose from "mongoose";
 import notificationRepository from "../repositories/notificationRepository.js";
+import userRepository from "../repositories/userRepository.js";
 import HttpError from "../utils/HttpError.js";
 import { NOTIFICATION_TYPES } from "../models/Notification.js";
 
-// The notification center of ONE account: its schedule reminders (history), the unread count (badge),
+// The notification center of ONE account: its schedule reminders and community activity (history), the unread count (badge),
 // read / unread, delete. Every function takes the id of the CALLER; a notification of somebody else
 // looks like a missing one (404).
 
@@ -15,16 +16,26 @@ const toInt = (value, fallback, min, max) => {
     return Number.isFinite(n) ? Math.min(Math.max(n, min), max) : fallback;
 };
 
-const card = (n) => ({
+// who did it (activity only): the public card of the account, read live so a new name / photo shows at once;
+// null for reminders and for an account that is gone
+const card = (n, actors = new Map()) => ({
     id: String(n._id),
     type: n.type ?? null,
     tripId: n.tripId ? String(n.tripId) : null,
     tripDayId: n.tripDayId ? String(n.tripDayId) : null,
+    commentId: n.commentId ? String(n.commentId) : null,
+    actor: n.actorId ? (actors.get(String(n.actorId)) ?? null) : null,
     data: n.data ?? {},
     isRead: Boolean(n.isRead),
     createdAt: n.createdAt ?? null,
     readAt: n.readAt ?? null,
 });
+
+const actorsOf = async (rows) => {
+    const ids = [...new Set(rows.map((row) => row.actorId).filter(Boolean).map(String))];
+    const users = ids.length ? await userRepository.findCardsByIds(ids) : [];
+    return new Map(users.map((user) => [String(user._id), { id: String(user._id), fullname: user.fullname || user.username, image: user.image ?? "" }]));
+};
 
 const checkId = (id) => {
     if (!mongoose.isValidObjectId(id)) {
@@ -32,7 +43,7 @@ const checkId = (id) => {
     }
 };
 
-// ?page &limit (max 50) &unread=true &type=trip_start|trip_end|daily_itinerary
+// ?page &limit (max 50) &unread=true &type=<one of NOTIFICATION_TYPES>
 const list = async (userId, query = {}) => {
     const page = toInt(query.page, 1, 1, 100000);
     const limit = toInt(query.limit, DEFAULT_LIMIT, 1, MAX_LIMIT);
@@ -45,26 +56,27 @@ const list = async (userId, query = {}) => {
         notificationRepository.countByUser(userId, options),
         notificationRepository.countUnread(userId),
     ]);
-    return { items: items.map(card), page, limit, total, unreadCount };
+    const actors = await actorsOf(items);
+    return { items: items.map((item) => card(item, actors)), page, limit, total, unreadCount };
 };
 
 const unreadCount = async (userId) => ({ unreadCount: await notificationRepository.countUnread(userId) });
 
-const found = (notification) => {
+const found = async (notification) => {
     if (!notification) {
         throw new HttpError(404, "Notification not found");
     }
-    return card(notification);
+    return card(notification, await actorsOf([notification]));
 };
 
 const markRead = async (userId, id) => {
     checkId(id);
-    return { notification: found(await notificationRepository.markRead(userId, id)), ...(await unreadCount(userId)) };
+    return { notification: await found(await notificationRepository.markRead(userId, id)), ...(await unreadCount(userId)) };
 };
 
 const markUnread = async (userId, id) => {
     checkId(id);
-    return { notification: found(await notificationRepository.markUnread(userId, id)), ...(await unreadCount(userId)) };
+    return { notification: await found(await notificationRepository.markUnread(userId, id)), ...(await unreadCount(userId)) };
 };
 
 const markAllRead = async (userId) => {

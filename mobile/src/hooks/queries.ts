@@ -213,10 +213,10 @@ export const useReminderUnread = () =>
     refetchInterval: REMINDER_POLL_MS,
   });
 
-export const useReminders = (limit: number) =>
+export const useReminders = (limit: number, unreadOnly = false) =>
   useQuery({
-    queryKey: [...queryKeys.reminders, limit],
-    queryFn: () => reminderApi.list(1, limit),
+    queryKey: [...queryKeys.reminders, limit, unreadOnly],
+    queryFn: () => reminderApi.list(1, limit, unreadOnly),
   });
 
 export const useReminderSettings = () =>

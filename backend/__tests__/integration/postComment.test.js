@@ -2,6 +2,7 @@
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("../../src/services/activityNotificationService.js", () => ({ default: { notify: vi.fn(), postLiked: vi.fn(), postSaved: vi.fn(), followed: vi.fn(), commentLiked: vi.fn(), commentAdded: vi.fn(), commentEdited: vi.fn(), commentsRemoved: vi.fn() } }));
 vi.mock("../../src/config/db.js", () => ({
     default: vi.fn(),
     connectDatabaseWithRetry: vi.fn(),
@@ -14,7 +15,7 @@ vi.mock("../../src/repositories/tripPlanRepository.js", () => ({ default: { find
 vi.mock("../../src/repositories/postCommentRepository.js", () => ({
     default: {
         create: vi.fn(), findById: vi.fn(), listByTrip: vi.fn(), listReplies: vi.fn(), countTopByTrip: vi.fn(), countReplies: vi.fn(), repliesCounts: vi.fn(),
-        countByTrip: vi.fn(), countByTrips: vi.fn(), updateContent: vi.fn(), setReaction: vi.fn(), removeLike: vi.fn(), deleteById: vi.fn(),
+        countByTrip: vi.fn(), countByTrips: vi.fn(), updateContent: vi.fn(), setReaction: vi.fn(), removeLike: vi.fn(), deleteById: vi.fn(), replyIds: vi.fn(),
     },
 }));
 vi.mock("../../src/repositories/followRepository.js", () => ({ default: { exists: vi.fn(), followingIds: vi.fn() } }));
@@ -40,6 +41,7 @@ const stored = { _id: COMMENT, tripId: POST, userId: WRITER, content: "Hay quá"
 
 beforeEach(() => {
     vi.resetAllMocks();
+    commentRepository.replyIds.mockResolvedValue([]);
     db.isDatabaseConnected.mockReturnValue(true);
     db.isDatabaseDown.mockReturnValue(false);
     const accounts = { [OWNER]: account(OWNER), [WRITER]: account(WRITER), [STRANGER]: account(STRANGER), [ADMIN]: account(ADMIN, "admin") };

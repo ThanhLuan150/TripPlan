@@ -9,7 +9,8 @@ import {connectionErrorKey} from '@/lib/apiClient';
 import {profileApi} from '../api/profileApi';
 import {
   NOTIFICATION_PREFERENCES_KEY,
-  OPTIONAL_NOTIFICATION_TYPES,
+  ACTIVITY_NOTIFICATION_TYPES,
+  ANNOUNCEMENT_NOTIFICATION_TYPES,
   type NotificationPreferences,
   type NotificationPreferencesState,
   type NotificationType,
@@ -67,33 +68,41 @@ export default function NotificationPreferencesPage() {
         {query.isLoading && <div className="card h-40 animate-pulse bg-slate-100" />}
         {preferences && (
           <>
-            <section className="card divide-y divide-slate-100" aria-label={t('profile.notificationPreferences.optional')}>
-              <h2 className="px-4 pt-3 pb-2 text-xs font-semibold tracking-wider text-slate-400 uppercase">
-                {t('profile.notificationPreferences.optional')}
-              </h2>
-              {OPTIONAL_NOTIFICATION_TYPES.map(type => {
-                const title = t(`profile.notificationPreferences.types.${type}.title`);
-                return (
-                  <div key={type} className="flex items-center gap-4 px-4 py-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-slate-900">{title}</p>
-                      <p className="text-sm text-slate-500">{t(`profile.notificationPreferences.types.${type}.text`)}</p>
+            {[
+              {key: 'optional', types: ANNOUNCEMENT_NOTIFICATION_TYPES},
+              {key: 'activity', types: ACTIVITY_NOTIFICATION_TYPES},
+            ].map(group => (
+              <section
+                key={group.key}
+                className="card divide-y divide-slate-100"
+                aria-label={t(`profile.notificationPreferences.${group.key}`)}>
+                <h2 className="px-4 pt-3 pb-2 text-xs font-semibold tracking-wider text-slate-400 uppercase">
+                  {t(`profile.notificationPreferences.${group.key}`)}
+                </h2>
+                {group.types.map(type => {
+                  const title = t(`profile.notificationPreferences.types.${type}.title`);
+                  return (
+                    <div key={type} className="flex items-center gap-4 px-4 py-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-slate-900">{title}</p>
+                        <p className="text-sm text-slate-500">{t(`profile.notificationPreferences.types.${type}.text`)}</p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={preferences[type]}
+                        aria-label={title}
+                        onClick={() => toggle(type)}
+                        className={`relative h-6 w-11 shrink-0 rounded-full transition ${preferences[type] ? 'bg-sky-500' : 'bg-slate-300'}`}>
+                        <span
+                          className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition ${preferences[type] ? 'translate-x-5' : ''}`}
+                        />
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={preferences[type]}
-                      aria-label={title}
-                      onClick={() => toggle(type)}
-                      className={`relative h-6 w-11 shrink-0 rounded-full transition ${preferences[type] ? 'bg-sky-500' : 'bg-slate-300'}`}>
-                      <span
-                        className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition ${preferences[type] ? 'translate-x-5' : ''}`}
-                      />
-                    </button>
-                  </div>
-                );
-              })}
-            </section>
+                  );
+                })}
+              </section>
+            ))}
 
             <section className="card divide-y divide-slate-100" aria-label={t('profile.notificationPreferences.required')}>
               <h2 className="px-4 pt-3 pb-2 text-xs font-semibold tracking-wider text-slate-400 uppercase">

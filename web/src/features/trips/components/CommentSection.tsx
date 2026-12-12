@@ -369,6 +369,15 @@ export default function CommentSection({tripId, onCount}: {tripId: string; onCou
   });
   const items: PostComment[] = comments.data?.pages.flatMap(page => page.items) ?? [];
 
+  // a notification opens the post with ?comment=<id>: bring that comment into view (once it is loaded)
+  const wanted = new URLSearchParams(location.search).get('comment');
+  const wantedLoaded = Boolean(wanted) && items.some(item => item._id === wanted);
+  useEffect(() => {
+    if (wanted && wantedLoaded) {
+      document.getElementById(`comment-${wanted}`)?.scrollIntoView?.({block: 'center'});
+    }
+  }, [wanted, wantedLoaded]);
+
   const refresh = () => {
     queryClient.invalidateQueries({queryKey: ['postComments', tripId]});
     queryClient.invalidateQueries({queryKey: ['postReplies', tripId]});
@@ -443,7 +452,7 @@ export default function CommentSection({tripId, onCount}: {tripId: string; onCou
 
       <ul className="space-y-4">
         {items.map(comment => (
-          <li key={comment._id}>
+          <li key={comment._id} id={`comment-${comment._id}`}>
             <CommentItem
               tripId={tripId}
               comment={comment}

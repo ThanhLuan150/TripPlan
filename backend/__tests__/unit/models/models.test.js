@@ -11,6 +11,7 @@ import ChatAi from "../../../src/models/ChatAi.js";
 import Question from "../../../src/models/Question.js";
 import Response from "../../../src/models/Response.js";
 import Notification from "../../../src/models/Notification.js";
+const ALL_ON = { updates: true, tips: true, promotions: true, likes: true, comments: true, replies: true, follows: true, mentions: true, interactions: true };
 
 const id = () => new mongoose.Types.ObjectId();
 const validUser = (extra = {}) => new User({ username: "Traveler", email: "Lan@Example.com", password: "hash", ...extra });
@@ -51,7 +52,7 @@ describe("User", () => {
         expect(validUser().travelPreferences).toBeUndefined();
         // notification preferences: absent until set; unset types default to on
         expect(validUser().notificationPreferences).toBeUndefined();
-        expect(validUser({ notificationPreferences: { tips: false } }).notificationPreferences.toObject()).toEqual({ updates: true, tips: false, promotions: true });
+        expect(validUser({ notificationPreferences: { tips: false } }).notificationPreferences.toObject()).toEqual({ ...ALL_ON, tips: false });
         expect(validUser({ travelPreferences: { categories: ["nature", "food"], notes: "ok" } }).validateSync()).toBeUndefined();
         expect(validUser({ travelPreferences: { categories: ["beach"] } }).validateSync()).toBeDefined();
         expect(validUser({ travelPreferences: { notes: "x".repeat(301) } }).validateSync()).toBeDefined();

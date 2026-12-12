@@ -17,7 +17,8 @@ jest.mock('../src/api', () => ({
 
 const t = (key: string) => (i18n.t as any)(key) as string;
 const typeTitle = (type: string) => t(`profile.notificationPreferences.types.${type}.title`);
-const allOn = {updates: true, tips: true, promotions: true};
+const TYPES = ['updates', 'tips', 'promotions', 'likes', 'comments', 'replies', 'follows', 'mentions', 'interactions'];
+const allOn = {updates: true, tips: true, promotions: true, likes: true, comments: true, replies: true, follows: true, mentions: true, interactions: true};
 const state = (preferences = allOn) => ({preferences, mandatory: ['system']});
 
 const mount = async (data: any = state()) => {
@@ -43,22 +44,22 @@ afterEach(() => off());
 describe('NotificationPreferences screen', () => {
   it('shows every optional type on for a new account, and the required notices as always on', async () => {
     const tree = await mount();
-    for (const type of ['updates', 'tips', 'promotions']) {
+    for (const type of TYPES) {
       expect(switchOf(tree, type).props.value).toBe(true);
     }
-    expect(tree.root.findAllByType(Switch)).toHaveLength(3);
+    expect(tree.root.findAllByType(Switch)).toHaveLength(TYPES.length);
     expect(allText(tree)).toContain(typeTitle('system'));
     expect(allText(tree)).toContain(t('profile.notificationPreferences.alwaysOn'));
   });
 
   it('shows the saved choices', async () => {
-    const tree = await mount(state({updates: true, tips: false, promotions: false}));
+    const tree = await mount(state({...allOn, tips: false, promotions: false, mentions: false}));
     expect(switchOf(tree, 'tips').props.value).toBe(false);
     expect(switchOf(tree, 'promotions').props.value).toBe(false);
     expect(switchOf(tree, 'updates').props.value).toBe(true);
   });
 
-  it.each(['updates', 'tips', 'promotions'])('turns %s off and back on, saving only that type', async type => {
+  it.each(TYPES)('turns %s off and back on, saving only that type', async type => {
     (profileApi.saveNotificationPreferences as jest.Mock)
       .mockResolvedValueOnce({message: 'ok', ...state({...allOn, [type]: false})})
       .mockResolvedValueOnce({message: 'ok', ...state()});

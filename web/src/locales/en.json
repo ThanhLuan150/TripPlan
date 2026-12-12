@@ -998,11 +998,36 @@
         "system": {
           "title": "System notices",
           "text": "Maintenance, security and policy changes."
+        },
+        "likes": {
+          "title": "Likes",
+          "text": "Someone reacts to your post."
+        },
+        "comments": {
+          "title": "Comments",
+          "text": "Someone comments on your post."
+        },
+        "replies": {
+          "title": "Replies",
+          "text": "Someone replies to your comment."
+        },
+        "follows": {
+          "title": "New followers",
+          "text": "Someone follows you."
+        },
+        "mentions": {
+          "title": "Mentions",
+          "text": "Someone mentions you with @username."
+        },
+        "interactions": {
+          "title": "Other interactions",
+          "text": "Someone reacts to your comment or saves your post."
         }
       },
       "saved": "Notification settings saved",
       "saveFailed": "Could not save the notification settings. Please try again.",
-      "loadFailed": "Could not load the notification settings. Please try again."
+      "loadFailed": "Could not load the notification settings. Please try again.",
+      "activity": "Community activity"
     },
     "preferences": {
       "link": "Travel preferences for AI",
@@ -1085,21 +1110,21 @@
     "savedPosts": "Saved posts",
     "recentDestinations": "Recent destinations",
     "reminders": {
-      "title": "Trip reminders",
+      "title": "Activity & reminders",
       "settingsLink": "Reminder settings",
       "markAllRead": "Mark all as read",
       "deleteAll": "Delete all",
-      "deleteAllTitle": "Delete all reminders?",
-      "deleteAllText": "Your reminder history will be removed. This cannot be undone.",
+      "deleteAllTitle": "Delete all notifications?",
+      "deleteAllText": "Your notification history will be removed. This cannot be undone.",
       "markRead": "Mark as read",
       "markUnread": "Mark as unread",
       "delete": "Delete",
       "open": "Open trip",
-      "empty": "No reminders yet. Reminders for your trips will appear here.",
-      "loadFailed": "Could not load the reminders. Please try again.",
-      "actionFailed": "Could not update the reminders. Please try again.",
-      "deleted": "Reminder deleted",
-      "allDeleted": "All reminders deleted",
+      "empty": "No notifications yet. Activity on your posts and reminders for your trips will appear here.",
+      "loadFailed": "Could not load the notifications. Please try again.",
+      "actionFailed": "Could not update the notifications. Please try again.",
+      "deleted": "Notification deleted",
+      "allDeleted": "All notifications deleted",
       "loadMore": "Show more",
       "unreadLabel": "Unread",
       "tripStart": {
@@ -1121,7 +1146,9 @@
         "body": "Day {{day}}: {{title}}",
         "activities": "Coming up: {{list}}",
         "noActivities": "No activities planned yet."
-      }
+      },
+      "unreadOnly": "Unread only",
+      "emptyUnread": "No unread notifications."
     },
     "reminderSettings": {
       "link": "Trip reminder settings",
@@ -1150,6 +1177,30 @@
       "saveFailed": "Could not save the reminder settings. Please try again.",
       "loadFailed": "Could not load the reminder settings. Please try again.",
       "pushNote": "Reminders appear in your notification center and on the bell badge. Push notifications to your phone are not available yet."
+    },
+    "activity": {
+      "someone": "Someone",
+      "post_like": {
+        "title": "{{name}} reacted to your post"
+      },
+      "post_comment": {
+        "title": "{{name}} commented on your post"
+      },
+      "comment_reply": {
+        "title": "{{name}} replied to your comment"
+      },
+      "comment_like": {
+        "title": "{{name}} reacted to your comment"
+      },
+      "new_follower": {
+        "title": "{{name}} started following you"
+      },
+      "mention": {
+        "title": "{{name}} mentioned you in a comment"
+      },
+      "post_save": {
+        "title": "{{name}} saved your post"
+      }
     }
   },
   "videos": {

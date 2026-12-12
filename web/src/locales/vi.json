@@ -995,11 +995,36 @@
         "system": {
           "title": "Thông báo hệ thống",
           "text": "Bảo trì, bảo mật và thay đổi chính sách."
+        },
+        "likes": {
+          "title": "Lượt thích",
+          "text": "Có người bày tỏ cảm xúc về bài viết của bạn."
+        },
+        "comments": {
+          "title": "Bình luận",
+          "text": "Có người bình luận bài viết của bạn."
+        },
+        "replies": {
+          "title": "Trả lời",
+          "text": "Có người trả lời bình luận của bạn."
+        },
+        "follows": {
+          "title": "Người theo dõi mới",
+          "text": "Có người theo dõi bạn."
+        },
+        "mentions": {
+          "title": "Nhắc đến bạn",
+          "text": "Có người nhắc đến bạn bằng @username."
+        },
+        "interactions": {
+          "title": "Tương tác khác",
+          "text": "Có người thích bình luận hoặc lưu bài viết của bạn."
         }
       },
       "saved": "Đã lưu cài đặt thông báo",
       "saveFailed": "Không thể lưu cài đặt thông báo. Vui lòng thử lại.",
-      "loadFailed": "Không thể tải cài đặt thông báo. Vui lòng thử lại."
+      "loadFailed": "Không thể tải cài đặt thông báo. Vui lòng thử lại.",
+      "activity": "Hoạt động cộng đồng"
     },
     "preferences": {
       "link": "Sở thích du lịch cho AI",
@@ -1082,21 +1107,21 @@
     "savedPosts": "Bài viết đã lưu",
     "recentDestinations": "Địa điểm đã xem gần đây",
     "reminders": {
-      "title": "Nhắc lịch chuyến đi",
+      "title": "Hoạt động & nhắc lịch",
       "settingsLink": "Cài đặt nhắc lịch",
       "markAllRead": "Đánh dấu đã đọc tất cả",
       "deleteAll": "Xóa tất cả",
-      "deleteAllTitle": "Xóa tất cả lời nhắc?",
-      "deleteAllText": "Lịch sử nhắc lịch của bạn sẽ bị xóa và không thể khôi phục.",
+      "deleteAllTitle": "Xóa tất cả thông báo?",
+      "deleteAllText": "Lịch sử thông báo của bạn sẽ bị xóa. Hành động này không thể hoàn tác.",
       "markRead": "Đánh dấu đã đọc",
       "markUnread": "Đánh dấu chưa đọc",
       "delete": "Xóa",
       "open": "Mở chuyến đi",
-      "empty": "Chưa có lời nhắc nào. Lời nhắc cho các chuyến đi của bạn sẽ hiện ở đây.",
-      "loadFailed": "Không tải được các lời nhắc. Vui lòng thử lại.",
-      "actionFailed": "Không cập nhật được lời nhắc. Vui lòng thử lại.",
-      "deleted": "Đã xóa lời nhắc",
-      "allDeleted": "Đã xóa tất cả lời nhắc",
+      "empty": "Chưa có thông báo nào. Hoạt động trên bài viết của bạn và lời nhắc chuyến đi sẽ hiện ở đây.",
+      "loadFailed": "Không tải được thông báo. Vui lòng thử lại.",
+      "actionFailed": "Không cập nhật được thông báo. Vui lòng thử lại.",
+      "deleted": "Đã xóa thông báo",
+      "allDeleted": "Đã xóa tất cả thông báo",
       "loadMore": "Xem thêm",
       "unreadLabel": "Chưa đọc",
       "tripStart": {
@@ -1116,7 +1141,9 @@
         "body": "Ngày {{day}}: {{title}}",
         "activities": "Sắp tới: {{list}}",
         "noActivities": "Chưa có hoạt động nào."
-      }
+      },
+      "unreadOnly": "Chỉ chưa đọc",
+      "emptyUnread": "Không có thông báo chưa đọc."
     },
     "reminderSettings": {
       "link": "Cài đặt nhắc lịch chuyến đi",
@@ -1144,6 +1171,30 @@
       "saveFailed": "Không lưu được cài đặt nhắc lịch. Vui lòng thử lại.",
       "loadFailed": "Không tải được cài đặt nhắc lịch. Vui lòng thử lại.",
       "pushNote": "Lời nhắc hiện trong trung tâm thông báo và trên biểu tượng chuông. Thông báo đẩy tới điện thoại chưa được hỗ trợ."
+    },
+    "activity": {
+      "someone": "Một người dùng",
+      "post_like": {
+        "title": "{{name}} đã bày tỏ cảm xúc về bài viết của bạn"
+      },
+      "post_comment": {
+        "title": "{{name}} đã bình luận bài viết của bạn"
+      },
+      "comment_reply": {
+        "title": "{{name}} đã trả lời bình luận của bạn"
+      },
+      "comment_like": {
+        "title": "{{name}} đã bày tỏ cảm xúc về bình luận của bạn"
+      },
+      "new_follower": {
+        "title": "{{name}} đã bắt đầu theo dõi bạn"
+      },
+      "mention": {
+        "title": "{{name}} đã nhắc đến bạn trong một bình luận"
+      },
+      "post_save": {
+        "title": "{{name}} đã lưu bài viết của bạn"
+      }
     }
   },
   "videos": {

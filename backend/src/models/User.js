@@ -83,6 +83,13 @@ const UserSchema = mongoose.Schema({
             updates: { type: Boolean, default: true },
             tips: { type: Boolean, default: true },
             promotions: { type: Boolean, default: true },
+            // community activity (COMMUNITY-010)
+            likes: { type: Boolean, default: true },
+            comments: { type: Boolean, default: true },
+            replies: { type: Boolean, default: true },
+            follows: { type: Boolean, default: true },
+            mentions: { type: Boolean, default: true },
+            interactions: { type: Boolean, default: true },
         },
         default: undefined,
         _id: false,

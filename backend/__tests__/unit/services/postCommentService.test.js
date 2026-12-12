@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../../../src/repositories/postCommentRepository.js", () => ({
     default: {
         create: vi.fn(), findById: vi.fn(), listByTrip: vi.fn(), listReplies: vi.fn(), countTopByTrip: vi.fn(), countReplies: vi.fn(), repliesCounts: vi.fn(),
-        countByTrip: vi.fn(), countByTrips: vi.fn(), updateContent: vi.fn(), setReaction: vi.fn(), removeLike: vi.fn(), deleteById: vi.fn(),
+        countByTrip: vi.fn(), countByTrips: vi.fn(), updateContent: vi.fn(), setReaction: vi.fn(), removeLike: vi.fn(), deleteById: vi.fn(), replyIds: vi.fn(),
     },
 }));
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({ default: { findPublicById: vi.fn() } }));
@@ -16,6 +16,8 @@ const { default: tripPlanRepository } = await import("../../../src/repositories/
 const { default: followRepository } = await import("../../../src/repositories/followRepository.js");
 const { default: userRepository } = await import("../../../src/repositories/userRepository.js");
 const { default: activityLogService } = await import("../../../src/services/activityLogService.js");
+vi.mock("../../../src/services/activityNotificationService.js", () => ({ default: { commentAdded: vi.fn(), commentEdited: vi.fn(), commentLiked: vi.fn(), commentsRemoved: vi.fn() } }));
+const { default: activityNotificationService } = await import("../../../src/services/activityNotificationService.js");
 const { default: service } = await import("../../../src/services/postCommentService.js");
 
 const POST = "64b0000000000000000000a1";
@@ -27,6 +29,7 @@ const comment = (extra = {}) => ({ _id: COMMENT, tripId: POST, userId: WRITER, c
 
 beforeEach(() => {
     vi.resetAllMocks();
+    repo.replyIds.mockResolvedValue([]);
     tripPlanRepository.findPublicById.mockResolvedValue({ _id: POST, userId: AUTHOR, nameTrip: "Da Lat" });
     userRepository.findCardsByIds.mockResolvedValue([{ _id: WRITER, fullname: "Lan Anh", image: "i.png" }]);
     repo.countByTrip.mockResolvedValue(1);
@@ -260,5 +263,60 @@ describe("decorate", () => {
             { _id: POST, commentsCount: 3 },
             { _id: "64b0000000000000000000b2", commentsCount: 0 },
         ]);
+    });
+});
+
+describe("activity notification (COMMUNITY-010)", () => {
+    it("a new comment is announced with the comment it answers (none for a comment of the post)", async () => {
+        repo.create.mockResolvedValue(comment({ userId: WRITER }));
+        repo.countByTrip.mockResolvedValue(1);
+        await service.add({ _id: WRITER, role: "user" }, POST, { content: "Hay" });
+        expect(activityNotificationService.commentAdded).toHaveBeenLastCalledWith({ _id: WRITER, role: "user" }, expect.objectContaining({ _id: POST }), expect.objectContaining({ _id: COMMENT }), null);
+
+        repo.findById.mockResolvedValue(comment({ _id: "64b0000000000000000000c2", parentId: "64b0000000000000000000c0" }));
+        await service.add({ _id: WRITER, role: "user" }, POST, { content: "Hay", parentId: "64b0000000000000000000c2" });
+        const [, , , replied] = activityNotificationService.commentAdded.mock.calls.at(-1);
+        expect(replied).toMatchObject({ _id: "64b0000000000000000000c2" });
+    });
+
+    it("a rejected comment announces nothing", async () => {
+        await expect(service.add({ _id: WRITER }, POST, { content: " " })).rejects.toMatchObject({ status: 400 });
+        expect(activityNotificationService.commentAdded).not.toHaveBeenCalled();
+    });
+
+    it("a reaction to a comment is announced, removing it is not", async () => {
+        repo.findById.mockResolvedValue(comment());
+        await service.like({ _id: OTHER }, POST, COMMENT, { type: "love" });
+        expect(activityNotificationService.commentLiked).toHaveBeenCalledWith({ _id: OTHER }, expect.objectContaining({ _id: POST }), expect.objectContaining({ _id: COMMENT }), "love");
+        activityNotificationService.commentLiked.mockClear();
+        await service.unlike({ _id: OTHER }, POST, COMMENT);
+        expect(activityNotificationService.commentLiked).not.toHaveBeenCalled();
+    });
+
+    it("removing a comment removes the notifications of it and of its replies", async () => {
+        repo.findById.mockResolvedValue(comment());
+        repo.replyIds.mockResolvedValue(["r1", "r2"]);
+        await service.remove({ _id: WRITER, role: "user" }, POST, COMMENT);
+        expect(activityNotificationService.commentsRemoved).toHaveBeenCalledWith([COMMENT, "r1", "r2"]);
+
+        activityNotificationService.commentsRemoved.mockClear();
+        repo.findById.mockResolvedValue(comment({ parentId: "64b0000000000000000000c0" }));
+        await service.remove({ _id: WRITER, role: "user" }, POST, COMMENT);
+        expect(repo.replyIds).toHaveBeenCalledTimes(1);
+        expect(activityNotificationService.commentsRemoved).toHaveBeenCalledWith([COMMENT]);
+    });
+});
+
+describe("activity notification of an edit (COMMUNITY-010)", () => {
+    it("announces the new text of an edited comment, and nothing when the edit is refused", async () => {
+        repo.findById.mockResolvedValue(comment());
+        repo.updateContent.mockResolvedValue(comment({ content: "Hỏi @minh_tran" }));
+        await service.edit({ _id: WRITER }, POST, COMMENT, { content: "Hỏi @minh_tran" });
+        expect(activityNotificationService.commentEdited).toHaveBeenCalledWith({ _id: WRITER }, expect.objectContaining({ _id: POST }), expect.objectContaining({ content: "Hỏi @minh_tran" }));
+
+        activityNotificationService.commentEdited.mockClear();
+        await expect(service.edit({ _id: OTHER }, POST, COMMENT, { content: "x" })).rejects.toMatchObject({ status: 403 });
+        await expect(service.edit({ _id: WRITER }, POST, COMMENT, { content: " " })).rejects.toMatchObject({ status: 400 });
+        expect(activityNotificationService.commentEdited).not.toHaveBeenCalled();
     });
 });

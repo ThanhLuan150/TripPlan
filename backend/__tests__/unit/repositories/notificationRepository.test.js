@@ -117,3 +117,10 @@ describe("changing - always scoped to the owner", () => {
         expect(Notification.deleteMany).toHaveBeenCalledWith({ tripId: "t" });
     });
 });
+
+describe("removeByComments", () => {
+    it("really deletes the notifications about these comments", async () => {
+        await repo.removeByComments(["c1", "c2"]);
+        expect(Notification.deleteMany).toHaveBeenCalledWith({ commentId: { $in: ["c1", "c2"] } });
+    });
+});

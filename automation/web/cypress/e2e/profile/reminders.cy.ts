@@ -191,7 +191,7 @@ describe('reminder settings', () => {
   });
 
   it('is reachable from the notification settings', () => {
-    mockApi({'GET /user/notification-preferences': {preferences: {updates: true, tips: true, promotions: true}, mandatory: ['system']}, 'GET /notifications/reminder-settings': settings});
+    mockApi({'GET /user/notification-preferences': {preferences: {updates: true, tips: true, promotions: true, likes: true, comments: true, replies: true, follows: true, mentions: true, interactions: true}, mandatory: ['system']}, 'GET /notifications/reminder-settings': settings});
     visit('/profile/notification-preferences');
 
     cy.findByRole('link', {name: t('profile.reminderSettings.link')}).click();

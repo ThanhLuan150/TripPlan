@@ -67,6 +67,9 @@ const setReaction = async (id, userId, type) => {
 
 const removeLike = (id, userId) => PostComment.updateOne({ _id: id, likedBy: userId }, { $pull: { likedBy: userId, reactions: { userId } }, $inc: { likesCount: -1 } });
 
+// Ids of the replies of a comment (to clean up what refers to them).
+const replyIds = async (id) => (await PostComment.find({ parentId: id }).select("_id").lean()).map((row) => row._id);
+
 // A comment goes with its replies.
 const deleteById = (id) => PostComment.deleteMany({ $or: [{ _id: id }, { parentId: id }] });
 
@@ -85,4 +88,5 @@ export default {
     setReaction,
     removeLike,
     deleteById,
+    replyIds,
 };
