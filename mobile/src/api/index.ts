@@ -171,7 +171,21 @@ export const tripsApi = {
     (await api.get<TripMembers>(`/trip-plan/${id}/members`)).data,
   // owner only: invite by username or e-mail
   inviteMember: async (id: string, identifier: string, role: MemberRole) =>
-    (await api.post(`/trip-plan/${id}/members`, {identifier, role})).data,
+    (await api.post(`/trip-plan/${id}/invitations`, {identifier, role})).data,
+  // owner only: invitations of the trip with their status; taking a pending one back
+  invitations: async (id: string) =>
+    (await api.get<{items: TripInvitation[]}>(`/trip-plan/${id}/invitations`)).data.items,
+  revokeInvitation: async (id: string, invitationId: string) =>
+    (await api.delete(`/trip-plan/${id}/invitations/${invitationId}`)).data,
+  // the invited person (TRIP-002)
+  myInvitations: async () =>
+    (await api.get<{items: MyInvitation[]}>('/trip-plan/invitations')).data.items,
+  myInvitationCount: async () =>
+    (await api.get<{count: number}>('/trip-plan/invitations/count')).data.count,
+  acceptInvitation: async (invitationId: string) =>
+    (await api.post<{tripId: string; role: MemberRole}>(`/trip-plan/invitations/${invitationId}/accept`)).data,
+  declineInvitation: async (invitationId: string) =>
+    (await api.post(`/trip-plan/invitations/${invitationId}/decline`)).data,
   changeMemberRole: async (id: string, userId: string, role: MemberRole) =>
     (await api.patch(`/trip-plan/${id}/members/${userId}`, {role})).data,
   // the owner removes anybody; a member can only remove themself (leave)
@@ -1180,12 +1194,46 @@ export interface TripMembers {
   members: TripMember[];
   maxMembers: number;
 }
+// TRIP-002: lifecycle of an invitation to a trip
+export type InvitationStatus = 'pending' | 'accepted' | 'declined' | 'revoked' | 'expired';
+// an invitation as the owner sees it
+export interface TripInvitation {
+  id: string;
+  tripId: string;
+  role: MemberRole;
+  status: InvitationStatus;
+  invitee: TripPerson;
+  inviter: TripPerson | null;
+  expiresAt: string;
+  createdAt: string;
+  respondedAt: string | null;
+}
+// a pending invitation as the invited person sees it
+export interface MyInvitation {
+  id: string;
+  role: MemberRole;
+  status: 'pending';
+  inviter: TripPerson | null;
+  expiresAt: string;
+  createdAt: string;
+  trip: {
+    id: string;
+    nameTrip: string;
+    location: string;
+    startDate: string;
+    endDate: string;
+    imageUrl: string;
+  };
+}
 export type TripChangeAction =
   | 'addPlace'
   | 'applyAiEdit'
   | 'applyRoute'
   | 'applyDayRegeneration'
   | 'inviteMember'
+  | 'revokeInvitation'
+  | 'acceptInvitation'
+  | 'declineInvitation'
   | 'changeMemberRole'
   | 'removeMember'
   | 'leaveTrip';

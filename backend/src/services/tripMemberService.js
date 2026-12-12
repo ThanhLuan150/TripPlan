@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 import tripMemberRepository from "../repositories/tripMemberRepository.js";
 import tripPlanRepository from "../repositories/tripPlanRepository.js";
 import userRepository from "../repositories/userRepository.js";
-import notificationRepository from "../repositories/notificationRepository.js";
 import tripChangeService from "./tripChangeService.js";
 import HttpError from "../utils/HttpError.js";
 import { MEMBER_ROLES } from "../models/TripMember.js";
@@ -50,58 +49,6 @@ const list = async (trip, viewerRole, viewerId) => {
         })),
         maxMembers: MAX_MEMBERS,
     };
-};
-
-// identifier: the username or the e-mail of an active account
-const invite = async (trip, actor, body = {}) => {
-    const identifier = typeof body.identifier === "string" ? body.identifier.trim().toLowerCase() : "";
-    if (!identifier || identifier.length > 120) {
-        throw bad("Please enter the username or e-mail of the person to invite", "IDENTIFIER_REQUIRED");
-    }
-    const role = body.role === undefined ? "view" : body.role;
-    checkRole(role);
-
-    const target = await userRepository.findByUsernameOrEmail(identifier, identifier);
-    // an unknown, suspended or deleted account looks the same: nothing to tell apart
-    if (!target || target.isActive !== "active") {
-        throw new HttpError(404, "No active account matches this username or e-mail", { code: "USER_NOT_FOUND" });
-    }
-    if (sameId(target._id, trip.userId)) {
-        throw bad("You already own this trip", "CANNOT_INVITE_OWNER");
-    }
-    if (await tripMemberRepository.findOne(trip._id, target._id)) {
-        throw new HttpError(409, "This person is already a member of the trip", { code: "ALREADY_MEMBER" });
-    }
-    if ((await tripMemberRepository.countByTrip(trip._id)) >= MAX_MEMBERS) {
-        throw new HttpError(409, `A trip can have at most ${MAX_MEMBERS} members`, { code: "MEMBER_LIMIT" });
-    }
-
-    let member;
-    try {
-        member = await tripMemberRepository.create({ tripId: trip._id, userId: target._id, role, invitedBy: actor._id });
-    } catch (err) {
-        if (err?.code === 11000) {
-            throw new HttpError(409, "This person is already a member of the trip", { code: "ALREADY_MEMBER" });
-        }
-        throw err;
-    }
-
-    // the invitation is always delivered (it is not one of the optional notification types)
-    try {
-        await notificationRepository.createOnce({
-            userId: target._id,
-            type: "trip_invite",
-            actorId: actor._id,
-            tripId: trip._id,
-            dedupeKey: `trip_invite:${trip._id}:${target._id}:${new Date(member.createdAt ?? Date.now()).getTime()}`,
-            data: { tripName: trip.nameTrip ?? "", role },
-            notificationDate: new Date(),
-        });
-    } catch (err) {
-        console.error(`[trip-invite] ${err?.message ?? err}`);
-    }
-    await tripChangeService.record({ tripId: trip._id, actor, action: "inviteMember", summary: `${target.username}: ${role}` });
-    return { message: "Member invited", member: { ...cardOf(target), role, addedAt: member.createdAt } };
 };
 
 const checkTarget = (trip, userId) => {
@@ -185,4 +132,4 @@ const adminRemove = async (trip, userId) => {
     return tripMemberRepository.remove(trip._id, userId);
 };
 
-export default { list, invite, changeRole, remove, listSharedWithMe, adminRemove };
+export default { list, changeRole, remove, listSharedWithMe, adminRemove };

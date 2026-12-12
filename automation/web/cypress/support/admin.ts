@@ -24,6 +24,7 @@ export const adminData: Record<string, unknown> = {
   'GET /admin/dashboard': mockDashboard,
   'GET /admin/alerts': mockAlerts,
   'GET /admin/trips': mockTrips,
+  'GET /admin/invitations/stats': {total: 6, byStatus: {pending: 1, accepted: 3, declined: 1, revoked: 0, expired: 1}, acceptRate: 75},
   'GET /admin/challenges': mockChallenges,
   'GET /admin/ai': mockAiOverview,
   'GET /admin/reports': (call: Call) => mockReports[(call.query.period ?? '30d') as keyof typeof mockReports],

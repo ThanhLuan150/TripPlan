@@ -25,6 +25,7 @@ const show = (role: TripRole, me: string | null = null, onClose = vi.fn()) => {
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(tripsApi.history).mockResolvedValue({items: [], page: 1, limit: 20, total: 0});
+  vi.mocked(tripsApi.invitations).mockResolvedValue([]);
 });
 
 describe('TripMembersDialog edge cases', () => {

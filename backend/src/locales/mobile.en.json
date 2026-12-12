@@ -594,7 +594,9 @@
         "required": "Please enter the username or e-mail of the person to invite.",
         "invite": "Could not invite this person.",
         "role": "Could not change the role.",
-        "remove": "Could not remove this person."
+        "remove": "Could not remove this person.",
+        "alreadyInvited": "This person already has a pending invitation.",
+        "revoke": "Could not revoke this invitation."
       },
       "loadFailed": "Could not load the people of this trip",
       "list": "People on this trip",
@@ -632,11 +634,55 @@
           "inviteMember": "invited a member",
           "changeMemberRole": "changed a member role",
           "removeMember": "removed a member",
-          "leaveTrip": "left the trip"
+          "leaveTrip": "left the trip",
+          "revokeInvitation": "revoked an invitation",
+          "acceptInvitation": "accepted the invitation",
+          "declineInvitation": "declined the invitation"
         }
       },
-      "sharedEmpty": "Nothing shared with you yet. Trips other people invite you to will show up here."
-    }
+      "sharedEmpty": "Nothing shared with you yet. Trips other people invite you to will show up here.",
+      "creator": "Trip creator",
+      "joined": "Joined {{date}}",
+      "invitations": {
+        "title": "Invitations",
+        "empty": "No invitations sent yet.",
+        "loadFailed": "Could not load the invitations",
+        "expires": "Expires {{date}}",
+        "revoke": "Revoke",
+        "revokeLabel": "Revoke the invitation to {{name}}",
+        "revokeTitle": "Revoke the invitation to {{name}}?",
+        "revokeText": "They will no longer be able to join with this invitation. You can invite them again later.",
+        "revoked": "Invitation revoked",
+        "status": {
+          "pending": "Pending",
+          "accepted": "Accepted",
+          "declined": "Declined",
+          "revoked": "Revoked",
+          "expired": "Expired"
+        }
+      }
+    },
+    "invitations": {
+      "title": "Invitations to trips",
+      "emptyTitle": "No pending invitations",
+      "emptyText": "When somebody invites you to a trip, you can accept or decline it here.",
+      "error": "Could not load your invitations.",
+      "from": "{{name}} invited you",
+      "expires": "Expires {{date}}",
+      "accept": "Accept",
+      "decline": "Decline",
+      "accepted": "You joined \"{{trip}}\"",
+      "declined": "Invitation declined",
+      "errors": {
+        "expired": "This invitation has expired. Ask the owner to invite you again.",
+        "notPending": "This invitation was already answered or taken back.",
+        "tripGone": "This trip no longer exists.",
+        "limit": "This trip has reached the maximum number of members.",
+        "generic": "Could not answer this invitation."
+      },
+      "pageSubtitle": "Answer the invitations other people sent you to join their trips."
+    },
+    "tabInvitations": "Invitations"
   },
   "recommend": {
     "open": "Get destination ideas from AI",
@@ -1151,6 +1197,12 @@
       },
       "trip_invite": {
         "title": "{{name}} invited you to the trip \"{{trip}}\""
+      },
+      "trip_invite_accepted": {
+        "title": "{{name}} accepted your invitation to \"{{trip}}\""
+      },
+      "trip_invite_declined": {
+        "title": "{{name}} declined your invitation to \"{{trip}}\""
       }
     }
   },

@@ -109,5 +109,15 @@ export const putSettings = async (settings: Partial<AdminSettings>) =>
 export const fetchTripMembers = (id: string) => get<import('../trips/types').TripMembers>(`/admin/trips/${id}/members`);
 export const fetchTripHistory = (id: string) =>
   get<import('../trips/types').TripHistoryPage>(`/admin/trips/${id}/history`);
+export interface InvitationStats {
+  total: number;
+  byStatus: Record<'pending' | 'accepted' | 'declined' | 'revoked' | 'expired', number>;
+  acceptRate: number | null;
+}
+export const fetchInvitationStats = () => get<InvitationStats>('/admin/invitations/stats');
+export const fetchTripInvitations = (id: string) =>
+  get<{items: import('../trips/types').TripInvitation[]}>(`/admin/trips/${id}/invitations`);
+export const revokeTripInvitation = async (id: string, invitationId: string) =>
+  (await api.delete(`/admin/trips/${id}/invitations/${invitationId}`)).data;
 export const removeTripMember = async (id: string, userId: string) =>
   (await api.delete(`/admin/trips/${id}/members/${userId}`)).data;

@@ -27,6 +27,7 @@ export const mockAdminApi = () => {
   m.fetchDashboard.mockResolvedValue(mockDashboard);
   m.fetchAlerts.mockResolvedValue(mockAlerts);
   m.fetchTrips.mockResolvedValue(mockTrips);
+  m.fetchInvitationStats.mockResolvedValue({total: 6, byStatus: {pending: 1, accepted: 3, declined: 1, revoked: 0, expired: 1}, acceptRate: 75});
   m.fetchChallenges.mockResolvedValue(mockChallenges);
   m.fetchAi.mockResolvedValue(mockAiOverview);
   m.fetchReport.mockImplementation(async period => mockReports[period]);

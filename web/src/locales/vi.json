@@ -245,7 +245,8 @@
       "favoritesEmptyTitle": "Chưa có kế hoạch yêu thích",
       "favoritesEmptyText": "Nhấn vào biểu tượng trái tim ở kế hoạch để tìm lại nhanh tại đây.",
       "favoritesError": "Không tải được danh sách yêu thích",
-      "tabShared": "Được chia sẻ với tôi"
+      "tabShared": "Được chia sẻ với tôi",
+      "tabInvitations": "Lời mời"
     },
     "create": {
       "title": "Lên kế hoạch chuyến đi",
@@ -861,7 +862,9 @@
         "required": "Vui lòng nhập tên đăng nhập hoặc e-mail của người cần mời.",
         "invite": "Không thể mời người này.",
         "role": "Không thể đổi quyền.",
-        "remove": "Không thể xóa người này."
+        "remove": "Không thể xóa người này.",
+        "alreadyInvited": "Người này đã có một lời mời đang chờ.",
+        "revoke": "Không thể thu hồi lời mời này."
       },
       "loadFailed": "Không tải được danh sách thành viên",
       "list": "Người tham gia chuyến đi",
@@ -899,9 +902,52 @@
           "inviteMember": "đã mời một thành viên",
           "changeMemberRole": "đã đổi quyền của một thành viên",
           "removeMember": "đã xóa một thành viên",
-          "leaveTrip": "đã rời khỏi chuyến đi"
+          "leaveTrip": "đã rời khỏi chuyến đi",
+          "revokeInvitation": "đã thu hồi một lời mời",
+          "acceptInvitation": "đã chấp nhận lời mời",
+          "declineInvitation": "đã từ chối lời mời"
+        }
+      },
+      "creator": "Người tạo chuyến đi",
+      "joined": "Tham gia {{date}}",
+      "invitations": {
+        "title": "Lời mời",
+        "empty": "Chưa gửi lời mời nào.",
+        "loadFailed": "Không tải được danh sách lời mời",
+        "expires": "Hết hạn {{date}}",
+        "revoke": "Thu hồi",
+        "revokeLabel": "Thu hồi lời mời gửi {{name}}",
+        "revokeTitle": "Thu hồi lời mời gửi {{name}}?",
+        "revokeText": "Người này sẽ không thể tham gia bằng lời mời này nữa. Bạn có thể mời lại sau.",
+        "revoked": "Đã thu hồi lời mời",
+        "status": {
+          "pending": "Đang chờ",
+          "accepted": "Đã chấp nhận",
+          "declined": "Đã từ chối",
+          "revoked": "Đã thu hồi",
+          "expired": "Hết hạn"
         }
       }
+    },
+    "invitations": {
+      "title": "Lời mời tham gia chuyến đi",
+      "emptyTitle": "Chưa có lời mời nào",
+      "emptyText": "Khi có người mời bạn vào một chuyến đi, bạn có thể chấp nhận hoặc từ chối tại đây.",
+      "error": "Không tải được lời mời của bạn.",
+      "from": "{{name}} đã mời bạn",
+      "expires": "Hết hạn {{date}}",
+      "accept": "Chấp nhận",
+      "decline": "Từ chối",
+      "accepted": "Bạn đã tham gia \"{{trip}}\"",
+      "declined": "Đã từ chối lời mời",
+      "errors": {
+        "expired": "Lời mời đã hết hạn. Hãy nhờ chủ chuyến đi mời lại.",
+        "notPending": "Lời mời này đã được trả lời hoặc đã bị thu hồi.",
+        "tripGone": "Chuyến đi này không còn tồn tại.",
+        "limit": "Chuyến đi đã đủ số thành viên tối đa.",
+        "generic": "Không thể trả lời lời mời này."
+      },
+      "pageSubtitle": "Trả lời các lời mời tham gia chuyến đi mà người khác gửi cho bạn."
     }
   },
   "destinations": {
@@ -1272,6 +1318,12 @@
       },
       "trip_invite": {
         "title": "{{name}} đã mời bạn tham gia chuyến đi \"{{trip}}\""
+      },
+      "trip_invite_accepted": {
+        "title": "{{name}} đã chấp nhận lời mời vào \"{{trip}}\""
+      },
+      "trip_invite_declined": {
+        "title": "{{name}} đã từ chối lời mời vào \"{{trip}}\""
       }
     }
   },
@@ -1756,7 +1808,19 @@
         "removeText": "{{name}} sẽ mất quyền truy cập chuyến đi này. Chủ sở hữu có thể mời lại.",
         "remove": "Xóa thành viên",
         "removed": "Đã xóa {{name}} khỏi chuyến đi",
-        "history": "Thay đổi gần đây ({{count}})"
+        "history": "Thay đổi gần đây ({{count}})",
+        "invitations": "Lời mời",
+        "noInvitations": "Chưa có lời mời nào.",
+        "revokeItem": "Thu hồi lời mời gửi {{name}}",
+        "revokeTitle": "Thu hồi lời mời này?",
+        "revokeText": "{{name}} sẽ không thể tham gia bằng lời mời này nữa.",
+        "revoke": "Thu hồi lời mời",
+        "revoked": "Đã thu hồi lời mời gửi {{name}}"
+      },
+      "invitationStats": {
+        "title": "Lời mời vào chuyến đi",
+        "total": "Tổng",
+        "acceptRate": "Tỉ lệ chấp nhận"
       }
     },
     "challenges": {
@@ -2033,7 +2097,8 @@
         "deleteReview": "Xóa một đánh giá",
         "removeComment": "Gỡ một bình luận",
         "revokeShare": "Tắt một link chia sẻ",
-        "removeTranslation": "Xóa một bản dịch AI"
+        "removeTranslation": "Xóa một bản dịch AI",
+        "revokeInvitation": "Thu hồi một lời mời vào chuyến đi"
       }
     },
     "rolesPage": {

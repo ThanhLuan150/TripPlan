@@ -1,6 +1,7 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, useWindowDimensions} from 'react-native';
+import {useRoute} from '@react-navigation/native';
 import {SceneMap, TabBar, TabView} from 'react-native-tab-view';
 import ChatView from '../components/ChatView';
 import {colors} from '../lib/theme';
@@ -12,7 +13,15 @@ const scenes = SceneMap({chat: ChatView, plans: Trips});
 export default function Assistant() {
   const {t} = useTranslation();
   const layout = useWindowDimensions();
-  const [index, setIndex] = useState(0);
+  const route = useRoute<any>();
+  // a notification about an invitation opens the plans page (its invitations tab)
+  const wantsInvitations = route?.params?.tab === 'invitations';
+  const [index, setIndex] = useState(wantsInvitations ? 1 : 0);
+  useEffect(() => {
+    if (wantsInvitations) {
+      setIndex(1);
+    }
+  }, [wantsInvitations, route?.params]);
   const routes = [
     {key: 'chat', title: t('nav.chat')},
     {key: 'plans', title: t('nav.plans')},

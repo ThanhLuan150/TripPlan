@@ -12,7 +12,7 @@ import AdminSearch from '../components/AdminSearch';
 import AdminStatusBadge from '../components/AdminStatusBadge';
 import NoResults from '../components/NoResults';
 import {adminToolbar} from '../components/styles';
-import {useAdminTrips, useDeleteTrip, useRevokeShare, useUnpublishTrip} from '../hooks/useAdminData';
+import {useAdminTrips, useInvitationStats, useDeleteTrip, useRevokeShare, useUnpublishTrip} from '../hooks/useAdminData';
 import TripDetailDialog from '../users/TripDetailDialog';
 import {useAdminToast} from '../hooks/useAdminToast';
 import {useAdminFormat} from '../hooks/useAdminFormat';
@@ -30,6 +30,7 @@ export default function TripsPage() {
   const unpublish = useUnpublishTrip();
   const revoke = useRevokeShare();
   const {data, isLoading} = useAdminTrips();
+  const invitationStats = useInvitationStats().data;
   const table = useTableState(data, {
     searchText: trip => `${trip.nameTrip} ${trip.location} ${trip.owner}`,
     filters: {
@@ -156,6 +157,27 @@ export default function TripsPage() {
   return (
     <>
       <AdminPageHeader title={t('admin.trips.title')} description={t('admin.trips.description')} />
+
+      {invitationStats?.byStatus && (
+        <AdminCard>
+          <section aria-label={t('admin.trips.invitationStats.title')} className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4 text-sm">
+            <h2 className="font-semibold text-slate-900">{t('admin.trips.invitationStats.title')}</h2>
+            <span className="text-slate-600">
+              {t('admin.trips.invitationStats.total')}: <strong>{invitationStats.total}</strong>
+            </span>
+            {(['pending', 'accepted', 'declined', 'revoked', 'expired'] as const).map(status => (
+              <span key={status} className="text-slate-600">
+                {t(`trips.members.invitations.status.${status}`)}: <strong>{invitationStats.byStatus[status]}</strong>
+              </span>
+            ))}
+            {invitationStats.acceptRate !== null && (
+              <span className="text-slate-600">
+                {t('admin.trips.invitationStats.acceptRate')}: <strong>{invitationStats.acceptRate}%</strong>
+              </span>
+            )}
+          </section>
+        </AdminCard>
+      )}
 
       <AdminCard>
         <div className={adminToolbar}>

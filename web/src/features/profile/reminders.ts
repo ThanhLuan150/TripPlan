@@ -18,7 +18,8 @@ export const ACTIVITY_TYPES = [
 ] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 // TRIP-001: the owner of a trip invited the user as a member (always delivered)
-export type SharingType = 'trip_invite';
+// TRIP-002: the invited person accepted or declined (told to the owner)
+export type SharingType = 'trip_invite' | 'trip_invite_accepted' | 'trip_invite_declined';
 export type NotificationKind = ReminderType | ActivityType | SharingType;
 
 export const isActivity = (type: string | null | undefined): type is ActivityType =>
@@ -106,7 +107,10 @@ export const REMINDER_PAGE_SIZE = 20;
 // Where tapping a notification goes: the post (with the comment), the profile of the follower, or the trip.
 export const notificationPath = (item: ReminderNotification): string | null => {
   if (item.type === 'trip_invite') {
-    // the invited trip (the person may be able to open it; a revoked one answers 404)
+    // the person is not a member yet: the invitation is answered on the invitations tab
+    return routes.TripInvitations;
+  }
+  if (item.type === 'trip_invite_accepted' || item.type === 'trip_invite_declined') {
     return item.tripId ? routes.DetailTripScreen(item.tripId) : null;
   }
   if (item.type === 'new_follower') {
@@ -133,6 +137,15 @@ export const reminderMessage = (
 ): {title: string; body: string} => {
   const d = item.data ?? {};
   const base = {tripName: d.tripName ?? '', location: d.location ?? ''};
+  if (item.type === 'trip_invite_accepted' || item.type === 'trip_invite_declined') {
+    return {
+      title: t(`profile.activity.${item.type}.title`, {
+        name: item.actor?.fullname || t('profile.activity.someone'),
+        trip: d.tripName ?? '',
+      }),
+      body: t(`trips.members.role.${d.role === 'edit' ? 'edit' : 'view'}`),
+    };
+  }
   if (item.type === 'trip_invite') {
     const name = item.actor?.fullname || t('profile.activity.someone');
     return {

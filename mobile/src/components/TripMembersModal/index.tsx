@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
   ActivityIndicator,
+  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -12,10 +13,18 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useQueryClient} from '@tanstack/react-query';
-import {MemberRole, TripMember, TripRole, tripsApi} from '../../api';
+import {
+  InvitationStatus,
+  MemberRole,
+  TripInvitation,
+  TripMember,
+  TripRole,
+  tripsApi,
+} from '../../api';
 import {
   queryKeys,
   useTripHistory,
+  useTripInvitations,
   useTripMembers,
 } from '../../hooks/queries';
 import {useApiMutation} from '../../hooks/useApiMutation';
@@ -25,6 +34,17 @@ import {colors, radius, shadow} from '../../lib/theme';
 import ConfirmModal from '../ConfirmModal';
 import DropdownInput from '../DropdownInput';
 import FormInput from '../FormInput';
+
+// Photo of a person, or the first letter of the name when there is none.
+export function PersonAvatar({name, image}: {name: string; image?: string}) {
+  return image ? (
+    <Image source={{uri: image}} style={styles.avatar} />
+  ) : (
+    <View style={[styles.avatar, styles.avatarLetter]}>
+      <Text style={styles.avatarText}>{name.trim().charAt(0).toUpperCase() || '?'}</Text>
+    </View>
+  );
+}
 
 // A clear badge so VIEW (read only) and EDIT (can change the plan) never look alike.
 export function RoleBadge({role}: {role: TripRole}) {
@@ -54,12 +74,27 @@ export function RoleBadge({role}: {role: TripRole}) {
 export const INVITE_ERRORS: Record<string, string> = {
   USER_NOT_FOUND: 'trips.members.errors.notFound',
   ALREADY_MEMBER: 'trips.members.errors.already',
+  ALREADY_INVITED: 'trips.members.errors.alreadyInvited',
   MEMBER_LIMIT: 'trips.members.errors.limit',
   CANNOT_INVITE_OWNER: 'trips.members.errors.owner',
   IDENTIFIER_REQUIRED: 'trips.members.errors.required',
 };
 
 const ROLES: MemberRole[] = ['view', 'edit'];
+
+// Status of an invitation: pending / accepted / declined / revoked / expired
+export function InvitationStatusBadge({status}: {status: InvitationStatus}) {
+  const {t} = useTranslation();
+  return (
+    <View
+      accessibilityLabel={t(`trips.members.invitations.status.${status}`)}
+      style={[styles.badge, status === 'pending' && styles.badgeEdit, status === 'declined' && styles.badgeDanger]}>
+      <Text style={styles.badgeText}>
+        {t(`trips.members.invitations.status.${status}`)}
+      </Text>
+    </View>
+  );
+}
 
 interface Props {
   tripId: string;
@@ -141,7 +176,7 @@ export default function TripMembersModal({
   onClose,
   onLeft,
 }: Props) {
-  const {t} = useTranslation();
+  const {t, i18n} = useTranslation();
   const qc = useQueryClient();
   const isOwner = role === 'owner';
   const [tab, setTab] = useState<'members' | 'history'>('members');
@@ -151,12 +186,15 @@ export default function TripMembersModal({
   const [rolePicker, setRolePicker] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [removing, setRemoving] = useState<TripMember | null>(null);
+  const [revoking, setRevoking] = useState<TripInvitation | null>(null);
   const [leaving, setLeaving] = useState(false);
   const members = useTripMembers(tripId, visible);
   const data = members.data;
+  const invitations = useTripInvitations(tripId, visible && isOwner);
 
   const refresh = () => {
     qc.invalidateQueries({queryKey: queryKeys.tripMembers(tripId)});
+    qc.invalidateQueries({queryKey: queryKeys.tripInvitations(tripId)});
     qc.invalidateQueries({queryKey: ['tripHistory', tripId]});
   };
   const label = (value: MemberRole) => t(`trips.members.role.${value}`);
@@ -187,6 +225,20 @@ export default function TripMembersModal({
     {
       onSuccess: refresh,
       onError: e => alert.error(t('trips.members.errors.role'), errorText(e)),
+    },
+  );
+  const revoke = useApiMutation(
+    (invitationId: string) => tripsApi.revokeInvitation(tripId, invitationId),
+    {
+      onSuccess: () => {
+        alert.success(t('common.success'), t('trips.members.invitations.revoked'));
+        refresh();
+      },
+      onError: e => {
+        alert.error(t('trips.members.errors.revoke'), errorText(e));
+        // already answered meanwhile: show what really happened
+        refresh();
+      },
     },
   );
   const remove = useApiMutation(
@@ -297,22 +349,37 @@ export default function TripMembersModal({
                 {data && (
                   <>
                     <View style={styles.row}>
+                      <PersonAvatar
+                        name={data.owner.fullname || data.owner.username}
+                        image={data.owner.image}
+                      />
                       <View style={styles.rowText}>
                         <Text style={styles.name}>
                           {data.owner.fullname || data.owner.username}
                         </Text>
-                        <Text style={styles.sub}>@{data.owner.username}</Text>
+                        <Text style={styles.sub}>
+                          @{data.owner.username} · {t('trips.members.creator')}
+                        </Text>
                       </View>
                       <RoleBadge role="owner" />
                     </View>
                     {data.members.map(member => (
                       <View key={member.id}>
                         <View style={styles.row}>
+                          <PersonAvatar
+                            name={member.fullname || member.username}
+                            image={member.image}
+                          />
                           <View style={styles.rowText}>
                             <Text style={styles.name}>
                               {member.fullname || member.username}
                             </Text>
-                            <Text style={styles.sub}>@{member.username}</Text>
+                            <Text style={styles.sub}>
+                              @{member.username}
+                              {member.addedAt
+                                ? ` · ${t('trips.members.joined', {date: new Date(member.addedAt).toLocaleDateString(i18n.language)})}`
+                                : ''}
+                            </Text>
                           </View>
                           {isOwner ? (
                             <>
@@ -369,6 +436,50 @@ export default function TripMembersModal({
                   </>
                 )}
 
+                {isOwner && (
+                  <View style={styles.list}>
+                    <Text style={styles.name}>{t('trips.members.invitations.title')}</Text>
+                    {invitations.isLoading && (
+                      <ActivityIndicator color={colors.primary} style={styles.loading} />
+                    )}
+                    {invitations.isError && (
+                      <Text style={styles.hint}>
+                        {t('trips.members.invitations.loadFailed')}
+                      </Text>
+                    )}
+                    {invitations.data?.map(item => {
+                      const name = item.invitee.fullname || item.invitee.username;
+                      return (
+                        <View key={item.id} style={styles.row}>
+                          <PersonAvatar name={name} image={item.invitee.image} />
+                          <View style={styles.rowText}>
+                            <Text style={styles.name}>{name}</Text>
+                            <Text style={styles.sub}>
+                              @{item.invitee.username}
+                              {item.status === 'pending'
+                                ? ` · ${t('trips.members.invitations.expires', {date: new Date(item.expiresAt).toLocaleDateString(i18n.language)})}`
+                                : ''}
+                            </Text>
+                          </View>
+                          <RoleBadge role={item.role} />
+                          <InvitationStatusBadge status={item.status} />
+                          {item.status === 'pending' && (
+                            <TouchableOpacity
+                              accessibilityRole="button"
+                              accessibilityLabel={t('trips.members.invitations.revokeLabel', {name})}
+                              onPress={() => setRevoking(item)}>
+                              <Ionicons name="close-circle-outline" size={22} color={colors.danger} />
+                            </TouchableOpacity>
+                          )}
+                        </View>
+                      );
+                    })}
+                    {invitations.data && !invitations.data.length && (
+                      <Text style={styles.hint}>{t('trips.members.invitations.empty')}</Text>
+                    )}
+                  </View>
+                )}
+
                 {!isOwner && !!data && (
                   <TouchableOpacity
                     accessibilityRole="button"
@@ -402,6 +513,21 @@ export default function TripMembersModal({
           setRemoving(null);
         }}>
         <Text style={styles.hint}>{t('trips.members.removeText')}</Text>
+      </ConfirmModal>
+      <ConfirmModal
+        visible={revoking !== null}
+        title={t('trips.members.invitations.revokeTitle', {
+          name: revoking?.invitee.fullname || revoking?.invitee.username || '',
+        })}
+        confirmText={t('trips.members.invitations.revoke')}
+        onCancel={() => setRevoking(null)}
+        onConfirm={() => {
+          if (revoking) {
+            revoke.mutate(revoking.id);
+          }
+          setRevoking(null);
+        }}>
+        <Text style={styles.hint}>{t('trips.members.invitations.revokeText')}</Text>
       </ConfirmModal>
       <ConfirmModal
         visible={leaving}
@@ -451,6 +577,9 @@ const styles = StyleSheet.create({
   invite: {gap: 8, padding: 10, borderRadius: radius.md, backgroundColor: colors.surface},
   row: {flexDirection: 'row', alignItems: 'center', gap: 10},
   rowText: {flex: 1},
+  avatar: {width: 36, height: 36, borderRadius: 18},
+  avatarLetter: {backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center'},
+  avatarText: {color: colors.primaryDark, fontWeight: '700'},
   name: {color: colors.text, fontWeight: '700'},
   action: {color: colors.body, fontWeight: '400'},
   sub: {color: colors.body, fontSize: 12},
@@ -471,6 +600,7 @@ const styles = StyleSheet.create({
   },
   badgeEdit: {backgroundColor: '#d1fae5'},
   badgeOwner: {backgroundColor: '#fef3c7'},
+  badgeDanger: {backgroundColor: '#ffe4e6'},
   badgeText: {fontSize: 12, fontWeight: '700', color: colors.body},
   badgeTextEdit: {color: '#047857'},
   badgeTextOwner: {color: '#92400e'},

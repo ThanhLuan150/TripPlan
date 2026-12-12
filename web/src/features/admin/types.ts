@@ -260,6 +260,7 @@ export type LogAction =
   | 'moderate'
   | 'removePost'
   | 'revokeShare'
+  | 'revokeInvitation'
   | 'removeTranslation'
   | 'deleteReview'
   | 'removeComment'

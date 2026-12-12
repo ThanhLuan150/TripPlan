@@ -467,12 +467,42 @@ export interface TripMembers {
   maxMembers: number;
 }
 
+// TRIP-002: lifecycle of an invitation to a trip
+export type InvitationStatus = 'pending' | 'accepted' | 'declined' | 'revoked' | 'expired';
+
+// an invitation as the owner (or an admin) sees it
+export interface TripInvitation {
+  id: string;
+  tripId: string;
+  role: MemberRole;
+  status: InvitationStatus;
+  invitee: TripPerson;
+  inviter: TripPerson | null;
+  expiresAt: string;
+  createdAt: string;
+  respondedAt: string | null;
+}
+
+// a pending invitation as the invited person sees it
+export interface MyInvitation {
+  id: string;
+  role: MemberRole;
+  status: 'pending';
+  inviter: TripPerson | null;
+  expiresAt: string;
+  createdAt: string;
+  trip: {id: string; nameTrip: string; location: string; startDate: string; endDate: string; imageUrl: string};
+}
+
 export type TripChangeAction =
   | 'addPlace'
   | 'applyAiEdit'
   | 'applyRoute'
   | 'applyDayRegeneration'
   | 'inviteMember'
+  | 'revokeInvitation'
+  | 'acceptInvitation'
+  | 'declineInvitation'
   | 'changeMemberRole'
   | 'removeMember'
   | 'leaveTrip';

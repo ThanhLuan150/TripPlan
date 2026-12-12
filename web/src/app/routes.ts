@@ -10,6 +10,7 @@ export const routes = {
   Assistant: '/assistant', // 'Trợ lý'
   Chat: '/assistant/chat',
   AddNewTrip: '/assistant/trips',
+  TripInvitations: '/invitations', // page: pending invitations to other people's trips (also a tab of the trip list)
   TripPlanChoose: '/assistant/trips/new',
   GenerateTripsScreen: '/assistant/trips/generate',
   DetailTripScreen: (idTrip: string) => `/assistant/trips/${idTrip}`,

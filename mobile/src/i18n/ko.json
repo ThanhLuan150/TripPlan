@@ -531,7 +531,9 @@
         "required": "초대할 사람의 사용자 이름 또는 이메일을 입력해 주세요.",
         "invite": "이 사람을 초대할 수 없습니다.",
         "role": "권한을 변경할 수 없습니다.",
-        "remove": "이 사람을 제거할 수 없습니다."
+        "remove": "이 사람을 제거할 수 없습니다.",
+        "alreadyInvited": "이 사람에게는 이미 대기 중인 초대가 있습니다.",
+        "revoke": "이 초대를 취소할 수 없습니다."
       },
       "loadFailed": "멤버를 불러오지 못했습니다",
       "list": "이 여행의 멤버",
@@ -569,11 +571,55 @@
           "inviteMember": "님이 멤버를 초대했습니다",
           "changeMemberRole": "님이 멤버 권한을 변경했습니다",
           "removeMember": "님이 멤버를 제거했습니다",
-          "leaveTrip": "님이 여행에서 나갔습니다"
+          "leaveTrip": "님이 여행에서 나갔습니다",
+          "revokeInvitation": "초대를 취소했습니다",
+          "acceptInvitation": "초대를 수락했습니다",
+          "declineInvitation": "초대를 거절했습니다"
         }
       },
-      "sharedEmpty": "아직 공유받은 여행이 없습니다. 다른 사람이 초대한 여행이 여기에 표시됩니다."
-    }
+      "sharedEmpty": "아직 공유받은 여행이 없습니다. 다른 사람이 초대한 여행이 여기에 표시됩니다.",
+      "creator": "여행 만든 사람",
+      "joined": "{{date}} 참여",
+      "invitations": {
+        "title": "초대",
+        "empty": "보낸 초대가 아직 없습니다.",
+        "loadFailed": "초대를 불러오지 못했습니다",
+        "expires": "{{date}} 만료",
+        "revoke": "취소",
+        "revokeLabel": "{{name}}에게 보낸 초대 취소",
+        "revokeTitle": "{{name}}에게 보낸 초대를 취소할까요?",
+        "revokeText": "이 초대로는 더 이상 참여할 수 없습니다. 나중에 다시 초대할 수 있습니다.",
+        "revoked": "초대를 취소했습니다",
+        "status": {
+          "pending": "대기 중",
+          "accepted": "수락됨",
+          "declined": "거절됨",
+          "revoked": "취소됨",
+          "expired": "만료됨"
+        }
+      }
+    },
+    "invitations": {
+      "title": "여행 초대",
+      "emptyTitle": "대기 중인 초대가 없습니다",
+      "emptyText": "누군가 여행에 초대하면 여기서 수락하거나 거절할 수 있습니다.",
+      "error": "초대를 불러오지 못했습니다.",
+      "from": "{{name}} 님이 초대했습니다",
+      "expires": "{{date}} 만료",
+      "accept": "수락",
+      "decline": "거절",
+      "accepted": "\"{{trip}}\"에 참여했습니다",
+      "declined": "초대를 거절했습니다",
+      "errors": {
+        "expired": "이 초대는 만료되었습니다. 소유자에게 다시 초대를 요청하세요.",
+        "notPending": "이 초대는 이미 응답되었거나 취소되었습니다.",
+        "tripGone": "이 여행은 더 이상 존재하지 않습니다.",
+        "limit": "이 여행은 최대 인원에 도달했습니다.",
+        "generic": "이 초대에 응답할 수 없습니다."
+      },
+      "pageSubtitle": "다른 사람이 보낸 여행 초대에 응답하세요."
+    },
+    "tabInvitations": "초대"
   },
   "recommend": {
     "title": "AI 여행지 아이디어",
@@ -926,6 +972,12 @@
     "activity": {
       "trip_invite": {
         "title": "{{name}} 님이 \"{{trip}}\" 여행에 초대했습니다"
+      },
+      "trip_invite_accepted": {
+        "title": "{{name}} 님이 \"{{trip}}\" 초대를 수락했습니다"
+      },
+      "trip_invite_declined": {
+        "title": "{{name}} 님이 \"{{trip}}\" 초대를 거절했습니다"
       }
     }
   },

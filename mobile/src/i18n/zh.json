@@ -531,7 +531,9 @@
         "required": "请输入要邀请的人的用户名或邮箱。",
         "invite": "无法邀请此人。",
         "role": "无法更改权限。",
-        "remove": "无法移除此人。"
+        "remove": "无法移除此人。",
+        "alreadyInvited": "此人已有一个待处理的邀请。",
+        "revoke": "无法撤销此邀请。"
       },
       "loadFailed": "无法加载成员",
       "list": "此行程的成员",
@@ -569,11 +571,55 @@
           "inviteMember": "邀请了一位成员",
           "changeMemberRole": "更改了成员权限",
           "removeMember": "移除了一位成员",
-          "leaveTrip": "退出了行程"
+          "leaveTrip": "退出了行程",
+          "revokeInvitation": "撤销了一个邀请",
+          "acceptInvitation": "接受了邀请",
+          "declineInvitation": "拒绝了邀请"
         }
       },
-      "sharedEmpty": "还没有与你共享的行程. 他人邀请你加入的行程会显示在这里。"
-    }
+      "sharedEmpty": "还没有与你共享的行程. 他人邀请你加入的行程会显示在这里。",
+      "creator": "行程创建者",
+      "joined": "{{date}} 加入",
+      "invitations": {
+        "title": "邀请",
+        "empty": "尚未发送邀请。",
+        "loadFailed": "无法加载邀请",
+        "expires": "{{date}} 到期",
+        "revoke": "撤销",
+        "revokeLabel": "撤销发给 {{name}} 的邀请",
+        "revokeTitle": "撤销发给 {{name}} 的邀请？",
+        "revokeText": "对方将无法再通过此邀请加入。你以后可以再次邀请。",
+        "revoked": "邀请已撤销",
+        "status": {
+          "pending": "待处理",
+          "accepted": "已接受",
+          "declined": "已拒绝",
+          "revoked": "已撤销",
+          "expired": "已过期"
+        }
+      }
+    },
+    "invitations": {
+      "title": "行程邀请",
+      "emptyTitle": "没有待处理的邀请",
+      "emptyText": "有人邀请你加入行程时，你可以在这里接受或拒绝。",
+      "error": "无法加载你的邀请。",
+      "from": "{{name}} 邀请了你",
+      "expires": "{{date}} 到期",
+      "accept": "接受",
+      "decline": "拒绝",
+      "accepted": "你已加入“{{trip}}”",
+      "declined": "已拒绝邀请",
+      "errors": {
+        "expired": "此邀请已过期。请让所有者重新邀请你。",
+        "notPending": "此邀请已被回应或已被撤回。",
+        "tripGone": "此行程已不存在。",
+        "limit": "此行程已达到成员上限。",
+        "generic": "无法回应此邀请。"
+      },
+      "pageSubtitle": "回复其他人邀请你加入行程的邀请。"
+    },
+    "tabInvitations": "邀请"
   },
   "recommend": {
     "title": "AI 目的地灵感",
@@ -926,6 +972,12 @@
     "activity": {
       "trip_invite": {
         "title": "{{name}} 邀请你加入行程“{{trip}}”"
+      },
+      "trip_invite_accepted": {
+        "title": "{{name}} 接受了你对“{{trip}}”的邀请"
+      },
+      "trip_invite_declined": {
+        "title": "{{name}} 拒绝了你对“{{trip}}”的邀请"
       }
     }
   },

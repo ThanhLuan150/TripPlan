@@ -1,4 +1,5 @@
 import tripMemberService from "./tripMemberService.js";
+import tripInvitationService from "./tripInvitationService.js";
 import tripChangeService from "./tripChangeService.js";
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
@@ -595,6 +596,20 @@ const findLiveTrip = async (id) => {
 // The owner and the members of any trip (admin sees what the owner sees, no e-mails).
 const listTripMembers = async (id) => tripMemberService.list(await findLiveTrip(id), "admin", null);
 
+// Invitations of any trip, whatever their status.
+const listTripInvitations = async (id) => tripInvitationService.listForTrip(await findLiveTrip(id));
+
+// Revokes a pending invitation of any trip (e.g. spam to strangers).
+const revokeTripInvitation = async (actor, id, invitationId) => {
+    const trip = await findLiveTrip(id);
+    const result = await tripInvitationService.adminRevoke(trip, actor, invitationId);
+    await activityLogService.record({ actor, action: "revokeInvitation", target: trip.nameTrip, level: "warning" });
+    return { ...result, tripId: String(trip._id) };
+};
+
+// Invitation statistics of the whole system.
+const invitationStats = () => tripInvitationService.stats();
+
 // Change history of any trip.
 const getTripHistory = async (id, query) => tripChangeService.list(await findLiveTrip(id), query);
 
@@ -999,6 +1014,9 @@ export default {
     revokeShare,
     listTripMembers,
     getTripHistory,
+    invitationStats,
+    listTripInvitations,
+    revokeTripInvitation,
     removeTripMember,
     listReviews,
     deleteReview,

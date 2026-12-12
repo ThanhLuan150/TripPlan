@@ -30,6 +30,8 @@ import type {
   ShareStatus,
   SharedTrip,
   SharedWithMeTrip,
+  MyInvitation,
+  TripInvitation,
   MemberRole,
   TripHistoryPage,
   TripMembers,
@@ -60,7 +62,21 @@ export const tripsApi = {
 
   // owner only: invite by username or e-mail
   inviteMember: async (id: string, identifier: string, role: MemberRole) =>
-    (await api.post(`/trip-plan/${id}/members`, {identifier, role})).data,
+    (await api.post(`/trip-plan/${id}/invitations`, {identifier, role})).data,
+
+  // owner only: every invitation of the trip with its status, and taking a pending one back
+  invitations: async (id: string) =>
+    (await api.get<{items: TripInvitation[]}>(`/trip-plan/${id}/invitations`)).data.items,
+  revokeInvitation: async (id: string, invitationId: string) =>
+    (await api.delete(`/trip-plan/${id}/invitations/${invitationId}`)).data,
+
+  // the invited person (TRIP-002)
+  myInvitations: async () => (await api.get<{items: MyInvitation[]}>('/trip-plan/invitations')).data.items,
+  myInvitationCount: async () => (await api.get<{count: number}>('/trip-plan/invitations/count')).data.count,
+  acceptInvitation: async (invitationId: string) =>
+    (await api.post<{tripId: string; role: MemberRole}>(`/trip-plan/invitations/${invitationId}/accept`)).data,
+  declineInvitation: async (invitationId: string) =>
+    (await api.post(`/trip-plan/invitations/${invitationId}/decline`)).data,
 
   changeMemberRole: async (id: string, userId: string, role: MemberRole) =>
     (await api.patch(`/trip-plan/${id}/members/${userId}`, {role})).data,
