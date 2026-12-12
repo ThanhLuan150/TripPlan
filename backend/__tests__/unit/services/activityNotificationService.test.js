@@ -213,3 +213,13 @@ describe("commentEdited", () => {
         spy.mockRestore();
     });
 });
+
+describe("extractMentions on hostile input", () => {
+    it("is fast on a very long run of '-' or '.' and strips only the end of a name", () => {
+        const started = Date.now();
+        expect(extractMentions(`@abc${"-".repeat(100000)}`)).toEqual(["abc"]);
+        expect(extractMentions(`@abc${".-".repeat(50000)}x`)).toHaveLength(1);
+        expect(Date.now() - started).toBeLessThan(500);
+        expect(extractMentions("@a-b.c-.-")).toEqual(["a-b.c"]);
+    });
+});

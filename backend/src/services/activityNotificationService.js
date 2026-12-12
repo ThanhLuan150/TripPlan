@@ -38,11 +38,20 @@ const sameId = (a, b) => String(a) === String(b);
 const isAccount = (value) => Boolean(value) && typeof value === "object" && "isActive" in value;
 const idOf = (recipient) => (isAccount(recipient) ? recipient._id : recipient);
 
+// "lan_anh." -> "lan_anh". A plain loop (no regex backtracking on a long run of "." or "-").
+const stripTrailingPunctuation = (name) => {
+    let end = name.length;
+    while (end > 0 && (name[end - 1] === "." || name[end - 1] === "-")) {
+        end -= 1;
+    }
+    return name.slice(0, end);
+};
+
 // Usernames written as @name in a text, lowercase, without repeats (at most MAX_MENTIONS).
 export const extractMentions = (text) => {
     const found = new Set();
     for (const match of String(text ?? "").matchAll(MENTION)) {
-        found.add(match[2].toLowerCase().replace(/[.-]+$/, ""));
+        found.add(stripTrailingPunctuation(match[2].toLowerCase()));
         if (found.size >= MAX_MENTIONS) {
             break;
         }
