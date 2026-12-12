@@ -293,6 +293,12 @@ describe('EditProfilePage', () => {
 });
 
 describe('NotificationsPage', () => {
+  beforeEach(() => {
+    // schedule reminders have their own tests (reminders.test.tsx): none here
+    vi.mocked(profileApi.reminders).mockResolvedValue({items: [], page: 1, limit: 20, total: 0, unreadCount: 0});
+    vi.mocked(profileApi.reminderUnread).mockResolvedValue(0);
+  });
+
   it('shows placeholders, then the notifications', async () => {
     vi.mocked(profileApi.notifications).mockResolvedValue([
       {id: 1, name: 'Chuyến đi sắp tới', description: 'Đà Lạt bắt đầu sau 2 ngày'},
@@ -300,7 +306,8 @@ describe('NotificationsPage', () => {
     ]);
     const {container} = renderWithProviders(<NotificationsPage />, {route: '/notification'});
 
-    expect(container.querySelectorAll('.animate-pulse')).toHaveLength(3);
+    // 3 for the announcements + 1 while the reminders load
+    expect(container.querySelectorAll('.animate-pulse')).toHaveLength(4);
     expect(await screen.findByText('Chuyến đi sắp tới')).toBeInTheDocument();
     expect(screen.getByText('Check-in Hồ Gươm')).toBeInTheDocument();
   });

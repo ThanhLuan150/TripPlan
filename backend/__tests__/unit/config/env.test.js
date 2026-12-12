@@ -6,7 +6,7 @@ vi.mock("dotenv", () => ({ configDotenv: vi.fn() }));
 const KEYS = [
     "PORT", "NODE_ENV", "CORS_ORIGIN", "PUBLIC_URL", "MAX_IMAGE_MB", "MONGODB_URI", "MONGODB_DB_NAME",
     "ACCESS_TOKEN_SECRET", "REFRESH_TOKEN_SECRET", "API_KEY_CHAT", "MODEL_NAME", "MODEL_FALLBACKS",
-    "HERE_API_KEY", "USERNAME_MAIL", "PASSWORD_MAIL", "ADMIN_USERNAME", "ADMIN_EMAIL", "ADMIN_PASSWORD",
+    "REMINDER_SCHEDULER", "REMINDER_INTERVAL_SECONDS", "HERE_API_KEY", "USERNAME_MAIL", "PASSWORD_MAIL", "ADMIN_USERNAME", "ADMIN_EMAIL", "ADMIN_PASSWORD",
 ];
 let saved;
 
@@ -99,6 +99,14 @@ describe("env", () => {
 
         expect(env.port).toBe(8080);
         expect(env.maxImageMb).toBe(5);
+    });
+
+    it("runs the reminder scheduler every minute by default and reads its settings", async () => {
+        expect((await load(required)).reminders).toEqual({ enabled: true, intervalSeconds: 60 });
+        expect((await load({ ...required, REMINDER_SCHEDULER: "OFF", REMINDER_INTERVAL_SECONDS: "120" })).reminders).toEqual({ enabled: false, intervalSeconds: 120 });
+        // never faster than every 10 seconds; a bad number = the default
+        expect((await load({ ...required, REMINDER_INTERVAL_SECONDS: "1" })).reminders.intervalSeconds).toBe(10);
+        expect((await load({ ...required, REMINDER_INTERVAL_SECONDS: "soon" })).reminders.intervalSeconds).toBe(60);
     });
 
     it("drops trailing slashes from PUBLIC_URL", async () => {

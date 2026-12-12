@@ -23,6 +23,7 @@ beforeEach(() => {
   vi.mocked(videosApi.list).mockResolvedValue([]);
   vi.mocked(homeApi.get).mockResolvedValue({banners: [], suggestions: []});
   vi.mocked(profileApi.notifications).mockResolvedValue([]);
+  vi.mocked(profileApi.reminderUnread).mockResolvedValue(0);
   vi.mocked(profileApi.preferences).mockResolvedValue({categories: [], travelStyles: [], cuisines: [], activities: [], destinationTypes: [], notes: '', updatedAt: 'x', skipped: true} as never);
   vi.mocked(tripsApi.list).mockResolvedValue([]);
   vi.mocked(tripsApi.listPublic).mockResolvedValue({page: 1, limit: 10, total: 0, items: []});
@@ -129,6 +130,21 @@ describe('HomePage', () => {
   it('hides the badge for notifications already opened', async () => {
     window.localStorage.setItem('seenNotifications', JSON.stringify(['a0', 'a1']));
     vi.mocked(profileApi.notifications).mockResolvedValue(announcements(3));
+    renderWithProviders(<HomePage />, {route: '/home'});
+
+    expect(await screen.findByLabelText(t('home.unread', {count: 1}))).toHaveTextContent('1');
+  });
+
+  it('adds the unread schedule reminders (kept on the server) to the badge', async () => {
+    vi.mocked(profileApi.notifications).mockResolvedValue(announcements(2));
+    vi.mocked(profileApi.reminderUnread).mockResolvedValue(4);
+    renderWithProviders(<HomePage />, {route: '/home'});
+
+    expect(await screen.findByLabelText(t('home.unread', {count: 6}))).toHaveTextContent('6');
+  });
+
+  it('badges unread reminders alone', async () => {
+    vi.mocked(profileApi.reminderUnread).mockResolvedValue(1);
     renderWithProviders(<HomePage />, {route: '/home'});
 
     expect(await screen.findByLabelText(t('home.unread', {count: 1}))).toHaveTextContent('1');

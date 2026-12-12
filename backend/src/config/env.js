@@ -22,6 +22,12 @@ const env = {
     // so the limits see the real client IP; leave empty when there is none
     trustProxy: process.env.TRUST_PROXY ? Number(process.env.TRUST_PROXY) : 0,
 
+    // schedule reminders (NOTIFICATION-001): the background job that creates them
+    reminders: {
+        enabled: (process.env.REMINDER_SCHEDULER ?? "on").toLowerCase() !== "off",
+        intervalSeconds: Math.max(10, Number(process.env.REMINDER_INTERVAL_SECONDS) || 60),
+    },
+
     mongodbUri: process.env.MONGODB_URI,
     mongodbDbName: process.env.MONGODB_DB_NAME,
 

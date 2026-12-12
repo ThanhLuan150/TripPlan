@@ -544,7 +544,7 @@ Sắp xếp lại thứ tự tham quan của **một ngày**. Không gợi ý đ
 
 ### Tùy chỉnh thông báo (Notification Preferences, UX-005)
 
-Cho người dùng chọn loại thông báo muốn nhận. Thông báo của app là **announcement** (admin soạn, hiện ở màn Thông báo); **không có Push Notification** trong ticket này. Model `Notification` cũ (nhắc lịch theo ngày) chưa được dùng ở đâu nên không đụng tới.
+Cho người dùng chọn loại thông báo muốn nhận. Thông báo của app là **announcement** (admin soạn, hiện ở màn Thông báo); **không có Push Notification** trong ticket này. Model `Notification` cũ (nhắc lịch theo ngày) lúc đó chưa được dùng ở đâu nên không đụng tới; nó được nâng cấp ở NOTIFICATION-001 (xem mục "Nhắc lịch trình" bên dưới).
 
 - **Loại thông báo:** `Announcement.category` = `system` (mặc định, **bắt buộc**: bảo trì, bảo mật, chính sách), `updates` (cập nhật sản phẩm), `tips` (mẹo du lịch), `promotions` (khuyến mãi). Announcement cũ chưa có `category` được coi là `system` nên vẫn gửi cho mọi người.
 - **Lưu theo tài khoản:** `User.notificationPreferences = { updates, tips, promotions }` (boolean). **Mặc định cho tài khoản mới:** chưa có giá trị lưu thì mọi loại tùy chọn đều **bật**; trường thiếu cũng lấy mặc định bật.
@@ -553,6 +553,58 @@ Cho người dùng chọn loại thông báo muốn nhận. Thông báo của ap
 - **Admin:** form thông báo (web) có thêm chọn **Loại**, bảng hiện cột Loại; API `/admin/announcements` nhận `category` (sai → 400). Admin vẫn xóa / sửa / lên lịch như trước; thông báo `system` luôn tới mọi người dùng.
 - **UX:** web `/profile/notification-preferences` (`NotificationPreferencesPage`, công tắc lưu ngay, hoàn lại khi lỗi), link từ màn Thông báo; mobile màn `NotificationPreferences` (cùng cách hoạt động), link từ màn Thông báo. Thông báo bắt buộc hiện là "Luôn bật", không có công tắc.
 - **Test:** backend `unit/services/notificationPreferenceService`, `contentService`, `contentRepository`, `models`, `integration/notificationPreferences.test.js`; web `__tests__/features/profile/NotificationPreferencesPage.test.tsx` (+ admin `listPages`, `validation`, `featureApis`); mobile `__tests__/notificationPreferences.test.tsx` (+ `screensAuth`, `apiModule`, `rootNavigator`); automation `backend/.../notificationPreferences.cy.ts`, `web/.../profile/notification-preferences.cy.ts`.
+
+### Nhắc lịch trình (Trip Schedule Reminders, NOTIFICATION-001)
+
+Hệ thống nhắc lịch cho từng người dùng: nhắc **trước ngày khởi hành**, **trước ngày kết thúc** và **lịch trình ngày mai**, kèm trung tâm thông báo (lịch sử, đã đọc, xóa, huy hiệu chưa đọc) và trang cài đặt nhắc lịch trên web và mobile.
+
+**Model `Notification` cũ không đủ nên đã nâng cấp** (kiểm tra code thực tế trước khi sửa): model cũ chỉ có `tripDayId`, `notificationDate`, `isRead`, không có chủ sở hữu nên không biết thông báo của ai, không có loại, nội dung hay khóa chống trùng, và chưa được dùng ở đâu. Giữ nguyên ba trường cũ, thêm: `userId`, `type` (`trip_start` / `trip_end` / `daily_itinerary`), `tripId`, `data` (sự kiện: tên chuyến đi, ngày, hoạt động...; **client tự dịch thành câu** theo ngôn ngữ người dùng), `dedupeKey`, `readAt`, `createdAt`. Không cần migrate: tài liệu cũ (không có `dedupeKey`) không nằm trong chỉ mục duy nhất. Thông báo **announcement** của admin (UX-005) là thứ khác, vẫn ở `GET /announcements` và hiện cùng màn Thông báo.
+
+**Cài đặt (lưu ở `User.reminderSettings`, mặc định bật hết, không cần làm gì):**
+
+| Trường | Mặc định | Ý nghĩa |
+|---|---|---|
+| `tripStart: { enabled, daysBefore }` | bật, 3 | nhắc `daysBefore` ngày (0 đến 14; 0 = đúng ngày) trước ngày khởi hành |
+| `tripEnd: { enabled, daysBefore }` | bật, 1 | nhắc trước ngày kết thúc (không bao giờ trước ngày bắt đầu chuyến đi) |
+| `tripTime` | `08:00` | giờ gửi hai nhắc nhở trên (giờ địa phương của người dùng) |
+| `daily: { enabled, time }` | bật, `20:00` | mỗi ngày vào giờ này, nhắc **lịch trình của ngày hôm sau** (tên ngày, danh sách hoạt động tối đa 8) nếu hôm sau có kế hoạch |
+| `timezone` | `DEFAULT_TIMEZONE` (mặc định `Asia/Ho_Chi_Minh`) | múi giờ IANA. Web / mobile hiện và lưu múi giờ của thiết bị ở lần lưu đầu tiên |
+
+**Scheduler (`services/reminderScheduler.js` + `reminderService.js`):** `server.js` gọi `startReminderScheduler()`; mỗi `REMINDER_INTERVAL_SECONDS` giây (mặc định 60) chạy một lượt `reminderService.run(now)`, không bao giờ hai lượt chồng nhau, lượt lỗi chỉ ghi log rồi thử lại ở lượt sau. Mỗi lượt lấy các chuyến đi đang hoạt động bắt đầu / kết thúc trong cửa sổ 16 ngày tới và các ngày (`TripDay`) sắp tới, nạp cài đặt của chủ chuyến đi (chỉ tài khoản `active`) rồi tạo thông báo cho những lời nhắc **đã đến giờ**. Tắt job ở một instance: `REMINDER_SCHEDULER=off`.
+
+- **Múi giờ:** ngày của chuyến đi là *ngày lịch* (phần ngày UTC của giá trị lưu, ví dụ `2026-12-20T00:00Z` là "20/12"); "bây giờ" được đọc theo múi giờ của **chủ chuyến đi** (`Intl.DateTimeFormat`, tự theo giờ mùa hè). Cùng một thời điểm có thể đã đến giờ ở Tokyo nhưng chưa đến ở Los Angeles. `utils/timezone.js`: `localNow`, `addDays`, `zonedInstant`; múi giờ lưu hỏng thì dùng múi giờ mặc định.
+- **Không gửi trùng:** mỗi lời nhắc có `dedupeKey` (`trip_start:<tripId>:<ngày bắt đầu>`, `trip_end:<tripId>:<ngày kết thúc>`, `daily_itinerary:<tripId>:<ngày>`) và chỉ mục duy nhất `{ userId, dedupeKey }`; tạo bằng `updateOne(..., { upsert })` + `$setOnInsert` nên **nguyên tử**: chạy lại bao nhiêu lần, hay nhiều instance cùng chạy, vẫn chỉ có một thông báo. Đổi ngày chuyến đi thì khóa mới nên được nhắc lại cho ngày mới. Xóa thông báo chỉ **ẩn** nó (`deleted: true`, vẫn giữ `dedupeKey`) nên lượt quét sau **không tạo lại** lời nhắc đã xóa; muốn không nhận nữa thì tắt loại nhắc đó ở cài đặt.
+- Chuyến đi vừa tạo mà mốc nhắc đã qua (ví dụ tạo trước ngày đi 1 ngày với "3 ngày trước") sẽ được nhắc ngay ở lượt kế tiếp sau giờ nhắc, miễn là chưa qua ngày bắt đầu. Xóa chuyến đi (người dùng hoặc admin) xóa luôn thông báo của nó; chuyến đã xóa không còn được nhắc.
+
+**API** `/notifications` (role user|admin, **chỉ thông báo của chính người gọi**, id thông báo của người khác trả 404):
+
+| Endpoint | Mô tả |
+|---|---|
+| `GET /notifications?page&limit&unread=true&type` | lịch sử, mới nhất trước (limit tối đa 50) → `{ items, page, limit, total, unreadCount }`; `type` lạ → 400 |
+| `GET /notifications/unread-count` | số trên huy hiệu `{ unreadCount }` |
+| `PATCH /notifications/:id/read` · `/unread` | đánh dấu đã đọc / chưa đọc → `{ notification, unreadCount }` |
+| `POST /notifications/read-all` | đánh dấu tất cả đã đọc |
+| `DELETE /notifications/:id` · `DELETE /notifications` | xóa một / xóa toàn bộ |
+| `GET /notifications/reminder-settings` | `{ settings, configured, maxDaysBefore }` (`configured: false` = chưa lưu lần nào) |
+| `PUT /notifications/reminder-settings` | chỉ đổi phần được gửi: `{ timezone?, tripTime?, tripStart?: { enabled?, daysBefore? }, tripEnd?: {...}, daily?: { enabled?, time? } }`. Trường lạ, múi giờ sai, giờ không phải `HH:MM`, `daysBefore` ngoài 0 đến 14 hoặc không nguyên, body rỗng → 400, không lưu gì |
+
+**Giao diện:** web `/notification` (`NotificationsPage`: nhắc lịch ở trên, announcement ở dưới; bấm vào lời nhắc = đánh dấu đã đọc và mở chuyến đi (lời nhắc lịch ngày mở đúng **ngày đó**: web `/assistant/trips/:id?day=<dayId>` mở rộng và cuộn tới ngày, mobile truyền `dayId` cho `TripDetail`); đánh dấu chưa đọc, xóa từng cái, đọc hết, xóa hết bằng hộp thoại xác nhận của app, "Xem thêm") và `/profile/reminder-settings` (`ReminderSettingsPage`: công tắc lưu ngay, hoàn lại khi lỗi, `DropdownSelect` cho số ngày / giờ / múi giờ, **không dùng `<select>` hay `window.confirm`**); mobile màn `Notifications` và `ReminderSettings` (`DropdownInput`, `alert.confirm`), cùng link từ màn cài đặt thông báo. **Huy hiệu chuông** ở trang chủ = announcement chưa xem + lời nhắc chưa đọc, hỏi lại server mỗi 60 giây khi app mở.
+
+**Push notification trên mobile: chưa hỗ trợ.** Kiến trúc hiện tại chưa có thư viện FCM / APNs ở app (`User.fcmToken` có sẵn nhưng không có gì ghi hoặc dùng), backend cũng không có dịch vụ gửi push. Nên lời nhắc hiện trong trung tâm thông báo và huy hiệu (app đang mở); trang cài đặt có ghi chú này. Muốn bật push cần: thêm `@react-native-firebase/messaging` vào app và lưu token qua một endpoint, thêm credential Firebase Admin ở backend, rồi gọi gửi push ngay sau `notificationRepository.createOnce` trong `reminderService.run` (khi `createOnce` trả `true`).
+
+**Cấu hình dịch vụ nhắc lịch (`backend/.env`):**
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `REMINDER_SCHEDULER` | `on` | `off` = instance này không chạy job (đặt `off` ở các instance phụ; chạy nhiều instance vẫn không trùng) |
+| `REMINDER_INTERVAL_SECONDS` | `60` | tần suất kiểm tra, tối thiểu 10. Giờ nhắc chính xác theo phút; giá trị lớn hơn 60 làm lời nhắc trễ tối đa chừng đó giây |
+| `DEFAULT_TIMEZONE` | `Asia/Ho_Chi_Minh` | múi giờ của tài khoản chưa chọn múi giờ |
+
+Job chạy cùng tiến trình API (`npm start` / `npm run dev`), cần MongoDB đang kết nối; mất kết nối thì lượt đó lỗi và tự thử lại. Với Docker / nhiều bản sao, để nguyên `on` ở mọi bản sao hoặc chỉ một bản (cả hai đều an toàn). Có thể chạy tay một lượt tại thời điểm bất kỳ để kiểm thử: `reminderService.run(new Date("2026-12-17T01:00:00Z"))` (automation dùng endpoint `POST /__test/reminders/run`).
+
+**Admin:** không thêm màn quản trị riêng: đây là nhắc lịch **riêng tư** do hệ thống sinh ra cho từng người, không có nội dung người khác nhìn thấy nên không cần gỡ / kiểm duyệt, và không có báo cáo hay link cần thu hồi. Admin vẫn xóa chuyến đi (kéo theo xóa lời nhắc của chuyến đó) và vẫn dùng `/admin/announcements` cho thông báo chung.
+
+**Test:** backend `unit/utils/timezone`, `unit/services/reminderService` (giờ nhắc, đổi cấu hình, múi giờ Tokyo / Los Angeles / Auckland, trùng lặp, chủ chuyến đi không hoạt động), `reminderScheduler` (khoảng thời gian, không chồng lượt, lỗi), `reminderSettingsService`, `notificationService`, `unit/repositories/notificationRepository`, `models`, `config/env`, `server`, `integration/notifications.test.js`; web `__tests__/features/profile/reminders.test.tsx` (+ `profile`, `home`); mobile `__tests__/reminders.test.tsx` (+ `screensTrips`, `rootNavigator`); automation `backend/.../notifications.cy.ts` (chạy scheduler tại thời điểm cố định bằng `POST /__test/reminders/run`: bật / tắt, nhận, đọc, xóa, múi giờ, không trùng, quyền sở hữu) và `web/.../profile/reminders.cy.ts`.
 
 ### Quản lý vai trò người dùng (Manage User Roles, ADMIN-001)
 
@@ -796,7 +848,7 @@ Mỗi tính năng (ticket) làm đủ các lớp trong **cùng một lượt**, 
 6. **Quản trị (admin):** xem tính năng có cần admin quản lý không và làm luôn trong cùng lượt nếu cần: nội dung người khác thấy thì admin phải gỡ được; báo cáo thì xử lý phải có tác dụng thật; số liệu đáng theo dõi thì thêm vào Dashboard / Báo cáo / chi tiết người dùng; link hay quyền thì admin thu hồi được. Dữ liệu riêng tư của từng người dùng chỉ hiện số tổng. Route `/admin/*`, hành động ghi nhật ký (thêm vào `LOG_ACTIONS` và nhãn web), trang / cột / nút ở `web/src/features/admin`, i18n vi + en, test và Cypress; xuất dữ liệu dùng PDF (`POST /admin/export/pdf`). Nếu không cần thì ghi rõ lý do khi báo xong.
 7. **Cập nhật README này:** thêm mục mô tả tính năng (endpoint, quyền, giới hạn, hành vi khi lỗi, nơi hiển thị trên web / mobile) và cập nhật danh sách model / bảng phân quyền.
 
-Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, Expense Tracker & AI Budget (AI-007), AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005), Manage User Roles (ADMIN-001), Manage Permissions (ADMIN-002), Content Moderation History (ADMIN-004).
+Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, Expense Tracker & AI Budget (AI-007), AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Recent Destinations (UX-001), Search History (UX-002), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005), Trip Schedule Reminders (NOTIFICATION-001), Manage User Roles (ADMIN-001), Manage Permissions (ADMIN-002), Content Moderation History (ADMIN-004).
 
 ### API quản trị — `/admin/*` (role admin)
 

@@ -1,6 +1,12 @@
 import {api} from '../lib/apiClient';
 import type {StoredSession} from '../store/session';
 import type {ReactionCounts, ReactionType} from '../lib/reactions';
+import type {
+  ReminderNotification,
+  ReminderPage,
+  ReminderSettingsChange,
+  ReminderSettingsState,
+} from '../lib/reminders';
 
 export interface Trip {
   _id: string;
@@ -939,6 +945,29 @@ export const profileApi = {
     (await api.get<NotificationPreferencesState>('/user/notification-preferences')).data,
   saveNotificationPreferences: async (changes: Partial<NotificationPreferences>) =>
     (await api.put<NotificationPreferencesState & {message: string}>('/user/notification-preferences', changes)).data,
+};
+
+// Schedule reminders of the signed-in user: the notification center (history, badge, read, delete)
+// and the reminder settings. All of them concern the caller's own account.
+export const reminderApi = {
+  list: async (page = 1, limit = 20) =>
+    (await api.get<ReminderPage>('/notifications', {params: {page, limit}})).data,
+  unread: async () =>
+    (await api.get<{unreadCount: number}>('/notifications/unread-count')).data.unreadCount,
+  markRead: async (id: string) =>
+    (await api.patch<{notification: ReminderNotification; unreadCount: number}>(`/notifications/${id}/read`)).data,
+  markUnread: async (id: string) =>
+    (await api.patch<{notification: ReminderNotification; unreadCount: number}>(`/notifications/${id}/unread`)).data,
+  markAllRead: async () =>
+    (await api.post<{unreadCount: number}>('/notifications/read-all')).data,
+  remove: async (id: string) =>
+    (await api.delete<{unreadCount: number}>(`/notifications/${id}`)).data,
+  clear: async () =>
+    (await api.delete<{unreadCount: number}>('/notifications')).data,
+  settings: async () =>
+    (await api.get<ReminderSettingsState>('/notifications/reminder-settings')).data,
+  saveSettings: async (changes: ReminderSettingsChange) =>
+    (await api.put<ReminderSettingsState & {message: string}>('/notifications/reminder-settings', changes)).data,
 };
 
 // Public profile of another account and the follow state of the signed-in user

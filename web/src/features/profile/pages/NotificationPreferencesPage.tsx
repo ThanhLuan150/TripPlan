@@ -1,6 +1,8 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {useTranslation} from 'react-i18next';
-import {IoLockClosedOutline} from 'react-icons/io5';
+import {IoAlarmOutline, IoChevronForward, IoLockClosedOutline} from 'react-icons/io5';
+import {Link} from 'react-router-dom';
+import {routes} from '@/app/routes';
 import Page from '@/components/layout/Page';
 import Toast from '@/components/ui/Toast';
 import {connectionErrorKey} from '@/lib/apiClient';
@@ -52,6 +54,11 @@ export default function NotificationPreferencesPage() {
     <Page title={t('profile.notificationPreferences.title')}>
       <div className="space-y-4">
         <p className="text-sm text-slate-500">{t('profile.notificationPreferences.intro')}</p>
+        <Link to={routes.ReminderSettings} className="card flex items-center gap-3 p-4 font-semibold text-slate-800 transition hover:shadow-md">
+          <IoAlarmOutline size={20} className="text-slate-500" />
+          {t('profile.reminderSettings.link')}
+          <IoChevronForward size={16} className="ml-auto text-slate-400" />
+        </Link>
         {query.isError && (
           <p role="alert" className="card p-6 text-center text-sm text-rose-600">
             {t('profile.notificationPreferences.loadFailed')}

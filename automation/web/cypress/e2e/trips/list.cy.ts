@@ -26,6 +26,9 @@ describe('trip list', () => {
     mockApi({
       'GET /trip-plan/get-trip': {dataTrip: trips},
       'GET /trip-plan/get-trip/t3': {tripDatas: {location: 'Khánh Hòa', startDate: '2026-05-10T00:00:00', endDate: '2026-05-12T00:00:00', dataTripDays: []}},
+      // the trip page loads its expenses: an unmocked call would answer an empty list, not a summary
+      'GET /trip-plan/t3/expenses': {currency: 'VND', total: 0, expenses: []},
+      'GET /trip-plan/t3/expenses/summary': {currency: 'VND', count: 0, total: 0, budget: null, remaining: null, percentUsed: null, status: 'none', comparison: [], byCategory: [], byDay: []},
     });
     visit('/assistant/trips');
 

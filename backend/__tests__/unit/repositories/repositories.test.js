@@ -202,6 +202,35 @@ describe("tripPlanRepository", () => {
     });
 });
 
+describe("reminder queries", () => {
+    const ACTIVE = { status: { $ne: "delete" } };
+    const lean = () => ({ lean: vi.fn(() => RESULT), select: vi.fn(function () { return this; }) });
+
+    it("finds active trips that start or end inside a window, and active trips by id", () => {
+        TripPlan.find.mockReturnValue(lean());
+        expect(tripPlanRepository.findActiveStartingOrEndingBetween("a", "b")).toBe(RESULT);
+        expect(TripPlan.find).toHaveBeenCalledWith({ ...ACTIVE, $or: [{ startDate: { $gte: "a", $lte: "b" } }, { endDate: { $gte: "a", $lte: "b" } }] });
+
+        TripPlan.find.mockReturnValue(lean());
+        expect(tripPlanRepository.findActiveByIds(["t1"])).toBe(RESULT);
+        expect(TripPlan.find).toHaveBeenLastCalledWith({ _id: { $in: ["t1"] }, ...ACTIVE });
+    });
+
+    it("finds the days dated inside a window", () => {
+        TripDay.find.mockReturnValue(lean());
+        expect(tripDayRepository.findByDateBetween("a", "b")).toBe(RESULT);
+        expect(TripDay.find).toHaveBeenCalledWith({ date: { $gte: "a", $lte: "b" } });
+    });
+
+    it("finds only active accounts, with just their reminder settings", () => {
+        const q = lean();
+        User.find.mockReturnValue(q);
+        expect(userRepository.findActiveReminderTargets(["u1"])).toBe(RESULT);
+        expect(User.find).toHaveBeenCalledWith({ _id: { $in: ["u1"] }, isActive: "active" });
+        expect(q.select).toHaveBeenCalledWith("reminderSettings");
+    });
+});
+
 describe("tripDayRepository", () => {
     it("creates a day and lists the days of a trip in order", () => {
         const q = chain();

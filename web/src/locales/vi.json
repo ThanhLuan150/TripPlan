@@ -1080,7 +1080,71 @@
       "setupIntro": "Chào mừng bạn đến với Aloca! Cho chúng tôi biết bạn thích gì để cá nhân hóa chuyến đi. Bạn có thể bỏ qua và thiết lập sau trong trang Tài khoản."
     },
     "savedPosts": "Bài viết đã lưu",
-    "recentDestinations": "Địa điểm đã xem gần đây"
+    "recentDestinations": "Địa điểm đã xem gần đây",
+    "reminders": {
+      "title": "Nhắc lịch chuyến đi",
+      "settingsLink": "Cài đặt nhắc lịch",
+      "markAllRead": "Đánh dấu đã đọc tất cả",
+      "deleteAll": "Xóa tất cả",
+      "deleteAllTitle": "Xóa tất cả lời nhắc?",
+      "deleteAllText": "Lịch sử nhắc lịch của bạn sẽ bị xóa và không thể khôi phục.",
+      "markRead": "Đánh dấu đã đọc",
+      "markUnread": "Đánh dấu chưa đọc",
+      "delete": "Xóa",
+      "open": "Mở chuyến đi",
+      "empty": "Chưa có lời nhắc nào. Lời nhắc cho các chuyến đi của bạn sẽ hiện ở đây.",
+      "loadFailed": "Không tải được các lời nhắc. Vui lòng thử lại.",
+      "actionFailed": "Không cập nhật được lời nhắc. Vui lòng thử lại.",
+      "deleted": "Đã xóa lời nhắc",
+      "allDeleted": "Đã xóa tất cả lời nhắc",
+      "loadMore": "Xem thêm",
+      "unreadLabel": "Chưa đọc",
+      "tripStart": {
+        "title": "Chuyến đi sắp bắt đầu",
+        "today": "{{tripName}} ({{location}}) bắt đầu hôm nay. Chúc bạn chuyến đi vui vẻ!",
+        "tomorrow": "{{tripName}} ({{location}}) bắt đầu vào ngày mai.",
+        "inDays": "{{tripName}} ({{location}}) bắt đầu sau {{count}} ngày, vào {{date}}."
+      },
+      "tripEnd": {
+        "title": "Chuyến đi sắp kết thúc",
+        "today": "{{tripName}} ({{location}}) kết thúc hôm nay.",
+        "tomorrow": "{{tripName}} ({{location}}) kết thúc vào ngày mai.",
+        "inDays": "{{tripName}} ({{location}}) kết thúc sau {{count}} ngày, vào {{date}}."
+      },
+      "daily": {
+        "title": "Ngày mai: {{tripName}}",
+        "body": "Ngày {{day}}: {{title}}",
+        "activities": "Sắp tới: {{list}}",
+        "noActivities": "Chưa có hoạt động nào."
+      }
+    },
+    "reminderSettings": {
+      "link": "Cài đặt nhắc lịch chuyến đi",
+      "title": "Cài đặt nhắc lịch",
+      "intro": "Chọn loại nhắc lịch bạn muốn nhận và thời điểm nhận. Giờ được tính theo múi giờ chọn bên dưới.",
+      "tripStart": {
+        "title": "Trước khi chuyến đi bắt đầu",
+        "text": "Nhắc trước ngày khởi hành."
+      },
+      "tripEnd": {
+        "title": "Trước khi chuyến đi kết thúc",
+        "text": "Nhắc trước ngày cuối của chuyến đi."
+      },
+      "daily": {
+        "title": "Lịch trình ngày mai",
+        "text": "Mỗi ngày, tóm tắt các hoạt động của ngày hôm sau."
+      },
+      "daysBefore": "Nhắc trước",
+      "onTheDay": "Vào đúng ngày",
+      "daysOption": "Trước {{count}} ngày",
+      "tripTime": "Giờ nhắc",
+      "dailyTime": "Gửi lúc",
+      "timezone": "Múi giờ",
+      "saved": "Đã lưu cài đặt nhắc lịch",
+      "saveFailed": "Không lưu được cài đặt nhắc lịch. Vui lòng thử lại.",
+      "loadFailed": "Không tải được cài đặt nhắc lịch. Vui lòng thử lại.",
+      "pushNote": "Lời nhắc hiện trong trung tâm thông báo và trên biểu tượng chuông. Thông báo đẩy tới điện thoại chưa được hỗ trợ."
+    }
   },
   "videos": {
     "title": "Video du lịch",

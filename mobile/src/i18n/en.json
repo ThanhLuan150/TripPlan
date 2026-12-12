@@ -955,6 +955,73 @@
       "skip": "Skip for now",
       "skipFailed": "Could not skip this step",
       "setupIntro": "Welcome to Aloca! Tell us what you enjoy so we can personalize your trips. You can skip this now and set it later in your account."
+    },
+    "reminders": {
+      "title": "Trip reminders",
+      "settingsLink": "Reminder settings",
+      "markAllRead": "Mark all as read",
+      "deleteAll": "Delete all",
+      "deleteAllTitle": "Delete all reminders?",
+      "deleteAllText": "Your reminder history will be removed. This cannot be undone.",
+      "markRead": "Mark as read",
+      "markUnread": "Mark as unread",
+      "delete": "Delete",
+      "open": "Open trip",
+      "empty": "No reminders yet. Reminders for your trips will appear here.",
+      "loadFailed": "Could not load the reminders. Please try again.",
+      "actionFailed": "Could not update the reminders. Please try again.",
+      "deleted": "Reminder deleted",
+      "allDeleted": "All reminders deleted",
+      "loadMore": "Show more",
+      "unreadLabel": "Unread",
+      "tripStart": {
+        "title": "Your trip is coming up",
+        "today": "{{tripName}} ({{location}}) starts today. Have a great trip!",
+        "tomorrow": "{{tripName}} ({{location}}) starts tomorrow.",
+        "inDays_one": "{{tripName}} ({{location}}) starts in {{count}} day, on {{date}}.",
+        "inDays_other": "{{tripName}} ({{location}}) starts in {{count}} days, on {{date}}."
+      },
+      "tripEnd": {
+        "title": "Your trip is ending soon",
+        "today": "{{tripName}} ({{location}}) ends today.",
+        "tomorrow": "{{tripName}} ({{location}}) ends tomorrow.",
+        "inDays_one": "{{tripName}} ({{location}}) ends in {{count}} day, on {{date}}.",
+        "inDays_other": "{{tripName}} ({{location}}) ends in {{count}} days, on {{date}}."
+      },
+      "daily": {
+        "title": "Tomorrow: {{tripName}}",
+        "body": "Day {{day}}: {{title}}",
+        "activities": "Coming up: {{list}}",
+        "noActivities": "No activities planned yet."
+      }
+    },
+    "reminderSettings": {
+      "link": "Trip reminder settings",
+      "title": "Reminder settings",
+      "intro": "Choose which trip reminders you want and when. Times use the time zone selected below.",
+      "tripStart": {
+        "title": "Before a trip starts",
+        "text": "A reminder before your departure date."
+      },
+      "tripEnd": {
+        "title": "Before a trip ends",
+        "text": "A reminder before the last day of your trip."
+      },
+      "daily": {
+        "title": "Tomorrow's itinerary",
+        "text": "Every day, a summary of tomorrow's activities."
+      },
+      "daysBefore": "Remind me",
+      "onTheDay": "On the day",
+      "daysOption_one": "{{count}} day before",
+      "daysOption_other": "{{count}} days before",
+      "tripTime": "Reminder time",
+      "dailyTime": "Send at",
+      "timezone": "Time zone",
+      "saved": "Reminder settings saved",
+      "saveFailed": "Could not save the reminder settings. Please try again.",
+      "loadFailed": "Could not load the reminder settings. Please try again.",
+      "pushNote": "Reminders appear in your notification center and on the bell badge. Push notifications to your phone are not available yet."
     }
   },
   "common": {

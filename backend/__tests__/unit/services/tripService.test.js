@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import tripService from "../../../src/services/tripService.js";
+import notificationRepository from "../../../src/repositories/notificationRepository.js";
 import tripPlanRepository from "../../../src/repositories/tripPlanRepository.js";
 import tripDayRepository from "../../../src/repositories/tripDayRepository.js";
 import challengeRepository from "../../../src/repositories/challengeRepository.js";
@@ -19,6 +20,7 @@ vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({
         softDelete: vi.fn(),
     },
 }));
+vi.mock("../../../src/repositories/notificationRepository.js", () => ({ default: { removeByTrip: vi.fn() } }));
 vi.mock("../../../src/repositories/tripDayRepository.js", () => ({ default: { create: vi.fn(), findByTripId: vi.fn() } }));
 vi.mock("../../../src/repositories/challengeRepository.js", () => ({
     default: { create: vi.fn(), findByTripDayId: vi.fn(), findFirstByTripDayId: vi.fn() },
@@ -320,6 +322,8 @@ describe("reading and deleting trips", () => {
     it("soft-deletes a trip", async () => {
         await expect(tripService.deleteTrip(trip)).resolves.toEqual({ message: "Trip deleted successfully" });
         expect(tripPlanRepository.softDelete).toHaveBeenCalledWith("trip1");
+        // its reminders go with it
+        expect(notificationRepository.removeByTrip).toHaveBeenCalledWith("trip1");
     });
 
     it("returns the first challenge location of each day, skipping empty days", async () => {

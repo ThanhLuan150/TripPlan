@@ -1,5 +1,6 @@
 import tripPlanRepository from "../repositories/tripPlanRepository.js";
 import favoriteTripRepository from "../repositories/favoriteTripRepository.js";
+import notificationRepository from "../repositories/notificationRepository.js";
 import tripDayRepository from "../repositories/tripDayRepository.js";
 import challengeRepository from "../repositories/challengeRepository.js";
 import challengeProgressRepository from "../repositories/challengeProgressRepository.js";
@@ -161,6 +162,7 @@ const getTripDetail = async (trip, userId) => {
 
 const deleteTrip = async (trip) => {
     await tripPlanRepository.softDelete(trip._id);
+    await notificationRepository.removeByTrip(trip._id);
     return { message: "Trip deleted successfully" };
 };
 

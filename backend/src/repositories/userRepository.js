@@ -6,6 +6,10 @@ const findById = (id) => User.findById(id);
 // Name and photo of these accounts (a post author).
 const findCardsByIds = (ids) => User.find({ _id: { $in: ids } }).select("fullname username image").lean();
 
+// Accounts that can receive reminders (the scheduler): their schedule settings only.
+const findActiveReminderTargets = (ids) =>
+    User.find({ _id: { $in: ids }, isActive: "active" }).select("reminderSettings").lean();
+
 const findByUsername = (username) => User.findOne({ username: username?.toLowerCase() });
 
 const findByEmail = (email) => User.findOne({ email: email?.toLowerCase() });
@@ -64,6 +68,7 @@ const findPeopleByIds = async (ids) => {
 const countWithPreferences = () => User.countDocuments({ travelPreferences: { $exists: true } });
 
 export default {
+    findActiveReminderTargets,
     findPeopleByIds,
     searchPeople,
     findCardsByIds,

@@ -37,6 +37,9 @@ describe('AI suggestions', () => {
       'POST /trip-plan/': {data: generatedPlans},
       'POST /trip-plan/save-trip': {tripId: 'new1'},
       'GET /trip-plan/get-trip/new1': {tripDatas: tripDetail},
+      // the trip page loads its expenses
+      'GET /trip-plan/new1/expenses': {currency: 'VND', total: 0, expenses: []},
+      'GET /trip-plan/new1/expenses/summary': {currency: 'VND', count: 0, total: 0, budget: null, remaining: null, percentUsed: null, status: 'none', comparison: [], byCategory: [], byDay: []},
     });
     openSuggestions();
 

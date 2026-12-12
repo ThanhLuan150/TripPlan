@@ -16,6 +16,7 @@ import destinationReviewRoutes from "./destinationReviewRoutes.js";
 import recentDestinationRoutes from "./recentDestinationRoutes.js";
 import searchHistoryRoutes from "./searchHistoryRoutes.js";
 import i18nRoutes from "./i18nRoutes.js";
+import notificationRoutes from "./notificationRoutes.js";
 
 // Same base paths as before, so existing clients keep working.
 const router = Router();
@@ -31,6 +32,7 @@ router.use("/recent-destinations", recentDestinationRoutes); // the caller's own
 router.use("/search-history", searchHistoryRoutes); // the caller's own recent Explore search keywords (private)
 router.use("/shared", sharedTripRoutes); // GET /shared/:token: public, read only view of a shared trip
 router.use("/public-trip", publicTripRoutes); // GET /public-trip/:id: read only view of a public trip, no sign-in
+router.use("/notifications", notificationRoutes); // the caller's own reminders: list, badge, read, delete, reminder settings (private)
 router.use("/rankings", rankingRoutes);
 router.use("/challenge", challengeRoutes);
 router.use(uploadRoutes); // POST /upload/image, GET /files/:id

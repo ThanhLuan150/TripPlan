@@ -1,5 +1,12 @@
 import {useTranslation} from 'react-i18next';
-import {ScrollView, StyleSheet, Switch, Text, View} from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {useQueryClient} from '@tanstack/react-query';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -88,6 +95,15 @@ export default function NotificationPreferences() {
           <Text style={styles.intro}>
             {t('profile.notificationPreferences.intro')}
           </Text>
+          <TouchableOpacity
+            style={[styles.link, shadow]}
+            onPress={() => navigation.navigate('ReminderSettings')}>
+            <Ionicons name="alarm-outline" size={20} color={colors.body} />
+            <Text style={styles.linkText}>
+              {t('profile.reminderSettings.link')}
+            </Text>
+            <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+          </TouchableOpacity>
 
           <Text style={styles.section}>
             {t('profile.notificationPreferences.optional')}
@@ -152,6 +168,15 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   card: {backgroundColor: '#fff', borderRadius: radius.lg, padding: 6},
+  link: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#fff',
+    borderRadius: radius.lg,
+    padding: 14,
+  },
+  linkText: {flex: 1, color: colors.text, fontSize: 15, fontWeight: '600'},
   row: {flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10},
   texts: {flex: 1},
   title: {color: colors.text, fontSize: 15, fontWeight: '700'},

@@ -33,6 +33,7 @@ export const routes = {
   Editprofile: '/profile/edit',
   Preferences: '/profile/preferences', // AI travel preferences
   NotificationPreferences: '/profile/notification-preferences', // which notification types to receive
+  ReminderSettings: '/profile/reminder-settings', // schedule reminders: what, how long before, when
   Notification: '/notification',
   VideoTravel: '/videos',
   WhatAloca: '/what-aloca',

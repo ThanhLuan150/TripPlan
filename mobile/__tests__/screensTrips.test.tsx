@@ -1,9 +1,11 @@
 import React from 'react';
 import {FlatList, Share, TextInput, TouchableOpacity} from 'react-native';
 import i18n from '../src/i18n';
-import {profileApi, rankingApi, tripsApi, contentApi} from '../src/api';
+import {profileApi, rankingApi, reminderApi, tripsApi, contentApi} from '../src/api';
+import HomeHeader from '../src/components/HomeHeader';
 import AreaTypeGrid from '../src/components/AreaTypeGrid';
 import ConfirmModal from '../src/components/ConfirmModal';
+import DayCard from '../src/components/DayCard';
 import DateRangeField from '../src/components/DateRangeField';
 import DropdownInput from '../src/components/DropdownInput';
 import ImageRail from '../src/components/ImageRail';
@@ -36,6 +38,7 @@ jest.mock('../src/api', () => ({
   contentApi: {home: jest.fn(), videos: jest.fn()},
   rankingApi: {get: jest.fn()},
   profileApi: {notifications: jest.fn(), update: jest.fn(), preferences: jest.fn()},
+  reminderApi: {unread: jest.fn().mockResolvedValue(0)},
   tripsApi: {listPublic: jest.fn(), list: jest.fn(), get: jest.fn(), generate: jest.fn(), save: jest.fn(), remove: jest.fn(), duplicate: jest.fn(), favorites: jest.fn(), addFavorite: jest.fn(), removeFavorite: jest.fn(), visibility: jest.fn(), setVisibility: jest.fn(), notes: jest.fn(), budgetEstimate: jest.fn().mockResolvedValue(null), addNote: jest.fn(), updateNote: jest.fn(), removeNote: jest.fn(), shareStatus: jest.fn(), enableShare: jest.fn(), disableShare: jest.fn(), postStatus: jest.fn(), sharePost: jest.fn(), removePost: jest.fn()},
 }));
 
@@ -96,6 +99,16 @@ describe('Home', () => {
       'Assistant', 'CreateTrip', 'Ranking', 'Ranking', 'Notifications', 'Profile', 'CreateTrip', 'CreateTrip',
     ]);
     expect(nav.navigate).toHaveBeenCalledWith('CreateTrip', {location: 'Huế'});
+  });
+
+  it('badges the announcements plus the unread schedule reminders', async () => {
+    (contentApi.home as jest.Mock).mockResolvedValue(remote);
+    (reminderApi.unread as jest.Mock).mockResolvedValue(4);
+    const tree = renderApp(<Home />);
+    await flush();
+    // 2 announcements + 4 unread reminders
+    expect(tree.root.findByType(HomeHeader).props.unread).toBe(6);
+    (reminderApi.unread as jest.Mock).mockResolvedValue(0);
   });
 
   it('falls back to the bundled pictures without remote content', async () => {
@@ -388,6 +401,21 @@ describe('TripDetail', () => {
     await act(async () => rows[0].props.onAddPhoto());
     await flush(4);
   };
+
+  it('opens and scrolls to the day a reminder points at', async () => {
+    resetNav({id: 'trip1', dayId: 'd2'});
+    (tripsApi.get as jest.Mock).mockResolvedValue({
+      ...detail(),
+      dataTripDays: [
+        {...detail().dataTripDays[0], _id: 'd1'},
+        {...detail().dataTripDays[0], _id: 'd2', title: 'Day two'},
+      ],
+    });
+    const tree = renderApp(<TripDetail />);
+    await flush();
+    const days = tree.root.findAllByType(DayCard);
+    expect(days.map(d => d.props.open)).toEqual([false, true]);
+  });
 
   it('opens the budget overview screen from the expense tracker', async () => {
     const tree = await mount();
