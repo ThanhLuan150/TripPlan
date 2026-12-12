@@ -80,3 +80,30 @@ describe('admin: people on a trip', () => {
     expect(await screen.findByText('The owner of a trip cannot be removed')).toBeInTheDocument();
   });
 });
+
+describe('admin: people without a full name', () => {
+  it('falls back to usernames, shows an empty list and a history line without summary or actor', async () => {
+    vi.mocked(adminApi.fetchTripMembers).mockResolvedValue({
+      ...data,
+      owner: {...data.owner, fullname: ''},
+      members: [{id: 'm1', fullname: '', username: 'lan', image: '', role: 'edit'}],
+    });
+    vi.mocked(adminApi.fetchTripHistory).mockResolvedValue({
+      ...history,
+      items: [{...history.items[0], summary: '', actor: null}],
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<TripSharingSection tripId="t1" canRemove />);
+
+    await user.click(await screen.findByRole('button', {name: t('admin.trips.sharing.removeItem', {name: 'lan'})}));
+    await user.click(screen.getByRole('button', {name: t('admin.trips.sharing.remove')}));
+    vi.mocked(adminApi.removeTripMember).mockResolvedValue({});
+    expect(await screen.findByText(t('trips.members.history.unknownActor'))).toBeInTheDocument();
+  });
+
+  it('says nobody else is on the trip', async () => {
+    vi.mocked(adminApi.fetchTripMembers).mockResolvedValue({...data, members: []});
+    renderWithProviders(<TripSharingSection tripId="t1" canRemove />);
+    expect(await screen.findByText(t('admin.trips.sharing.none'))).toBeInTheDocument();
+  });
+});

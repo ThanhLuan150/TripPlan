@@ -59,4 +59,10 @@ describe('"Shared with me" tab', () => {
     await user.click(screen.getByRole('tab', {name: t('trips.list.tabShared')}));
     expect(await screen.findByText(t('trips.members.sharedError'))).toBeInTheDocument();
   });
+
+  it('names an owner who has only a username', async () => {
+    vi.mocked(tripsApi.sharedWithMe).mockResolvedValue([{...shared[0], owner: {id: 'o1', fullname: '', username: 'chu', image: ''}}]);
+    await openTab();
+    expect(await screen.findByText(t('trips.members.sharedBy', {name: 'chu'}))).toBeInTheDocument();
+  });
 });
