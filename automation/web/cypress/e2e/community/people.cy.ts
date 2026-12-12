@@ -18,7 +18,7 @@ describe('search people', () => {
   });
 
   it('is reached from Explore', () => {
-    mockApi();
+    mockApi({'GET /public-trip': {page: 1, limit: 12, total: 0, items: []}});
     visit('/explore');
 
     cy.findByRole('link', {name: t('community.people.link')}).click();
