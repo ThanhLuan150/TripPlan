@@ -64,6 +64,9 @@ export const signIn = (fields: Record<string, unknown> = {}): Cypress.Chainable<
 
 export const signInAdmin = (fields: Record<string, unknown> = {}) => signIn({role: 'admin', ...fields});
 
+// One pass of the reminder scheduler as if it were `now` (ISO): the same one the real job makes every minute
+export const run = (now: string) => post('/__test/reminders/run', undefined, {now});
+
 export const stored = (key: string): Cypress.Chainable<any> => get(`/__test/users/${key}`).then(r => r.body);
 export const update = (id: string, fields: Record<string, unknown>) => patch(`/__test/users/${id}`, undefined, fields);
 

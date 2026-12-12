@@ -71,7 +71,8 @@ try {
         await cypress.open({ project: root });
         failed = 0;
     } else {
-        const result = await cypress.run({ project: root });
+        const spec = process.argv.find((a) => a.startsWith("--spec="))?.slice(7);
+        const result = await cypress.run({ project: root, ...(spec ? { spec } : {}) });
         failed = result.status === "failed" || result.totalFailed > 0 ? 1 : 0;
     }
 } catch (err) {

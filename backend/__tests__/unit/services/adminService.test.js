@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import adminService from "../../../src/services/adminService.js";
 import adminRepository from "../../../src/repositories/adminRepository.js";
 import contentRepository from "../../../src/repositories/contentRepository.js";
+import notificationRepository from "../../../src/repositories/notificationRepository.js";
 import tripPlanRepository from "../../../src/repositories/tripPlanRepository.js";
 import activityLogService from "../../../src/services/activityLogService.js";
 import destinationReviewRepository from "../../../src/repositories/destinationReviewRepository.js";
@@ -36,6 +37,7 @@ vi.mock("../../../src/repositories/contentRepository.js", () => ({
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({
     default: { softDelete: vi.fn(), findById: vi.fn(), disableShare: vi.fn(), countPosts: vi.fn(), countPostsBetween: vi.fn(), countPostsByUser: vi.fn() },
 }));
+vi.mock("../../../src/repositories/notificationRepository.js", () => ({ default: { removeByTrip: vi.fn() } }));
 vi.mock("../../../src/repositories/destinationReviewRepository.js", () => ({
     default: { listRecent: vi.fn(), countAll: vi.fn(), countBetween: vi.fn(), countByUser: vi.fn(), findById: vi.fn(), deleteById: vi.fn() },
 }));
@@ -272,10 +274,11 @@ describe("trips", () => {
     });
 
     it("soft deletes a trip and logs it", async () => {
-        tripPlanRepository.softDelete.mockResolvedValue({ nameTrip: "Huế" });
+        tripPlanRepository.softDelete.mockResolvedValue({ _id: ID, nameTrip: "Huế" });
 
         await expect(adminService.deleteTrip(admin, ID)).resolves.toEqual({ message: "Delete trip successfully" });
         expect(activityLogService.record).toHaveBeenCalledWith(expect.objectContaining({ action: "deleteTrip", target: "Huế" }));
+        expect(notificationRepository.removeByTrip).toHaveBeenCalledWith(ID);
 
         tripPlanRepository.softDelete.mockResolvedValue(null);
         await expect(adminService.deleteTrip(admin, ID)).rejects.toMatchObject({ status: 404 });

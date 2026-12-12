@@ -50,6 +50,13 @@ export async function createControl({ mongoUri, dbName }) {
         res.json({ ok: true });
     });
 
+    // POST { now? ISO } -> runs ONE pass of the reminder scheduler as if it were that moment
+    // (the real job does the same every minute): { created } = new notifications
+    router.post("/reminders/run", async (req, res) => {
+        const { default: reminderService } = await import("../../../backend/src/services/reminderService.js");
+        res.json({ created: await reminderService.run(req.body?.now ? new Date(req.body.now) : new Date()) });
+    });
+
     // POST { which: access|refresh|other, payload, expiresIn } -> a signed token
     router.post("/token", (req, res) => {
         const { which = "access", payload = {}, expiresIn = "1h" } = req.body;

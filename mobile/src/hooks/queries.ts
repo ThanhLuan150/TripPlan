@@ -8,11 +8,13 @@ import {
   contentApi,
   profileApi,
   rankingApi,
+  reminderApi,
   recentApi,
   reviewsApi,
   searchHistoryApi,
   tripsApi,
 } from '../api';
+import {REMINDER_POLL_MS} from '../lib/reminders';
 
 export type RankingPeriod = 'weekly' | 'monthly' | 'highest';
 
@@ -42,6 +44,9 @@ export const queryKeys = {
   notifications: ['notifications'] as const,
   preferences: ['travelPreferences'] as const,
   notificationPreferences: ['notificationPreferences'] as const,
+  reminders: ['reminders'] as const,
+  reminderUnread: ['reminders', 'unread'] as const,
+  reminderSettings: ['reminderSettings'] as const,
   communityUser: (id: string) => ['communityUser', id] as const,
   people: (q: string) => ['people', q] as const,
   follows: (id: string, kind: string) => ['follows', id, kind] as const,
@@ -198,6 +203,26 @@ export const useNotificationPreferences = () =>
   useQuery({
     queryKey: queryKeys.notificationPreferences,
     queryFn: profileApi.notificationPreferences,
+  });
+
+// unread schedule reminders (the bell badge), asked again every minute while the app is open
+export const useReminderUnread = () =>
+  useQuery({
+    queryKey: queryKeys.reminderUnread,
+    queryFn: reminderApi.unread,
+    refetchInterval: REMINDER_POLL_MS,
+  });
+
+export const useReminders = (limit: number) =>
+  useQuery({
+    queryKey: [...queryKeys.reminders, limit],
+    queryFn: () => reminderApi.list(1, limit),
+  });
+
+export const useReminderSettings = () =>
+  useQuery({
+    queryKey: queryKeys.reminderSettings,
+    queryFn: reminderApi.settings,
   });
 
 export const useNotifications = () =>

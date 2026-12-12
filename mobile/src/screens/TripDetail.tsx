@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {FlatList, Share, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -44,11 +44,27 @@ const checkInMessage = (
 
 export default function TripDetail() {
   const {t, i18n} = useTranslation();
-  const {id} = useRoute<any>().params as {id: string};
+  // dayId: opened from a reminder, jump to that day
+  const {id, dayId} = useRoute<any>().params as {id: string; dayId?: string};
+  const listRef = useRef<FlatList<any>>(null);
   const navigation = useNavigation<any>();
   const qc = useQueryClient();
   const [open, setOpen] = useState<number[]>([]);
   const trip = useTrip(id);
+  useEffect(() => {
+    const index = dayId
+      ? trip.data?.dataTripDays.findIndex(d => d._id === dayId) ?? -1
+      : -1;
+    if (index < 0) {
+      return;
+    }
+    setOpen(p => (p.includes(index) ? p : [...p, index]));
+    const timer = setTimeout(
+      () => listRef.current?.scrollToIndex({index, animated: true}),
+      100,
+    );
+    return () => clearTimeout(timer);
+  }, [trip.data, dayId]);
 
   // be at the place (backend: within 250 m), take a photo, mark the challenge done
   const checkIn = useApiMutation(runCheckIn, {
@@ -179,6 +195,13 @@ export default function TripDetail() {
         onClose={() => setPosting(false)}
       />
       <FlatList
+        ref={listRef}
+        onScrollToIndexFailed={info =>
+          listRef.current?.scrollToOffset({
+            offset: info.averageItemLength * info.index,
+            animated: true,
+          })
+        }
         showsVerticalScrollIndicator={false}
         style={styles.list}
         ListHeaderComponent={

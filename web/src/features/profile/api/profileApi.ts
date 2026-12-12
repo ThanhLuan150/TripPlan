@@ -1,5 +1,11 @@
 import {api} from '@/lib/apiClient';
 import type {NotificationPreferences, NotificationPreferencesState} from '../notificationPreferences';
+import type {
+  ReminderNotification,
+  ReminderPage,
+  ReminderSettingsChange,
+  ReminderSettingsState,
+} from '../reminders';
 import type {PreferenceSelection, TravelPreferences} from '../preferences';
 
 export interface ProfileUpdate {
@@ -40,6 +46,29 @@ export const profileApi = {
 
   saveNotificationPreferences: async (changes: Partial<NotificationPreferences>) =>
     (await api.put<NotificationPreferencesState & {message: string}>('/user/notification-preferences', changes)).data,
+
+  // ---- schedule reminders (the caller's own notification center) ----
+  reminders: async (page = 1, limit = 20) =>
+    (await api.get<ReminderPage>('/notifications', {params: {page, limit}})).data,
+
+  reminderUnread: async () => (await api.get<{unreadCount: number}>('/notifications/unread-count')).data.unreadCount,
+
+  markReminderRead: async (id: string) =>
+    (await api.patch<{notification: ReminderNotification; unreadCount: number}>(`/notifications/${id}/read`)).data,
+
+  markReminderUnread: async (id: string) =>
+    (await api.patch<{notification: ReminderNotification; unreadCount: number}>(`/notifications/${id}/unread`)).data,
+
+  markAllRemindersRead: async () => (await api.post<{unreadCount: number}>('/notifications/read-all')).data,
+
+  deleteReminder: async (id: string) => (await api.delete<{unreadCount: number}>(`/notifications/${id}`)).data,
+
+  clearReminders: async () => (await api.delete<{unreadCount: number}>('/notifications')).data,
+
+  reminderSettings: async () => (await api.get<ReminderSettingsState>('/notifications/reminder-settings')).data,
+
+  saveReminderSettings: async (changes: ReminderSettingsChange) =>
+    (await api.put<ReminderSettingsState & {message: string}>('/notifications/reminder-settings', changes)).data,
 
   // Notifications the admin published (GET /announcements)
   notifications: async (): Promise<NotificationItem[]> =>

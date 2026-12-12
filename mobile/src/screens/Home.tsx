@@ -17,6 +17,7 @@ import VideoRail from '../components/VideoRail';
 import {
   useHome,
   useNotifications,
+  useReminderUnread,
   usePreferences,
   usePublicTrips,
   useRanking,
@@ -53,6 +54,7 @@ export default function Home() {
   const home = useHome();
   const ranks = useRanking('highest');
   const notifications = useNotifications();
+  const reminderUnread = useReminderUnread();
   const trips = useTrips();
   const preferences = usePreferences();
   const community = usePublicTrips('');
@@ -101,7 +103,7 @@ export default function Home() {
       <HomeHeader
         user={user}
         query={query}
-        unread={notifications.data?.length ?? 0}
+        unread={(notifications.data?.length ?? 0) + (reminderUnread.data ?? 0)}
         onQuery={setQuery}
         onSearch={() =>
           navigation.navigate('CreateTrip', {location: query.trim()})

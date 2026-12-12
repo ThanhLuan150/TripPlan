@@ -1,6 +1,6 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
-import {useNavigate, useParams} from 'react-router-dom';
+import {useNavigate, useParams, useSearchParams} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {
   IoArrowBack,
@@ -65,6 +65,9 @@ export default function TripDetailPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const {idTrip} = useParams();
+  // ?day=<day id>: opened from a reminder, jump to that day
+  const [searchParams] = useSearchParams();
+  const targetDay = searchParams.get('day');
   const [exporting, setExporting] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [posting, setPosting] = useState(false);
@@ -101,6 +104,18 @@ export default function TripDetailPage() {
       setExporting(false);
     }
   };
+
+  useEffect(() => {
+    const index = targetDay ? (result?.dataTripDays.findIndex(d => d._id === targetDay) ?? -1) : -1;
+    if (index < 0) {
+      return;
+    }
+    const key = String(index + 1);
+    setOpenDays(prev => (prev.includes(key) ? prev : [...prev, key]));
+    // after the day has opened
+    const timer = setTimeout(() => document.getElementById(`day-${targetDay}`)?.scrollIntoView?.({behavior: 'smooth', block: 'start'}), 50);
+    return () => clearTimeout(timer);
+  }, [result, targetDay]);
 
   const toggleDay = (day: string) =>
     setOpenDays(prev => (prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day]));
@@ -287,7 +302,7 @@ export default function TripDetailPage() {
         const key = (i + 1).toString();
         const open = openDays.includes(key);
         return (
-          <section key={key} className="card overflow-hidden">
+          <section key={key} id={`day-${day._id}`} className="card scroll-mt-20 overflow-hidden">
             <button
               type="button"
               aria-expanded={open}

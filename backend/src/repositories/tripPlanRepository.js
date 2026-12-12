@@ -21,6 +21,12 @@ const existsActiveWithName = (userId, nameTrip) =>
 
 const findById = (id) => TripPlan.findById(id);
 
+// Reminders: active trips that start or end inside [from, to] (the scheduler's window), and by id.
+const findActiveStartingOrEndingBetween = (from, to) =>
+    TripPlan.find({ ...ACTIVE, $or: [{ startDate: { $gte: from, $lte: to } }, { endDate: { $gte: from, $lte: to } }] }).lean();
+
+const findActiveByIds = (ids) => TripPlan.find({ _id: { $in: ids }, ...ACTIVE }).lean();
+
 const create = (data) => TripPlan.create(data);
 
 const updateById = (id, update) => TripPlan.findByIdAndUpdate(id, update, { new: true });
@@ -145,4 +151,6 @@ export default {
     create,
     updateById,
     softDelete,
+    findActiveStartingOrEndingBetween,
+    findActiveByIds,
 };

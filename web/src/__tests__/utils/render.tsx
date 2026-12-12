@@ -19,7 +19,7 @@ export const createTestQueryClient = () =>
 export function LocationProbe() {
   const location = useLocation();
   return (
-    <output data-testid="location" data-state={JSON.stringify(location.state ?? null)}>
+    <output data-testid="location" data-state={JSON.stringify(location.state ?? null)} data-search={location.search}>
       {location.pathname}
     </output>
   );
@@ -60,6 +60,7 @@ export function renderWithProviders(
 
 // Path / state the page navigated to (rendered by LocationProbe)
 export const currentPath = async () => (await screen.findByTestId('location')).textContent;
+export const currentSearch = async () => (await screen.findByTestId('location')).dataset.search;
 export const currentState = async () =>
   JSON.parse((await screen.findByTestId('location')).dataset.state ?? 'null');
 

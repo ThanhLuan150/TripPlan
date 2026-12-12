@@ -140,4 +140,24 @@ describe("Notification", () => {
     it("is unread by default", () => {
         expect(new Notification({ tripDayId: id() }).isRead).toBe(false);
     });
+
+    it("belongs to a user and only accepts the reminder types", () => {
+        const ok = new Notification({ userId: id(), type: "trip_start", tripId: id(), dedupeKey: "k", data: { tripName: "Đà Lạt" } });
+        expect(ok.validateSync()).toBeUndefined();
+        expect(ok.createdAt).toBeInstanceOf(Date);
+        expect(new Notification({ userId: id(), type: "spam" }).validateSync().errors.type).toBeDefined();
+    });
+
+    it("is hidden, not removed, when the user deletes it", () => {
+        const note = new Notification({ userId: id() });
+        expect(note.deleted).toBe(false);
+        note.deleted = true;
+        expect(note.validateSync()).toBeUndefined();
+    });
+
+    it("is unique per user and dedupeKey, only for documents that have a key", () => {
+        const unique = Notification.schema.indexes().find(([fields]) => fields.dedupeKey);
+        expect(unique[0]).toEqual({ userId: 1, dedupeKey: 1 });
+        expect(unique[1]).toMatchObject({ unique: true, partialFilterExpression: { dedupeKey: { $type: "string" } } });
+    });
 });

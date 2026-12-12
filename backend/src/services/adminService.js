@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import adminRepository from "../repositories/adminRepository.js";
 import contentRepository from "../repositories/contentRepository.js";
+import notificationRepository from "../repositories/notificationRepository.js";
 import tripPlanRepository from "../repositories/tripPlanRepository.js";
 import userRepository from "../repositories/userRepository.js";
 import destinationReviewRepository from "../repositories/destinationReviewRepository.js";
@@ -559,6 +560,7 @@ const deleteTrip = async (actor, id) => {
     if (!trip) {
         throw new HttpError(404, "Trip not found");
     }
+    await notificationRepository.removeByTrip(trip._id);
     await activityLogService.record({ actor, action: "deleteTrip", target: trip.nameTrip, level: "warning" });
     return { message: "Delete trip successfully" };
 };

@@ -87,6 +87,21 @@ const UserSchema = mongoose.Schema({
         default: undefined,
         _id: false,
     },
+    // schedule reminders (NOTIFICATION-001); missing / partial = the defaults (see reminderSettingsService)
+    reminderSettings: {
+        type: {
+            // IANA time zone the reminder times are read in, e.g. "Asia/Ho_Chi_Minh"
+            timezone: String,
+            // "HH:MM" local time of the trip start / end reminders
+            tripTime: String,
+            tripStart: { enabled: Boolean, daysBefore: Number },
+            tripEnd: { enabled: Boolean, daysBefore: Number },
+            // reminder about the next day's plan, sent at "HH:MM" local time
+            daily: { enabled: Boolean, time: String },
+        },
+        default: undefined,
+        _id: false,
+    },
     // set when the user skipped the preferences step; cleared when they save preferences
     preferencesSkippedAt: Date,
 });

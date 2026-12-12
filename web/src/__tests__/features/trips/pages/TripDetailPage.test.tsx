@@ -276,6 +276,30 @@ describe('TripDetailPage', () => {
     expect(stat('trips.detail.days')).toBe('0');
   });
 
+describe('opening a day from a reminder (?day=)', () => {
+  const withIds = {...trip, dataTripDays: trip.dataTripDays.map((d, i) => ({...d, _id: `d${i + 1}`}))};
+  const open = (search: string) => {
+    vi.mocked(tripsApi.get).mockResolvedValue(withIds as never);
+    renderWithProviders(<TripDetailPage />, {route: '/assistant/trips/t1', search, path: '/assistant/trips/:idTrip'});
+  };
+
+  it('opens the day and scrolls to it', async () => {
+    const scroll = vi.fn();
+    window.HTMLElement.prototype.scrollIntoView = scroll;
+    open('?day=d2');
+
+    const day = await screen.findByRole('button', {name: /Langbiang/});
+    await vi.waitFor(() => expect(day).toHaveAttribute('aria-expanded', 'true'));
+    await vi.waitFor(() => expect(scroll).toHaveBeenCalled());
+  });
+
+  it('leaves the days as they are for an unknown day', async () => {
+    open('?day=nope');
+    const day = await screen.findByRole('button', {name: /Langbiang/});
+    expect(day).toHaveAttribute('aria-expanded', 'false');
+  });
+});
+
 describe('favorite button', () => {
   it('adds the trip to the favorites', async () => {
     const user = userEvent.setup();
