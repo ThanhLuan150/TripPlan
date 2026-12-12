@@ -158,7 +158,7 @@ export default function TripsPage() {
     <>
       <AdminPageHeader title={t('admin.trips.title')} description={t('admin.trips.description')} />
 
-      {invitationStats && (
+      {invitationStats?.byStatus && (
         <AdminCard>
           <section aria-label={t('admin.trips.invitationStats.title')} className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4 text-sm">
             <h2 className="font-semibold text-slate-900">{t('admin.trips.invitationStats.title')}</h2>
