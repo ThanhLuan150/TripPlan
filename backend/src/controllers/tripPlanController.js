@@ -35,7 +35,8 @@ const listTrips = asyncHandler(async (req, res) => {
 });
 
 const getTripDetail = asyncHandler(async (req, res) => {
-    res.status(200).json(await tripService.getTripDetail(req.trip, req.user._id));
+    // role: "owner" | "edit" | "view" (set by the access middleware) so the clients show or hide editing
+    res.status(200).json({ ...(await tripService.getTripDetail(req.trip, req.user._id)), role: req.tripRole ?? "owner" });
 });
 
 const deleteTrip = asyncHandler(async (req, res) => {

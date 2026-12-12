@@ -7,11 +7,22 @@ export type ReminderType = 'trip_start' | 'trip_end' | 'daily_itinerary';
 
 // Community activity (COMMUNITY-010): somebody else did something on the user's account or posts. They share the
 // notification center, the badge and the read / unread / delete endpoints with the reminders.
-export const ACTIVITY_TYPES = ['post_like', 'post_comment', 'comment_reply', 'comment_like', 'new_follower', 'mention', 'post_save'] as const;
+export const ACTIVITY_TYPES = [
+  'post_like',
+  'post_comment',
+  'comment_reply',
+  'comment_like',
+  'new_follower',
+  'mention',
+  'post_save',
+] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
-export type NotificationKind = ReminderType | ActivityType;
+// TRIP-001: the owner of a trip invited the user as a member (always delivered)
+export type SharingType = 'trip_invite';
+export type NotificationKind = ReminderType | ActivityType | SharingType;
 
-export const isActivity = (type: string | null | undefined): type is ActivityType => ACTIVITY_TYPES.includes(type as ActivityType);
+export const isActivity = (type: string | null | undefined): type is ActivityType =>
+  ACTIVITY_TYPES.includes(type as ActivityType);
 
 // who did it (read live by the server); null when the account is gone
 export interface NotificationActor {
@@ -37,6 +48,8 @@ export interface ReminderData {
   postTitle?: string;
   snippet?: string;
   reaction?: string;
+  // trip_invite: the role the user was given
+  role?: 'view' | 'edit';
 }
 
 export interface ReminderNotification {
@@ -92,6 +105,10 @@ export const REMINDER_PAGE_SIZE = 20;
 
 // Where tapping a notification goes: the post (with the comment), the profile of the follower, or the trip.
 export const notificationPath = (item: ReminderNotification): string | null => {
+  if (item.type === 'trip_invite') {
+    // the invited trip (the person may be able to open it; a revoked one answers 404)
+    return item.tripId ? routes.DetailTripScreen(item.tripId) : null;
+  }
   if (item.type === 'new_follower') {
     return item.actor ? routes.UserProfile(item.actor.id) : null;
   }
@@ -116,9 +133,22 @@ export const reminderMessage = (
 ): {title: string; body: string} => {
   const d = item.data ?? {};
   const base = {tripName: d.tripName ?? '', location: d.location ?? ''};
+  if (item.type === 'trip_invite') {
+    const name = item.actor?.fullname || t('profile.activity.someone');
+    return {
+      title: t('profile.activity.trip_invite.title', {
+        name,
+        trip: d.tripName ?? '',
+      }),
+      body: t(`trips.members.invitedAs.${d.role === 'edit' ? 'edit' : 'view'}`),
+    };
+  }
   if (isActivity(item.type)) {
     const name = item.actor?.fullname || t('profile.activity.someone');
-    const title = t(`profile.activity.${item.type}.title`, {name, post: d.postTitle ?? ''});
+    const title = t(`profile.activity.${item.type}.title`, {
+      name,
+      post: d.postTitle ?? '',
+    });
     // what it is about: the start of the comment, else the post
     return {title, body: d.snippet ? `“${d.snippet}”` : (d.postTitle ?? '')};
   }
@@ -128,15 +158,24 @@ export const reminderMessage = (
     const iso = item.type === 'trip_start' ? d.startDate : d.endDate;
     const date = iso ? formatDate(iso) : '';
     const key = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : 'inDays';
-    return {title: t(`${prefix}.title`), body: t(`${prefix}.${key}`, {...base, count: days, date})};
+    return {
+      title: t(`${prefix}.title`),
+      body: t(`${prefix}.${key}`, {...base, count: days, date}),
+    };
   }
   if (item.type === 'daily_itinerary') {
     const activities = d.activities ?? [];
-    const line = t('profile.reminders.daily.body', {day: d.dayNumber ?? '', title: d.title ?? ''});
+    const line = t('profile.reminders.daily.body', {
+      day: d.dayNumber ?? '',
+      title: d.title ?? '',
+    });
     const rest = activities.length
       ? t('profile.reminders.daily.activities', {list: activities.join(', ')})
       : t('profile.reminders.daily.noActivities');
-    return {title: t('profile.reminders.daily.title', base), body: `${line}. ${rest}`};
+    return {
+      title: t('profile.reminders.daily.title', base),
+      body: `${line}. ${rest}`,
+    };
   }
   return {title: d.title ?? d.tripName ?? '', body: ''};
 };

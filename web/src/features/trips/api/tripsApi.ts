@@ -29,6 +29,10 @@ import type {
   RouteProposal,
   ShareStatus,
   SharedTrip,
+  SharedWithMeTrip,
+  MemberRole,
+  TripHistoryPage,
+  TripMembers,
   Trip,
   TripDetail,
   TripNote,
@@ -40,7 +44,37 @@ import type {
 export const tripsApi = {
   list: async () => (await api.get<{dataTrip: Trip[]}>('/trip-plan/get-trip')).data.dataTrip,
 
-  get: async (id: string) => (await api.get<{tripDatas: TripDetail}>(`/trip-plan/get-trip/${id}`)).data.tripDatas,
+  get: async (id: string): Promise<TripDetail> => {
+    const {data} = await api.get<{
+      tripDatas: TripDetail;
+      role?: TripDetail['role'];
+    }>(`/trip-plan/get-trip/${id}`);
+    return data.role ? {...data.tripDatas, role: data.role} : data.tripDatas;
+  },
+
+  // trips other people shared with me (view / edit)
+  sharedWithMe: async () => (await api.get<{items: SharedWithMeTrip[]}>('/trip-plan/shared-with-me')).data.items,
+
+  // members of a trip (TRIP-001): readable by the owner and every member
+  members: async (id: string) => (await api.get<TripMembers>(`/trip-plan/${id}/members`)).data,
+
+  // owner only: invite by username or e-mail
+  inviteMember: async (id: string, identifier: string, role: MemberRole) =>
+    (await api.post(`/trip-plan/${id}/members`, {identifier, role})).data,
+
+  changeMemberRole: async (id: string, userId: string, role: MemberRole) =>
+    (await api.patch(`/trip-plan/${id}/members/${userId}`, {role})).data,
+
+  // the owner removes anybody; a member can only remove themself (leave)
+  removeMember: async (id: string, userId: string) => (await api.delete(`/trip-plan/${id}/members/${userId}`)).data,
+
+  // owner only: who changed what and when
+  history: async (id: string, page = 1) =>
+    (
+      await api.get<TripHistoryPage>(`/trip-plan/${id}/history`, {
+        params: {page, limit: 20},
+      })
+    ).data,
 
   remove: async (id: string) => (await api.delete(`/trip-plan/${id}`)).data,
 
@@ -74,7 +108,13 @@ export const tripsApi = {
   postStatus: async (id: string) => (await api.get<TripPost>(`/trip-plan/${id}/post`)).data,
 
   sharePost: async (id: string, content: string, images?: string[], audience?: PostAudience) =>
-    (await api.post<TripPost>(`/trip-plan/${id}/post`, {content, images, audience})).data,
+    (
+      await api.post<TripPost>(`/trip-plan/${id}/post`, {
+        content,
+        images,
+        audience,
+      })
+    ).data,
 
   // who sees the post (the owner changes it without touching the text or the photos)
   setPostAudience: async (id: string, audience: PostAudience) =>
@@ -162,10 +202,13 @@ export const tripsApi = {
 
   // expense tracker (owner only): what the user really spent. Never changes the AI budget estimate
   expenses: async (id: string, filter: ExpenseFilter = {}) =>
-    (await api.get<ExpenseList>(`/trip-plan/${id}/expenses`, {params: filter})).data,
+    (
+      await api.get<ExpenseList>(`/trip-plan/${id}/expenses`, {
+        params: filter,
+      })
+    ).data,
 
-  expenseSummary: async (id: string) =>
-    (await api.get<ExpenseSummary>(`/trip-plan/${id}/expenses/summary`)).data,
+  expenseSummary: async (id: string) => (await api.get<ExpenseSummary>(`/trip-plan/${id}/expenses/summary`)).data,
 
   addExpense: async (id: string, body: ExpenseInput) =>
     (await api.post<{expense: Expense}>(`/trip-plan/${id}/expenses`, body)).data.expense,
@@ -178,7 +221,12 @@ export const tripsApi = {
 
   // PDF report of the spending (read only)
   exportExpensesPdf: async (id: string, lang: string) =>
-    (await api.get<Blob>(`/trip-plan/${id}/expenses/export-pdf`, {params: {lang}, responseType: 'blob'})).data,
+    (
+      await api.get<Blob>(`/trip-plan/${id}/expenses/export-pdf`, {
+        params: {lang},
+        responseType: 'blob',
+      })
+    ).data,
 
   // personal notes (owner only; nobody else can read or change them)
   notes: async (id: string) => (await api.get<{notes: TripNote[]}>(`/trip-plan/${id}/notes`)).data.notes,

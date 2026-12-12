@@ -36,7 +36,14 @@ export interface TripDay {
   otherCost?: number;
   challenges: Challenge[];
 }
+// What a person may do with a trip (TRIP-001): the owner everything, an "edit" member changes the
+// itinerary, a "view" member only reads it.
+export type MemberRole = 'view' | 'edit';
+export type TripRole = 'owner' | MemberRole;
+
 export interface TripDetail {
+  // the caller's role (a missing value means the owner)
+  role?: TripRole;
   nameTrip?: string;
   location: string;
   startDate: string;
@@ -151,8 +158,32 @@ export const tripsApi = {
     (await api.get<{dataTrip: Trip[]}>('/trip-plan/get-trip')).data.dataTrip ??
     [],
   get: async (id: string) =>
-    (await api.get<{tripDatas: TripDetail}>(`/trip-plan/get-trip/${id}`)).data
-      .tripDatas,
+    withRole(
+      (await api.get<{tripDatas: TripDetail; role?: TripRole}>(`/trip-plan/get-trip/${id}`))
+        .data,
+    ),
+  // trips other people shared with me (view / edit)
+  sharedWithMe: async () =>
+    (await api.get<{items: SharedWithMeTrip[]}>('/trip-plan/shared-with-me'))
+      .data.items,
+  // members of a trip: readable by the owner and every member
+  members: async (id: string) =>
+    (await api.get<TripMembers>(`/trip-plan/${id}/members`)).data,
+  // owner only: invite by username or e-mail
+  inviteMember: async (id: string, identifier: string, role: MemberRole) =>
+    (await api.post(`/trip-plan/${id}/members`, {identifier, role})).data,
+  changeMemberRole: async (id: string, userId: string, role: MemberRole) =>
+    (await api.patch(`/trip-plan/${id}/members/${userId}`, {role})).data,
+  // the owner removes anybody; a member can only remove themself (leave)
+  removeMember: async (id: string, userId: string) =>
+    (await api.delete(`/trip-plan/${id}/members/${userId}`)).data,
+  // owner only: who changed what and when
+  history: async (id: string, page = 1) =>
+    (
+      await api.get<TripHistoryPage>(`/trip-plan/${id}/history`, {
+        params: {page, limit: 20},
+      })
+    ).data,
   remove: async (id: string) => (await api.delete(`/trip-plan/${id}`)).data,
   duplicate: async (id: string) =>
     (
@@ -1122,3 +1153,65 @@ export const challengeApi = {
   complete: async (chaId: string, imageUrl: string) =>
     (await api.post('/challenge/updateProgress', {chaId, imageUrl})).data,
 };
+
+const withRole = ({
+  tripDatas,
+  role,
+}: {
+  tripDatas: TripDetail;
+  role?: TripRole;
+}): TripDetail => (role ? {...tripDatas, role} : tripDatas);
+
+export interface TripPerson {
+  id: string;
+  fullname: string;
+  username: string;
+  image: string;
+}
+export interface TripMember extends TripPerson {
+  role: MemberRole;
+  addedAt?: string;
+}
+export interface TripMembers {
+  role: TripRole | 'admin';
+  // the caller's own id (null for an admin)
+  me: string | null;
+  owner: TripPerson & {role: 'owner'};
+  members: TripMember[];
+  maxMembers: number;
+}
+export type TripChangeAction =
+  | 'addPlace'
+  | 'applyAiEdit'
+  | 'applyRoute'
+  | 'applyDayRegeneration'
+  | 'inviteMember'
+  | 'changeMemberRole'
+  | 'removeMember'
+  | 'leaveTrip';
+export interface TripChange {
+  id: string;
+  action: TripChangeAction;
+  summary: string;
+  actorRole: string;
+  actor: TripPerson | null;
+  createdAt: string;
+}
+export interface TripHistoryPage {
+  items: TripChange[];
+  page: number;
+  limit: number;
+  total: number;
+}
+// a trip another person shared with the caller
+export interface SharedWithMeTrip {
+  id: string;
+  nameTrip: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+  imageUrl: string;
+  role: MemberRole;
+  owner: TripPerson | null;
+  sharedAt: string;
+}

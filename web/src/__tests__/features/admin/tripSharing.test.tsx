@@ -1,0 +1,82 @@
+// TRIP-001 admin: who is on any trip, the change history, and removing a member.
+import {screen, waitFor, within} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {beforeEach, describe, expect, it, vi} from 'vitest';
+import * as adminApi from '@/features/admin/api';
+import TripSharingSection from '@/features/admin/users/TripSharingSection';
+import type {TripMembers} from '@/features/trips/types';
+import {httpError, renderWithProviders, t} from '../../utils/render';
+
+vi.mock('@/features/admin/api');
+
+const data: TripMembers = {
+  role: 'admin',
+  me: null,
+  maxMembers: 20,
+  owner: {id: 'o1', fullname: 'Chủ Nhà', username: 'chu', image: '', role: 'owner'},
+  members: [
+    {id: 'm1', fullname: 'Lan Anh', username: 'lan', image: '', role: 'edit'},
+    {id: 'm2', fullname: 'Minh Khoa', username: 'minh', image: '', role: 'view'},
+  ],
+};
+const history = {
+  items: [{id: 'h1', action: 'addPlace' as const, summary: 'Thác Datanla', actorRole: 'edit', actor: {id: 'm1', fullname: 'Lan Anh', username: 'lan', image: ''}, createdAt: '2026-12-06T10:00:00.000Z'}],
+  page: 1,
+  limit: 20,
+  total: 1,
+};
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.mocked(adminApi.fetchTripMembers).mockResolvedValue(data);
+  vi.mocked(adminApi.fetchTripHistory).mockResolvedValue(history);
+});
+
+describe('admin: people on a trip', () => {
+  it('shows the owner and every member with their VIEW / EDIT role, and the latest changes', async () => {
+    renderWithProviders(<TripSharingSection tripId="t1" canRemove />);
+
+    const section = await screen.findByRole('region', {name: t('admin.trips.sharing.title')});
+    expect(await within(section).findByText(/Chủ Nhà/)).toBeInTheDocument();
+    expect(within(section).getAllByText(/Lan Anh/).length).toBeGreaterThan(0);
+    expect(within(section).getByText(t('trips.members.role.owner'))).toBeInTheDocument();
+    expect(within(section).getByText(t('trips.members.role.edit'))).toBeInTheDocument();
+    expect(within(section).getByText(t('trips.members.role.view'))).toBeInTheDocument();
+    await waitFor(() => expect(within(section).getByText(t('admin.trips.sharing.history', {count: 1}))).toBeInTheDocument());
+    expect(adminApi.fetchTripMembers).toHaveBeenCalledWith('t1');
+  });
+
+  it('removes a member only after the admin confirms, and tells the result', async () => {
+    vi.mocked(adminApi.removeTripMember).mockResolvedValue({});
+    const user = userEvent.setup();
+    renderWithProviders(<TripSharingSection tripId="t1" canRemove />);
+
+    await user.click(await screen.findByRole('button', {name: t('admin.trips.sharing.removeItem', {name: 'Minh Khoa'})}));
+    expect(adminApi.removeTripMember).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', {name: t('admin.trips.sharing.remove')}));
+
+    await waitFor(() => expect(adminApi.removeTripMember).toHaveBeenCalledWith('t1', 'm2'));
+    expect(await screen.findByText(t('admin.trips.sharing.removed', {name: 'Minh Khoa'}))).toBeInTheDocument();
+  });
+
+  it('never offers to remove the owner, and keeps quiet about members when asked not to', async () => {
+    renderWithProviders(<TripSharingSection tripId="t1" canRemove={false} />);
+
+    await screen.findByText(/Chủ Nhà/);
+    expect(screen.queryAllByRole('button', {name: /./})).toHaveLength(0);
+  });
+
+  it('reports a failed load and a failed removal', async () => {
+    vi.mocked(adminApi.fetchTripMembers).mockRejectedValueOnce(httpError(500));
+    const failed = renderWithProviders(<TripSharingSection tripId="t1" canRemove />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(t('admin.trips.sharing.loadFailed'));
+    failed.unmount();
+
+    vi.mocked(adminApi.removeTripMember).mockRejectedValue(httpError(403, {message: 'The owner of a trip cannot be removed'}));
+    const user = userEvent.setup();
+    renderWithProviders(<TripSharingSection tripId="t1" canRemove />);
+    await user.click(await screen.findByRole('button', {name: t('admin.trips.sharing.removeItem', {name: 'Lan Anh'})}));
+    await user.click(screen.getByRole('button', {name: t('admin.trips.sharing.remove')}));
+    expect(await screen.findByText('The owner of a trip cannot be removed')).toBeInTheDocument();
+  });
+});

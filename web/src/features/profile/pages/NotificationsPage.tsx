@@ -5,6 +5,7 @@ import {
   IoAlarmOutline,
   IoAtOutline,
   IoBookmarkOutline,
+  IoPeopleOutline,
   IoCalendarOutline,
   IoChatbubbleOutline,
   IoChevronForward,
@@ -46,6 +47,7 @@ const ICONS: Record<NotificationKind, typeof IoAlarmOutline> = {
   new_follower: IoPersonAddOutline,
   mention: IoAtOutline,
   post_save: IoBookmarkOutline,
+  trip_invite: IoPeopleOutline,
 };
 
 // Notification center: what happened on the account (likes, comments, replies, follows, mentions) and its

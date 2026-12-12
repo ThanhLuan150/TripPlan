@@ -57,7 +57,12 @@ export const fetchSettings = () => get<AdminSettings>('/admin/settings');
 export const fetchRoles = () => get<AdminRoles>('/admin/roles');
 // PUT: the role "user" only; without `confirm` a change that takes rights from members answers 409 (see PermissionImpact)
 export const putRolePermissions = async (role: string, permissions: Permission[], confirm = false) =>
-  (await api.put<AdminRolePermissions>(`/admin/roles/${role}/permissions`, {permissions, confirm})).data;
+  (
+    await api.put<AdminRolePermissions>(`/admin/roles/${role}/permissions`, {
+      permissions,
+      confirm,
+    })
+  ).data;
 
 export const deleteTrip = async (id: string) => (await api.delete(`/admin/trips/${id}`)).data;
 // takes a community post down: the trip goes back to private (kept for its owner)
@@ -85,7 +90,8 @@ export const patchVideo = async (id: string, video: AdminVideoInput) =>
   (await api.patch<AdminVideo>(`/admin/videos/${id}`, video)).data;
 export const deleteVideo = async (id: string) => (await api.delete(`/admin/videos/${id}`)).data;
 
-export const postShowcase = async (item: AdminShowcaseInput) => (await api.post<AdminShowcase>('/admin/showcase', item)).data;
+export const postShowcase = async (item: AdminShowcaseInput) =>
+  (await api.post<AdminShowcase>('/admin/showcase', item)).data;
 export const patchShowcase = async (id: string, item: AdminShowcaseInput) =>
   (await api.patch<AdminShowcase>(`/admin/showcase/${id}`, item)).data;
 export const deleteShowcase = async (id: string) => (await api.delete(`/admin/showcase/${id}`)).data;
@@ -98,3 +104,10 @@ export const deleteAnnouncement = async (id: string) => (await api.delete(`/admi
 
 export const putSettings = async (settings: Partial<AdminSettings>) =>
   (await api.put<AdminSettings>('/admin/settings', settings)).data;
+
+// TRIP-001: who shares a trip, and what changed in it (admin sees every trip)
+export const fetchTripMembers = (id: string) => get<import('../trips/types').TripMembers>(`/admin/trips/${id}/members`);
+export const fetchTripHistory = (id: string) =>
+  get<import('../trips/types').TripHistoryPage>(`/admin/trips/${id}/history`);
+export const removeTripMember = async (id: string, userId: string) =>
+  (await api.delete(`/admin/trips/${id}/members/${userId}`)).data;

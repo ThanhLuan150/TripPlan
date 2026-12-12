@@ -30,7 +30,14 @@ export interface TripDay {
   otherCost?: number;
 }
 
+// What a person may do with a trip (TRIP-001): the owner can do everything, an "edit" member can change the
+// itinerary, a "view" member can only read it.
+export type MemberRole = 'view' | 'edit';
+export type TripRole = 'owner' | MemberRole;
+
 export interface TripDetail {
+  // the caller's role (the backend sends it; a missing value means the owner)
+  role?: TripRole;
   nameTrip?: string;
   location: string;
   startDate: string;
@@ -182,7 +189,14 @@ export interface PostCommentsPage {
 }
 
 // Why a post can be reported (same list as the backend)
-export const REPORT_REASONS = ['spam', 'inappropriate', 'wrongLocation', 'copyright', 'misinformation', 'other'] as const;
+export const REPORT_REASONS = [
+  'spam',
+  'inappropriate',
+  'wrongLocation',
+  'copyright',
+  'misinformation',
+  'other',
+] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 export const MAX_REPORT_LENGTH = 500;
 
@@ -217,7 +231,12 @@ export interface SharedTrip {
     transportCost?: number;
     foodCost?: number;
     otherCost?: number;
-    challenges: {_id: string; challengeSummary: string; location?: string; points: number}[];
+    challenges: {
+      _id: string;
+      challengeSummary: string;
+      location?: string;
+      points: number;
+    }[];
   }[];
 }
 
@@ -276,7 +295,13 @@ export interface AiEditProposal {
 export interface AiEditDay {
   title: string;
   // kept: a completed place the AI left out, put back because its photo and points are already earned
-  activities: {name_location: string; challenge_summary: string; level_of_difficult: number; province?: string; kept?: boolean}[];
+  activities: {
+    name_location: string;
+    challenge_summary: string;
+    level_of_difficult: number;
+    province?: string;
+    kept?: boolean;
+  }[];
   transportCost: number;
   foodCost: number;
   otherCost: number;
@@ -409,7 +434,79 @@ export interface ExpenseSummary {
   remaining: number | null;
   percentUsed: number | null;
   status: 'none' | 'ok' | 'near' | 'over';
-  comparison: {key: BudgetCategoryKey; budget: number | null; spent: number; remaining: number | null; over: boolean}[];
+  comparison: {
+    key: BudgetCategoryKey;
+    budget: number | null;
+    spent: number;
+    remaining: number | null;
+    over: boolean;
+  }[];
   byCategory: {key: ExpenseCategory; spent: number}[];
   byDay: {date: string; total: number}[];
+}
+
+export interface TripPerson {
+  id: string;
+  fullname: string;
+  username: string;
+  image: string;
+}
+
+export interface TripMember extends TripPerson {
+  role: MemberRole;
+  addedAt?: string;
+}
+
+export interface TripMembers {
+  // the caller's own role on this trip
+  role: TripRole | 'admin';
+  // the caller's own id (null for an admin looking at a trip)
+  me: string | null;
+  owner: TripPerson & {role: 'owner'};
+  members: TripMember[];
+  maxMembers: number;
+}
+
+export type TripChangeAction =
+  | 'addPlace'
+  | 'applyAiEdit'
+  | 'applyRoute'
+  | 'applyDayRegeneration'
+  | 'inviteMember'
+  | 'changeMemberRole'
+  | 'removeMember'
+  | 'leaveTrip';
+
+export interface TripChange {
+  id: string;
+  action: TripChangeAction;
+  summary: string;
+  actorRole: string;
+  actor: {
+    id: string;
+    fullname: string;
+    username: string;
+    image: string;
+  } | null;
+  createdAt: string;
+}
+
+export interface TripHistoryPage {
+  items: TripChange[];
+  page: number;
+  limit: number;
+  total: number;
+}
+
+// a trip another person shared with the caller
+export interface SharedWithMeTrip {
+  id: string;
+  nameTrip: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+  imageUrl: string;
+  role: MemberRole;
+  owner: TripPerson | null;
+  sharedAt: string;
 }

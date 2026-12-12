@@ -14,7 +14,9 @@ export const ACTIVITY_TYPES = [
   'post_save',
 ] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
-export type NotificationKind = ReminderType | ActivityType;
+// TRIP-001: the owner of a trip invited the user as a member (always delivered)
+export type SharingType = 'trip_invite';
+export type NotificationKind = ReminderType | ActivityType | SharingType;
 
 export const isActivity = (
   type: string | null | undefined,
@@ -42,6 +44,8 @@ export interface ReminderData {
   postTitle?: string;
   snippet?: string;
   reaction?: string;
+  // trip_invite: the role the user was given
+  role?: 'view' | 'edit';
 }
 
 export interface ReminderNotification {
@@ -99,6 +103,9 @@ type Translate = (key: string, options?: Record<string, unknown>) => string;
 export const notificationTarget = (
   item: ReminderNotification,
 ): {screen: string; params: Record<string, unknown>} | null => {
+  if (item.type === 'trip_invite') {
+    return item.tripId ? {screen: 'TripDetail', params: {id: item.tripId}} : null;
+  }
   if (item.type === 'new_follower') {
     return item.actor
       ? {screen: 'UserProfile', params: {id: item.actor.id}}
@@ -128,6 +135,13 @@ export const reminderMessage = (
 ): {title: string; body: string} => {
   const d = item.data ?? {};
   const base = {tripName: d.tripName ?? '', location: d.location ?? ''};
+  if (item.type === 'trip_invite') {
+    const name = item.actor?.fullname || t('profile.activity.someone');
+    return {
+      title: t('profile.activity.trip_invite.title', {name, trip: d.tripName ?? ''}),
+      body: t(`trips.members.invitedAs.${d.role === 'edit' ? 'edit' : 'view'}`),
+    };
+  }
   if (isActivity(item.type)) {
     const name = item.actor?.fullname || t('profile.activity.someone');
     return {

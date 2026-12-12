@@ -244,7 +244,8 @@
       "favoriteFailed": "Không cập nhật được danh sách yêu thích",
       "favoritesEmptyTitle": "Chưa có kế hoạch yêu thích",
       "favoritesEmptyText": "Nhấn vào biểu tượng trái tim ở kế hoạch để tìm lại nhanh tại đây.",
-      "favoritesError": "Không tải được danh sách yêu thích"
+      "favoritesError": "Không tải được danh sách yêu thích",
+      "tabShared": "Được chia sẻ với tôi"
     },
     "create": {
       "title": "Lên kế hoạch chuyến đi",
@@ -827,6 +828,80 @@
         "back": "Về chuyến đi",
         "manage": "Quản lý chi tiêu"
       }
+    },
+    "members": {
+      "open": "Thành viên",
+      "title": "Người tham gia chuyến đi",
+      "yourRole": "Quyền của bạn:",
+      "role": {
+        "owner": "Chủ sở hữu",
+        "view": "Chỉ xem",
+        "edit": "Được chỉnh sửa"
+      },
+      "roleHint": {
+        "view": "Mở được kế hoạch nhưng không thay đổi được gì.",
+        "edit": "Chỉnh sửa được kế hoạch (thêm địa điểm, dùng công cụ AI) nhưng không chia sẻ, xóa hay đổi thành viên được."
+      },
+      "tab": {
+        "members": "Thành viên",
+        "history": "Lịch sử"
+      },
+      "inviteTitle": "Mời thêm người",
+      "identifier": "Tên đăng nhập hoặc e-mail",
+      "identifierPlaceholder": "Tên đăng nhập hoặc e-mail của người đó",
+      "inviteRole": "Quyền của thành viên mới",
+      "invite": "Mời",
+      "inviting": "Đang mời...",
+      "invited": "Đã gửi lời mời",
+      "errors": {
+        "notFound": "Không có tài khoản nào khớp với tên đăng nhập hoặc e-mail này.",
+        "already": "Người này đã có trong chuyến đi.",
+        "limit": "Chuyến đi đã đạt số thành viên tối đa.",
+        "owner": "Bạn đã là chủ của chuyến đi này.",
+        "required": "Vui lòng nhập tên đăng nhập hoặc e-mail của người cần mời.",
+        "invite": "Không thể mời người này.",
+        "role": "Không thể đổi quyền.",
+        "remove": "Không thể xóa người này."
+      },
+      "loadFailed": "Không tải được danh sách thành viên",
+      "list": "Người tham gia chuyến đi",
+      "empty": "Chưa có ai khác trong chuyến đi này.",
+      "changeRole": "Quyền của {{name}}",
+      "removeLabel": "Xóa {{name}} khỏi chuyến đi",
+      "remove": "Xóa",
+      "removeTitle": "Xóa {{name}}?",
+      "removeText": "Họ sẽ mất quyền truy cập chuyến đi này ngay. Bạn có thể mời lại sau.",
+      "leave": "Rời khỏi chuyến đi",
+      "leaveTitle": "Rời khỏi chuyến đi này?",
+      "leaveText": "Bạn sẽ không còn truy cập được chuyến đi cho đến khi chủ sở hữu mời lại.",
+      "sharedWithYou": "Được chia sẻ với bạn",
+      "sharedBy": "Chia sẻ bởi {{name}}",
+      "sharedError": "Không tải được các chuyến đi được chia sẻ với bạn.",
+      "sharedEmptyTitle": "Chưa có chuyến đi nào được chia sẻ với bạn",
+      "sharedEmptyText": "Các chuyến đi mà người khác mời bạn tham gia sẽ hiện ở đây.",
+      "invitedAs": {
+        "view": "Bạn có thể xem chuyến đi này.",
+        "edit": "Bạn có thể xem và chỉnh sửa chuyến đi này."
+      },
+      "history": {
+        "title": "Lịch sử thay đổi",
+        "empty": "Chưa có thay đổi nào.",
+        "loadFailed": "Không tải được lịch sử",
+        "unknownActor": "Ai đó",
+        "prev": "Trước",
+        "next": "Sau",
+        "page": "Trang {{page}} / {{pages}}",
+        "action": {
+          "addPlace": "đã thêm một địa điểm",
+          "applyAiEdit": "đã áp dụng chỉnh sửa của AI",
+          "applyRoute": "đã tối ưu lộ trình một ngày",
+          "applyDayRegeneration": "đã tạo lại một ngày",
+          "inviteMember": "đã mời một thành viên",
+          "changeMemberRole": "đã đổi quyền của một thành viên",
+          "removeMember": "đã xóa một thành viên",
+          "leaveTrip": "đã rời khỏi chuyến đi"
+        }
+      }
     }
   },
   "destinations": {
@@ -1194,6 +1269,9 @@
       },
       "post_save": {
         "title": "{{name}} đã lưu bài viết của bạn"
+      },
+      "trip_invite": {
+        "title": "{{name}} đã mời bạn tham gia chuyến đi \"{{trip}}\""
       }
     }
   },
@@ -1667,7 +1745,19 @@
       "revokeText": "Link của \"{{name}}\" sẽ ngừng hoạt động vĩnh viễn. Chủ sở hữu có thể chia sẻ lại và sẽ có link mới.",
       "revoke": "Tắt link",
       "revoked": "Đã tắt link chia sẻ: {{name}}",
-      "days": "{{count}} ngày"
+      "days": "{{count}} ngày",
+      "sharing": {
+        "title": "Thành viên và thay đổi",
+        "loading": "Đang tải...",
+        "loadFailed": "Không tải được thành viên của chuyến đi",
+        "none": "Chưa có ai khác trong chuyến đi này.",
+        "removeItem": "Xóa {{name}} khỏi chuyến đi",
+        "removeTitle": "Xóa thành viên này?",
+        "removeText": "{{name}} sẽ mất quyền truy cập chuyến đi này. Chủ sở hữu có thể mời lại.",
+        "remove": "Xóa thành viên",
+        "removed": "Đã xóa {{name}} khỏi chuyến đi",
+        "history": "Thay đổi gần đây ({{count}})"
+      }
     },
     "challenges": {
       "title": "Thử thách",

@@ -19,6 +19,7 @@ import Toast from '@/components/ui/Toast';
 import {formatShortDate} from '@/lib/date';
 import {images} from '../data/provinceImages';
 import {useDeleteTrip, useDuplicateTrip, useFavoriteTrips, useToggleFavorite, useTrips} from '../hooks/useTrips';
+import SharedWithMeList from '../components/SharedWithMeList';
 import type {Trip} from '../types';
 
 // Saved plans ("AddNewTrip" on mobile).
@@ -31,10 +32,13 @@ export default function TripListPage() {
   const duplicateTrip = useDuplicateTrip();
   const favorites = useFavoriteTrips();
   const toggleFavorite = useToggleFavorite();
-  const [tab, setTab] = useState<'all' | 'favorites'>('all');
+  const [tab, setTab] = useState<'all' | 'favorites' | 'shared'>('all');
 
   // Inverted FlatList on mobile: newest plan first
-  const allTrips = (result ?? []).filter(item => item.status === 'active').slice().reverse();
+  const allTrips = (result ?? [])
+    .filter(item => item.status === 'active')
+    .slice()
+    .reverse();
   const favoriteIds = new Set((favorites.data ?? []).map(item => item._id));
   const showFavorites = tab === 'favorites';
   // Favorites come from the server, newest favorite first (deleted trips are already left out)
@@ -103,7 +107,7 @@ export default function TripListPage() {
       </div>
 
       <div role="tablist" className="flex gap-2">
-        {(['all', 'favorites'] as const).map(key => (
+        {(['all', 'favorites', 'shared'] as const).map(key => (
           <button
             key={key}
             type="button"
@@ -113,12 +117,20 @@ export default function TripListPage() {
             className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
               tab === key ? 'bg-brand-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}>
-            {t(key === 'all' ? 'trips.list.tabAll' : 'trips.list.tabFavorites')}
+            {t(
+              key === 'all'
+                ? 'trips.list.tabAll'
+                : key === 'favorites'
+                  ? 'trips.list.tabFavorites'
+                  : 'trips.list.tabShared',
+            )}
           </button>
         ))}
       </div>
 
-      {loading && (
+      {tab === 'shared' && <SharedWithMeList />}
+
+      {tab !== 'shared' && loading && (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map(i => (
             <li key={i} className="card animate-pulse overflow-hidden">
@@ -132,7 +144,7 @@ export default function TripListPage() {
         </ul>
       )}
 
-      {failed && (
+      {tab !== 'shared' && failed && (
         <div role="alert" className="card flex flex-col items-center gap-3 p-10 text-center">
           <IoAlertCircleOutline size={40} className="text-rose-400" />
           <p className="font-medium text-slate-700">{t('trips.list.favoritesError')}</p>
@@ -142,7 +154,7 @@ export default function TripListPage() {
         </div>
       )}
 
-      {loaded && !failed && trips.length === 0 && (
+      {tab !== 'shared' && loaded && !failed && trips.length === 0 && (
         <div className="card flex flex-col items-center gap-2 p-10 text-center">
           {showFavorites ? (
             <IoHeartOutline size={40} className="text-slate-300" />
@@ -159,85 +171,91 @@ export default function TripListPage() {
       )}
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {!failed && trips.map((item, index) => (
-          <li key={item._id ?? item.nameTrip + index}>
-            <div
-              role="link"
-              tabIndex={0}
-              onClick={() => open(item._id)}
-              onKeyDown={e => {
-                if (e.key === 'Enter') {
-                  open(item._id);
-                }
-              }}
-              className="card group relative cursor-pointer overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
-              <div className="relative h-32 bg-gradient-to-br from-brand-300 to-brand-700">
-                {images[item.location] && (
-                  <img
-                    src={images[item.location]}
-                    alt=""
-                    loading="lazy"
-                    onError={e => (e.currentTarget.style.display = 'none')}
-                    className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <span className="absolute bottom-3 left-3 flex max-w-[80%] items-center gap-1 text-sm font-semibold text-white">
-                  <IoLocationSharp size={16} className="shrink-0" />
-                  <span className="truncate">{item.location}</span>
-                </span>
+        {tab !== 'shared' &&
+          !failed &&
+          trips.map((item, index) => (
+            <li key={item._id ?? item.nameTrip + index}>
+              <div
+                role="link"
+                tabIndex={0}
+                onClick={() => open(item._id)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    open(item._id);
+                  }
+                }}
+                className="card group relative cursor-pointer overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
+                <div className="relative h-32 bg-gradient-to-br from-brand-300 to-brand-700">
+                  {images[item.location] && (
+                    <img
+                      src={images[item.location]}
+                      alt=""
+                      loading="lazy"
+                      onError={e => (e.currentTarget.style.display = 'none')}
+                      className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                  <span className="absolute bottom-3 left-3 flex max-w-[80%] items-center gap-1 text-sm font-semibold text-white">
+                    <IoLocationSharp size={16} className="shrink-0" />
+                    <span className="truncate">{item.location}</span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  aria-label={t(favoriteIds.has(item._id) ? 'trips.list.unfavoriteLabel' : 'trips.list.favoriteLabel', {
+                    name: item.nameTrip,
+                  })}
+                  aria-pressed={favoriteIds.has(item._id)}
+                  title={t(favoriteIds.has(item._id) ? 'trips.list.unfavorite' : 'trips.list.favorite')}
+                  onClick={e => {
+                    e.stopPropagation();
+                    setFavorite(item, !favoriteIds.has(item._id));
+                  }}
+                  className="absolute top-2 left-2 grid size-9 place-items-center rounded-full bg-white/90 text-slate-600 backdrop-blur transition hover:bg-white hover:text-rose-500">
+                  {favoriteIds.has(item._id) ? (
+                    <IoHeart size={18} className="text-rose-500" />
+                  ) : (
+                    <IoHeartOutline size={18} />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  aria-label={t('trips.list.duplicateLabel', {
+                    name: item.nameTrip,
+                  })}
+                  title={t('trips.list.duplicate')}
+                  disabled={duplicateTrip.isPending}
+                  onClick={e => {
+                    e.stopPropagation();
+                    duplicate(item);
+                  }}
+                  className="absolute top-2 right-12 grid size-9 place-items-center rounded-full bg-white/90 text-slate-600 backdrop-blur transition hover:bg-white hover:text-brand-600 disabled:opacity-60">
+                  <IoCopyOutline size={18} />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t('trips.list.deleteLabel', {
+                    name: item.nameTrip,
+                  })}
+                  title={t('trips.list.delete')}
+                  onClick={e => {
+                    e.stopPropagation();
+                    setItemDelete(item);
+                  }}
+                  className="absolute top-2 right-2 grid size-9 place-items-center rounded-full bg-white/90 text-slate-600 backdrop-blur transition hover:bg-white hover:text-rose-600">
+                  <IoTrashOutline size={18} />
+                </button>
+                <div className="p-4">
+                  <p className="line-clamp-2 font-semibold text-slate-900">{item.nameTrip}</p>
+                  <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
+                    <IoCalendarOutline size={15} />
+                    {`${formatShortDate(item.startDate)} - ${formatShortDate(item.endDate)}`}
+                  </p>
+                </div>
               </div>
-              <button
-                type="button"
-                aria-label={t(favoriteIds.has(item._id) ? 'trips.list.unfavoriteLabel' : 'trips.list.favoriteLabel', {
-                  name: item.nameTrip,
-                })}
-                aria-pressed={favoriteIds.has(item._id)}
-                title={t(favoriteIds.has(item._id) ? 'trips.list.unfavorite' : 'trips.list.favorite')}
-                onClick={e => {
-                  e.stopPropagation();
-                  setFavorite(item, !favoriteIds.has(item._id));
-                }}
-                className="absolute top-2 left-2 grid size-9 place-items-center rounded-full bg-white/90 text-slate-600 backdrop-blur transition hover:bg-white hover:text-rose-500">
-                {favoriteIds.has(item._id) ? (
-                  <IoHeart size={18} className="text-rose-500" />
-                ) : (
-                  <IoHeartOutline size={18} />
-                )}
-              </button>
-              <button
-                type="button"
-                aria-label={t('trips.list.duplicateLabel', {name: item.nameTrip})}
-                title={t('trips.list.duplicate')}
-                disabled={duplicateTrip.isPending}
-                onClick={e => {
-                  e.stopPropagation();
-                  duplicate(item);
-                }}
-                className="absolute top-2 right-12 grid size-9 place-items-center rounded-full bg-white/90 text-slate-600 backdrop-blur transition hover:bg-white hover:text-brand-600 disabled:opacity-60">
-                <IoCopyOutline size={18} />
-              </button>
-              <button
-                type="button"
-                aria-label={t('trips.list.deleteLabel', {name: item.nameTrip})}
-                title={t('trips.list.delete')}
-                onClick={e => {
-                  e.stopPropagation();
-                  setItemDelete(item);
-                }}
-                className="absolute top-2 right-2 grid size-9 place-items-center rounded-full bg-white/90 text-slate-600 backdrop-blur transition hover:bg-white hover:text-rose-600">
-                <IoTrashOutline size={18} />
-              </button>
-              <div className="p-4">
-                <p className="line-clamp-2 font-semibold text-slate-900">{item.nameTrip}</p>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
-                  <IoCalendarOutline size={15} />
-                  {`${formatShortDate(item.startDate)} - ${formatShortDate(item.endDate)}`}
-                </p>
-              </div>
-            </div>
-          </li>
-        ))}
+            </li>
+          ))}
       </ul>
 
       <ConfirmModal

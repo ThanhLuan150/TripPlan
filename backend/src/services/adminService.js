@@ -1,3 +1,5 @@
+import tripMemberService from "./tripMemberService.js";
+import tripChangeService from "./tripChangeService.js";
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import adminRepository from "../repositories/adminRepository.js";
@@ -579,6 +581,37 @@ const revokeShare = async (actor, id) => {
     return { message: "Sharing turned off", id: String(trip._id), shared: false };
 };
 
+// ---- trip members (TRIP-001) -----------------------------------------------------
+
+const findLiveTrip = async (id) => {
+    validId(id, "Trip not found");
+    const trip = await tripPlanRepository.findById(id);
+    if (!trip || trip.status === "delete") {
+        throw new HttpError(404, "Trip not found");
+    }
+    return trip;
+};
+
+// The owner and the members of any trip (admin sees what the owner sees, no e-mails).
+const listTripMembers = async (id) => tripMemberService.list(await findLiveTrip(id), "admin", null);
+
+// Change history of any trip.
+const getTripHistory = async (id, query) => tripChangeService.list(await findLiveTrip(id), query);
+
+// Removes one member from a trip (e.g. an abusive invitation). The owner cannot be removed; idempotent.
+const removeTripMember = async (actor, id, userId) => {
+    const trip = await findLiveTrip(id);
+    if (String(userId) === String(trip.userId)) {
+        throw new HttpError(403, "The owner of a trip cannot be removed", { code: "OWNER_PROTECTED" });
+    }
+    const removed = await tripMemberService.adminRemove(trip, userId);
+    if (removed) {
+        await activityLogService.record({ actor, action: "removeMember", target: trip.nameTrip, level: "warning" });
+        await tripChangeService.record({ tripId: trip._id, actor, actorRole: "admin", action: "removeMember", summary: String(userId) });
+    }
+    return { message: "Member removed", id: String(trip._id), userId: String(userId), removed };
+};
+
 // Takes a post down: the trip goes back to private (its share link is revoked and the introduction
 // dropped, like when the owner removes the post). The trip itself is kept. Idempotent.
 const unpublishTrip = async (actor, id) => {
@@ -964,6 +997,9 @@ export default {
     deleteTrip,
     unpublishTrip,
     revokeShare,
+    listTripMembers,
+    getTripHistory,
+    removeTripMember,
     listReviews,
     deleteReview,
     listChallenges,

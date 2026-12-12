@@ -244,7 +244,8 @@
       "favoriteFailed": "Could not update your favorites",
       "favoritesEmptyTitle": "No favorite plans yet",
       "favoritesEmptyText": "Tap the heart on a plan to find it here quickly.",
-      "favoritesError": "Could not load your favorite plans"
+      "favoritesError": "Could not load your favorite plans",
+      "tabShared": "Shared with me"
     },
     "create": {
       "title": "Plan a trip",
@@ -830,6 +831,80 @@
         "back": "Back to trip",
         "manage": "Manage expenses"
       }
+    },
+    "members": {
+      "open": "People",
+      "title": "People on this trip",
+      "yourRole": "Your role:",
+      "role": {
+        "owner": "Owner",
+        "view": "Can view",
+        "edit": "Can edit"
+      },
+      "roleHint": {
+        "view": "Can open the plan but cannot change anything.",
+        "edit": "Can change the plan (add places, use the AI tools) but cannot share it, delete it or change who is on it."
+      },
+      "tab": {
+        "members": "Members",
+        "history": "History"
+      },
+      "inviteTitle": "Invite someone",
+      "identifier": "Username or e-mail",
+      "identifierPlaceholder": "Username or e-mail of the person",
+      "inviteRole": "Role of the new member",
+      "invite": "Invite",
+      "inviting": "Inviting...",
+      "invited": "Invitation sent",
+      "errors": {
+        "notFound": "No active account matches this username or e-mail.",
+        "already": "This person is already on the trip.",
+        "limit": "The trip has reached the maximum number of members.",
+        "owner": "You own this trip already.",
+        "required": "Please enter the username or e-mail of the person to invite.",
+        "invite": "Could not invite this person.",
+        "role": "Could not change the role.",
+        "remove": "Could not remove this person."
+      },
+      "loadFailed": "Could not load the people of this trip",
+      "list": "People on this trip",
+      "empty": "Nobody else is on this trip yet.",
+      "changeRole": "Role of {{name}}",
+      "removeLabel": "Remove {{name}} from the trip",
+      "remove": "Remove",
+      "removeTitle": "Remove {{name}}?",
+      "removeText": "They will lose access to this trip at once. You can invite them again later.",
+      "leave": "Leave this trip",
+      "leaveTitle": "Leave this trip?",
+      "leaveText": "You will lose access to the trip until the owner invites you again.",
+      "sharedWithYou": "Shared with you",
+      "sharedBy": "Shared by {{name}}",
+      "sharedError": "Could not load the trips shared with you.",
+      "sharedEmptyTitle": "Nothing shared with you yet",
+      "sharedEmptyText": "Trips other people invite you to will show up here.",
+      "invitedAs": {
+        "view": "You can view this trip.",
+        "edit": "You can view and edit this trip."
+      },
+      "history": {
+        "title": "Change history",
+        "empty": "No changes yet.",
+        "loadFailed": "Could not load the history",
+        "unknownActor": "Someone",
+        "prev": "Previous",
+        "next": "Next",
+        "page": "Page {{page}} / {{pages}}",
+        "action": {
+          "addPlace": "added a place",
+          "applyAiEdit": "applied an AI edit",
+          "applyRoute": "optimized the route of a day",
+          "applyDayRegeneration": "regenerated a day",
+          "inviteMember": "invited a member",
+          "changeMemberRole": "changed a member role",
+          "removeMember": "removed a member",
+          "leaveTrip": "left the trip"
+        }
+      }
     }
   },
   "destinations": {
@@ -1200,6 +1275,9 @@
       },
       "post_save": {
         "title": "{{name}} saved your post"
+      },
+      "trip_invite": {
+        "title": "{{name}} invited you to the trip \"{{trip}}\""
       }
     }
   },
@@ -1659,7 +1737,19 @@
       "revokeTitle": "Turn off this share link?",
       "revokeText": "The link of \"{{name}}\" stops working for good. The owner can share the plan again, which makes a new link.",
       "revoke": "Turn off link",
-      "revoked": "Share link turned off: {{name}}"
+      "revoked": "Share link turned off: {{name}}",
+      "sharing": {
+        "title": "People and changes",
+        "loading": "Loading...",
+        "loadFailed": "Could not load the people of this trip",
+        "none": "Nobody else is on this trip.",
+        "removeItem": "Remove {{name}} from the trip",
+        "removeTitle": "Remove this member?",
+        "removeText": "{{name}} will lose access to this trip. The owner can invite them again.",
+        "remove": "Remove member",
+        "removed": "{{name}} was removed from the trip",
+        "history": "Latest changes ({{count}})"
+      }
     },
     "challenges": {
       "title": "Challenges",

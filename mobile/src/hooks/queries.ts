@@ -27,6 +27,9 @@ export const queryKeys = {
   favoriteTrips: ['favoriteTrips'] as const,
   trip: (id: string) => ['trip', id] as const,
   tripShare: (id: string) => ['tripShare', id] as const,
+  tripMembers: (id: string) => ['tripMembers', id] as const,
+  tripHistory: (id: string, page: number) => ['tripHistory', id, page] as const,
+  sharedWithMe: ['sharedWithMe'] as const,
   tripVisibility: (id: string) => ['tripVisibility', id] as const,
   tripNotes: (id: string) => ['tripNotes', id] as const,
   tripBudget: (id: string) => ['tripBudget', id] as const,
@@ -120,6 +123,23 @@ export const useShareStatus = (id: string, enabled: boolean) =>
     queryFn: () => tripsApi.shareStatus(id),
     enabled,
   });
+
+export const useTripMembers = (id: string, enabled: boolean) =>
+  useQuery({
+    queryKey: queryKeys.tripMembers(id),
+    queryFn: () => tripsApi.members(id),
+    enabled,
+  });
+
+export const useTripHistory = (id: string, page: number, enabled: boolean) =>
+  useQuery({
+    queryKey: queryKeys.tripHistory(id, page),
+    queryFn: () => tripsApi.history(id, page),
+    enabled,
+  });
+
+export const useSharedWithMe = () =>
+  useQuery({queryKey: queryKeys.sharedWithMe, queryFn: tripsApi.sharedWithMe});
 
 export const useTripVisibility = (id: string) =>
   useQuery({

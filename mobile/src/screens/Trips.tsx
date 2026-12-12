@@ -15,6 +15,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {Trip, tripsApi} from '../api';
 import EmptyState from '../components/EmptyState';
 import ErrorText from '../components/ErrorText';
+import SharedWithMeList from '../components/SharedWithMeList';
 import TripItem from '../components/TripItem';
 import {queryKeys, useFavoriteTrips, useTrips} from '../hooks/queries';
 import {useApiMutation} from '../hooks/useApiMutation';
@@ -40,7 +41,7 @@ export default function Trips() {
       alert.error(t('trips.duplicateFailed'), errorText(error)),
   });
   const favorites = useFavoriteTrips();
-  const [tab, setTab] = useState<'all' | 'favorites'>('all');
+  const [tab, setTab] = useState<'all' | 'favorites' | 'shared'>('all');
   const favoriteIds = new Set((favorites.data ?? []).map(item => item._id));
   // Heart: changes at once, goes back if the server refuses, reloaded afterwards.
   const toggleFavorite = useApiMutation(
@@ -101,7 +102,7 @@ export default function Trips() {
         <Text style={styles.exploreText}>{t('recommend.open')}</Text>
       </TouchableOpacity>
       <View style={styles.tabs}>
-        {(['all', 'favorites'] as const).map(key => (
+        {(['all', 'favorites', 'shared'] as const).map(key => (
           <TouchableOpacity
             key={key}
             accessibilityRole="tab"
@@ -109,12 +110,23 @@ export default function Trips() {
             style={[styles.tab, tab === key && styles.tabActive]}
             onPress={() => setTab(key)}>
             <Text style={[styles.tabText, tab === key && styles.tabTextActive]}>
-              {t(key === 'all' ? 'trips.tabAll' : 'trips.tabFavorites')}
+              {t(
+                key === 'all'
+                  ? 'trips.tabAll'
+                  : key === 'favorites'
+                    ? 'trips.tabFavorites'
+                    : 'trips.tabShared',
+              )}
             </Text>
           </TouchableOpacity>
         ))}
       </View>
-      {(list.length > 0 || (showFavorites && favorites.isError)) && (
+      {tab === 'shared' ? (
+        <View style={styles.sharedWrap}>
+          <SharedWithMeList />
+        </View>
+      ) : null}
+      {tab !== 'shared' && (list.length > 0 || (showFavorites && favorites.isError)) && (
         <View style={styles.created}>
           <Text style={styles.createdText}>{t('trips.created')}</Text>
           <TouchableOpacity onPress={() => source.refetch()}>
@@ -122,7 +134,7 @@ export default function Trips() {
           </TouchableOpacity>
         </View>
       )}
-      {source.isLoading ? (
+      {tab === 'shared' ? null : source.isLoading ? (
         <ActivityIndicator
           size={30}
           color={colors.primary}
@@ -211,6 +223,7 @@ const styles = StyleSheet.create({
   createdText: {color: colors.text, fontWeight: '800', fontSize: 16},
   refresh: {color: colors.primary, fontWeight: '700'},
   loading: {marginTop: 30},
+  sharedWrap: {flex: 1, paddingHorizontal: 16},
   list: {flex: 1, paddingHorizontal: 16},
   listContent: {paddingBottom: 110},
 });

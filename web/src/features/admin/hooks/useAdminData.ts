@@ -1,6 +1,14 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import * as api from '../api';
-import type {AdminAnnouncementInput, ModerationHistoryFilters, Permission, AdminSettings, AdminShowcaseInput, AdminVideoInput, ReportPeriod} from '../types';
+import type {
+  AdminAnnouncementInput,
+  ModerationHistoryFilters,
+  Permission,
+  AdminSettings,
+  AdminShowcaseInput,
+  AdminVideoInput,
+  ReportPeriod,
+} from '../types';
 
 // Data of the admin pages, from the admin API (api.ts). Every query lives
 // under ['admin', ...] so a change refetches what it affects.
@@ -9,22 +17,38 @@ export {useAdminUsers} from '../users/hooks';
 
 export const useAdminDashboard = () => useQuery({queryKey: ['admin', 'dashboard'], queryFn: api.fetchDashboard});
 export const useAdminAlerts = () =>
-  useQuery({queryKey: ['admin', 'alerts'], queryFn: api.fetchAlerts, refetchInterval: 60_000});
+  useQuery({
+    queryKey: ['admin', 'alerts'],
+    queryFn: api.fetchAlerts,
+    refetchInterval: 60_000,
+  });
 export const useAdminTrips = () => useQuery({queryKey: ['admin', 'trips'], queryFn: api.fetchTrips});
 export const useAdminChallenges = () => useQuery({queryKey: ['admin', 'challenges'], queryFn: api.fetchChallenges});
 export const useAdminAi = () => useQuery({queryKey: ['admin', 'ai'], queryFn: api.fetchAi});
 export const useAdminReports = (period: ReportPeriod) =>
-  useQuery({queryKey: ['admin', 'reports', period], queryFn: () => api.fetchReport(period)});
+  useQuery({
+    queryKey: ['admin', 'reports', period],
+    queryFn: () => api.fetchReport(period),
+  });
 export const useAdminActivityLogs = () => useQuery({queryKey: ['admin', 'logs'], queryFn: api.fetchLogs});
 export const useAdminModeration = () => useQuery({queryKey: ['admin', 'moderation'], queryFn: api.fetchModeration});
 export const useAdminModerationHistory = (filters: ModerationHistoryFilters) =>
-  useQuery({queryKey: ['admin', 'moderation', 'history', filters], queryFn: () => api.fetchModerationHistory(filters)});
+  useQuery({
+    queryKey: ['admin', 'moderation', 'history', filters],
+    queryFn: () => api.fetchModerationHistory(filters),
+  });
 export const useAdminModerationHistoryItem = (id: string) =>
-  useQuery({queryKey: ['admin', 'moderation', 'history', 'item', id], queryFn: () => api.fetchModerationHistoryItem(id)});
+  useQuery({
+    queryKey: ['admin', 'moderation', 'history', 'item', id],
+    queryFn: () => api.fetchModerationHistoryItem(id),
+  });
 export const useAdminReviews = () => useQuery({queryKey: ['admin', 'reviews'], queryFn: api.fetchReviews});
 export const useAdminVideos = () => useQuery({queryKey: ['admin', 'videos'], queryFn: api.fetchVideos});
 export const useAdminAnnouncements = () =>
-  useQuery({queryKey: ['admin', 'announcements'], queryFn: api.fetchAnnouncements});
+  useQuery({
+    queryKey: ['admin', 'announcements'],
+    queryFn: api.fetchAnnouncements,
+  });
 export const useAdminShowcase = () => useQuery({queryKey: ['admin', 'showcase'], queryFn: api.fetchShowcase});
 export const useAdminSettings = () => useQuery({queryKey: ['admin', 'settings'], queryFn: api.fetchSettings});
 export const useAdminRoles = () => useQuery({queryKey: ['admin', 'roles'], queryFn: api.fetchRoles});
@@ -44,7 +68,9 @@ const useChange = <V, R>(fn: (variables: V) => Promise<R>, keys: string[]) => {
   return useMutation({
     mutationFn: fn,
     onSuccess: () =>
-      Promise.all([...keys, 'dashboard', 'alerts', 'logs'].map(key => client.invalidateQueries({queryKey: ['admin', key]}))),
+      Promise.all(
+        [...keys, 'dashboard', 'alerts', 'logs'].map(key => client.invalidateQueries({queryKey: ['admin', key]})),
+      ),
   });
 };
 
@@ -55,11 +81,17 @@ export const useRevokeShare = () => useChange((id: string) => api.revokeShare(id
 export const useDeleteReview = () => useChange((id: string) => api.deleteReview(id), ['reviews', 'users']);
 
 export const useUpdateChallenge = () =>
-  useChange(({id, update}: {id: string; update: api.ChallengeUpdate}) => api.patchChallenge(id, update), ['challenges']);
+  useChange(
+    ({id, update}: {id: string; update: api.ChallengeUpdate}) => api.patchChallenge(id, update),
+    ['challenges'],
+  );
 export const useDeleteChallenge = () => useChange((id: string) => api.deleteChallenge(id), ['challenges']);
 
 export const useDecideModeration = () =>
-  useChange(({id, status}: {id: string; status: 'approved' | 'rejected'}) => api.decideModeration(id, status), ['moderation', 'trips']);
+  useChange(
+    ({id, status}: {id: string; status: 'approved' | 'rejected'}) => api.decideModeration(id, status),
+    ['moderation', 'trips'],
+  );
 
 export const useSaveVideo = () =>
   useChange(
@@ -70,7 +102,8 @@ export const useDeleteVideo = () => useChange((id: string) => api.deleteVideo(id
 
 export const useSaveShowcase = () =>
   useChange(
-    ({id, item}: {id?: string; item: AdminShowcaseInput}) => (id ? api.patchShowcase(id, item) : api.postShowcase(item)),
+    ({id, item}: {id?: string; item: AdminShowcaseInput}) =>
+      id ? api.patchShowcase(id, item) : api.postShowcase(item),
     ['showcase'],
   );
 export const useDeleteShowcase = () => useChange((id: string) => api.deleteShowcase(id), ['showcase']);
@@ -83,4 +116,21 @@ export const useSaveAnnouncement = () =>
   );
 export const useDeleteAnnouncement = () => useChange((id: string) => api.deleteAnnouncement(id), ['announcements']);
 
-export const useSaveSettings = () => useChange((settings: Partial<AdminSettings>) => api.putSettings(settings), ['settings']);
+export const useSaveSettings = () =>
+  useChange((settings: Partial<AdminSettings>) => api.putSettings(settings), ['settings']);
+
+export const useAdminTripMembers = (id: string) =>
+  useQuery({
+    queryKey: ['admin', 'trip-members', id],
+    queryFn: () => api.fetchTripMembers(id),
+  });
+export const useAdminTripHistory = (id: string) =>
+  useQuery({
+    queryKey: ['admin', 'trip-history', id],
+    queryFn: () => api.fetchTripHistory(id),
+  });
+export const useRemoveTripMember = () =>
+  useChange(
+    ({id, userId}: {id: string; userId: string}) => api.removeTripMember(id, userId),
+    ['trip-members', 'trip-history'],
+  );

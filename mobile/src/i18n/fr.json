@@ -499,6 +499,82 @@
         "back": "Retour au voyage",
         "manage": "Gérer les dépenses"
       }
+    },
+    "tabShared": "Partagés avec moi",
+    "members": {
+      "open": "Personnes",
+      "title": "Personnes sur ce voyage",
+      "yourRole": "Votre rôle :",
+      "role": {
+        "owner": "Propriétaire",
+        "view": "Lecture",
+        "edit": "Modification"
+      },
+      "roleHint": {
+        "view": "Peut ouvrir le plan mais ne peut rien modifier.",
+        "edit": "Peut modifier le plan (ajouter des lieux, utiliser l'IA) mais ne peut ni le partager, ni le supprimer, ni changer les membres."
+      },
+      "tab": {
+        "members": "Membres",
+        "history": "Historique"
+      },
+      "inviteTitle": "Inviter quelqu’un",
+      "identifier": "Nom d'utilisateur ou e-mail",
+      "identifierPlaceholder": "Nom d'utilisateur ou e-mail de la personne",
+      "inviteRole": "Rôle du nouveau membre",
+      "invite": "Inviter",
+      "inviting": "Invitation...",
+      "invited": "Invitation envoyée",
+      "errors": {
+        "notFound": "Aucun compte actif ne correspond à ce nom d'utilisateur ou e-mail.",
+        "already": "Cette personne est déjà sur le voyage.",
+        "limit": "Le voyage a atteint le nombre maximum de membres.",
+        "owner": "Vous êtes déjà propriétaire de ce voyage.",
+        "required": "Saisissez le nom d'utilisateur ou l'e-mail de la personne à inviter.",
+        "invite": "Impossible d'inviter cette personne.",
+        "role": "Impossible de changer le rôle.",
+        "remove": "Impossible de retirer cette personne."
+      },
+      "loadFailed": "Impossible de charger les personnes de ce voyage",
+      "list": "Personnes sur ce voyage",
+      "empty": "Personne d'autre n'est encore sur ce voyage.",
+      "changeRole": "Rôle de {{name}}",
+      "removeLabel": "Retirer {{name}} du voyage",
+      "remove": "Retirer",
+      "removeTitle": "Retirer {{name}} ?",
+      "removeText": "Cette personne perdra l'accès au voyage immédiatement. Vous pourrez la réinviter plus tard.",
+      "leave": "Quitter ce voyage",
+      "leaveTitle": "Quitter ce voyage ?",
+      "leaveText": "Vous perdrez l'accès au voyage jusqu'à ce que le propriétaire vous invite de nouveau.",
+      "sharedWithYou": "Partagé avec vous",
+      "sharedBy": "Partagé par {{name}}",
+      "sharedError": "Impossible de charger les voyages partagés avec vous.",
+      "sharedEmptyTitle": "Rien n'est partagé avec vous pour l'instant",
+      "sharedEmptyText": "Les voyages auxquels d'autres personnes vous invitent apparaîtront ici.",
+      "invitedAs": {
+        "view": "Vous pouvez consulter ce voyage.",
+        "edit": "Vous pouvez consulter et modifier ce voyage."
+      },
+      "history": {
+        "title": "Historique des modifications",
+        "empty": "Aucune modification pour le moment.",
+        "loadFailed": "Impossible de charger l'historique",
+        "unknownActor": "Quelqu'un",
+        "prev": "Précédent",
+        "next": "Suivant",
+        "page": "Page {{page}} / {{pages}}",
+        "action": {
+          "addPlace": "a ajouté un lieu",
+          "applyAiEdit": "a appliqué une modification IA",
+          "applyRoute": "a optimisé l'itinéraire d'un jour",
+          "applyDayRegeneration": "a régénéré un jour",
+          "inviteMember": "a invité un membre",
+          "changeMemberRole": "a changé le rôle d'un membre",
+          "removeMember": "a retiré un membre",
+          "leaveTrip": "a quitté le voyage"
+        }
+      },
+      "sharedEmpty": "Rien n'est partagé avec vous pour l'instant. Les voyages auxquels d'autres personnes vous invitent apparaîtront ici."
     }
   },
   "recommend": {
@@ -848,6 +924,11 @@
       "skip": "Passer pour l'instant",
       "skipFailed": "Impossible de passer cette étape",
       "setupIntro": "Bienvenue sur Aloca ! Dites-nous ce que vous aimez pour que nous personnalisions vos voyages. Vous pouvez passer cette étape maintenant et la définir plus tard dans votre compte."
+    },
+    "activity": {
+      "trip_invite": {
+        "title": "{{name}} vous a invité au voyage « {{trip}} »"
+      }
     }
   },
   "common": {

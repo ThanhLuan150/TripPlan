@@ -3,6 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {FlatList, Share, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import ShareTripModal from '../components/ShareTripModal';
+import TripMembersModal, {RoleBadge} from '../components/TripMembersModal';
 import SharePostModal from '../components/SharePostModal';
 import {colors} from '../lib/theme';
 import {exportTripPdf} from '../lib/exportPdf';
@@ -78,6 +79,7 @@ export default function TripDetail() {
   const [retake, setRetake] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
   const [posting, setPosting] = useState(false);
+  const [managing, setManaging] = useState(false);
   const [confirmPublic, setConfirmPublic] = useState(false);
   const visibility = useTripVisibility(id);
   const changeVisibility = useApiMutation(
@@ -113,16 +115,24 @@ export default function TripDetail() {
   if (trip.isLoading) {return <PleaseWait />;}
   if (trip.error) {return <ErrorText message={errorText(trip.error)} />;}
 
+  // TRIP-001: the owner can do everything, an EDIT member changes the plan, a VIEW member only reads it.
+  // (The backend refuses what the role does not allow; the screen just does not offer it.)
+  const role = trip.data?.role ?? 'owner';
+  const isOwner = role === 'owner';
+  const canEdit = role !== 'view';
+
   return (
     <View style={styles.container}>
       <BackPill onPress={() => navigation.goBack()} />
-      <TouchableOpacity
-        accessibilityRole="button"
-        accessibilityLabel={t('trips.share')}
-        style={styles.share}
-        onPress={() => setSharing(true)}>
-        <Ionicons name="share-social-outline" size={20} color="#fff" />
-      </TouchableOpacity>
+      {isOwner && (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t('trips.share')}
+          style={styles.share}
+          onPress={() => setSharing(true)}>
+          <Ionicons name="share-social-outline" size={20} color="#fff" />
+        </TouchableOpacity>
+      )}
       <TouchableOpacity
         accessibilityRole="button"
         accessibilityLabel={t('trips.exportPdf')}
@@ -133,12 +143,21 @@ export default function TripDetail() {
       </TouchableOpacity>
       <TouchableOpacity
         accessibilityRole="button"
-        accessibilityLabel={t('trips.postOpen')}
-        style={[styles.share, styles.post]}
-        onPress={() => setPosting(true)}>
-        <Ionicons name="earth-outline" size={20} color="#fff" />
+        accessibilityLabel={t('trips.members.open')}
+        style={[styles.share, isOwner ? styles.people : styles.peopleMember]}
+        onPress={() => setManaging(true)}>
+        <Ionicons name="people-outline" size={20} color="#fff" />
       </TouchableOpacity>
-      {visibility.data && (
+      {isOwner && (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t('trips.postOpen')}
+          style={[styles.share, styles.post]}
+          onPress={() => setPosting(true)}>
+          <Ionicons name="earth-outline" size={20} color="#fff" />
+        </TouchableOpacity>
+      )}
+      {isOwner && visibility.data && (
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel={t('trips.visibilityChange')}
@@ -161,7 +180,7 @@ export default function TripDetail() {
           </Text>
         </TouchableOpacity>
       )}
-      {isPublic && (
+      {isOwner && isPublic && (
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel={t('trips.visibilityShareLink')}
@@ -194,6 +213,16 @@ export default function TripDetail() {
         visible={posting}
         onClose={() => setPosting(false)}
       />
+      <TripMembersModal
+        tripId={id}
+        role={role}
+        visible={managing}
+        onClose={() => setManaging(false)}
+        onLeft={() => {
+          setManaging(false);
+          navigation.goBack();
+        }}
+      />
       <FlatList
         ref={listRef}
         onScrollToIndexFailed={info =>
@@ -205,25 +234,41 @@ export default function TripDetail() {
         showsVerticalScrollIndicator={false}
         style={styles.list}
         ListHeaderComponent={
-          <TripHero
-            location={trip.data?.location}
-            startDate={trip.data?.startDate}
-            endDate={trip.data?.endDate}
-            onMap={() => navigation.navigate('TripMap', {id})}
-          />
+          <>
+            <TripHero
+              location={trip.data?.location}
+              startDate={trip.data?.startDate}
+              endDate={trip.data?.endDate}
+              onMap={() => navigation.navigate('TripMap', {id})}
+            />
+            {!isOwner && (
+              <View style={styles.sharedBanner}>
+                <Text style={styles.sharedText}>{t('trips.members.sharedWithYou')}</Text>
+                <RoleBadge role={role} />
+              </View>
+            )}
+          </>
         }
         ListFooterComponent={
           <>
-            <AiEditPanel tripId={id} days={trip.data?.dataTripDays ?? []} />
-            <DayRegeneratePanel tripId={id} days={trip.data?.dataTripDays ?? []} />
-            <RouteOptimizePanel tripId={id} days={trip.data?.dataTripDays ?? []} />
-            <BudgetEstimatePanel tripId={id} days={trip.data?.dataTripDays ?? []} />
-            <TripExpenses
-              tripId={id}
-              tripName={trip.data?.nameTrip ?? trip.data?.location}
-              onOpenOverview={() => navigation.navigate('TripBudget', {id})}
-            />
-            <TripNotes tripId={id} />
+            {canEdit && (
+              <>
+                <AiEditPanel tripId={id} days={trip.data?.dataTripDays ?? []} />
+                <DayRegeneratePanel tripId={id} days={trip.data?.dataTripDays ?? []} />
+                <RouteOptimizePanel tripId={id} days={trip.data?.dataTripDays ?? []} />
+              </>
+            )}
+            {isOwner && (
+              <>
+                <BudgetEstimatePanel tripId={id} days={trip.data?.dataTripDays ?? []} />
+                <TripExpenses
+                  tripId={id}
+                  tripName={trip.data?.nameTrip ?? trip.data?.location}
+                  onOpenOverview={() => navigation.navigate('TripBudget', {id})}
+                />
+                <TripNotes tripId={id} />
+              </>
+            )}
           </>
         }
         data={trip.data?.dataTripDays ?? []}
@@ -243,6 +288,7 @@ export default function TripDetail() {
                 challenge={c}
                 busy={checkIn.isPending && checkIn.variables === c._id}
                 disabled={checkIn.isPending}
+                readOnly={!isOwner}
                 onAddPhoto={() => checkIn.mutate(c._id)}
                 onRetake={() => setRetake(c._id)}
               />
@@ -269,6 +315,15 @@ const styles = StyleSheet.create({
   pdf: {top: 88},
   visibility: {top: 136, flexDirection: 'row', alignItems: 'center', gap: 6},
   post: {top: 184},
+  people: {top: 280},
+  peopleMember: {top: 136},
+  sharedBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+  },
+  sharedText: {color: colors.body, fontSize: 13},
   publicLink: {top: 232},
   visibilityText: {color: '#fff', fontWeight: '600', fontSize: 13},
   disabled: {opacity: 0.6},
