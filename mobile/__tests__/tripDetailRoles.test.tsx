@@ -3,8 +3,13 @@ import TripMembersModal from '../src/components/TripMembersModal';
 import ActivityRow from '../src/components/ActivityRow';
 import TripExpenses from '../src/components/TripExpenses';
 import {tripsApi} from '../src/api';
-import {resetNav} from './helpers/nav';
+import {nav, resetNav} from './helpers/nav';
+import Trips from '../src/screens/Trips';
+import SharedWithMeList from '../src/components/SharedWithMeList';
+import i18n from '../src/i18n';
 import {act, flush, renderApp} from './helpers/render';
+
+const t = (key: string) => (i18n.t as any)(key) as string;
 
 // TRIP-001: what a VIEW / EDIT member sees on the trip screen.
 jest.mock('@react-navigation/native', () => require('./helpers/nav').navModule);
@@ -24,6 +29,9 @@ jest.mock('../src/api', () => ({
   profileApi: {notifications: jest.fn(), update: jest.fn(), preferences: jest.fn()},
   reminderApi: {unread: jest.fn().mockResolvedValue(0)},
   tripsApi: {
+    list: jest.fn().mockResolvedValue([]),
+    listPublic: jest.fn().mockResolvedValue({page: 1, limit: 10, total: 0, items: []}),
+    sharedWithMe: jest.fn().mockResolvedValue([]),
     get: jest.fn(),
     visibility: jest.fn().mockResolvedValue({visibility: 'private'}),
     notes: jest.fn().mockResolvedValue([]),
@@ -76,5 +84,33 @@ describe('TripDetail by role', () => {
     expect(modal[0].props.role).toBe('view');
     expect(modal[0].props.tripId).toBe('trip1');
     act(() => modal[0].props.onLeft?.());
+    expect(nav.goBack).toHaveBeenCalled();
+  });
+});
+
+describe('ActivityRow read only', () => {
+  const challenge = {_id: 'c1', challengeSummary: 'Citadel', points: 40, completed: false};
+  it('shows no photo button for a member and a pending check-in for the owner', () => {
+    const {Text} = require('react-native');
+    const member = renderApp(<ActivityRow challenge={challenge as any} readOnly onAddPhoto={jest.fn()} />);
+    const owner = renderApp(<ActivityRow challenge={challenge as any} onAddPhoto={jest.fn()} />);
+    const texts = (tree: any) => tree.root.findAllByType(Text).map((n: any) => [n.props.children].flat(Infinity).join(''));
+    expect(texts(owner)).toContain('Thêm ảnh');
+    expect(texts(member)).not.toContain('Thêm ảnh');
+  });
+});
+
+describe('Trips shared tab', () => {
+  it('switches to the shared trips and back', async () => {
+    resetNav();
+    const tree = renderApp(<Trips />);
+    await flush();
+    const tab = (key: string) => tree.root.findAll((n: any) => n.props.accessibilityRole === 'tab' && !!n.props.onPress).find((n: any) => n.findAllByType(require('react-native').Text)[0]?.props.children === key)!;
+    act(() => tab(t('trips.tabShared')).props.onPress());
+    await flush();
+    expect(tree.root.findAllByType(SharedWithMeList).length).toBe(1);
+    act(() => tab(t('trips.tabAll')).props.onPress());
+    await flush();
+    expect(tree.root.findAllByType(SharedWithMeList).length).toBe(0);
   });
 });

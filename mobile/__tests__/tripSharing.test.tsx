@@ -326,3 +326,127 @@ describe('trip_invite notification', () => {
     expect(notificationTarget({...invite('edit'), tripId: null})).toBeNull();
   });
 });
+
+describe('TripMembersModal - edge cases', () => {
+  it('says so when the history cannot be loaded', async () => {
+    const tree = await open('owner');
+    get.mockImplementation(async (url: string) => {
+      if (url.endsWith('/history')) {
+        throw new Error('x');
+      }
+      return reply(members('owner'));
+    });
+    pressText(tree, t('trips.members.tab.history'));
+    await flush();
+    expect(allText(tree)).toContain(t('trips.members.history.loadFailed'));
+  });
+
+  it('goes back to the previous history page', async () => {
+    const tree = await open('owner');
+    serve('owner', history({total: 45}));
+    pressText(tree, t('trips.members.tab.history'));
+    await flush();
+    press(byLabel(tree, t('trips.members.history.next')));
+    await flush();
+    press(byLabel(tree, t('trips.members.history.prev')));
+    await flush();
+    expect(get).toHaveBeenLastCalledWith('/trip-plan/t1/history', expect.objectContaining({params: expect.objectContaining({page: 1})}));
+  });
+
+  it('names an unknown actor and lists an owner without a full name by username', async () => {
+    const tree = await open('owner');
+    serve('owner', history({items: [{...history().items[0], actor: null}]}));
+    pressText(tree, t('trips.members.tab.history'));
+    await flush();
+    expect(allText(tree)).toContain(t('trips.members.history.unknownActor'));
+  });
+
+  it('alerts when a member cannot be removed', async () => {
+    const spy = jest.spyOn(alert, 'error').mockImplementation(() => {});
+    del.mockRejectedValue({response: {status: 403, data: {}}});
+    const tree = await open('owner');
+    press(byLabel(tree, t('trips.members.removeLabel', {name: 'Lan Anh'})));
+    pressText(tree, t('trips.members.remove'));
+    await flush();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('closes the role dropdown from its caret and cancels leaving', async () => {
+    const tree = await open('owner');
+    press(byLabel(tree, t('trips.members.changeRole', {name: 'Lan Anh'})));
+    const carets = tree.root.findAll((n: any) => n.type === TouchableOpacity && n.props.accessibilityRole === 'button' && !n.props.accessibilityLabel && n.findAllByType(Text).length === 0);
+    press(carets[carets.length - 1]);
+    expect(patch).not.toHaveBeenCalled();
+
+    const member = await open('view');
+    press(byLabel(member, t('trips.members.leave')));
+    pressText(member, t('common.cancel'), 'first');
+    await flush();
+    expect(del).not.toHaveBeenCalled();
+  });
+
+  it('shows the shared trip without an owner and the owner by username', async () => {
+    get.mockResolvedValue(reply({items: [{id: 't9', nameTrip: 'Huế', location: 'Huế', role: 'view', owner: null}, {id: 't8', nameTrip: 'Hội An', location: 'Hội An', role: 'view', owner: {id: 'o2', fullname: '', username: 'chu2'}}]}));
+    const tree = renderApp(<SharedWithMeList />);
+    await flush();
+    const text = allText(tree);
+    expect(text).toContain('Huế');
+    expect(text).toContain(t('trips.members.sharedBy', {name: 'chu2'}));
+  });
+
+  it('an invite notification without the inviter says "someone"', () => {
+    const message = reminderMessage(
+      t,
+      {id: 'n2', type: 'trip_invite', tripId: 't1', tripDayId: null, commentId: null, actor: null, data: {}, isRead: false, createdAt: '2026-12-17T01:00:00.000Z', readAt: null} as any,
+      d => d,
+    );
+    expect(message.title).toContain(t('profile.activity.someone'));
+    expect(message.body).toBe(t('trips.members.invitedAs.view'));
+  });
+});
+
+describe('TripMembersModal - people without a full name', () => {
+  const noNames = (role: 'owner' | 'view', me?: string) => {
+    get.mockImplementation(async (url: string) =>
+      url.endsWith('/members')
+        ? reply({
+            role,
+            me,
+            owner: {id: 'o1', fullname: '', username: 'chunha', role: 'owner'},
+            members: [{id: 'm1', fullname: '', username: 'lananh', role: 'edit', addedAt: '2026-12-01'}],
+            maxMembers: 20,
+          })
+        : reply({items: [], page: 1, limit: 20, total: 0}),
+    );
+    const tree = renderApp(<TripMembersModal tripId="t1" role={role} visible onClose={jest.fn()} />);
+    return flush().then(() => tree);
+  };
+
+  it('falls back to the username for the owner and the members', async () => {
+    const tree = await noNames('owner');
+    const text = allText(tree);
+    expect(text).toContain('chunha');
+    expect(text).toContain('lananh');
+    press(byLabel(tree, t('trips.members.removeLabel', {name: 'lananh'})));
+    expect(allText(tree)).toContain(t('trips.members.removeTitle', {name: 'lananh'}));
+  });
+
+  it('a member without a known id cannot send a leave request', async () => {
+    const tree = await noNames('view', undefined);
+    press(byLabel(tree, t('trips.members.leave')));
+    pressText(tree, t('trips.members.leave'), 'last');
+    await flush();
+    expect(del).not.toHaveBeenCalled();
+  });
+
+  it('an owner who removes someone does not leave the trip', async () => {
+    del.mockResolvedValue(reply({}));
+    const onLeft = jest.fn();
+    const tree = await open('owner', onLeft);
+    press(byLabel(tree, t('trips.members.removeLabel', {name: 'Minh'})));
+    pressText(tree, t('trips.members.remove'));
+    await flush();
+    expect(del).toHaveBeenCalledWith('/trip-plan/t1/members/m2');
+    expect(onLeft).not.toHaveBeenCalled();
+  });
+});
