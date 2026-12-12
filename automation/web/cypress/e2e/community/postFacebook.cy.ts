@@ -67,6 +67,8 @@ describe('comments like Facebook', () => {
       'GET /public-trip': list(card()),
       'GET /public-trip/p1/comments': {page: 1, limit: 10, total: 1, items: [comment()]},
       'POST /public-trip/p1/comments/c1/like': {liked: true, likesCount: 1},
+      // replying opens the replies of the comment
+      'GET /public-trip/p1/comments/c1/replies': {page: 1, limit: 10, total: 1, items: [comment({_id: 'c2', parentId: 'c1'})]},
       'POST /public-trip/p1/comments': {item: comment({_id: 'c2', parentId: 'c1'}), commentsCount: 2},
     });
     visit('/explore');
