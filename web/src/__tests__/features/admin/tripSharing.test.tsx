@@ -107,3 +107,15 @@ describe('admin: people without a full name', () => {
     expect(await screen.findByText(t('admin.trips.sharing.none'))).toBeInTheDocument();
   });
 });
+
+describe('admin: an answer without data', () => {
+  it('renders nothing instead of crashing when the answer has no owner or history items', async () => {
+    vi.mocked(adminApi.fetchTripMembers).mockResolvedValue([] as unknown as TripMembers);
+    vi.mocked(adminApi.fetchTripHistory).mockResolvedValue([] as unknown as typeof history);
+    renderWithProviders(<TripSharingSection tripId="t1" canRemove />);
+
+    expect(await screen.findByRole('region', {name: t('admin.trips.sharing.title')})).toBeInTheDocument();
+    await waitFor(() => expect(adminApi.fetchTripHistory).toHaveBeenCalled());
+    expect(screen.queryByRole('list')).toBeNull();
+  });
+});

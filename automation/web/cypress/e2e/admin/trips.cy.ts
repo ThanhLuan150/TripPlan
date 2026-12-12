@@ -57,12 +57,20 @@ describe('admin: trips', () => {
   it('opens the details of a trip', () => {
     openAdmin('/admin/trips', {
       [`GET /admin/trips/${trip.id}`]: {...trip, ownerId: 'u1', plan: [{id: 'd1', day: 1, date: null, title: 'Dạo phố', imageUrl: '', cost: 1000}]},
+      [`GET /admin/trips/${trip.id}/members`]: {
+        role: 'admin',
+        me: null,
+        maxMembers: 20,
+        owner: {id: 'u1', fullname: 'Chủ Nhà', username: 'chunha', image: '', role: 'owner'},
+        members: [{id: 'm1', fullname: 'Lan Anh', username: 'lananh', image: '', role: 'edit'}],
+      },
     });
 
     cy.findByRole('button', {name: t('admin.common.viewItem', {name: trip.nameTrip})}).click();
 
     cy.findByRole('dialog', {name: trip.nameTrip}).within(() => {
       cy.findByText('Dạo phố').should('be.visible');
+      cy.findByRole('region', {name: t('admin.trips.sharing.title')}).should('contain.text', 'Lan Anh');
       cy.findAllByRole('button', {name: t('common.close')}).first().click();
     });
     cy.findByRole('dialog').should('not.exist');

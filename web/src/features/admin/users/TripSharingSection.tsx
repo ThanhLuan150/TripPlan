@@ -30,7 +30,7 @@ export default function TripSharingSection({tripId, canRemove}: {tripId: string;
           {t('admin.trips.sharing.loadFailed')}
         </p>
       )}
-      {data && (
+      {data?.owner && (
         <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
           <li className="flex items-center gap-3 px-4 py-2.5">
             <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900">
@@ -62,13 +62,13 @@ export default function TripSharingSection({tripId, canRemove}: {tripId: string;
           )}
         </ul>
       )}
-      {history.data && history.data.items.length > 0 && (
+      {!!history.data?.items?.length && (
         <details className="rounded-lg border border-slate-200 px-4 py-2">
           <summary className="cursor-pointer text-sm font-medium text-slate-700">
-            {t('admin.trips.sharing.history', {count: history.data.total})}
+            {t('admin.trips.sharing.history', {count: history.data!.total})}
           </summary>
           <ul className="mt-2 space-y-1.5 text-sm text-slate-600">
-            {history.data.items.map(item => (
+            {history.data!.items.map(item => (
               <li key={item.id}>
                 <span className="font-medium text-slate-800">
                   {item.actor?.fullname || t('trips.members.history.unknownActor')}
