@@ -411,6 +411,26 @@ export const tripsApi = {
     (await api.put<{expense: Expense}>(`/trip-plan/${id}/expenses/${expenseId}`, body)).data.expense,
   removeExpense: async (id: string, expenseId: string) =>
     (await api.delete(`/trip-plan/${id}/expenses/${expenseId}`)).data,
+  // group expense splitting (TRIP-003): every member of the trip (owner, edit, view) takes part
+  splitExpenses: async (id: string) =>
+    (await api.get<SplitExpenseList>(`/trip-plan/${id}/split/expenses`)).data,
+  addSplitExpense: async (id: string, body: SplitExpenseInput) =>
+    (await api.post<{expense: SplitExpense}>(`/trip-plan/${id}/split/expenses`, body)).data.expense,
+  updateSplitExpense: async (id: string, expenseId: string, body: SplitExpenseInput) =>
+    (await api.put<{expense: SplitExpense}>(`/trip-plan/${id}/split/expenses/${expenseId}`, body)).data.expense,
+  removeSplitExpense: async (id: string, expenseId: string) =>
+    (await api.delete(`/trip-plan/${id}/split/expenses/${expenseId}`)).data,
+  // who paid, who owes, who owes whom
+  splitBalances: async (id: string) =>
+    (await api.get<SplitOverview>(`/trip-plan/${id}/split/balances`)).data,
+  // settlement history, newest first (undone payments included)
+  settlements: async (id: string) =>
+    (await api.get<{items: Settlement[]}>(`/trip-plan/${id}/split/settlements`)).data.items,
+  // marks (a part of) a debt as paid; no money moves through the app
+  settleDebt: async (id: string, body: SettlementInput) =>
+    (await api.post<{settlement: Settlement}>(`/trip-plan/${id}/split/settlements`, body)).data.settlement,
+  voidSettlement: async (id: string, settlementId: string) =>
+    (await api.post<{settlement: Settlement}>(`/trip-plan/${id}/split/settlements/${settlementId}/void`)).data.settlement,
 
   // personal notes of the trip (owner only; nobody else can read or change them)
   notes: async (id: string) =>
@@ -1262,4 +1282,90 @@ export interface SharedWithMeTrip {
   role: MemberRole;
   owner: TripPerson | null;
   sharedAt: string;
+}
+
+// ---- Group expense splitting (TRIP-003) ----
+// An expense paid by one member and divided among some members (equal, or an amount for each person).
+export const SPLIT_TYPES = ['equal', 'custom'] as const;
+export type SplitType = (typeof SPLIT_TYPES)[number];
+export const MAX_SETTLEMENT_NOTE = 200;
+export interface SplitShare {
+  user: TripPerson;
+  amount: number;
+}
+export interface SplitExpense {
+  _id: string;
+  tripId: string;
+  name: string;
+  amount: number;
+  category: ExpenseCategory;
+  date: string;
+  location: string;
+  note: string;
+  splitType: SplitType;
+  paidBy: TripPerson;
+  createdBy: TripPerson;
+  shares: SplitShare[];
+  createdAt: string;
+  updatedAt: string;
+}
+export interface SplitExpenseList {
+  tripId: string;
+  currency: string;
+  total: number;
+  expenses: SplitExpense[];
+}
+// `participants`: ids for an equal split, { userId, amount } for a custom one
+export interface SplitExpenseInput extends ExpenseInput {
+  splitType: SplitType;
+  paidBy: string;
+  participants: string[] | {userId: string; amount: number}[];
+}
+// "owed": the group owes this person; "owes": this person owes the group; "settled": nothing left to pay
+export type BalanceStatus = 'owed' | 'owes' | 'settled';
+export interface SplitMemberBalance {
+  user: TripPerson;
+  paid: number;
+  owed: number;
+  sent: number;
+  received: number;
+  net: number;
+  status: BalanceStatus;
+  isMember: boolean;
+}
+export interface SplitDebt {
+  from: TripPerson;
+  to: TripPerson;
+  amount: number;
+}
+export interface SplitOverview {
+  tripId: string;
+  currency: string;
+  count: number;
+  total: number;
+  settledAmount: number;
+  members: SplitMemberBalance[];
+  debts: SplitDebt[];
+  mine: SplitDebt[];
+  allSettled: boolean;
+}
+export type SettlementStatus = 'paid' | 'voided';
+export interface Settlement {
+  id: string;
+  tripId: string;
+  from: TripPerson;
+  to: TripPerson;
+  amount: number;
+  note: string;
+  status: SettlementStatus;
+  createdBy: TripPerson;
+  voidedBy: TripPerson | null;
+  voidedAt: string | null;
+  createdAt: string;
+}
+export interface SettlementInput {
+  from: string;
+  to: string;
+  amount?: number;
+  note?: string;
 }

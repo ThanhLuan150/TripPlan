@@ -92,6 +92,8 @@ export const logActionLabel: Record<LogAction, string> = {
   removePost: 'admin.activityLogs.actions.removePost',
   revokeShare: 'admin.activityLogs.actions.revokeShare',
   revokeInvitation: 'admin.activityLogs.actions.revokeInvitation',
+  removeGroupExpense: 'admin.activityLogs.actions.removeGroupExpense',
+  voidSettlement: 'admin.activityLogs.actions.voidSettlement',
   removeTranslation: 'admin.activityLogs.actions.removeTranslation',
   deleteReview: 'admin.activityLogs.actions.deleteReview',
   removeComment: 'admin.activityLogs.actions.removeComment',

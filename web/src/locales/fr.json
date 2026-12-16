@@ -851,6 +851,100 @@
         "generic": "Impossible de répondre à cette invitation."
       },
       "pageSubtitle": "Répondez aux invitations à rejoindre les voyages des autres."
+    },
+    "split": {
+      "title": "Dépenses de groupe",
+      "hint": "Notez qui a payé et partagez le coût entre les personnes du voyage. Tous les participants peuvent voir et ajouter des dépenses de groupe. L'application ne tient que les comptes : aucun argent n'y circule.",
+      "add": "Ajouter une dépense de groupe",
+      "loadFailed": "Impossible de charger les dépenses de groupe.",
+      "tabs": {
+        "expenses": "Dépenses",
+        "balances": "Soldes",
+        "history": "Historique des paiements"
+      },
+      "empty": "Aucune dépense de groupe pour le moment.",
+      "listTotal": "Total du groupe : {{amount}}",
+      "paidBy": "Payé par {{name}}",
+      "addedBy": "ajouté par {{name}}",
+      "people": "Partagé entre {{count}}",
+      "showDetails": "Afficher les détails",
+      "hideDetails": "Masquer les détails",
+      "detail": {
+        "paid": "{{name}} a payé",
+        "share": "Part de {{name}}"
+      },
+      "splitType": {
+        "equal": "Égal",
+        "custom": "Personnalisé"
+      },
+      "form": {
+        "addTitle": "Nouvelle dépense de groupe",
+        "editTitle": "Modifier la dépense de groupe",
+        "paidBy": "Payé par",
+        "splitType": "Mode de partage",
+        "participants": "Partagé entre",
+        "shareOf": "Part de {{name}}",
+        "remainingZero": "Les parts correspondent à la dépense.",
+        "remainingLeft": "Reste {{amount}} à répartir",
+        "remainingOver": "{{amount}} en trop"
+      },
+      "errors": {
+        "payerRequired": "Choisissez qui a payé",
+        "participantsRequired": "Choisissez au moins une personne",
+        "participantsInvalid": "Seules les personnes du voyage peuvent participer",
+        "shareInvalid": "Chaque part doit être un nombre entier d'au moins 1",
+        "sharesMismatch": "Les parts doivent correspondre à la dépense",
+        "saveFailed": "Impossible d'enregistrer la dépense de groupe",
+        "deleteFailed": "Impossible de supprimer la dépense de groupe",
+        "settleFailed": "Impossible d'enregistrer le paiement",
+        "undoFailed": "Impossible d'annuler le paiement"
+      },
+      "deleteTitle": "Supprimer cette dépense ?",
+      "deleteText": "« {{name}} » sera supprimée et les soldes recalculés.",
+      "totals": "Dépenses du groupe : {{total}} · Déjà réglé : {{settled}}",
+      "membersTitle": "Solde de chaque personne",
+      "columns": {
+        "person": "Personne",
+        "paid": "Payé",
+        "owed": "Part",
+        "balance": "Solde",
+        "status": "Statut"
+      },
+      "you": "vous",
+      "status": {
+        "settled": "Réglé",
+        "owes": "Pas encore payé",
+        "owed": "À recevoir"
+      },
+      "debtsTitle": "Qui doit à qui",
+      "allSettled": "Tout le monde est à jour.",
+      "noExpensesYet": "Aucune dépense de groupe, rien à régler.",
+      "owes": "{{from}} doit à {{to}}",
+      "markPaid": "Marquer comme payé",
+      "markPaidItem": "Marquer comme payé : {{from}} à {{to}}",
+      "settle": {
+        "title": "Marquer une dette comme payée",
+        "text": "{{from}} a payé {{to}}",
+        "amount": "Montant payé",
+        "note": "Note",
+        "confirm": "Marquer comme payé",
+        "amountInvalid": "Saisissez un montant entier de 1 à {{max}}",
+        "noteTooLong": "La note ne peut pas dépasser {{max}} caractères",
+        "hint": "Cela enregistre seulement le paiement : aucun argent ne passe par l'application."
+      },
+      "history": {
+        "empty": "Aucun paiement pour le moment.",
+        "paid": "{{from}} a payé {{to}}",
+        "status": {
+          "paid": "Payé",
+          "voided": "Annulé"
+        },
+        "undo": "Annuler",
+        "undoItem": "Annuler le paiement de {{from}} à {{to}}",
+        "undoTitle": "Annuler ce paiement ?",
+        "undoText": "Le paiement de {{amount}} de {{from}} à {{to}} sera marqué comme annulé et la dette réapparaît.",
+        "undoneBy": "annulé par {{name}}"
+      }
     }
   },
   "destinations": {
@@ -1597,6 +1691,34 @@
         "title": "Invitations aux voyages",
         "total": "Total",
         "acceptRate": "Taux d'acceptation"
+      },
+      "split": {
+        "title": "Dépenses de groupe",
+        "loading": "Chargement…",
+        "loadFailed": "Impossible de charger les dépenses de groupe.",
+        "none": "Aucune dépense de groupe sur ce voyage.",
+        "totals": "{{count}} dépenses · {{total}} · réglé {{settled}}",
+        "paidOwed": "payé {{paid}} · part {{owed}}",
+        "expenses": "Dépenses",
+        "payments": "Paiements",
+        "noExpenses": "Aucune dépense.",
+        "noPayments": "Aucun paiement.",
+        "removeExpenseItem": "Supprimer la dépense : {{name}}",
+        "removeExpenseTitle": "Supprimer cette dépense de groupe ?",
+        "removeExpenseText": "« {{name}} » sera supprimée et les soldes du voyage recalculés. À utiliser uniquement pour régler un litige.",
+        "removeExpense": "Supprimer",
+        "expenseRemoved": "« {{name}} » supprimée",
+        "undoItem": "Annuler le paiement de {{from}} à {{to}}",
+        "undoTitle": "Annuler ce paiement ?",
+        "undoText": "Le paiement de {{from}} à {{to}} sera marqué comme annulé et la dette réapparaît. Il reste dans l'historique.",
+        "undo": "Annuler",
+        "undone": "Paiement annulé"
+      },
+      "splitStats": {
+        "title": "Partage des dépenses de groupe",
+        "groupExpenses": "Dépenses de groupe",
+        "settlements": "Paiements",
+        "voided": "Annulés"
       }
     },
     "challenges": {
@@ -1873,7 +1995,9 @@
         "removeComment": "Commentaire supprimé",
         "revokeShare": "Lien de partage désactivé",
         "removeTranslation": "Traduction AI supprimée",
-        "revokeInvitation": "Invitation à un voyage annulée"
+        "revokeInvitation": "Invitation à un voyage annulée",
+        "removeGroupExpense": "Dépense de groupe supprimée",
+        "voidSettlement": "Paiement de groupe annulé"
       }
     },
     "rolesPage": {

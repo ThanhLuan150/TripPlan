@@ -7,6 +7,7 @@ import {useAdminFormat} from '../hooks/useAdminFormat';
 import {tripPhaseBadge} from '../status';
 import {useAdminTrip} from './hooks';
 import TripSharingSection from './TripSharingSection';
+import TripSplitSection from './TripSplitSection';
 
 // Details of one trip of the user: dates, cost and the plan day by day.
 export default function TripDetailDialog({tripId, onClose}: {tripId: string; onClose: () => void}) {
@@ -87,6 +88,7 @@ export default function TripDetailDialog({tripId, onClose}: {tripId: string; onC
             <p className="text-sm text-slate-500">{t('admin.users.trips.noDays')}</p>
           )}
           {trip.status === 'active' && <TripSharingSection tripId={tripId} canRemove />}
+          {trip.status === 'active' && <TripSplitSection tripId={tripId} />}
         </div>
       )}
     </AdminModal>

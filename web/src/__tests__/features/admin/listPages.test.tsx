@@ -87,6 +87,15 @@ describe('TripsPage', () => {
     expect(stats).toHaveTextContent(`${t('admin.trips.invitationStats.acceptRate')}: 75%`);
   });
 
+  it('shows the group expense statistics (counts only)', async () => {
+    page();
+    const stats = await screen.findByRole('region', {name: t('admin.trips.splitStats.title')});
+
+    expect(stats).toHaveTextContent(`${t('admin.trips.splitStats.groupExpenses')}: 7`);
+    expect(stats).toHaveTextContent(`${t('admin.trips.splitStats.settlements')}: 4`);
+    expect(stats).toHaveTextContent(`${t('admin.trips.splitStats.voided')}: 1`);
+  });
+
   it('hides the acceptance rate before anybody answered', async () => {
     vi.mocked(adminApi.fetchInvitationStats).mockResolvedValue({total: 1, byStatus: {pending: 1, accepted: 0, declined: 0, revoked: 0, expired: 0}, acceptRate: null});
     page();

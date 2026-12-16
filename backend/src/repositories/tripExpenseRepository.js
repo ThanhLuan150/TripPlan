@@ -1,9 +1,10 @@
-import TripExpense from "../models/TripExpense.js";
+import TripExpense, { SHARED_SPLIT_TYPES } from "../models/TripExpense.js";
 
 // Every query is scoped to the trip AND the user: an expense of someone else never matches.
 // `filter` = { from?: Date, to?: Date, category?: string }
 const scope = (tripId, userId, filter = {}) => {
-    const query = { tripId: { $eq: tripId }, userId: { $eq: userId } };
+    // group expenses (TRIP-003) are never part of the personal tracker
+    const query = { tripId: { $eq: tripId }, userId: { $eq: userId }, splitType: { $nin: SHARED_SPLIT_TYPES } };
     if (filter.from || filter.to) {
         query.date = { ...(filter.from && { $gte: filter.from }), ...(filter.to && { $lte: filter.to }) };
     }
@@ -26,10 +27,24 @@ const update = (id, data) => TripExpense.findByIdAndUpdate(id, { $set: { ...data
 
 const remove = (id) => TripExpense.findByIdAndDelete(id);
 
+// ---- group expenses (TRIP-003): visible to every member of the trip, not only to their author ----
+const sharedScope = (tripId) => ({ tripId: { $eq: tripId }, splitType: { $in: SHARED_SPLIT_TYPES } });
+
+const findShared = (tripId) => TripExpense.find(sharedScope(tripId)).sort({ date: -1, createdAt: -1, _id: -1 }).lean();
+
+const countShared = (tripId) => TripExpense.countDocuments(sharedScope(tripId));
+
+const findSharedById = (id, tripId) => TripExpense.findOne({ _id: id, ...sharedScope(tripId) }).lean();
+
 // number of expenses and users tracking expenses (admin panel: counts only, never the content)
 const statsAll = async () => {
-    const [count, users] = await Promise.all([TripExpense.countDocuments({}), TripExpense.distinct("userId")]);
-    return { count, users: users.length };
+    const personal = { splitType: { $nin: SHARED_SPLIT_TYPES } };
+    const [count, users, shared] = await Promise.all([
+        TripExpense.countDocuments(personal),
+        TripExpense.distinct("userId", personal),
+        TripExpense.countDocuments({ splitType: { $in: SHARED_SPLIT_TYPES } }),
+    ]);
+    return { count, users: users.length, shared };
 };
 
-export default { findByTrip, countByTrip, findOwned, create, update, remove, statsAll };
+export default { findByTrip, countByTrip, findOwned, create, update, remove, statsAll, findShared, countShared, findSharedById };

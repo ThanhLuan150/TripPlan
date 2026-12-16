@@ -7,6 +7,12 @@ import type {
   DayRegeneration,
   BudgetCategoryKey,
   BudgetEstimate,
+  Settlement,
+  SettlementInput,
+  SplitExpense,
+  SplitExpenseInput,
+  SplitExpenseList,
+  SplitOverview,
   Expense,
   ExpenseFilter,
   ExpenseInput,
@@ -243,6 +249,31 @@ export const tripsApi = {
         responseType: 'blob',
       })
     ).data,
+
+  // group expense splitting (TRIP-003): every member of the trip (owner, edit, view) takes part
+  splitExpenses: async (id: string) => (await api.get<SplitExpenseList>(`/trip-plan/${id}/split/expenses`)).data,
+
+  addSplitExpense: async (id: string, body: SplitExpenseInput) =>
+    (await api.post<{expense: SplitExpense}>(`/trip-plan/${id}/split/expenses`, body)).data.expense,
+
+  updateSplitExpense: async (id: string, expenseId: string, body: SplitExpenseInput) =>
+    (await api.put<{expense: SplitExpense}>(`/trip-plan/${id}/split/expenses/${expenseId}`, body)).data.expense,
+
+  removeSplitExpense: async (id: string, expenseId: string) =>
+    (await api.delete(`/trip-plan/${id}/split/expenses/${expenseId}`)).data,
+
+  // who paid, who owes, who owes whom
+  splitBalances: async (id: string) => (await api.get<SplitOverview>(`/trip-plan/${id}/split/balances`)).data,
+
+  // settlement history, newest first (undone payments included)
+  settlements: async (id: string) => (await api.get<{items: Settlement[]}>(`/trip-plan/${id}/split/settlements`)).data.items,
+
+  // marks (a part of) a debt as paid; no money moves through the app
+  settleDebt: async (id: string, body: SettlementInput) =>
+    (await api.post<{settlement: Settlement}>(`/trip-plan/${id}/split/settlements`, body)).data.settlement,
+
+  voidSettlement: async (id: string, settlementId: string) =>
+    (await api.post<{settlement: Settlement}>(`/trip-plan/${id}/split/settlements/${settlementId}/void`)).data.settlement,
 
   // personal notes (owner only; nobody else can read or change them)
   notes: async (id: string) => (await api.get<{notes: TripNote[]}>(`/trip-plan/${id}/notes`)).data.notes,

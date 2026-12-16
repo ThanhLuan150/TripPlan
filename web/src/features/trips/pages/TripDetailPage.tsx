@@ -35,6 +35,7 @@ import ChallengeLocationDialog from '../components/ChallengeLocationDialog';
 import ShareTripDialog from '../components/ShareTripDialog';
 import SharePostDialog from '../components/SharePostDialog';
 import TripMembersDialog, {RoleBadge} from '../components/TripMembersDialog';
+import GroupExpenses from '../components/GroupExpenses';
 import TripExpenses from '../components/TripExpenses';
 import TripNotes from '../components/TripNotes';
 import TripVisibilityButton from '../components/TripVisibilityButton';
@@ -434,6 +435,9 @@ export default function TripDetailPage() {
       {isOwner && idTrip && <BudgetEstimatePanel tripId={idTrip} days={result.dataTripDays} />}
 
       {isOwner && idTrip && <TripExpenses tripId={idTrip} tripName={result?.nameTrip ?? result?.location} />}
+
+      {/* group expenses are shared with every member of the trip, the owner included */}
+      {idTrip && <GroupExpenses tripId={idTrip} role={role} />}
 
       {isOwner && idTrip && <TripNotes tripId={idTrip} />}
 

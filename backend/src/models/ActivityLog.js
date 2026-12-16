@@ -24,6 +24,8 @@ export const LOG_ACTIONS = [
     "revokeShare",
     "removeMember",
     "revokeInvitation",
+    "removeGroupExpense",
+    "voidSettlement",
     "removeTranslation",
     "removeComment",
     "deleteReview",
