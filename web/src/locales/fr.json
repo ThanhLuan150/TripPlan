@@ -945,6 +945,110 @@
         "undoText": "Le paiement de {{amount}} de {{from}} à {{to}} sera marqué comme annulé et la dette réapparaît.",
         "undoneBy": "annulé par {{name}}"
       }
+    },
+    "packing": {
+      "title": "Liste de bagages et checklist",
+      "hint": "Votre liste personnelle pour ce voyage : vous seul la voyez, même si le voyage est partagé.",
+      "add": "Ajouter un article",
+      "create": "Créer une liste vide",
+      "created": "Liste de bagages créée",
+      "empty": "Vous n'avez pas encore de liste de bagages pour ce voyage. Créez une liste vide ou laissez l'IA suggérer quoi emporter.",
+      "noItems": "La liste est vide. Ajoutez un article ou demandez des suggestions à l'IA.",
+      "emptyCategory": "Rien ici pour le moment",
+      "allPacked": "Tout est prêt. Bon voyage !",
+      "onlyOpen": "Afficher seulement les articles à préparer",
+      "edit": "Modifier l'article",
+      "remove": "Supprimer l'article",
+      "aiBadge": "IA",
+      "quantityLabel": "Quantité : {{count}}",
+      "loadFailed": "Impossible de charger la liste de bagages.",
+      "retry": "Réessayer",
+      "deleteList": "Supprimer toute la liste",
+      "deleteListTitle": "Supprimer cette liste de bagages ?",
+      "deleteListText": "Tous les articles, vos catégories et la progression seront supprimés. Cette action est irréversible.",
+      "listDeleted": "Liste de bagages supprimée",
+      "categories": {
+        "clothing": "Vêtements",
+        "toiletries": "Affaires personnelles",
+        "medical": "Médicaments et premiers soins",
+        "documents": "Documents",
+        "electronics": "Électronique",
+        "accessories": "Accessoires de voyage",
+        "other": "Autre"
+      },
+      "progress": {
+        "none": "Aucun article pour l'instant",
+        "count": "{{packed}} sur {{total}} préparés",
+        "label": "Progression de la préparation",
+        "complete": "Tout est prêt !"
+      },
+      "form": {
+        "addTitle": "Ajouter un article",
+        "editTitle": "Modifier l'article",
+        "name": "Article",
+        "quantity": "Quantité",
+        "category": "Catégorie",
+        "note": "Note (facultatif)",
+        "cancel": "Annuler",
+        "saving": "Enregistrement…",
+        "save": "Enregistrer"
+      },
+      "ai": {
+        "title": "Suggestions de l'IA",
+        "hint": "L'IA établit une liste selon votre destination, vos dates, le nombre de jours, vos activités et vos préférences. Les articles que vous avez ajoutés ou déjà préparés ne sont jamais modifiés.",
+        "tripType": "Type de voyage",
+        "anyType": "Peu importe",
+        "types": {
+          "relaxation": "Détente",
+          "adventure": "Aventure",
+          "cultural": "Culturel",
+          "family": "Famille",
+          "romantic": "Romantique",
+          "backpacking": "Routard",
+          "luxury": "Luxe",
+          "foodie": "Gastronomie"
+        },
+        "notes": "Autre chose que l'IA doit savoir ? (facultatif)",
+        "notesPlaceholder": "ex. voyage avec un tout-petit, une randonnée, un dîner de gala",
+        "weather": "Il n'y a pas de données météo en direct : l'IA se base sur le climat habituel de la destination à votre date de départ.",
+        "generate": "Suggérer une liste de bagages",
+        "regenerate": "Régénérer les suggestions",
+        "loading": "L'IA réfléchit…",
+        "notesTitle": "Conseils de l'IA",
+        "done": "{{added}} articles ajoutés et {{removed}} anciennes suggestions remplacées.",
+        "failed": "Impossible d'obtenir des suggestions. Veuillez réessayer.",
+        "invalid": "L'IA a renvoyé une réponse inutilisable. Votre liste n'a pas été modifiée, veuillez réessayer.",
+        "unavailable": "L'IA n'est pas disponible pour le moment. Votre liste n'a pas été modifiée.",
+        "regenerateTitle": "Régénérer les suggestions ?",
+        "regenerateText": "Les suggestions pas encore préparées seront remplacées par de nouvelles. Les articles que vous avez ajoutés et ceux déjà préparés sont conservés."
+      },
+      "categoryManager": {
+        "title": "Vos propres catégories",
+        "placeholder": "ex. Affaires de plage",
+        "add": "Ajouter une catégorie",
+        "rename": "Renommer la catégorie",
+        "renameLabel": "Nom de la catégorie",
+        "save": "Enregistrer le nom",
+        "cancel": "Annuler le renommage",
+        "delete": "Supprimer la catégorie",
+        "deleteTitle": "Supprimer cette catégorie ?",
+        "deleteText": "La catégorie « {{name}} » sera supprimée. Ses articles passent dans « Autre ».",
+        "full": "Vous pouvez avoir au maximum {{max}} catégories personnelles."
+      },
+      "errors": {
+        "nameRequired": "Saisissez le nom de l'article",
+        "nameLong": "Le nom peut contenir {{max}} caractères au maximum",
+        "quantityInvalid": "La quantité doit être un entier de 1 à {{max}}",
+        "noteLong": "La note peut contenir {{max}} caractères au maximum",
+        "categoryNameInvalid": "Le nom de la catégorie doit faire de 1 à {{max}} caractères",
+        "hintLong": "Ce texte peut contenir {{max}} caractères au maximum",
+        "duplicate": "Cet article est déjà dans votre liste",
+        "limit": "Vous avez atteint la limite de cette liste",
+        "categoryExists": "Vous avez déjà une catégorie portant ce nom",
+        "saveFailed": "Impossible d'enregistrer. Veuillez réessayer.",
+        "deleteFailed": "Impossible de supprimer. Veuillez réessayer.",
+        "toggleFailed": "Impossible de mettre à jour cet article. Veuillez réessayer."
+      }
     }
   },
   "destinations": {
@@ -1784,7 +1888,10 @@
         "budgetEstimates": "Estimations de budget",
         "usersWithPreferences": "Comptes avec préférences de voyage",
         "expensesTracked": "Dépenses enregistrées",
-        "expenseTrackers": "Personnes suivant leurs dépenses"
+        "expenseTrackers": "Personnes suivant leurs dépenses",
+        "packingLists": "Listes de bagages créées",
+        "packingAiLists": "Listes de bagages avec suggestions de l'IA",
+        "packingItems": "Articles de bagages"
       }
     },
     "videos": {

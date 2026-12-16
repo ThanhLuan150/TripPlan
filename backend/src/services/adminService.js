@@ -1,6 +1,7 @@
 import tripMemberService from "./tripMemberService.js";
 import tripInvitationService from "./tripInvitationService.js";
 import tripSplitService from "./tripSplitService.js";
+import tripPackingService from "./tripPackingService.js";
 import tripChangeService from "./tripChangeService.js";
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
@@ -779,7 +780,7 @@ const aiOverview = async () => {
     const today = startOfUtcDay(now);
     const chartFrom = today - (AI_CHART_DAYS - 1) * DAY_MS;
 
-    const [conversations, now30, prev30, messages, chatUsers, perDay, chats, searches, fromSuggestions, estimates, expenses, withPreferences] = await Promise.all([
+    const [conversations, now30, prev30, messages, chatUsers, perDay, chats, searches, fromSuggestions, estimates, expenses, withPreferences, packing] = await Promise.all([
         adminRepository.countChats(),
         adminRepository.countChatsBetween(last30, to),
         adminRepository.countChatsBetween(previous30, last30),
@@ -792,6 +793,7 @@ const aiOverview = async () => {
         tripBudgetEstimateRepository.countAll(),
         tripExpenseRepository.statsAll(),
         userRepository.countWithPreferences(),
+        tripPackingService.stats(),
     ]);
     const [people, perChat] = await Promise.all([
         adminRepository.findUsersByIds(chats.map((chat) => chat.userId)),
@@ -816,6 +818,10 @@ const aiOverview = async () => {
             expensesTracked: expenses.count,
             expenseTrackers: expenses.users,
             usersWithPreferences: withPreferences,
+            // packing lists (TRIP-004): counts only, what a person packs is private and never shown to an admin
+            packingLists: packing.lists,
+            packingAiLists: packing.aiLists,
+            packingItems: packing.items,
         },
         dailyMessages: Array.from({ length: AI_CHART_DAYS }, (_, i) => {
             const time = chartFrom + i * DAY_MS;

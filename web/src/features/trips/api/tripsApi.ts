@@ -7,6 +7,12 @@ import type {
   DayRegeneration,
   BudgetCategoryKey,
   BudgetEstimate,
+  PackingGenerateInput,
+  PackingGenerateResult,
+  PackingItem,
+  PackingItemInput,
+  PackingList,
+  PackingProgress,
   Settlement,
   SettlementInput,
   SplitExpense,
@@ -274,6 +280,40 @@ export const tripsApi = {
 
   voidSettlement: async (id: string, settlementId: string) =>
     (await api.post<{settlement: Settlement}>(`/trip-plan/${id}/split/settlements/${settlementId}/void`)).data.settlement,
+
+  // packing list (TRIP-004): the caller's OWN list for the trip (owner and every member have one). null: not made yet
+  packing: async (id: string) => (await api.get<{packing: PackingList | null}>(`/trip-plan/${id}/packing`)).data.packing ?? null,
+
+  createPacking: async (id: string) => (await api.post<{packing: PackingList}>(`/trip-plan/${id}/packing`)).data.packing,
+
+  deletePacking: async (id: string) => (await api.delete(`/trip-plan/${id}/packing`)).data,
+
+  // AI suggestions put on the list; what the person added or packed stays
+  generatePacking: async (id: string, body: PackingGenerateInput) =>
+    (await api.post<PackingGenerateResult>(`/trip-plan/${id}/packing/generate`, body)).data,
+
+  addPackingItem: async (id: string, body: PackingItemInput) =>
+    (await api.post<{item: PackingItem; progress: PackingProgress}>(`/trip-plan/${id}/packing/items`, body)).data,
+
+  updatePackingItem: async (id: string, itemId: string, body: Partial<PackingItemInput>) =>
+    (await api.put<{item: PackingItem; progress: PackingProgress}>(`/trip-plan/${id}/packing/items/${itemId}`, body)).data,
+
+  // marks / unmarks an item as packed
+  setPackingItemPacked: async (id: string, itemId: string, packed: boolean) =>
+    (await api.patch<{item: PackingItem; progress: PackingProgress}>(`/trip-plan/${id}/packing/items/${itemId}/packed`, {packed})).data,
+
+  removePackingItem: async (id: string, itemId: string) =>
+    (await api.delete<{progress: PackingProgress}>(`/trip-plan/${id}/packing/items/${itemId}`)).data,
+
+  addPackingCategory: async (id: string, name: string) =>
+    (await api.post<{packing: PackingList}>(`/trip-plan/${id}/packing/categories`, {name})).data.packing,
+
+  renamePackingCategory: async (id: string, categoryId: string, name: string) =>
+    (await api.put<{packing: PackingList}>(`/trip-plan/${id}/packing/categories/${categoryId}`, {name})).data.packing,
+
+  // the items of a deleted category move to "other"
+  removePackingCategory: async (id: string, categoryId: string) =>
+    (await api.delete<{packing: PackingList}>(`/trip-plan/${id}/packing/categories/${categoryId}`)).data.packing,
 
   // personal notes (owner only; nobody else can read or change them)
   notes: async (id: string) => (await api.get<{notes: TripNote[]}>(`/trip-plan/${id}/notes`)).data.notes,

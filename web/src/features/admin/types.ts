@@ -172,6 +172,10 @@ export interface AdminAiOverview {
     budgetEstimates: number;
     expensesTracked: number;
     expenseTrackers: number;
+    // packing lists (TRIP-004): counts only, the lists themselves are personal
+    packingLists: number;
+    packingAiLists: number;
+    packingItems: number;
     usersWithPreferences: number;
   };
   dailyMessages: SeriesPoint[];
