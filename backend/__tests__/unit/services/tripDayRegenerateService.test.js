@@ -7,6 +7,7 @@ import challengeProgressRepository from "../../../src/repositories/challengeProg
 import tripDayProposalRepository from "../../../src/repositories/tripDayProposalRepository.js";
 import { getResponseText, startChat } from "../../../src/utils/gemini.js";
 import { getLocationFromNameLocation } from "../../../src/utils/geocode.js";
+import weatherService from "../../../src/services/weatherService.js";
 
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({ default: { updateById: vi.fn() } }));
 vi.mock("../../../src/repositories/tripDayRepository.js", () => ({ default: { findByTripId: vi.fn(), updateById: vi.fn() } }));
@@ -21,6 +22,7 @@ vi.mock("../../../src/repositories/tripDayProposalRepository.js", () => ({
 }));
 vi.mock("../../../src/utils/gemini.js", () => ({ startChat: vi.fn(), getResponseText: vi.fn() }));
 vi.mock("../../../src/utils/geocode.js", () => ({ getLocationFromNameLocation: vi.fn() }));
+vi.mock("../../../src/services/weatherService.js", () => ({ default: { promptContext: vi.fn() } }));
 
 const USER = "64b000000000000000000001";
 const PROPOSAL_ID = "64b0000000000000000000c1";
@@ -51,6 +53,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     startChat.mockReturnValue({ sendMessage });
     sendMessage.mockResolvedValue({});
+    weatherService.promptContext.mockResolvedValue("");
     tripDayRepository.findByTripId.mockResolvedValue(dayDocs);
     challengeRepository.findByTripDayId.mockImplementation(async (id) => challengesByDay[id]);
     challengeRepository.create.mockResolvedValue({ _id: "new" });
@@ -83,6 +86,29 @@ describe("proposeDay", () => {
         expect(result.current).toMatchObject({ id: D1, day: 1, title: "Ngày 1" });
         expect(tripDayProposalRepository.create).toHaveBeenCalledWith(expect.objectContaining({ dayId: D1, userId: USER, baseIds: [C1] }));
         expectNothingWritten();
+    });
+
+    it("gives the AI the forecast of the trip and the weather rule, and returns the reason it gave (TRIP-005)", async () => {
+        weatherService.promptContext.mockResolvedValue("Weather forecast of the destination: day 1 rain");
+        answer(newDay([activity("Bảo tàng")], { reason: "  Ngày 1 có mưa to nên chuyển vào trong nhà  " }));
+
+        const result = await service.proposeDay(trip, USER, D1, "", { mode: "indoor" });
+
+        const prompt = sendMessage.mock.calls[0][0];
+        expect(weatherService.promptContext).toHaveBeenCalledWith(trip, D1);
+        expect(prompt).toContain("Weather forecast of the destination: day 1 rain");
+        expect(prompt).toContain("TRONG NHÀ");
+        expect(result.proposal.day.reason).toBe("Ngày 1 có mưa to nên chuyển vào trong nhà");
+        // the reason is shown, never saved as part of the itinerary
+        expect(tripDayProposalRepository.create).toHaveBeenCalledWith(expect.objectContaining({ day: expect.objectContaining({ reason: "Ngày 1 có mưa to nên chuyển vào trong nhà" }) }));
+        expectNothingWritten();
+    });
+
+    it("asks for outdoor activities on a good day, and has no reason when the AI gives none", async () => {
+        answer(newDay([activity("Đồi chè")]));
+        const result = await service.proposeDay(trip, USER, D1, "", { mode: "outdoor" });
+        expect(sendMessage.mock.calls[0][0]).toContain("NGOÀI TRỜI");
+        expect(result.proposal.day).not.toHaveProperty("reason");
     });
 
     it("works without a request", async () => {

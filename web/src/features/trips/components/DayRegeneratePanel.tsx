@@ -28,7 +28,7 @@ const proposeErrorKey = (error: unknown) => {
   return connectionErrorKey(error) ?? 'trips.dayRegen.failed';
 };
 
-function DayPreview({title, day, existing}: {title: string; day: AiEditDay; existing?: Set<string>}) {
+export function DayPreview({title, day, existing}: {title: string; day: AiEditDay; existing?: Set<string>}) {
   const {t} = useTranslation();
   return (
     <div className="rounded-xl bg-slate-50 p-3">

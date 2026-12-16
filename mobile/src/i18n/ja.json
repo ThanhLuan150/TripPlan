@@ -816,6 +816,79 @@
         "deleteFailed": "削除できませんでした。もう一度お試しください。",
         "toggleFailed": "このアイテムを更新できませんでした。もう一度お試しください。"
       }
+    },
+    "weather": {
+      "title": "天気予報",
+      "refresh": "更新",
+      "loading": "予報を読み込み中…",
+      "retry": "再試行",
+      "noLocation": "この目的地を地図上で見つけられなかったため、予報はありません。",
+      "range": "{{from}} – {{to}} の予報を表示できます",
+      "rangeHint": "天気データの提供元は最大 {{count}} 日先までの予報を出しています。それより先の日は、範囲に入るまで予報がありません。",
+      "source": "データ提供：{{provider}}",
+      "updated": "{{time}} に更新",
+      "noneInRange": "この旅行の日程はまだ予報の範囲に入っていません。",
+      "warnings_one": "天気が悪い日が {{count}} 日あります",
+      "warnings_other": "天気が悪い日が {{count}} 日あります",
+      "warningsHint": "日をひらくと各スポットの天気を確認でき、AI により良いプランを提案してもらえます。",
+      "day": "{{day}} 日目",
+      "badge": "{{condition}}、{{temp}}",
+      "rain": "降水確率 {{percent}}%",
+      "rainAmount": "{{amount}} mm",
+      "wind": "風 {{speed}} km/h",
+      "status": {
+        "past": "この日付は過ぎています",
+        "beyond": "まだ予報がありません。{{date}} から表示されます。",
+        "noDate": "この日には日付がありません",
+        "noLocation": "地図上の位置がないため予報がありません",
+        "unavailable": "予報なし"
+      },
+      "condition": {
+        "clear": "快晴",
+        "mostly_clear": "おおむね晴れ",
+        "partly_cloudy": "一部曇り",
+        "overcast": "曇り",
+        "fog": "霧",
+        "drizzle": "霧雨",
+        "showers": "にわか雨",
+        "rain": "雨",
+        "heavy_rain": "大雨",
+        "snow": "雪",
+        "thunderstorm": "雷雨",
+        "unknown": "不明"
+      },
+      "reason": {
+        "storm": "雷雨",
+        "heavy_rain": "大雨",
+        "rain": "雨の可能性",
+        "snow": "雪",
+        "heat": "猛暑",
+        "cold": "寒い",
+        "wind": "強風",
+        "fog": "霧"
+      },
+      "errors": {
+        "busy": "天気サービスが混み合っています。数分後にもう一度お試しください。",
+        "unavailable": "天気サービスは現在利用できません。",
+        "provider": "天気サービスがこのリクエストに応答できませんでした。",
+        "failed": "天気を読み込めませんでした。"
+      },
+      "places": {
+        "title": "各スポットの天気",
+        "empty": "この日にはスポットがありません。"
+      },
+      "ai": {
+        "title": "天気に合わせたプラン",
+        "hint": "AI は変更を提案するだけです。承認するまで何も保存されません。",
+        "suggestIndoor": "屋内アクティビティを提案",
+        "suggestOutdoor": "屋外アクティビティを提案",
+        "loading": "AI に問い合わせ中…",
+        "reasonLabel": "理由",
+        "fallbackReason": "この日の予報は良くありません（{{reasons}}）。",
+        "noForecast": "この日はまだ予報がないため、AI は天気に合わせて調整できません。",
+        "failed": "提案を取得できませんでした。もう一度お試しください。",
+        "applied": "この日を更新しました。"
+      }
     }
   },
   "recommend": {

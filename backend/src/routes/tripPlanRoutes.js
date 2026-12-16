@@ -5,6 +5,7 @@ import tripNoteController from "../controllers/tripNoteController.js";
 import tripExpenseController from "../controllers/tripExpenseController.js";
 import tripSplitController from "../controllers/tripSplitController.js";
 import tripPackingController from "../controllers/tripPackingController.js";
+import tripWeatherController from "../controllers/tripWeatherController.js";
 import tripInvitationController from "../controllers/tripInvitationController.js";
 import tripMemberController from "../controllers/tripMemberController.js";
 import tripBudgetController from "../controllers/tripBudgetController.js";
@@ -89,6 +90,11 @@ router.get("/:id/split/balances", viewTrip, tripSplitController.overview);      
 router.get("/:id/split/settlements", viewTrip, tripSplitController.listSettlements);    // role: user|admin + owner or member — settlement history
 router.post("/:id/split/settlements", viewTrip, tripSplitController.createSettlement); // role: user|admin + the debtor, the creditor or the owner — { from, to, amount?, note? }; marks a debt as paid
 router.post("/:id/split/settlements/:settlementId/void", viewTrip, tripSplitController.voidSettlement); // role: user|admin + the two people or the owner — undoes a payment (kept in the history)
+// TRIP-005 weather forecast: read only for anybody who can open the trip; the AI suggestion only PROPOSES (saved through /day-regeneration/apply)
+router.get("/:id/weather", viewTrip, tripWeatherController.getTrip);                 // role: user|admin + owner or member — forecast of the destination for each trip day, with the real forecast range of the provider
+router.get("/:id/weather/days/:dayId", viewTrip, tripWeatherController.getDay);       // role: user|admin + owner or member — one day: destination + each place of the day
+router.post("/:id/weather/ai-suggestion", editTrip, logActivity("useAi", (req) => `weather: ${req.trip?.nameTrip ?? ""}`), tripWeatherController.suggest); // role: user|admin + owner or EDIT member — { dayId }; AI proposal for that day because of its weather, NOTHING is saved (same proposal as /day-regeneration)
+
 // TRIP-004 packing list and travel checklist: each person who can open the trip (owner, edit, view) has a list of their own; a stranger gets 404
 router.get("/:id/packing", viewTrip, tripPackingController.get);                 // role: user|admin + owner or member — the caller's own packing list with its items and progress (packing: null when none yet)
 router.post("/:id/packing", viewTrip, tripPackingController.create);              // role: user|admin + owner or member — creates the (empty) list; 201, or 200 when it already exists

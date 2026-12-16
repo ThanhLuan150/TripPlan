@@ -17,6 +17,10 @@ vi.mock('@/features/trips/components/BudgetEstimatePanel', () => ({default: mark
 vi.mock('@/features/trips/components/TripExpenses', () => ({default: marker('expenses')}));
 vi.mock('@/features/trips/components/TripNotes', () => ({default: marker('notes')}));
 vi.mock('@/features/trips/components/TripVisibilityButton', () => ({default: marker('visibility')}));
+// the weather block is for every reader; only the AI suggestion inside it needs edit rights (it gets canEdit)
+vi.mock('@/features/trips/components/WeatherWidget', () => ({
+  default: ({canEdit}: {canEdit: boolean}) => <div data-testid="weather" data-can-edit={String(canEdit)} />,
+}));
 
 const trip = (role?: TripRole) => ({
   role,
@@ -99,6 +103,17 @@ describe('trip page by role', () => {
     // PDF and map stay available to every reader
     expect(button('trips.detail.exportPdf')).toBeInTheDocument();
     expect(button('trips.detail.viewMap')).toBeInTheDocument();
+  });
+
+  it.each([
+    [undefined, 'true'],
+    ['owner' as const, 'true'],
+    ['edit' as const, 'true'],
+    ['view' as const, 'false'],
+  ])('everybody sees the weather (role %s), and only editors may use its AI suggestion', async (role, canEdit) => {
+    await open(role);
+
+    expect(screen.getByTestId('weather')).toHaveAttribute('data-can-edit', canEdit);
   });
 
   it('opens the people dialog with the caller role', async () => {

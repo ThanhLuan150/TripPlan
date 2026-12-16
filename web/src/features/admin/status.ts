@@ -95,6 +95,7 @@ export const logActionLabel: Record<LogAction, string> = {
   removeGroupExpense: 'admin.activityLogs.actions.removeGroupExpense',
   voidSettlement: 'admin.activityLogs.actions.voidSettlement',
   removeTranslation: 'admin.activityLogs.actions.removeTranslation',
+  clearWeatherCache: 'admin.activityLogs.actions.clearWeatherCache',
   deleteReview: 'admin.activityLogs.actions.deleteReview',
   removeComment: 'admin.activityLogs.actions.removeComment',
   updateSettings: 'admin.activityLogs.actions.updateSettings',

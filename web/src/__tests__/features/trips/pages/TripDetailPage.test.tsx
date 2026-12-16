@@ -137,6 +137,39 @@ describe('TripDetailPage', () => {
     expect(tripsApi.packing).toHaveBeenCalledWith('t1');
   });
 
+  it('shows a weather indicator on each day that has a forecast, and the weather block (TRIP-005)', async () => {
+    const withIds = {...trip, dataTripDays: trip.dataTripDays.map((d, i) => ({...d, _id: `d${i + 1}`}))};
+    vi.mocked(tripsApi.get).mockResolvedValue(withIds as never);
+    const forecast = {date: '2026-03-02', condition: 'rain' as const, weatherCode: 63, tempMin: 17, tempMax: 24, precipProbability: 80, precipSum: 9, windMax: 10};
+    vi.mocked(tripsApi.weather).mockResolvedValue({
+      available: true, reason: null, provider: {name: 'Open-Meteo', url: 'https://open-meteo.com/'}, maxDays: 16, today: '2026-03-01',
+      location: {name: 'Lâm Đồng', latitude: 11.9, longitude: 108.4, timezone: 'Asia/Ho_Chi_Minh'}, range: {from: '2026-03-01', to: '2026-03-16'},
+      fetchedAt: null, expiresAt: null, warningDays: 1,
+      days: [
+        {dayId: 'd1', day: 1, title: 'a', date: '2026-03-02', status: 'forecast', forecast, warning: {level: 'caution', reasons: ['rain']}, availableFrom: null},
+        {dayId: 'd2', day: 2, title: 'b', date: '2026-03-03', status: 'beyond_range', forecast: null, warning: null, availableFrom: '2026-03-04'},
+      ],
+    });
+    render();
+
+    const badge = await screen.findByTestId('weather-badge-d1');
+    expect(badge).toHaveTextContent('24°');
+    expect(screen.queryByTestId('weather-badge-d2')).toBeNull();
+    expect(await screen.findByRole('heading', {name: t('trips.weather.title')})).toBeInTheDocument();
+    // one request feeds the indicators and the block
+    expect(tripsApi.weather).toHaveBeenCalledTimes(1);
+    expect(tripsApi.weather).toHaveBeenCalledWith('t1');
+  });
+
+  it('still shows the itinerary when the weather cannot be loaded', async () => {
+    vi.mocked(tripsApi.weather).mockRejectedValue(httpError(503, {code: 'WEATHER_UNAVAILABLE'}));
+    render();
+
+    expect(await screen.findByText('Chụp ảnh Hồ Xuân Hương')).toBeInTheDocument();
+    expect(await screen.findByText(t('trips.weather.errors.unavailable'))).toBeInTheDocument();
+    expect(screen.queryByTestId(/weather-badge/)).toBeNull();
+  });
+
   it('opens and closes the days', async () => {
     const user = userEvent.setup();
     render();

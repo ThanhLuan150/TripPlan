@@ -1146,6 +1146,79 @@
         "deleteFailed": "Không thể xóa. Vui lòng thử lại.",
         "toggleFailed": "Không thể cập nhật món này. Vui lòng thử lại."
       }
+    },
+    "weather": {
+      "title": "Dự báo thời tiết",
+      "refresh": "Làm mới",
+      "loading": "Đang tải dự báo…",
+      "retry": "Thử lại",
+      "noLocation": "Không tìm thấy điểm đến này trên bản đồ nên chưa có dự báo.",
+      "range": "Có dự báo cho {{from}} – {{to}}",
+      "rangeHint": "Nhà cung cấp chỉ dự báo tối đa {{count}} ngày tới. Những ngày xa hơn sẽ chưa có dự báo cho đến khi vào phạm vi.",
+      "source": "Dữ liệu: {{provider}}",
+      "updated": "Cập nhật lúc {{time}}",
+      "noneInRange": "Chưa có ngày nào của chuyến đi nằm trong phạm vi dự báo.",
+      "warnings_one": "{{count}} ngày có thời tiết không thuận lợi",
+      "warnings_other": "{{count}} ngày có thời tiết không thuận lợi",
+      "warningsHint": "Mở một ngày để xem thời tiết từng địa điểm và nhờ AI gợi ý lịch trình phù hợp hơn.",
+      "day": "Ngày {{day}}",
+      "badge": "{{condition}}, {{temp}}",
+      "rain": "Mưa {{percent}}%",
+      "rainAmount": "{{amount}} mm",
+      "wind": "Gió {{speed}} km/h",
+      "status": {
+        "past": "Ngày này đã qua",
+        "beyond": "Chưa có dự báo. Sẽ có từ {{date}}.",
+        "noDate": "Ngày này chưa có ngày cụ thể",
+        "noLocation": "Chưa có vị trí trên bản đồ nên chưa có dự báo",
+        "unavailable": "Chưa có dự báo"
+      },
+      "condition": {
+        "clear": "Trời quang",
+        "mostly_clear": "Gần như quang đãng",
+        "partly_cloudy": "Có mây rải rác",
+        "overcast": "Nhiều mây",
+        "fog": "Sương mù",
+        "drizzle": "Mưa phùn",
+        "showers": "Mưa rào",
+        "rain": "Mưa",
+        "heavy_rain": "Mưa to",
+        "snow": "Tuyết",
+        "thunderstorm": "Dông",
+        "unknown": "Không rõ"
+      },
+      "reason": {
+        "storm": "Dông bão",
+        "heavy_rain": "Mưa to",
+        "rain": "Có khả năng mưa",
+        "snow": "Tuyết",
+        "heat": "Rất nóng",
+        "cold": "Lạnh",
+        "wind": "Gió mạnh",
+        "fog": "Sương mù"
+      },
+      "errors": {
+        "busy": "Dịch vụ thời tiết đang quá tải. Hãy thử lại sau vài phút.",
+        "unavailable": "Dịch vụ thời tiết hiện không khả dụng.",
+        "provider": "Dịch vụ thời tiết không thể xử lý yêu cầu này.",
+        "failed": "Không tải được thời tiết."
+      },
+      "places": {
+        "title": "Thời tiết từng địa điểm",
+        "empty": "Ngày này chưa có địa điểm nào."
+      },
+      "ai": {
+        "title": "Lịch trình theo thời tiết",
+        "hint": "AI chỉ đề xuất thay đổi: không có gì được lưu cho đến khi bạn chấp nhận.",
+        "suggestIndoor": "Gợi ý hoạt động trong nhà",
+        "suggestOutdoor": "Gợi ý hoạt động ngoài trời",
+        "loading": "Đang hỏi AI…",
+        "reasonLabel": "Lý do",
+        "fallbackReason": "Dự báo ngày này không thuận lợi ({{reasons}}).",
+        "noForecast": "Ngày này chưa có dự báo nên AI chưa thể điều chỉnh theo thời tiết.",
+        "failed": "Không lấy được gợi ý. Hãy thử lại.",
+        "applied": "Đã cập nhật ngày này."
+      }
     }
   },
   "destinations": {
@@ -2116,6 +2189,27 @@
         "packingLists": "Danh sách chuẩn bị đã tạo",
         "packingAiLists": "Danh sách có gợi ý từ AI",
         "packingItems": "Món đồ đã thêm"
+      },
+      "weather": {
+        "title": "Dự báo thời tiết",
+        "hint": "Nhà cung cấp: {{provider}}. Dự báo được lưu tạm để tôn trọng giới hạn của nhà cung cấp.",
+        "provider": "Nhà cung cấp",
+        "apiKey": "API key",
+        "keySet": "Đã đặt (WEATHER_API_KEY)",
+        "keyFree": "Không cần (bản miễn phí)",
+        "status": "Trạng thái nhà cung cấp",
+        "ready": "Sẵn sàng",
+        "waiting": "Bị giới hạn, tiếp tục {{time}}",
+        "forecasts": "Dự báo đang lưu",
+        "locations": "Vị trí đang lưu",
+        "cacheTime": "Thời gian lưu",
+        "minutes_one": "{{count}} phút",
+        "minutes_other": "{{count}} phút",
+        "clear": "Xóa bộ nhớ đệm thời tiết",
+        "clearTitle": "Xóa bộ nhớ đệm thời tiết?",
+        "clearText": "Các dự báo đang lưu sẽ bị xóa và lần xem tiếp theo sẽ hỏi lại nhà cung cấp. Việc này có thể làm hết hạn mức yêu cầu của nhà cung cấp.",
+        "cleared_one": "Đã xóa bộ nhớ đệm thời tiết ({{count}} mục)",
+        "cleared_other": "Đã xóa bộ nhớ đệm thời tiết ({{count}} mục)"
       }
     },
     "videos": {
@@ -2329,7 +2423,8 @@
         "removeTranslation": "Xóa một bản dịch AI",
         "revokeInvitation": "Thu hồi một lời mời vào chuyến đi",
         "removeGroupExpense": "Xóa một chi phí nhóm",
-        "voidSettlement": "Hoàn tác một khoản thanh toán nhóm"
+        "voidSettlement": "Hoàn tác một khoản thanh toán nhóm",
+        "clearWeatherCache": "Xóa bộ nhớ đệm thời tiết"
       }
     },
     "rolesPage": {

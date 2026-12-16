@@ -27,6 +27,7 @@ export const LOG_ACTIONS = [
     "removeGroupExpense",
     "voidSettlement",
     "removeTranslation",
+    "clearWeatherCache",
     "removeComment",
     "deleteReview",
     "updateSettings",

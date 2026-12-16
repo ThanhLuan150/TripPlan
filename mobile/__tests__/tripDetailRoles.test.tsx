@@ -2,6 +2,7 @@ import TripDetail from '../src/screens/TripDetail';
 import TripMembersModal from '../src/components/TripMembersModal';
 import ActivityRow from '../src/components/ActivityRow';
 import TripExpenses from '../src/components/TripExpenses';
+import WeatherWidget from '../src/components/WeatherWidget';
 import {tripsApi} from '../src/api';
 import {nav, resetNav} from './helpers/nav';
 import Trips from '../src/screens/Trips';
@@ -76,6 +77,17 @@ describe('TripDetail by role', () => {
     expect(tree.root.findAllByType(TripExpenses).length).toBe(0);
     expect(tree.root.findAllByType(ActivityRow).every(r => r.props.readOnly)).toBe(true);
   });
+
+  it.each([[undefined, true], ['owner', true], ['edit', true], ['view', false]])(
+    'everybody sees the weather (role %s), and only editors may use its AI suggestion',
+    async (role, canEdit) => {
+      const tree = await mount(role);
+      const widget = tree.root.findAllByType(WeatherWidget);
+      expect(widget).toHaveLength(1);
+      expect(widget[0].props.canEdit).toBe(canEdit);
+      expect(widget[0].props.tripId).toBe('trip1');
+    },
+  );
 
   it('opens the people modal with the role of the user', async () => {
     const tree = await mount('view');

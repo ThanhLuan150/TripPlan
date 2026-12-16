@@ -432,6 +432,14 @@ export const tripsApi = {
   voidSettlement: async (id: string, settlementId: string) =>
     (await api.post<{settlement: Settlement}>(`/trip-plan/${id}/split/settlements/${settlementId}/void`)).data.settlement,
 
+  // weather forecast (TRIP-005): everybody who can open the trip may read it. The AI suggestion only PROPOSES
+  // (accept it with applyDayRegeneration)
+  weather: async (id: string) => (await api.get<{weather: TripWeather}>(`/trip-plan/${id}/weather`)).data.weather,
+  dayWeather: async (id: string, dayId: string) =>
+    (await api.get<{weather: DayWeather}>(`/trip-plan/${id}/weather/days/${dayId}`)).data.weather,
+  proposeWeatherSuggestion: async (id: string, dayId: string) =>
+    (await api.post<WeatherSuggestion>(`/trip-plan/${id}/weather/ai-suggestion`, {dayId})).data,
+
   // packing list and travel checklist (TRIP-004): the list of the signed-in person (owner, edit and view members each have their own)
   packing: async (id: string) =>
     (await api.get<{packing: PackingList | null}>(`/trip-plan/${id}/packing`)).data.packing ?? null,
@@ -751,6 +759,8 @@ export interface AiEditDay {
   transportCost: number;
   foodCost: number;
   otherCost: number;
+  // why the AI changed the day (e.g. the weather), when it said
+  reason?: string;
 }
 
 // AI regeneration of ONE day: the replacement proposed for the day and the day as it is now. Kept on the
@@ -758,6 +768,75 @@ export interface AiEditDay {
 export interface DayRegeneration {
   proposal: {id: string; dayId: string; day: AiEditDay};
   current: AiEditDay & {id: string; day?: number};
+}
+
+// ---- weather forecast (TRIP-005) ----------------------------------------------------------------------
+export type WeatherCondition =
+  | 'clear' | 'mostly_clear' | 'partly_cloudy' | 'overcast' | 'fog' | 'drizzle' | 'showers'
+  | 'rain' | 'heavy_rain' | 'snow' | 'thunderstorm' | 'unknown';
+// why a day is a poor one for being outside
+export type WeatherReason = 'storm' | 'heavy_rain' | 'rain' | 'snow' | 'heat' | 'cold' | 'wind' | 'fog';
+export interface WeatherForecast {
+  date: string;
+  condition: WeatherCondition;
+  weatherCode: number | null;
+  tempMin: number | null;
+  tempMax: number | null;
+  // % chance of rain: null when the provider has none for that day
+  precipProbability: number | null;
+  precipSum: number | null;
+  windMax: number | null;
+}
+export interface WeatherWarning {
+  level: 'caution' | 'severe';
+  reasons: WeatherReason[];
+}
+// forecast: the provider has it. past: the date has gone. beyond_range: further away than the provider
+// forecasts (availableFrom says when it should appear). no_date / no_location / unavailable: nothing to ask for.
+export type WeatherStatus = 'forecast' | 'past' | 'beyond_range' | 'no_date' | 'no_location' | 'unavailable';
+export interface WeatherEntry {
+  status: WeatherStatus;
+  forecast: WeatherForecast | null;
+  warning: WeatherWarning | null;
+  availableFrom: string | null;
+}
+export interface WeatherDay extends WeatherEntry {
+  dayId: string;
+  day: number;
+  title: string;
+  date: string | null;
+}
+export interface WeatherPlace extends WeatherEntry {
+  challengeId: string;
+  name: string;
+  latitude: number | null;
+  longitude: number | null;
+}
+interface WeatherBase {
+  // false: the destination could not be located (reason NO_LOCATION), so there is no forecast at all
+  available: boolean;
+  reason: 'NO_LOCATION' | null;
+  provider: {name: string; url: string};
+  location: {name: string; latitude: number; longitude: number; timezone: string} | null;
+  // the dates the provider really forecasts (local dates of the destination); null when unavailable
+  range: {from: string; to: string} | null;
+  today: string | null;
+  maxDays: number;
+  fetchedAt: string | null;
+  expiresAt: string | null;
+}
+export interface TripWeather extends WeatherBase {
+  days: WeatherDay[];
+  warningDays: number;
+}
+export interface DayWeather extends WeatherBase {
+  day: WeatherDay;
+  places: WeatherPlace[];
+}
+// AI proposal for ONE day because of its weather: the same proposal as a day regeneration (nothing saved,
+// accepted through the day-regeneration apply), with the forecast it was based on
+export interface WeatherSuggestion extends DayRegeneration {
+  weather: {mode: 'indoor' | 'outdoor' | 'balanced'; day: WeatherDay; provider: {name: string; url: string}};
 }
 
 // A private note of the signed-in user on one of their trips

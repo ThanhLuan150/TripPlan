@@ -16,6 +16,17 @@ export const useTripDetail = (id: string | undefined) =>
     queryFn: () => tripsApi.get(id!),
   });
 
+// Weather of the trip (TRIP-005). The server keeps the forecast for a while, so there is no point asking more often.
+export const WEATHER_STALE_MS = 10 * 60 * 1000;
+export const useTripWeather = (id: string | undefined) =>
+  useQuery({
+    queryKey: ['trip', id, 'weather'],
+    enabled: !!id,
+    queryFn: () => tripsApi.weather(id!),
+    staleTime: WEATHER_STALE_MS,
+    retry: false,
+  });
+
 export const useDeleteTrip = () => {
   const queryClient = useQueryClient();
   return useMutation({

@@ -1,5 +1,11 @@
+import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
+  IoCloudOutline,
+  IoKeyOutline,
+  IoLocationOutline,
+  IoPartlySunnyOutline,
+  IoTimerOutline,
   IoBagCheckOutline,
   IoCalculatorOutline,
   IoChatbubblesOutline,
@@ -13,6 +19,7 @@ import {
 } from 'react-icons/io5';
 import AdminBarChart from '../components/AdminBarChart';
 import AdminCard from '../components/AdminCard';
+import AdminConfirmDialog from '../components/AdminConfirmDialog';
 import AdminDataTable, {type AdminColumn} from '../components/AdminDataTable';
 import AdminLoadingState from '../components/AdminLoadingState';
 import AdminPageHeader from '../components/AdminPageHeader';
@@ -20,8 +27,9 @@ import AdminPagination from '../components/AdminPagination';
 import AdminSearch from '../components/AdminSearch';
 import AdminStatCard from '../components/AdminStatCard';
 import NoResults from '../components/NoResults';
-import {adminToolbar} from '../components/styles';
-import {useAdminAi} from '../hooks/useAdminData';
+import {adminButton, adminToolbar} from '../components/styles';
+import {useAdminAi, useClearWeatherCache} from '../hooks/useAdminData';
+import {useAdminToast} from '../hooks/useAdminToast';
 import {useAdminFormat} from '../hooks/useAdminFormat';
 import {useTableState} from '../hooks/useTableState';
 import type {AdminAiChat} from '../types';
@@ -31,6 +39,9 @@ export default function AiPage() {
   const {t} = useTranslation();
   const format = useAdminFormat();
   const {data, isLoading} = useAdminAi();
+  const clearWeather = useClearWeatherCache();
+  const toast = useAdminToast();
+  const [confirmClear, setConfirmClear] = useState(false);
   const table = useTableState(data?.chats, {
     searchText: chat => `${chat.title} ${chat.user}`,
   });
@@ -109,6 +120,54 @@ export default function AiPage() {
               <AdminStatCard label={t('admin.ai.features.usersWithPreferences')} value={format.number(data.features?.usersWithPreferences ?? 0)} icon={IoOptionsOutline} />
             </div>
           </section>
+          {data.features?.weather && (
+            <AdminCard
+              className="mb-6"
+              title={t('admin.ai.weather.title')}
+              description={t('admin.ai.weather.hint', {provider: data.features.weather.provider.name})}
+              actions={
+                <button type="button" className={adminButton.secondary} disabled={clearWeather.isPending} onClick={() => setConfirmClear(true)}>
+                  {t('admin.ai.weather.clear')}
+                </button>
+              }>
+              <div className="grid grid-cols-2 gap-3 p-5 sm:gap-4 xl:grid-cols-3">
+                <AdminStatCard
+                  label={t('admin.ai.weather.provider')}
+                  value={data.features.weather.provider.name}
+                  icon={IoPartlySunnyOutline}
+                />
+                <AdminStatCard
+                  label={t('admin.ai.weather.apiKey')}
+                  value={t(data.features.weather.keyConfigured ? 'admin.ai.weather.keySet' : 'admin.ai.weather.keyFree')}
+                  icon={IoKeyOutline}
+                />
+                <AdminStatCard
+                  label={t('admin.ai.weather.status')}
+                  value={
+                    data.features.weather.blockedUntil
+                      ? t('admin.ai.weather.waiting', {time: format.relative(data.features.weather.blockedUntil)})
+                      : t('admin.ai.weather.ready')
+                  }
+                  icon={IoTimerOutline}
+                />
+                <AdminStatCard
+                  label={t('admin.ai.weather.forecasts')}
+                  value={format.number(data.features.weather.cached.forecasts)}
+                  icon={IoCloudOutline}
+                />
+                <AdminStatCard
+                  label={t('admin.ai.weather.locations')}
+                  value={format.number(data.features.weather.cached.locations)}
+                  icon={IoLocationOutline}
+                />
+                <AdminStatCard
+                  label={t('admin.ai.weather.cacheTime')}
+                  value={t('admin.ai.weather.minutes', {count: data.features.weather.cacheMinutes})}
+                  icon={IoTimerOutline}
+                />
+              </div>
+            </AdminCard>
+          )}
           <AdminCard className="mb-6" title={t('admin.ai.dailyMessages')} description={t('admin.ai.dailyMessagesHint')}>
             <div className="p-5">
               <AdminBarChart
@@ -135,6 +194,22 @@ export default function AiPage() {
         />
         <AdminPagination {...table} onPageChange={table.setPage} />
       </AdminCard>
+
+      <AdminConfirmDialog
+        open={confirmClear}
+        title={t('admin.ai.weather.clearTitle')}
+        description={t('admin.ai.weather.clearText')}
+        confirmLabel={t('admin.ai.weather.clear')}
+        tone="primary"
+        onCancel={() => setConfirmClear(false)}
+        onConfirm={() => {
+          setConfirmClear(false);
+          clearWeather.mutate(undefined, {
+            onSuccess: result => toast.done(t('admin.ai.weather.cleared', {count: result.removed})),
+            onError: toast.failed,
+          });
+        }}
+      />
     </>
   );
 }

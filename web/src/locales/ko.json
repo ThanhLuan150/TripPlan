@@ -1046,6 +1046,79 @@
         "deleteFailed": "삭제하지 못했습니다. 다시 시도해 주세요.",
         "toggleFailed": "이 항목을 업데이트하지 못했습니다. 다시 시도해 주세요."
       }
+    },
+    "weather": {
+      "title": "날씨 예보",
+      "refresh": "새로고침",
+      "loading": "예보를 불러오는 중…",
+      "retry": "다시 시도",
+      "noLocation": "지도에서 이 목적지를 찾지 못해 예보가 없습니다.",
+      "range": "{{from}} – {{to}} 예보를 볼 수 있어요",
+      "rangeHint": "날씨 제공업체는 최대 {{count}}일 앞까지만 예보합니다. 더 먼 날짜는 범위에 들어올 때까지 예보가 없습니다.",
+      "source": "데이터: {{provider}}",
+      "updated": "{{time}}에 업데이트",
+      "noneInRange": "이 여행의 날짜는 아직 예보 범위에 들어오지 않았습니다.",
+      "warnings_one": "날씨가 좋지 않은 날이 {{count}}일 있어요",
+      "warnings_other": "날씨가 좋지 않은 날이 {{count}}일 있어요",
+      "warningsHint": "날짜를 열어 장소별 날씨를 확인하고 AI에게 더 나은 일정을 물어보세요.",
+      "day": "{{day}}일차",
+      "badge": "{{condition}}, {{temp}}",
+      "rain": "강수 {{percent}}%",
+      "rainAmount": "{{amount}} mm",
+      "wind": "바람 {{speed}} km/h",
+      "status": {
+        "past": "지나간 날짜입니다",
+        "beyond": "아직 예보가 없습니다. {{date}}부터 볼 수 있어요.",
+        "noDate": "이 날에는 날짜가 없습니다",
+        "noLocation": "지도에 위치가 없어 예보가 없습니다",
+        "unavailable": "예보 없음"
+      },
+      "condition": {
+        "clear": "맑음",
+        "mostly_clear": "대체로 맑음",
+        "partly_cloudy": "구름 조금",
+        "overcast": "흐림",
+        "fog": "안개",
+        "drizzle": "이슬비",
+        "showers": "소나기",
+        "rain": "비",
+        "heavy_rain": "폭우",
+        "snow": "눈",
+        "thunderstorm": "뇌우",
+        "unknown": "알 수 없음"
+      },
+      "reason": {
+        "storm": "뇌우",
+        "heavy_rain": "폭우",
+        "rain": "비 올 가능성",
+        "snow": "눈",
+        "heat": "매우 더움",
+        "cold": "추움",
+        "wind": "강풍",
+        "fog": "안개"
+      },
+      "errors": {
+        "busy": "날씨 서비스가 혼잡합니다. 잠시 후 다시 시도해 주세요.",
+        "unavailable": "날씨 서비스를 지금은 사용할 수 없습니다.",
+        "provider": "날씨 서비스가 이 요청에 응답하지 못했습니다.",
+        "failed": "날씨를 불러오지 못했습니다."
+      },
+      "places": {
+        "title": "장소별 날씨",
+        "empty": "이 날에는 장소가 없습니다."
+      },
+      "ai": {
+        "title": "날씨에 맞춘 일정",
+        "hint": "AI는 변경을 제안만 합니다. 수락하기 전에는 아무것도 저장되지 않아요.",
+        "suggestIndoor": "실내 활동 추천",
+        "suggestOutdoor": "야외 활동 추천",
+        "loading": "AI에게 묻는 중…",
+        "reasonLabel": "이유",
+        "fallbackReason": "이 날의 예보가 좋지 않습니다({{reasons}}).",
+        "noForecast": "이 날은 아직 예보가 없어 AI가 날씨에 맞게 조정할 수 없습니다.",
+        "failed": "추천을 받지 못했습니다. 다시 시도해 주세요.",
+        "applied": "이 날을 업데이트했습니다."
+      }
     }
   },
   "destinations": {
@@ -1889,6 +1962,27 @@
         "packingLists": "만들어진 준비물 목록",
         "packingAiLists": "AI 추천이 있는 준비물 목록",
         "packingItems": "준비물 항목"
+      },
+      "weather": {
+        "title": "날씨 예보",
+        "hint": "제공업체: {{provider}}. 제공업체의 한도를 지키기 위해 예보를 잠시 저장합니다.",
+        "provider": "제공업체",
+        "apiKey": "API 키",
+        "keySet": "설정됨 (WEATHER_API_KEY)",
+        "keyFree": "필요 없음(무료 엔드포인트)",
+        "status": "제공업체 상태",
+        "ready": "정상",
+        "waiting": "요청 제한 중, {{time}} 재개",
+        "forecasts": "저장된 예보",
+        "locations": "저장된 위치",
+        "cacheTime": "저장 시간",
+        "minutes_one": "{{count}}분",
+        "minutes_other": "{{count}}분",
+        "clear": "날씨 캐시 지우기",
+        "clearTitle": "날씨 캐시를 지울까요?",
+        "clearText": "저장된 예보가 삭제되고 다음 조회 때 제공업체에 다시 요청합니다. 제공업체의 요청 한도를 소모할 수 있습니다.",
+        "cleared_one": "날씨 캐시를 지웠습니다({{count}}건)",
+        "cleared_other": "날씨 캐시를 지웠습니다({{count}}건)"
       }
     },
     "videos": {
@@ -2101,7 +2195,8 @@
         "removeTranslation": "AI 번역 제거함",
         "revokeInvitation": "여행 초대 취소",
         "removeGroupExpense": "그룹 지출 삭제",
-        "voidSettlement": "그룹 결제 취소"
+        "voidSettlement": "그룹 결제 취소",
+        "clearWeatherCache": "날씨 캐시를 지웠습니다"
       }
     },
     "rolesPage": {

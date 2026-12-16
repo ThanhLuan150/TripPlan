@@ -14,6 +14,9 @@ export const external = (globalThis.__aloca ??= {
     // answer of the province lookup
     province: null,
     // where every challenge is: the Han river bridge, Da Nang
+    // answer of the weather provider: see stubs/weatherProvider.js (null = clear weather for 16 days)
+    weather: null,
+    weatherCalls: 0,
     place: { latitude: 16.0611, longitude: 108.2278 },
     // reset links "e-mailed" to users: { email, link }
     mails: [],
