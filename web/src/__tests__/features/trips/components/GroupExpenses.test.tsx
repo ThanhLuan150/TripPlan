@@ -540,3 +540,44 @@ describe('GroupExpenses: settlement history', () => {
     expect(screen.getByRole('tabpanel')).toBeInTheDocument();
   });
 });
+
+describe("GroupExpenses: extra states", () => {
+  it("custom split: says how much is over when the shares pass the amount", async () => {
+    render();
+    const form = await openForm();
+    await userEvent.type(within(form).getByLabelText(t("trips.expenses.form.amount")), "100");
+    await userEvent.click(within(form).getByRole("radio", {name: t("trips.split.splitType.custom")}));
+    await userEvent.type(within(form).getByLabelText(t("trips.split.form.shareOf", {name: "Chủ Nhà"})), "150");
+    expect(within(form).getByTestId("split-remaining")).toHaveTextContent(t("trips.split.form.remainingOver", {amount: "50 VND"}));
+  });
+
+  it("refuses a payment note that is too long", async () => {
+    render();
+    await tab("balances");
+    await userEvent.click(await screen.findByRole("button", {name: t("trips.split.markPaidItem", {from: "Minh Khoa", to: "Chủ Nhà"})}));
+    const dialog = screen.getByRole("dialog");
+    await userEvent.click(within(dialog).getByLabelText(new RegExp(t("trips.split.settle.note"))));
+    await userEvent.paste("x".repeat(201));
+    await userEvent.click(within(dialog).getByRole("button", {name: t("trips.split.settle.confirm")}));
+    expect(await within(dialog).findByText(t("trips.split.settle.noteTooLong", {max: 200}))).toBeInTheDocument();
+    expect(tripsApi.settleDebt).not.toHaveBeenCalled();
+  });
+
+  it("offers a retry when the history cannot be loaded", async () => {
+    vi.mocked(tripsApi.settlements).mockRejectedValueOnce(httpError(500));
+    render();
+    await tab("history");
+    await userEvent.click(await screen.findByRole("button", {name: t("trips.expenses.retry")}));
+    expect(await screen.findByTestId("settlement-s1")).toBeInTheDocument();
+  });
+
+  it("shows a loader while the balances and the history load", async () => {
+    vi.mocked(tripsApi.splitBalances).mockReturnValue(new Promise(() => {}));
+    vi.mocked(tripsApi.settlements).mockReturnValue(new Promise(() => {}));
+    render();
+    await tab("balances");
+    expect(screen.queryByTestId("balance-m")).not.toBeInTheDocument();
+    await tab("history");
+    expect(screen.queryByTestId("settlement-s1")).not.toBeInTheDocument();
+  });
+});

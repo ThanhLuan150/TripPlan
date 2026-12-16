@@ -110,3 +110,12 @@ describe('admin: group expenses of a trip', () => {
     expect(await screen.findByText(t('admin.trips.split.none'))).toBeInTheDocument();
   });
 });
+
+describe("admin: partly empty split", () => {
+  it("says there are no expenses and no payments when only the money is there", async () => {
+    vi.mocked(adminApi.fetchTripSplit).mockResolvedValue({...data, expenses: [], settlements: []});
+    renderWithProviders(<TripSplitSection tripId="t1" />);
+    expect(await screen.findByText(t("admin.trips.split.noExpenses"))).toBeInTheDocument();
+    expect(screen.getByText(t("admin.trips.split.noPayments"))).toBeInTheDocument();
+  });
+});
