@@ -163,6 +163,18 @@ export interface Metric {
   delta?: number;
 }
 
+export interface AdminWeatherStatus {
+  provider: {name: string; url: string};
+  baseUrl: string;
+  keyConfigured: boolean;
+  forecastDays: number;
+  cacheMinutes: number;
+  cooldownMinutes: number;
+  // set while the provider told us to wait (rate limit); no calls are made until then
+  blockedUntil: string | null;
+  cached: {forecasts: number; locations: number};
+}
+
 export interface AdminAiOverview {
   stats: {conversations: Metric; messages: Metric; activeUsers: Metric; avgMessages: Metric};
   // the other AI tools of the app
@@ -177,6 +189,8 @@ export interface AdminAiOverview {
     packingAiLists: number;
     packingItems: number;
     usersWithPreferences: number;
+    // weather forecast (TRIP-005): how the provider is set up and what is stored (never the key or a trip)
+    weather?: AdminWeatherStatus;
   };
   dailyMessages: SeriesPoint[];
   chats: AdminAiChat[];
@@ -268,6 +282,7 @@ export type LogAction =
   | 'removeGroupExpense'
   | 'voidSettlement'
   | 'removeTranslation'
+  | 'clearWeatherCache'
   | 'deleteReview'
   | 'removeComment'
   | 'updateSettings';

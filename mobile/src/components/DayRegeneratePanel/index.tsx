@@ -23,7 +23,7 @@ const proposeErrorKey = (e: unknown) => {
   return isNetwork(e) ? 'common.networkError' : 'trips.dayRegenFailed';
 };
 
-function DayPreview({title, day, existing}: {title: string; day: AiEditDay; existing?: Set<string>}) {
+export function DayPreview({title, day, existing}: {title: string; day: AiEditDay; existing?: Set<string>}) {
   const {t} = useTranslation();
   return (
     <View style={styles.day}>

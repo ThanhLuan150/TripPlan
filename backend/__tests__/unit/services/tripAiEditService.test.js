@@ -7,6 +7,7 @@ import challengeProgressRepository from "../../../src/repositories/challengeProg
 import tripAiProposalRepository from "../../../src/repositories/tripAiProposalRepository.js";
 import { getResponseText, startChat } from "../../../src/utils/gemini.js";
 import { getLocationFromNameLocation } from "../../../src/utils/geocode.js";
+import weatherService from "../../../src/services/weatherService.js";
 
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({ default: { updateById: vi.fn() } }));
 vi.mock("../../../src/repositories/tripDayRepository.js", () => ({ default: { findByTripId: vi.fn(), updateById: vi.fn() } }));
@@ -21,6 +22,7 @@ vi.mock("../../../src/repositories/tripAiProposalRepository.js", () => ({
 }));
 vi.mock("../../../src/utils/gemini.js", () => ({ startChat: vi.fn(), getResponseText: vi.fn() }));
 vi.mock("../../../src/utils/geocode.js", () => ({ getLocationFromNameLocation: vi.fn() }));
+vi.mock("../../../src/services/weatherService.js", () => ({ default: { promptContext: vi.fn() } }));
 
 const USER = "64b000000000000000000001";
 const PROPOSAL_ID = "64b0000000000000000000c1";
@@ -84,6 +86,18 @@ describe("proposeEdit", () => {
     it.each([[""], ["   "], [undefined], [42]])("refuses an empty request (%j) without calling the AI", async (instruction) => {
         await expect(tripAiEditService.proposeEdit(trip, USER, instruction)).rejects.toMatchObject({ status: 400 });
         expect(startChat).not.toHaveBeenCalled();
+    });
+
+    it("gives the AI the weather forecast of the trip when there is one, and works without it (TRIP-005)", async () => {
+        weatherService.promptContext.mockResolvedValueOnce("Weather forecast of the destination: day 2 sunny");
+        answer({ days: proposal() });
+        await tripAiEditService.proposeEdit(trip, USER, "Thêm quán cà phê");
+        expect(weatherService.promptContext).toHaveBeenCalledWith(trip);
+        expect(sendMessage.mock.calls[0][0]).toContain("Weather forecast of the destination: day 2 sunny");
+
+        weatherService.promptContext.mockResolvedValueOnce("");
+        await tripAiEditService.proposeEdit(trip, USER, "Thêm quán cà phê");
+        expect(sendMessage.mock.calls[1][0]).not.toContain("Weather forecast");
     });
 
     it("refuses a too long request", async () => {

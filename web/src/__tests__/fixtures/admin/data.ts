@@ -204,7 +204,7 @@ export const mockAiOverview: AdminAiOverview = {
     activeUsers: {value: 9_870},
     avgMessages: {value: 6.9},
   },
-  features: {destinationSearches: 4_210, plansFromSuggestions: 1_386, budgetEstimates: 912, expensesTracked: 3_580, expenseTrackers: 264, packingLists: 731, packingAiLists: 502, packingItems: 14_870, usersWithPreferences: 2_047},
+  features: {destinationSearches: 4_210, plansFromSuggestions: 1_386, budgetEstimates: 912, expensesTracked: 3_580, expenseTrackers: 264, packingLists: 731, packingAiLists: 502, packingItems: 14_870, usersWithPreferences: 2_047, weather: {provider: {name: 'Open-Meteo', url: 'https://open-meteo.com/'}, baseUrl: 'https://api.open-meteo.com', keyConfigured: false, forecastDays: 16, cacheMinutes: 60, cooldownMinutes: 10, blockedUntil: null, cached: {forecasts: 42, locations: 17}}},
   dailyMessages: series(300, 14, 1, 4_800, 1_400),
   chats: Array.from({length: 26}, (_, i) => ({
     id: mockId('chat', i),

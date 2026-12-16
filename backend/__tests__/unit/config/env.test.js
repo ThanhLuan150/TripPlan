@@ -7,6 +7,7 @@ const KEYS = [
     "PORT", "NODE_ENV", "CORS_ORIGIN", "PUBLIC_URL", "MAX_IMAGE_MB", "MONGODB_URI", "MONGODB_DB_NAME",
     "ACCESS_TOKEN_SECRET", "REFRESH_TOKEN_SECRET", "API_KEY_CHAT", "MODEL_NAME", "MODEL_FALLBACKS",
     "REMINDER_SCHEDULER", "REMINDER_INTERVAL_SECONDS", "HERE_API_KEY", "USERNAME_MAIL", "PASSWORD_MAIL", "ADMIN_USERNAME", "ADMIN_EMAIL", "ADMIN_PASSWORD",
+    "WEATHER_API_KEY", "WEATHER_API_URL", "WEATHER_FORECAST_DAYS", "WEATHER_CACHE_MINUTES", "WEATHER_TIMEOUT_MS", "WEATHER_COOLDOWN_MINUTES",
 ];
 let saved;
 
@@ -92,6 +93,23 @@ describe("env", () => {
             mailPassword: "p",
             admin: { username: "admin", email: "admin@x.vn", password: "pw" },
         });
+    });
+
+    it("weather: free Open-Meteo endpoint and safe limits by default (TRIP-005)", async () => {
+        const env = await load(required);
+        expect(env.weather).toEqual({ apiKey: "", baseUrl: "https://api.open-meteo.com", forecastDays: 16, cacheMinutes: 60, timeoutMs: 8000, cooldownMinutes: 10 });
+    });
+
+    it("weather: a key moves to the customer endpoint, every limit can be set, and nothing goes past what the provider has", async () => {
+        const keyed = await load({ ...required, WEATHER_API_KEY: "k" });
+        expect(keyed.weather).toMatchObject({ apiKey: "k", baseUrl: "https://customer-api.open-meteo.com" });
+
+        const custom = await load({ ...required, WEATHER_API_KEY: "k", WEATHER_API_URL: "https://weather.example.com///", WEATHER_FORECAST_DAYS: "7", WEATHER_CACHE_MINUTES: "15", WEATHER_TIMEOUT_MS: "3000", WEATHER_COOLDOWN_MINUTES: "30" });
+        expect(custom.weather).toEqual({ apiKey: "k", baseUrl: "https://weather.example.com", forecastDays: 7, cacheMinutes: 15, timeoutMs: 3000, cooldownMinutes: 30 });
+
+        const extreme = await load({ ...required, WEATHER_FORECAST_DAYS: "90", WEATHER_CACHE_MINUTES: "-5", WEATHER_TIMEOUT_MS: "5" });
+        expect(extreme.weather).toMatchObject({ forecastDays: 16, cacheMinutes: 1, timeoutMs: 1000 });
+        expect((await load({ ...required, WEATHER_FORECAST_DAYS: "abc" })).weather.forecastDays).toBe(16);
     });
 
     it("falls back on invalid numbers", async () => {

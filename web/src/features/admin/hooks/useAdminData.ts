@@ -74,6 +74,8 @@ const useChange = <V, R>(fn: (variables: V) => Promise<R>, keys: string[]) => {
   });
 };
 
+export const useClearWeatherCache = () => useChange(() => api.clearWeatherCache(), ['ai']);
+
 export const useDeleteTrip = () => useChange((id: string) => api.deleteTrip(id), ['trips', 'users']);
 
 export const useUnpublishTrip = () => useChange((id: string) => api.unpublishTrip(id), ['trips', 'users']);

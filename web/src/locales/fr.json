@@ -1049,6 +1049,79 @@
         "deleteFailed": "Impossible de supprimer. Veuillez réessayer.",
         "toggleFailed": "Impossible de mettre à jour cet article. Veuillez réessayer."
       }
+    },
+    "weather": {
+      "title": "Prévisions météo",
+      "refresh": "Actualiser",
+      "loading": "Chargement des prévisions…",
+      "retry": "Réessayer",
+      "noLocation": "Nous n'avons pas trouvé cette destination sur la carte : il n'y a donc pas de prévisions.",
+      "range": "Prévisions disponibles du {{from}} au {{to}}",
+      "rangeHint": "Le fournisseur météo prévoit jusqu'à {{count}} jours à l'avance. Les jours plus éloignés n'ont pas de prévisions tant qu'ils ne sont pas dans cette période.",
+      "source": "Données : {{provider}}",
+      "updated": "Mis à jour à {{time}}",
+      "noneInRange": "Aucun jour de ce voyage n'est encore dans la période de prévision.",
+      "warnings_one": "{{count}} jour avec une météo défavorable",
+      "warnings_other": "{{count}} jours avec une météo défavorable",
+      "warningsHint": "Ouvrez un jour pour voir la météo de chaque lieu et demander à l'IA un meilleur programme.",
+      "day": "Jour {{day}}",
+      "badge": "{{condition}}, {{temp}}",
+      "rain": "Pluie {{percent}} %",
+      "rainAmount": "{{amount}} mm",
+      "wind": "Vent {{speed}} km/h",
+      "status": {
+        "past": "Cette date est passée",
+        "beyond": "Pas encore de prévisions. Disponibles à partir du {{date}}.",
+        "noDate": "Ce jour n'a pas de date",
+        "noLocation": "Pas de position sur la carte, donc pas de prévisions",
+        "unavailable": "Pas de prévisions"
+      },
+      "condition": {
+        "clear": "Dégagé",
+        "mostly_clear": "Plutôt dégagé",
+        "partly_cloudy": "Partiellement nuageux",
+        "overcast": "Couvert",
+        "fog": "Brouillard",
+        "drizzle": "Bruine",
+        "showers": "Averses",
+        "rain": "Pluie",
+        "heavy_rain": "Forte pluie",
+        "snow": "Neige",
+        "thunderstorm": "Orage",
+        "unknown": "Inconnu"
+      },
+      "reason": {
+        "storm": "Orage",
+        "heavy_rain": "Forte pluie",
+        "rain": "Pluie probable",
+        "snow": "Neige",
+        "heat": "Très chaud",
+        "cold": "Froid",
+        "wind": "Vent fort",
+        "fog": "Brouillard"
+      },
+      "errors": {
+        "busy": "Le service météo est très sollicité. Réessayez dans quelques minutes.",
+        "unavailable": "Le service météo est indisponible pour le moment.",
+        "provider": "Le service météo n'a pas pu répondre à cette demande.",
+        "failed": "Impossible de charger la météo."
+      },
+      "places": {
+        "title": "Météo de chaque lieu",
+        "empty": "Ce jour n'a aucun lieu."
+      },
+      "ai": {
+        "title": "Programme adapté à la météo",
+        "hint": "L'IA ne fait que proposer : rien n'est enregistré avant que vous acceptiez.",
+        "suggestIndoor": "Proposer des activités en intérieur",
+        "suggestOutdoor": "Proposer des activités en extérieur",
+        "loading": "Demande à l'IA…",
+        "reasonLabel": "Pourquoi",
+        "fallbackReason": "Les prévisions de ce jour sont défavorables ({{reasons}}).",
+        "noForecast": "Il n'y a pas encore de prévisions pour ce jour : l'IA ne peut pas l'adapter à la météo.",
+        "failed": "Impossible d'obtenir une suggestion. Réessayez.",
+        "applied": "Le jour a été mis à jour."
+      }
     }
   },
   "destinations": {
@@ -1892,6 +1965,27 @@
         "packingLists": "Listes de bagages créées",
         "packingAiLists": "Listes de bagages avec suggestions de l'IA",
         "packingItems": "Articles de bagages"
+      },
+      "weather": {
+        "title": "Prévisions météo",
+        "hint": "Fournisseur : {{provider}}. Les prévisions sont conservées peu de temps pour respecter les limites du fournisseur.",
+        "provider": "Fournisseur",
+        "apiKey": "Clé API",
+        "keySet": "Définie (WEATHER_API_KEY)",
+        "keyFree": "Inutile (accès gratuit)",
+        "status": "État du fournisseur",
+        "ready": "Prêt",
+        "waiting": "Limité, reprise {{time}}",
+        "forecasts": "Prévisions en cache",
+        "locations": "Lieux en cache",
+        "cacheTime": "Durée de conservation",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "clear": "Vider le cache météo",
+        "clearTitle": "Vider le cache météo ?",
+        "clearText": "Les prévisions conservées sont supprimées et la prochaine consultation interrogera de nouveau le fournisseur, ce qui peut consommer sa limite de requêtes.",
+        "cleared_one": "Cache météo vidé ({{count}} entrée)",
+        "cleared_other": "Cache météo vidé ({{count}} entrées)"
       }
     },
     "videos": {
@@ -2104,7 +2198,8 @@
         "removeTranslation": "Traduction AI supprimée",
         "revokeInvitation": "Invitation à un voyage annulée",
         "removeGroupExpense": "Dépense de groupe supprimée",
-        "voidSettlement": "Paiement de groupe annulé"
+        "voidSettlement": "Paiement de groupe annulé",
+        "clearWeatherCache": "Cache météo vidé"
       }
     },
     "rolesPage": {

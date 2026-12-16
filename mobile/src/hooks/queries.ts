@@ -42,6 +42,8 @@ export const queryKeys = {
   splitBalances: (id: string) => ['splitBalances', id] as const,
   splitSettlements: (id: string) => ['splitSettlements', id] as const,
   tripPacking: (id: string) => ['tripPacking', id] as const,
+  tripWeather: (id: string) => ['tripWeather', id] as const,
+  tripDayWeather: (id: string, dayId: string) => ['tripWeather', id, dayId] as const,
   publicTrips: ['publicTrips'] as const,
   tripPost: (id: string) => ['tripPost', id] as const,
   destinationReviews: (destination: string) =>
@@ -201,6 +203,11 @@ export const useSplitSettlements = (id: string) =>
 // packing list of the signed-in person (TRIP-004): null while they have none
 export const useTripPacking = (id: string) =>
   useQuery({queryKey: queryKeys.tripPacking(id), queryFn: () => tripsApi.packing(id)});
+
+// weather of the trip (TRIP-005). The server keeps the forecast for a while, so there is no point asking more often.
+export const WEATHER_STALE_MS = 10 * 60 * 1000;
+export const useTripWeather = (id: string) =>
+  useQuery({queryKey: queryKeys.tripWeather(id), queryFn: () => tripsApi.weather(id), staleTime: WEATHER_STALE_MS, retry: false});
 
 export const useTripBudget = (id: string) =>
   useQuery({

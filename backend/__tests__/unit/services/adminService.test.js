@@ -16,6 +16,7 @@ import destinationSearchRepository from "../../../src/repositories/destinationSe
 import tripBudgetEstimateRepository from "../../../src/repositories/tripBudgetEstimateRepository.js";
 import tripExpenseRepository from "../../../src/repositories/tripExpenseRepository.js";
 import tripPackingService from "../../../src/services/tripPackingService.js";
+import weatherService from "../../../src/services/weatherService.js";
 import userRepository from "../../../src/repositories/userRepository.js";
 
 vi.mock("../../../src/repositories/adminRepository.js", () => ({
@@ -55,8 +56,10 @@ vi.mock("../../../src/repositories/destinationSearchRepository.js", () => ({ def
 vi.mock("../../../src/repositories/tripBudgetEstimateRepository.js", () => ({ default: { countAll: vi.fn() } }));
 vi.mock("../../../src/repositories/tripExpenseRepository.js", () => ({ default: { statsAll: vi.fn() } }));
 vi.mock("../../../src/services/tripPackingService.js", () => ({ default: { stats: vi.fn() } }));
+vi.mock("../../../src/services/weatherService.js", () => ({ default: { adminOverview: vi.fn(), adminClearCache: vi.fn() } }));
 vi.mock("../../../src/services/activityLogService.js", () => ({ default: { record: vi.fn() } }));
 
+const weatherStatus = { provider: { name: "Open-Meteo" }, keyConfigured: false, cacheMinutes: 60, cached: { forecasts: 3, locations: 1 } };
 const admin = { _id: "a1", fullname: "Admin" };
 const ID = "64b000000000000000000001";
 const DAY = 86_400_000;
@@ -80,6 +83,7 @@ const quiet = () => {
     tripExpenseRepository.statsAll.mockResolvedValue({ count: 0, users: 0 });
     userRepository.countWithPreferences.mockResolvedValue(0);
     tripPackingService.stats.mockResolvedValue({ lists: 0, aiLists: 0, items: 0, packed: 0 });
+    weatherService.adminOverview.mockResolvedValue(weatherStatus);
 };
 
 beforeEach(() => {
@@ -357,7 +361,7 @@ describe("aiOverview", () => {
         const result = await adminService.aiOverview();
 
         // the other AI tools: AI suggestions, plans started from them, budget estimates, accounts with preferences
-        expect(result.features).toEqual({ destinationSearches: 30, plansFromSuggestions: 12, budgetEstimates: 7, expensesTracked: 40, expenseTrackers: 6, usersWithPreferences: 5, packingLists: 11, packingAiLists: 8, packingItems: 230 });
+        expect(result.features).toEqual({ destinationSearches: 30, plansFromSuggestions: 12, budgetEstimates: 7, expensesTracked: 40, expenseTrackers: 6, usersWithPreferences: 5, packingLists: 11, packingAiLists: 8, packingItems: 230, weather: weatherStatus });
         expect(result.stats).toEqual({
             conversations: { value: 10, delta: 1 },
             messages: { value: 35 },

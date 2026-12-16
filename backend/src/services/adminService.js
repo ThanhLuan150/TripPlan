@@ -2,6 +2,7 @@ import tripMemberService from "./tripMemberService.js";
 import tripInvitationService from "./tripInvitationService.js";
 import tripSplitService from "./tripSplitService.js";
 import tripPackingService from "./tripPackingService.js";
+import weatherService from "./weatherService.js";
 import tripChangeService from "./tripChangeService.js";
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
@@ -780,7 +781,7 @@ const aiOverview = async () => {
     const today = startOfUtcDay(now);
     const chartFrom = today - (AI_CHART_DAYS - 1) * DAY_MS;
 
-    const [conversations, now30, prev30, messages, chatUsers, perDay, chats, searches, fromSuggestions, estimates, expenses, withPreferences, packing] = await Promise.all([
+    const [conversations, now30, prev30, messages, chatUsers, perDay, chats, searches, fromSuggestions, estimates, expenses, withPreferences, packing, weather] = await Promise.all([
         adminRepository.countChats(),
         adminRepository.countChatsBetween(last30, to),
         adminRepository.countChatsBetween(previous30, last30),
@@ -794,6 +795,7 @@ const aiOverview = async () => {
         tripExpenseRepository.statsAll(),
         userRepository.countWithPreferences(),
         tripPackingService.stats(),
+        weatherService.adminOverview(),
     ]);
     const [people, perChat] = await Promise.all([
         adminRepository.findUsersByIds(chats.map((chat) => chat.userId)),
@@ -822,6 +824,8 @@ const aiOverview = async () => {
             packingLists: packing.lists,
             packingAiLists: packing.aiLists,
             packingItems: packing.items,
+            // weather forecast (TRIP-005): how the provider is set up and what is cached; no key and no trip is shown
+            weather,
         },
         dailyMessages: Array.from({ length: AI_CHART_DAYS }, (_, i) => {
             const time = chartFrom + i * DAY_MS;

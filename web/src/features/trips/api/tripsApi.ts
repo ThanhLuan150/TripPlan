@@ -5,6 +5,9 @@ import type {
   AddPlaceResult,
   AiEditProposal,
   DayRegeneration,
+  DayWeather,
+  TripWeather,
+  WeatherSuggestion,
   BudgetCategoryKey,
   BudgetEstimate,
   PackingGenerateInput,
@@ -191,6 +194,16 @@ export const tripsApi = {
   // Reject: the server forgets the proposal
   rejectDayRegeneration: async (id: string, proposalId: string) =>
     (await api.delete(`/trip-plan/${id}/day-regeneration/${proposalId}`)).data,
+
+  // weather forecast (TRIP-005): everybody who can open the trip may read it. The server says which days the
+  // provider can forecast; the AI suggestion only PROPOSES (accept it with applyDayRegeneration)
+  weather: async (id: string) => (await api.get<{weather: TripWeather}>(`/trip-plan/${id}/weather`)).data.weather,
+
+  dayWeather: async (id: string, dayId: string) =>
+    (await api.get<{weather: DayWeather}>(`/trip-plan/${id}/weather/days/${dayId}`)).data.weather,
+
+  proposeWeatherSuggestion: async (id: string, dayId: string) =>
+    (await api.post<WeatherSuggestion>(`/trip-plan/${id}/weather/ai-suggestion`, {dayId})).data,
 
   // AI route optimization of one day (owner only): propose an order (nothing saved), then apply it
   proposeRoute: async (id: string, dayId: string) =>

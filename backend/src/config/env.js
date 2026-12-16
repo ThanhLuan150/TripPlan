@@ -41,6 +41,20 @@ const env = {
 
     hereApiKey: process.env.HERE_API_KEY,
 
+    // weather forecast (TRIP-005): Open-Meteo. The free endpoint needs no key; a paid plan sets WEATHER_API_KEY
+    // (and then the "customer" endpoint is used unless WEATHER_API_URL says otherwise).
+    weather: {
+        apiKey: process.env.WEATHER_API_KEY || "",
+        baseUrl: (process.env.WEATHER_API_URL || (process.env.WEATHER_API_KEY ? "https://customer-api.open-meteo.com" : "https://api.open-meteo.com")).replace(/\/+$/, ""),
+        // days the provider is asked for (Open-Meteo gives at most 16, today included)
+        forecastDays: Math.min(16, Math.max(1, Number(process.env.WEATHER_FORECAST_DAYS) || 16)),
+        // a stored forecast is used for this long, then fetched again (never served after that)
+        cacheMinutes: Math.max(1, Number(process.env.WEATHER_CACHE_MINUTES) || 60),
+        timeoutMs: Math.max(1000, Number(process.env.WEATHER_TIMEOUT_MS) || 8000),
+        // after the provider answers "too many requests", no call is made for this long (or its Retry-After)
+        cooldownMinutes: Math.max(1, Number(process.env.WEATHER_COOLDOWN_MINUTES) || 10),
+    },
+
     mailUser: process.env.USERNAME_MAIL,
     mailPassword: process.env.PASSWORD_MAIL,
 

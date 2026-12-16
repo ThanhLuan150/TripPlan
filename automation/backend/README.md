@@ -12,7 +12,7 @@ save trip -> check in -> ranking flow goes through every layer of the API.
 
 `scripts/run.mjs` starts the backend on `http://localhost:5175`, runs Cypress against it and stops
 everything. Two things are not real, because they leave the machine, and are answered by the stubs in
-[`stubs/`](stubs): the e-mail sender, the AI (Gemini) and the place / route lookup (HERE). A module loader
+[`stubs/`](stubs): the e-mail sender, the AI (Gemini), the place / route lookup (HERE) and the weather provider (Open-Meteo). A module loader
 hook (`scripts/hooks.mjs`) swaps just those four files; nothing else of `backend/src` is replaced.
 
 A spec steers the stubs and does what a user cannot through test-only endpoints mounted in front of the
@@ -28,6 +28,7 @@ set the AI answer, switch the rate limits on, take the database away.
 | `ai-geo.cy.ts` | chat with the assistant, trip generation, province / route lookup |
 | `admin.cy.ts` | 401 / 403 / 200 per admin route, users (create, suspend, bulk, edit), trips, challenges, announcements, videos, settings, logs, moderation, showcase |
 | `trip-split.cy.ts` | group expense splitting (TRIP-003) on the real database: equal and custom split (rounding), balances and debts, mark paid / partial / undo, history, who may edit or settle, outsiders get 404, admin view / remove / void / stats |
+| `trip-weather.cy.ts` | trip weather forecast (TRIP-005) on the real database with the weather provider stubbed (`stubs/weatherProvider.js`, steered through `external.weather`: `rainy`, `code`, `days`, `error`): forecast per day, the real forecast range, `beyond_range` / `past` days without invented weather, warnings, cache (one provider call), provider failures (503 / 502 codes), AI suggestion is only a proposal with a reason (nothing saved until applied; 409 and no AI call for a day without forecast), roles (view-only 403, stranger 404), admin overview and cache clearing |
 | `trip-packing.cy.ts` | packing list and travel checklist (TRIP-004) on the real database: create (idempotent), add / edit / delete an item, duplicate and validation errors, mark / unmark and progress, own categories (limit 10, items move to "other"), AI suggestions on the stubbed AI (prompt content, regenerate keeps manual and packed items, invalid answers save nothing), a personal list per person (owner, edit and view members; strangers get 404), admin sees counts only |
 | `errors.cy.ts` | error format, CORS, the database going down |
 | `limits.cy.ts` | the 429 rate limit of the sign-in routes |

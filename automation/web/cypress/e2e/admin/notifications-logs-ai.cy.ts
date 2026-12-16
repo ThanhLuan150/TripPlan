@@ -140,6 +140,29 @@ describe('admin: AI usage', () => {
     bodyRows(t('admin.ai.conversations')).first().should('contain.text', chat.title);
   });
 
+  it('shows the weather service (TRIP-005): provider, key, status and cache; clearing the cache asks first', () => {
+    const calls = openAdmin('/admin/ai', {'DELETE /admin/weather/cache': {message: 'ok', removed: 59}});
+
+    cy.findByRole('heading', {name: t('admin.ai.weather.title')})
+      .closest('section')
+      .within(() => {
+        cy.findByText('Open-Meteo').should('be.visible');
+        cy.findByText(t('admin.ai.weather.keyFree')).should('be.visible');
+        cy.findByText(t('admin.ai.weather.ready')).should('be.visible');
+        cy.findByText(t('admin.ai.weather.forecasts')).closest('div.rounded-xl').should('contain.text', '42');
+        cy.findByText(t('admin.ai.weather.locations')).closest('div.rounded-xl').should('contain.text', '17');
+        cy.findByRole('button', {name: t('admin.ai.weather.clear')}).click();
+      });
+
+    cy.findByRole('alertdialog', {name: t('admin.ai.weather.clearTitle')}).findByRole('button', {name: t('common.cancel')}).click();
+    expectNoCall(calls, 'DELETE');
+
+    cy.findByRole('button', {name: t('admin.ai.weather.clear')}).click();
+    cy.findByRole('alertdialog').findByRole('button', {name: t('admin.ai.weather.clear')}).click();
+    cy.findByText(t('admin.ai.weather.cleared', {count: 59})).should('be.visible');
+    expectCall(calls, 'DELETE', '/admin/weather/cache');
+  });
+
   it('counts the packing lists (TRIP-004): lists, lists with AI suggestions and items, never their content', () => {
     openAdmin('/admin/ai');
 

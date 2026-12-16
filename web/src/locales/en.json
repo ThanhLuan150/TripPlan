@@ -1149,6 +1149,79 @@
         "deleteFailed": "Could not delete. Please try again.",
         "toggleFailed": "Could not update this item. Please try again."
       }
+    },
+    "weather": {
+      "title": "Weather forecast",
+      "refresh": "Refresh",
+      "loading": "Loading the forecast…",
+      "retry": "Try again",
+      "noLocation": "We could not find this destination on the map, so there is no forecast for it.",
+      "range": "Forecast available for {{from}} – {{to}}",
+      "rangeHint": "The weather provider forecasts up to {{count}} days ahead. Days further away show no forecast until they come into range.",
+      "source": "Data: {{provider}}",
+      "updated": "Updated {{time}}",
+      "noneInRange": "None of the days of this trip is in the forecast range yet.",
+      "warnings_one": "{{count}} day with unfavourable weather",
+      "warnings_other": "{{count}} days with unfavourable weather",
+      "warningsHint": "Open a day to see the weather at each place and ask the AI for a better plan.",
+      "day": "Day {{day}}",
+      "badge": "{{condition}}, {{temp}}",
+      "rain": "Rain {{percent}}%",
+      "rainAmount": "{{amount}} mm",
+      "wind": "Wind {{speed}} km/h",
+      "status": {
+        "past": "This date has passed",
+        "beyond": "No forecast yet. Available from {{date}}.",
+        "noDate": "This day has no date",
+        "noLocation": "No position on the map, so no forecast",
+        "unavailable": "No forecast"
+      },
+      "condition": {
+        "clear": "Clear",
+        "mostly_clear": "Mostly clear",
+        "partly_cloudy": "Partly cloudy",
+        "overcast": "Overcast",
+        "fog": "Fog",
+        "drizzle": "Drizzle",
+        "showers": "Showers",
+        "rain": "Rain",
+        "heavy_rain": "Heavy rain",
+        "snow": "Snow",
+        "thunderstorm": "Thunderstorm",
+        "unknown": "Unknown"
+      },
+      "reason": {
+        "storm": "Thunderstorm",
+        "heavy_rain": "Heavy rain",
+        "rain": "Rain likely",
+        "snow": "Snow",
+        "heat": "Very hot",
+        "cold": "Cold",
+        "wind": "Strong wind",
+        "fog": "Fog"
+      },
+      "errors": {
+        "busy": "The weather service is busy right now. Try again in a few minutes.",
+        "unavailable": "The weather service is unavailable right now.",
+        "provider": "The weather service could not answer this request.",
+        "failed": "Could not load the weather."
+      },
+      "places": {
+        "title": "Weather at each place",
+        "empty": "This day has no places."
+      },
+      "ai": {
+        "title": "Weather-aware plan",
+        "hint": "The AI only proposes a change: nothing is saved until you accept.",
+        "suggestIndoor": "Suggest indoor activities",
+        "suggestOutdoor": "Suggest outdoor activities",
+        "loading": "Asking the AI…",
+        "reasonLabel": "Why",
+        "fallbackReason": "The forecast for this day is unfavourable ({{reasons}}).",
+        "noForecast": "There is no forecast for this day yet, so the AI cannot adjust it to the weather.",
+        "failed": "Could not get a suggestion. Try again.",
+        "applied": "The day was updated."
+      }
     }
   },
   "destinations": {
@@ -2108,6 +2181,27 @@
         "packingLists": "Packing lists created",
         "packingAiLists": "Packing lists with AI suggestions",
         "packingItems": "Packing items"
+      },
+      "weather": {
+        "title": "Weather forecast",
+        "hint": "Provider: {{provider}}. Forecasts are stored for a short time so the provider's limits are respected.",
+        "provider": "Provider",
+        "apiKey": "API key",
+        "keySet": "Set (WEATHER_API_KEY)",
+        "keyFree": "Not needed (free endpoint)",
+        "status": "Provider status",
+        "ready": "Ready",
+        "waiting": "Rate limited, resumes {{time}}",
+        "forecasts": "Stored forecasts",
+        "locations": "Stored locations",
+        "cacheTime": "Storage time",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "clear": "Clear weather cache",
+        "clearTitle": "Clear the weather cache?",
+        "clearText": "Stored forecasts are deleted and the next view asks the weather provider again. This can use up the provider's request limit.",
+        "cleared_one": "Weather cache cleared ({{count}} entry)",
+        "cleared_other": "Weather cache cleared ({{count}} entries)"
       }
     },
     "videos": {
@@ -2320,7 +2414,8 @@
         "removeTranslation": "Removed an AI translation",
         "revokeInvitation": "Revoked a trip invitation",
         "removeGroupExpense": "Removed a group expense",
-        "voidSettlement": "Undid a group payment"
+        "voidSettlement": "Undid a group payment",
+        "clearWeatherCache": "Cleared the weather cache"
       }
     },
     "rolesPage": {

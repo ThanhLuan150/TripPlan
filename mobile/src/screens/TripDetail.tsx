@@ -20,9 +20,10 @@ import DayRegeneratePanel from '../components/DayRegeneratePanel';
 import RouteOptimizePanel from '../components/RouteOptimizePanel';
 import GroupExpenses from '../components/GroupExpenses';
 import PackingList from '../components/PackingList';
+import WeatherWidget from '../components/WeatherWidget';
 import TripExpenses from '../components/TripExpenses';
 import TripNotes from '../components/TripNotes';
-import {queryKeys, useTrip, useTripVisibility} from '../hooks/queries';
+import {queryKeys, useTrip, useTripVisibility, useTripWeather} from '../hooks/queries';
 import {tripsApi, TripVisibility} from '../api';
 import {API_URL} from '../lib/config';
 import {useApiMutation} from '../hooks/useApiMutation';
@@ -54,6 +55,8 @@ export default function TripDetail() {
   const qc = useQueryClient();
   const [open, setOpen] = useState<number[]>([]);
   const trip = useTrip(id);
+  // TRIP-005: one request feeds both the indicator of each day and the weather block
+  const weather = useTripWeather(id);
   useEffect(() => {
     const index = dayId
       ? trip.data?.dataTripDays.findIndex(d => d._id === dayId) ?? -1
@@ -253,6 +256,8 @@ export default function TripDetail() {
         }
         ListFooterComponent={
           <>
+            {/* the weather is for everybody who can open the trip; the AI suggestion in it needs edit rights */}
+            <WeatherWidget tripId={id} days={trip.data?.dataTripDays ?? []} canEdit={canEdit} />
             {canEdit && (
               <>
                 <AiEditPanel tripId={id} days={trip.data?.dataTripDays ?? []} />
@@ -282,6 +287,7 @@ export default function TripDetail() {
         renderItem={({item, index}) => (
           <DayCard
             day={item}
+            weather={weather.data?.days.find(w => w.dayId === item._id)}
             open={open.includes(index)}
             onToggle={() =>
               setOpen(p =>

@@ -39,9 +39,11 @@ import GroupExpenses from '../components/GroupExpenses';
 import PackingList from '../components/PackingList';
 import TripExpenses from '../components/TripExpenses';
 import TripNotes from '../components/TripNotes';
+import WeatherBadge from '../components/weather/WeatherBadge';
+import WeatherWidget from '../components/WeatherWidget';
 import TripVisibilityButton from '../components/TripVisibilityButton';
 import {images} from '../data/provinceImages';
-import {useFavoriteTrips, useToggleFavorite, useTripDetail} from '../hooks/useTrips';
+import {useFavoriteTrips, useToggleFavorite, useTripDetail, useTripWeather} from '../hooks/useTrips';
 import type {Challenge} from '../types';
 
 function Stat({label, value}: {label: string; value: string}) {
@@ -79,6 +81,8 @@ export default function TripDetailPage() {
   const {data: result, isLoading, isError} = useTripDetail(idTrip);
   const favorites = useFavoriteTrips();
   const toggleFavorite = useToggleFavorite();
+  // TRIP-005: one request feeds both the indicator of each day and the weather widget
+  const weather = useTripWeather(idTrip);
   const isFavorite = (favorites.data ?? []).some(item => item._id === idTrip);
 
   const [openDays, setOpenDays] = useState<string[]>(['1']);
@@ -354,6 +358,7 @@ export default function TripDetailPage() {
                   })}
                 </span>
               </span>
+              <WeatherBadge day={weather.data?.days.find(w => w.dayId === day._id)} />
               <IoChevronDown size={20} className={`shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`} />
             </button>
 
@@ -424,6 +429,9 @@ export default function TripDetailPage() {
           </section>
         );
       })}
+
+      {/* the weather is for everybody who can open the trip; the AI suggestion in it needs edit rights */}
+      {idTrip && <WeatherWidget tripId={idTrip} days={result.dataTripDays} canEdit={canEdit} />}
 
       {/* editing tools: owner and EDIT members only */}
       {canEdit && idTrip && <AiEditPanel tripId={idTrip} days={result.dataTripDays} />}

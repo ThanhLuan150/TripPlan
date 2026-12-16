@@ -369,6 +369,61 @@ describe('TripsPage: share links', () => {
   });
 });
 
+describe('AiPage: weather forecast (TRIP-005)', () => {
+  const weatherCard = async () => within((await screen.findByRole('heading', {name: t('admin.ai.weather.title')})).closest('section')!);
+
+  it('shows how the weather provider is set up and what is stored, never a key', async () => {
+    renderWithProviders(<AiPage />, {route: '/admin/ai'});
+
+    const card = await weatherCard();
+    expect(card.getByText(t('admin.ai.weather.provider')).closest('div.rounded-xl')).toHaveTextContent('Open-Meteo');
+    expect(card.getByText(t('admin.ai.weather.apiKey')).closest('div.rounded-xl')).toHaveTextContent(t('admin.ai.weather.keyFree'));
+    expect(card.getByText(t('admin.ai.weather.status')).closest('div.rounded-xl')).toHaveTextContent(t('admin.ai.weather.ready'));
+    expect(card.getByText(t('admin.ai.weather.forecasts')).closest('div.rounded-xl')).toHaveTextContent('42');
+    expect(card.getByText(t('admin.ai.weather.locations')).closest('div.rounded-xl')).toHaveTextContent('17');
+    expect(card.getByText(t('admin.ai.weather.cacheTime')).closest('div.rounded-xl')).toHaveTextContent(t('admin.ai.weather.minutes', {count: 60}));
+  });
+
+  it('says so when a key is set and when the provider asked us to wait', async () => {
+    const overview = (await import('@/__tests__/fixtures/admin/data')).mockAiOverview;
+    const blockedUntil = new Date(Date.now() + 5 * 60_000).toISOString();
+    vi.mocked(adminApi.fetchAi).mockResolvedValue({...overview, features: {...overview.features, weather: {...overview.features.weather!, keyConfigured: true, blockedUntil}}});
+    renderWithProviders(<AiPage />, {route: '/admin/ai'});
+
+    const card = await weatherCard();
+    expect(card.getByText(t('admin.ai.weather.apiKey')).closest('div.rounded-xl')).toHaveTextContent(t('admin.ai.weather.keySet'));
+    expect(card.getByText(t('admin.ai.weather.status')).closest('div.rounded-xl')).not.toHaveTextContent(t('admin.ai.weather.ready'));
+  });
+
+  it('clears the weather cache after a confirmation, and reloads the numbers', async () => {
+    vi.mocked(adminApi.clearWeatherCache).mockResolvedValue({removed: 59});
+    renderWithProviders(<AiPage />, {route: '/admin/ai'});
+    await userEvent.click((await weatherCard()).getByRole('button', {name: t('admin.ai.weather.clear')}));
+
+    expect(adminApi.clearWeatherCache).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveTextContent(t('admin.ai.weather.clearTitle'));
+    const fetches = vi.mocked(adminApi.fetchAi).mock.calls.length;
+    await userEvent.click(within(dialog).getByRole('button', {name: t('admin.ai.weather.clear')}));
+
+    await waitFor(() => expect(adminApi.clearWeatherCache).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText(t('admin.ai.weather.cleared', {count: 59}))).toBeInTheDocument();
+    await waitFor(() => expect(vi.mocked(adminApi.fetchAi).mock.calls.length).toBeGreaterThan(fetches));
+  });
+
+  it('does nothing when the confirmation is cancelled, and tells the admin when it fails', async () => {
+    renderWithProviders(<AiPage />, {route: '/admin/ai'});
+    await userEvent.click((await weatherCard()).getByRole('button', {name: t('admin.ai.weather.clear')}));
+    await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', {name: t('common.cancel')}));
+    expect(adminApi.clearWeatherCache).not.toHaveBeenCalled();
+
+    vi.mocked(adminApi.clearWeatherCache).mockRejectedValue(httpError(500));
+    await userEvent.click((await weatherCard()).getByRole('button', {name: t('admin.ai.weather.clear')}));
+    await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', {name: t('admin.ai.weather.clear')}));
+    expect(await screen.findByText(t('admin.common.actionFailed'))).toBeInTheDocument();
+  });
+});
+
 describe('AiPage: other AI tools', () => {
   it('shows the suggestions, the plans started from them, the budget estimates and the accounts with preferences', async () => {
     renderWithProviders(<AiPage />, {route: '/admin/ai'});

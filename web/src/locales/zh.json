@@ -1046,6 +1046,79 @@
         "deleteFailed": "无法删除，请重试。",
         "toggleFailed": "无法更新这件物品，请重试。"
       }
+    },
+    "weather": {
+      "title": "天气预报",
+      "refresh": "刷新",
+      "loading": "正在加载预报…",
+      "retry": "重试",
+      "noLocation": "在地图上找不到这个目的地，所以没有天气预报。",
+      "range": "可查看 {{from}} – {{to}} 的预报",
+      "rangeHint": "天气服务商最多提供未来 {{count}} 天的预报。更远的日期在进入范围之前没有预报。",
+      "source": "数据来源：{{provider}}",
+      "updated": "更新于 {{time}}",
+      "noneInRange": "这次行程的日期还没有进入预报范围。",
+      "warnings_one": "{{count}} 天天气不利",
+      "warnings_other": "{{count}} 天天气不利",
+      "warningsHint": "打开某一天可查看各个地点的天气，并让 AI 推荐更合适的安排。",
+      "day": "第 {{day}} 天",
+      "badge": "{{condition}}，{{temp}}",
+      "rain": "降雨 {{percent}}%",
+      "rainAmount": "{{amount}} 毫米",
+      "wind": "风速 {{speed}} 公里/时",
+      "status": {
+        "past": "这个日期已经过去",
+        "beyond": "暂无预报，{{date}} 起可查看。",
+        "noDate": "这一天没有日期",
+        "noLocation": "地图上没有位置，所以没有预报",
+        "unavailable": "暂无预报"
+      },
+      "condition": {
+        "clear": "晴",
+        "mostly_clear": "大部晴朗",
+        "partly_cloudy": "局部多云",
+        "overcast": "阴",
+        "fog": "雾",
+        "drizzle": "毛毛雨",
+        "showers": "阵雨",
+        "rain": "雨",
+        "heavy_rain": "大雨",
+        "snow": "雪",
+        "thunderstorm": "雷暴",
+        "unknown": "未知"
+      },
+      "reason": {
+        "storm": "雷暴",
+        "heavy_rain": "大雨",
+        "rain": "可能下雨",
+        "snow": "雪",
+        "heat": "酷热",
+        "cold": "寒冷",
+        "wind": "大风",
+        "fog": "雾"
+      },
+      "errors": {
+        "busy": "天气服务目前繁忙，请几分钟后再试。",
+        "unavailable": "天气服务暂时不可用。",
+        "provider": "天气服务无法处理这个请求。",
+        "failed": "无法加载天气。"
+      },
+      "places": {
+        "title": "各地点天气",
+        "empty": "这一天没有地点。"
+      },
+      "ai": {
+        "title": "按天气调整行程",
+        "hint": "AI 只会提出修改建议：在你接受之前不会保存任何内容。",
+        "suggestIndoor": "推荐室内活动",
+        "suggestOutdoor": "推荐户外活动",
+        "loading": "正在询问 AI…",
+        "reasonLabel": "原因",
+        "fallbackReason": "这一天的天气不利（{{reasons}}）。",
+        "noForecast": "这一天还没有预报，AI 无法按天气调整。",
+        "failed": "无法获取建议，请重试。",
+        "applied": "已更新这一天。"
+      }
     }
   },
   "destinations": {
@@ -1889,6 +1962,27 @@
         "packingLists": "已创建的行李清单",
         "packingAiLists": "带 AI 建议的行李清单",
         "packingItems": "行李物品"
+      },
+      "weather": {
+        "title": "天气预报",
+        "hint": "服务商：{{provider}}。预报会短暂保存，以遵守服务商的限额。",
+        "provider": "服务商",
+        "apiKey": "API 密钥",
+        "keySet": "已设置 (WEATHER_API_KEY)",
+        "keyFree": "无需密钥（免费接口）",
+        "status": "服务商状态",
+        "ready": "正常",
+        "waiting": "已限流，{{time}}恢复",
+        "forecasts": "已存储的预报",
+        "locations": "已存储的位置",
+        "cacheTime": "存储时间",
+        "minutes_one": "{{count}} 分钟",
+        "minutes_other": "{{count}} 分钟",
+        "clear": "清除天气缓存",
+        "clearTitle": "清除天气缓存？",
+        "clearText": "已存储的预报将被删除，下次查看时会重新向服务商请求，可能会用掉服务商的请求额度。",
+        "cleared_one": "已清除天气缓存（{{count}} 条）",
+        "cleared_other": "已清除天气缓存（{{count}} 条）"
       }
     },
     "videos": {
@@ -2101,7 +2195,8 @@
         "removeTranslation": "移除 AI 翻译",
         "revokeInvitation": "撤销行程邀请",
         "removeGroupExpense": "删除了团体费用",
-        "voidSettlement": "撤销了团体付款"
+        "voidSettlement": "撤销了团体付款",
+        "clearWeatherCache": "清除了天气缓存"
       }
     },
     "rolesPage": {

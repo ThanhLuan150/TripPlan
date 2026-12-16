@@ -29,6 +29,7 @@ vi.mock("../../src/repositories/tripNoteRepository.js", () => ({ default: {} }))
 vi.mock("../../src/repositories/chatRepository.js", () => ({ default: {} }));
 vi.mock("../../src/services/activityLogService.js", () => ({ default: { record: vi.fn() } }));
 vi.mock("../../src/utils/gemini.js", () => ({ startChat: vi.fn(), getResponseText: vi.fn() }));
+vi.mock("../../src/services/weatherService.js", () => ({ default: { promptContext: vi.fn(async () => ""), getTripWeather: vi.fn(), adminOverview: vi.fn() } }));
 vi.mock("../../src/utils/geocode.js", () => ({ getLocationFromNameLocation: vi.fn() }));
 
 vi.mock("../../src/repositories/tripMemberRepository.js", () => ({ default: { findOne: vi.fn() } })); // not a member of anything

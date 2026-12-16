@@ -53,6 +53,7 @@ router.get("/roles", adminController.roles);                          // { roles
 router.get("/roles/:role/permissions", adminController.getRolePermissions); // { role, members, permissions: [{ permission, editable, allowed }] }
 router.put("/roles/:role/permissions", adminController.updateRolePermissions); // { permissions: [...], confirm? } — "user" only, editable ones only; 409 CONFIRMATION_REQUIRED + impact when it takes rights from members
 router.get("/ai", adminController.aiOverview);
+router.delete("/weather/cache", adminController.clearWeatherCache);       // empties the stored forecasts / locations and the provider's cool down; the next view asks the provider again
 router.get("/reports", adminController.reports);                       // ?period=7d|30d|90d
 router.get("/logs", adminController.listLogs);
 
