@@ -679,7 +679,101 @@
       },
       "pageSubtitle": "Trả lời các lời mời tham gia chuyến đi mà người khác gửi cho bạn."
     },
-    "tabInvitations": "Lời mời"
+    "tabInvitations": "Lời mời",
+    "split": {
+      "title": "Chi phí nhóm",
+      "hint": "Ghi lại ai đã trả và chia tiền cho những người trong chuyến đi. Mọi người trong chuyến đi đều xem và thêm được chi phí nhóm. Ứng dụng chỉ ghi sổ: không có tiền nào đi qua ứng dụng.",
+      "add": "Thêm chi phí nhóm",
+      "loadFailed": "Không tải được chi phí nhóm.",
+      "tabs": {
+        "expenses": "Khoản chi",
+        "balances": "Công nợ",
+        "history": "Lịch sử thanh toán"
+      },
+      "empty": "Chưa có chi phí nhóm nào.",
+      "listTotal": "Tổng chi phí nhóm: {{amount}}",
+      "paidBy": "{{name}} đã trả",
+      "addedBy": "do {{name}} thêm",
+      "people": "Chia cho {{count}} người",
+      "showDetails": "Xem chi tiết",
+      "hideDetails": "Ẩn chi tiết",
+      "detail": {
+        "paid": "{{name}} đã trả",
+        "share": "Phần của {{name}}"
+      },
+      "splitType": {
+        "equal": "Chia đều",
+        "custom": "Tùy chỉnh"
+      },
+      "form": {
+        "addTitle": "Chi phí nhóm mới",
+        "editTitle": "Sửa chi phí nhóm",
+        "paidBy": "Người thanh toán",
+        "splitType": "Cách chia",
+        "participants": "Người tham gia",
+        "shareOf": "Phần của {{name}}",
+        "remainingZero": "Các phần cộng lại đúng bằng khoản chi.",
+        "remainingLeft": "Còn {{amount}} chưa chia",
+        "remainingOver": "Thừa {{amount}}"
+      },
+      "errors": {
+        "payerRequired": "Hãy chọn người thanh toán",
+        "participantsRequired": "Hãy chọn ít nhất một người",
+        "participantsInvalid": "Chỉ những người trong chuyến đi mới tham gia được",
+        "shareInvalid": "Mỗi phần phải là số nguyên từ 1 trở lên",
+        "sharesMismatch": "Các phần phải cộng lại đúng bằng khoản chi",
+        "saveFailed": "Không lưu được chi phí nhóm",
+        "deleteFailed": "Không xóa được chi phí nhóm",
+        "settleFailed": "Không ghi nhận được khoản thanh toán",
+        "undoFailed": "Không hoàn tác được khoản thanh toán"
+      },
+      "deleteTitle": "Xóa khoản chi này?",
+      "deleteText": "\"{{name}}\" sẽ bị xóa và công nợ được tính lại.",
+      "totals": "Tổng chi phí nhóm: {{total}} · Đã thanh toán: {{settled}}",
+      "membersTitle": "Công nợ của từng người",
+      "columns": {
+        "person": "Người",
+        "paid": "Đã trả",
+        "owed": "Phải chịu",
+        "balance": "Chênh lệch",
+        "status": "Trạng thái"
+      },
+      "you": "bạn",
+      "status": {
+        "settled": "Đã thanh toán",
+        "owes": "Chưa thanh toán",
+        "owed": "Được nhận"
+      },
+      "debtsTitle": "Ai nợ ai",
+      "allSettled": "Mọi người đã thanh toán xong.",
+      "noExpensesYet": "Chưa có chi phí nhóm nên chưa có gì để thanh toán.",
+      "owes": "{{from}} nợ {{to}}",
+      "markPaid": "Đánh dấu đã trả",
+      "markPaidItem": "Đánh dấu đã trả: {{from}} cho {{to}}",
+      "settle": {
+        "title": "Đánh dấu khoản nợ đã trả",
+        "text": "{{from}} đã trả cho {{to}}",
+        "amount": "Số tiền đã trả",
+        "note": "Ghi chú",
+        "confirm": "Đánh dấu đã trả",
+        "amountInvalid": "Nhập số tiền nguyên từ 1 đến {{max}}",
+        "noteTooLong": "Ghi chú tối đa {{max}} ký tự",
+        "hint": "Chỉ ghi nhận khoản thanh toán: không có tiền nào đi qua ứng dụng."
+      },
+      "history": {
+        "empty": "Chưa có khoản thanh toán nào.",
+        "paid": "{{from}} đã trả {{to}}",
+        "status": {
+          "paid": "Đã trả",
+          "voided": "Đã hoàn tác"
+        },
+        "undo": "Hoàn tác",
+        "undoItem": "Hoàn tác khoản {{from}} trả {{to}}",
+        "undoTitle": "Hoàn tác khoản thanh toán này?",
+        "undoText": "Khoản {{amount}} từ {{from}} cho {{to}} sẽ được đánh dấu đã hoàn tác và khoản nợ quay lại.",
+        "undoneBy": "{{name}} đã hoàn tác"
+      }
+    }
   },
   "recommend": {
     "open": "Gợi ý điểm đến bằng AI",

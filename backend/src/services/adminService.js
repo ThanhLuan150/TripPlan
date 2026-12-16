@@ -1,5 +1,6 @@
 import tripMemberService from "./tripMemberService.js";
 import tripInvitationService from "./tripInvitationService.js";
+import tripSplitService from "./tripSplitService.js";
 import tripChangeService from "./tripChangeService.js";
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
@@ -610,6 +611,29 @@ const revokeTripInvitation = async (actor, id, invitationId) => {
 // Invitation statistics of the whole system.
 const invitationStats = () => tripInvitationService.stats();
 
+// ---- group expense splitting (TRIP-003) ------------------------------------------
+
+// Balances, group expenses and settlement history of any trip, to look into a dispute.
+const tripSplit = async (id) => tripSplitService.adminOverview(await findLiveTrip(id));
+
+const splitStats = () => tripSplitService.stats();
+
+// Removes a wrong or abusive group expense; the balances are recomputed from what is left.
+const removeGroupExpense = async (actor, id, expenseId) => {
+    const trip = await findLiveTrip(id);
+    const result = await tripSplitService.adminDeleteExpense(trip, expenseId);
+    await activityLogService.record({ actor, action: "removeGroupExpense", target: trip.nameTrip, level: "warning" });
+    return { ...result, tripId: String(trip._id) };
+};
+
+// Undoes a disputed payment: it stays in the history, marked "voided", and the debt comes back.
+const voidSettlement = async (actor, id, settlementId) => {
+    const trip = await findLiveTrip(id);
+    const result = await tripSplitService.adminVoidSettlement(trip, actor, settlementId);
+    await activityLogService.record({ actor, action: "voidSettlement", target: trip.nameTrip, level: "warning" });
+    return { ...result, tripId: String(trip._id) };
+};
+
 // Change history of any trip.
 const getTripHistory = async (id, query) => tripChangeService.list(await findLiveTrip(id), query);
 
@@ -1018,6 +1042,10 @@ export default {
     listTripInvitations,
     revokeTripInvitation,
     removeTripMember,
+    tripSplit,
+    splitStats,
+    removeGroupExpense,
+    voidSettlement,
     listReviews,
     deleteReview,
     listChallenges,

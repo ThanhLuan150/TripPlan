@@ -848,6 +848,100 @@
         "generic": "无法回应此邀请。"
       },
       "pageSubtitle": "回复其他人邀请你加入行程的邀请。"
+    },
+    "split": {
+      "title": "团体费用",
+      "hint": "记录谁付了钱，并在行程成员之间分摊费用。行程中的所有人都可以查看和添加团体费用。应用只负责记账，不经手任何资金。",
+      "add": "添加团体费用",
+      "loadFailed": "无法加载团体费用。",
+      "tabs": {
+        "expenses": "费用",
+        "balances": "债务",
+        "history": "付款记录"
+      },
+      "empty": "还没有团体费用。",
+      "listTotal": "团体合计：{{amount}}",
+      "paidBy": "{{name}}已付款",
+      "addedBy": "由{{name}}添加",
+      "people": "由{{count}}人分摊",
+      "showDetails": "查看详情",
+      "hideDetails": "隐藏详情",
+      "detail": {
+        "paid": "{{name}}已付款",
+        "share": "{{name}}的份额"
+      },
+      "splitType": {
+        "equal": "平均分摊",
+        "custom": "自定义"
+      },
+      "form": {
+        "addTitle": "新建团体费用",
+        "editTitle": "编辑团体费用",
+        "paidBy": "付款人",
+        "splitType": "分摊方式",
+        "participants": "参与分摊的人",
+        "shareOf": "{{name}}的份额",
+        "remainingZero": "各人份额之和等于费用金额。",
+        "remainingLeft": "还有{{amount}}未分配",
+        "remainingOver": "超出{{amount}}"
+      },
+      "errors": {
+        "payerRequired": "请选择付款人",
+        "participantsRequired": "请至少选择一人",
+        "participantsInvalid": "只有本行程的成员才能参与",
+        "shareInvalid": "每个份额必须是不小于1的整数",
+        "sharesMismatch": "各人份额之和必须等于费用金额",
+        "saveFailed": "无法保存团体费用",
+        "deleteFailed": "无法删除团体费用",
+        "settleFailed": "无法记录这笔付款",
+        "undoFailed": "无法撤销这笔付款"
+      },
+      "deleteTitle": "删除这笔费用？",
+      "deleteText": "“{{name}}”将被删除，债务会重新计算。",
+      "totals": "团体支出：{{total}} · 已结清：{{settled}}",
+      "membersTitle": "每个人的余额",
+      "columns": {
+        "person": "成员",
+        "paid": "已付",
+        "owed": "应分摊",
+        "balance": "差额",
+        "status": "状态"
+      },
+      "you": "你",
+      "status": {
+        "settled": "已结清",
+        "owes": "未付款",
+        "owed": "待收款"
+      },
+      "debtsTitle": "谁欠谁",
+      "allSettled": "所有人都已结清。",
+      "noExpensesYet": "还没有团体费用，无需结算。",
+      "owes": "{{from}}欠{{to}}",
+      "markPaid": "标记为已付款",
+      "markPaidItem": "标记为已付款：{{from}}付给{{to}}",
+      "settle": {
+        "title": "将债务标记为已付款",
+        "text": "{{from}}已付给{{to}}",
+        "amount": "已付金额",
+        "note": "备注",
+        "confirm": "标记为已付款",
+        "amountInvalid": "请输入1到{{max}}之间的整数",
+        "noteTooLong": "备注最多{{max}}个字符",
+        "hint": "这里只记录付款：资金不会经过应用。"
+      },
+      "history": {
+        "empty": "还没有付款记录。",
+        "paid": "{{from}}付给{{to}}",
+        "status": {
+          "paid": "已付款",
+          "voided": "已撤销"
+        },
+        "undo": "撤销",
+        "undoItem": "撤销{{from}}付给{{to}}的款项",
+        "undoTitle": "撤销这笔付款？",
+        "undoText": "{{from}}付给{{to}}的{{amount}}将标记为已撤销，债务会恢复。",
+        "undoneBy": "由{{name}}撤销"
+      }
     }
   },
   "destinations": {
@@ -1594,6 +1688,34 @@
         "title": "行程邀请",
         "total": "总计",
         "acceptRate": "接受率"
+      },
+      "split": {
+        "title": "团体费用",
+        "loading": "加载中…",
+        "loadFailed": "无法加载团体费用。",
+        "none": "此行程没有团体费用。",
+        "totals": "{{count}}笔费用 · {{total}} · 已结清 {{settled}}",
+        "paidOwed": "已付 {{paid}} · 应分摊 {{owed}}",
+        "expenses": "费用",
+        "payments": "付款",
+        "noExpenses": "没有费用。",
+        "noPayments": "没有付款。",
+        "removeExpenseItem": "删除费用：{{name}}",
+        "removeExpenseTitle": "删除这笔团体费用？",
+        "removeExpenseText": "“{{name}}”将被删除，行程的债务会重新计算。仅用于解决争议。",
+        "removeExpense": "删除",
+        "expenseRemoved": "已删除“{{name}}”",
+        "undoItem": "撤销{{from}}付给{{to}}的款项",
+        "undoTitle": "撤销这笔付款？",
+        "undoText": "{{from}}付给{{to}}的款项将标记为已撤销，债务会恢复。该记录仍保留在历史中。",
+        "undo": "撤销",
+        "undone": "付款已撤销"
+      },
+      "splitStats": {
+        "title": "团体费用分摊",
+        "groupExpenses": "团体费用",
+        "settlements": "付款",
+        "voided": "已撤销"
       }
     },
     "challenges": {
@@ -1870,7 +1992,9 @@
         "removeComment": "已移除评论",
         "revokeShare": "关闭分享链接",
         "removeTranslation": "移除 AI 翻译",
-        "revokeInvitation": "撤销行程邀请"
+        "revokeInvitation": "撤销行程邀请",
+        "removeGroupExpense": "删除了团体费用",
+        "voidSettlement": "撤销了团体付款"
       }
     },
     "rolesPage": {

@@ -38,6 +38,9 @@ export const queryKeys = {
   tripBudget: (id: string) => ['tripBudget', id] as const,
   tripExpenses: (id: string) => ['tripExpenses', id] as const,
   tripExpenseSummary: (id: string) => ['tripExpenseSummary', id] as const,
+  splitExpenses: (id: string) => ['splitExpenses', id] as const,
+  splitBalances: (id: string) => ['splitBalances', id] as const,
+  splitSettlements: (id: string) => ['splitSettlements', id] as const,
   publicTrips: ['publicTrips'] as const,
   tripPost: (id: string) => ['tripPost', id] as const,
   destinationReviews: (destination: string) =>
@@ -183,6 +186,16 @@ export const useTripExpenseSummary = (id: string) =>
     queryKey: queryKeys.tripExpenseSummary(id),
     queryFn: () => tripsApi.expenseSummary(id),
   });
+
+// group expense splitting (TRIP-003)
+export const useSplitExpenses = (id: string) =>
+  useQuery({queryKey: queryKeys.splitExpenses(id), queryFn: () => tripsApi.splitExpenses(id)});
+
+export const useSplitBalances = (id: string) =>
+  useQuery({queryKey: queryKeys.splitBalances(id), queryFn: () => tripsApi.splitBalances(id)});
+
+export const useSplitSettlements = (id: string) =>
+  useQuery({queryKey: queryKeys.splitSettlements(id), queryFn: () => tripsApi.settlements(id)});
 
 export const useTripBudget = (id: string) =>
   useQuery({

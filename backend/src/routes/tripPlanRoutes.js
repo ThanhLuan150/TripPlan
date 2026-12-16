@@ -3,6 +3,7 @@ import tripPlanController from "../controllers/tripPlanController.js";
 import tripPostController from "../controllers/tripPostController.js";
 import tripNoteController from "../controllers/tripNoteController.js";
 import tripExpenseController from "../controllers/tripExpenseController.js";
+import tripSplitController from "../controllers/tripSplitController.js";
 import tripInvitationController from "../controllers/tripInvitationController.js";
 import tripMemberController from "../controllers/tripMemberController.js";
 import tripBudgetController from "../controllers/tripBudgetController.js";
@@ -77,6 +78,16 @@ router.get("/:id/expenses/export-pdf", ownTrip, tripExpenseController.exportPdf)
 router.post("/:id/expenses", ownTrip, tripExpenseController.createExpense);    // role: user|admin + owner of the trip — { name, amount, category, date, location?, note? }; never touches the AI estimate
 router.put("/:id/expenses/:expenseId", ownTrip, ownExpense, tripExpenseController.updateExpense);    // role: user|admin + owner of the trip and of the expense — same body as create
 router.delete("/:id/expenses/:expenseId", ownTrip, ownExpense, tripExpenseController.deleteExpense); // role: user|admin + owner of the trip and of the expense
+// TRIP-003 group expense splitting: every member of the trip (owner, edit, view) takes part; a stranger gets 404
+router.get("/:id/split/expenses", viewTrip, tripSplitController.listExpenses);          // role: user|admin + owner or member — group expenses with who paid and the shares
+router.post("/:id/split/expenses", viewTrip, tripSplitController.createExpense);        // role: user|admin + owner or member — { name, amount, category, date, splitType: "equal"|"custom", paidBy?, participants? }
+router.get("/:id/split/expenses/:expenseId", viewTrip, tripSplitController.getExpense); // role: user|admin + owner or member — one group expense with its shares
+router.put("/:id/split/expenses/:expenseId", viewTrip, tripSplitController.updateExpense);    // role: user|admin + the author of the expense or the trip owner — same body as create
+router.delete("/:id/split/expenses/:expenseId", viewTrip, tripSplitController.deleteExpense); // role: user|admin + the author of the expense or the trip owner
+router.get("/:id/split/balances", viewTrip, tripSplitController.overview);              // role: user|admin + owner or member — paid / owed per person and who owes whom
+router.get("/:id/split/settlements", viewTrip, tripSplitController.listSettlements);    // role: user|admin + owner or member — settlement history
+router.post("/:id/split/settlements", viewTrip, tripSplitController.createSettlement); // role: user|admin + the debtor, the creditor or the owner — { from, to, amount?, note? }; marks a debt as paid
+router.post("/:id/split/settlements/:settlementId/void", viewTrip, tripSplitController.voidSettlement); // role: user|admin + the two people or the owner — undoes a payment (kept in the history)
 router.delete("/:id", ownTrip, tripPlanController.deleteTrip);           // role: user|admin + owner of the trip — soft delete
 router.get("/location/:id", viewTrip, tripPlanController.getTripLocations); // role: user|admin + owner of the trip
 

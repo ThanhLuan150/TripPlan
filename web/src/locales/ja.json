@@ -848,6 +848,100 @@
         "generic": "この招待に回答できませんでした。"
       },
       "pageSubtitle": "他の人からの旅行への招待に回答します。"
+    },
+    "split": {
+      "title": "グループの支出",
+      "hint": "誰が支払ったかを記録し、旅行のメンバーで費用を分けます。メンバー全員がグループの支出を見て追加できます。アプリは記録のみで、お金はアプリを通りません。",
+      "add": "グループの支出を追加",
+      "loadFailed": "グループの支出を読み込めませんでした。",
+      "tabs": {
+        "expenses": "支出",
+        "balances": "貸し借り",
+        "history": "支払い履歴"
+      },
+      "empty": "グループの支出はまだありません。",
+      "listTotal": "グループ合計：{{amount}}",
+      "paidBy": "{{name}}が支払い",
+      "addedBy": "{{name}}が追加",
+      "people": "{{count}}人で分担",
+      "showDetails": "詳細を表示",
+      "hideDetails": "詳細を隠す",
+      "detail": {
+        "paid": "{{name}}が支払い",
+        "share": "{{name}}の負担分"
+      },
+      "splitType": {
+        "equal": "均等",
+        "custom": "カスタム"
+      },
+      "form": {
+        "addTitle": "新しいグループの支出",
+        "editTitle": "グループの支出を編集",
+        "paidBy": "支払った人",
+        "splitType": "分け方",
+        "participants": "分担する人",
+        "shareOf": "{{name}}の負担分",
+        "remainingZero": "負担分の合計が支出と一致しています。",
+        "remainingLeft": "あと{{amount}}が未割り当て",
+        "remainingOver": "{{amount}}超過"
+      },
+      "errors": {
+        "payerRequired": "支払った人を選んでください",
+        "participantsRequired": "1人以上選んでください",
+        "participantsInvalid": "この旅行のメンバーのみ参加できます",
+        "shareInvalid": "各負担分は1以上の整数にしてください",
+        "sharesMismatch": "負担分の合計を支出と一致させてください",
+        "saveFailed": "グループの支出を保存できませんでした",
+        "deleteFailed": "グループの支出を削除できませんでした",
+        "settleFailed": "支払いを記録できませんでした",
+        "undoFailed": "支払いを取り消せませんでした"
+      },
+      "deleteTitle": "この支出を削除しますか？",
+      "deleteText": "「{{name}}」を削除し、貸し借りを再計算します。",
+      "totals": "グループの支出：{{total}} ・ 精算済み：{{settled}}",
+      "membersTitle": "各メンバーの残高",
+      "columns": {
+        "person": "メンバー",
+        "paid": "支払い",
+        "owed": "負担分",
+        "balance": "残高",
+        "status": "状態"
+      },
+      "you": "あなた",
+      "status": {
+        "settled": "精算済み",
+        "owes": "未払い",
+        "owed": "受け取り"
+      },
+      "debtsTitle": "誰が誰に支払うか",
+      "allSettled": "全員の精算が完了しています。",
+      "noExpensesYet": "グループの支出がないため、精算するものはありません。",
+      "owes": "{{from}}は{{to}}に支払う",
+      "markPaid": "支払い済みにする",
+      "markPaidItem": "支払い済みにする：{{from}}→{{to}}",
+      "settle": {
+        "title": "借りを支払い済みにする",
+        "text": "{{from}}が{{to}}に支払いました",
+        "amount": "支払った金額",
+        "note": "メモ",
+        "confirm": "支払い済みにする",
+        "amountInvalid": "1〜{{max}}の整数を入力してください",
+        "noteTooLong": "メモは{{max}}文字までです",
+        "hint": "支払いを記録するだけです。お金はアプリを通りません。"
+      },
+      "history": {
+        "empty": "支払いはまだありません。",
+        "paid": "{{from}}が{{to}}に支払い",
+        "status": {
+          "paid": "支払い済み",
+          "voided": "取り消し済み"
+        },
+        "undo": "取り消す",
+        "undoItem": "{{from}}から{{to}}への支払いを取り消す",
+        "undoTitle": "この支払いを取り消しますか？",
+        "undoText": "{{from}}から{{to}}への{{amount}}の支払いを取り消し済みにし、借りが元に戻ります。",
+        "undoneBy": "{{name}}が取り消し"
+      }
     }
   },
   "destinations": {
@@ -1594,6 +1688,34 @@
         "title": "旅行への招待",
         "total": "合計",
         "acceptRate": "承諾率"
+      },
+      "split": {
+        "title": "グループの支出",
+        "loading": "読み込み中…",
+        "loadFailed": "グループの支出を読み込めませんでした。",
+        "none": "この旅行にはグループの支出がありません。",
+        "totals": "{{count}}件 ・ {{total}} ・ 精算済み {{settled}}",
+        "paidOwed": "支払い {{paid}} ・ 負担分 {{owed}}",
+        "expenses": "支出",
+        "payments": "支払い",
+        "noExpenses": "支出はありません。",
+        "noPayments": "支払いはありません。",
+        "removeExpenseItem": "支出を削除：{{name}}",
+        "removeExpenseTitle": "このグループの支出を削除しますか？",
+        "removeExpenseText": "「{{name}}」を削除し、旅行の貸し借りを再計算します。紛争の解決にのみ使用してください。",
+        "removeExpense": "削除",
+        "expenseRemoved": "「{{name}}」を削除しました",
+        "undoItem": "{{from}}から{{to}}への支払いを取り消す",
+        "undoTitle": "この支払いを取り消しますか？",
+        "undoText": "{{from}}から{{to}}への支払いを取り消し済みにし、借りが元に戻ります。履歴には残ります。",
+        "undo": "取り消す",
+        "undone": "支払いを取り消しました"
+      },
+      "splitStats": {
+        "title": "グループ費用の分担",
+        "groupExpenses": "グループの支出",
+        "settlements": "支払い",
+        "voided": "取り消し"
       }
     },
     "challenges": {
@@ -1870,7 +1992,9 @@
         "removeComment": "コメントを削除しました",
         "revokeShare": "共有リンクを無効化しました",
         "removeTranslation": "AI翻訳を削除しました",
-        "revokeInvitation": "旅行への招待を取り消しました"
+        "revokeInvitation": "旅行への招待を取り消しました",
+        "removeGroupExpense": "グループの支出を削除しました",
+        "voidSettlement": "グループの支払いを取り消しました"
       }
     },
     "rolesPage": {

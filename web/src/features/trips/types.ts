@@ -540,3 +540,109 @@ export interface SharedWithMeTrip {
   owner: TripPerson | null;
   sharedAt: string;
 }
+
+// ---- Group expense splitting (TRIP-003) ----------------------------------------------------
+// An expense paid by one member and divided among some members. Equal: the amount / the number of people (the
+// remainder goes to the first people); custom: an amount for each person that adds up to the expense.
+export const SPLIT_TYPES = ['equal', 'custom'] as const;
+export type SplitType = (typeof SPLIT_TYPES)[number];
+
+export interface SplitShare {
+  user: TripPerson;
+  amount: number;
+}
+
+export interface SplitExpense {
+  _id: string;
+  tripId: string;
+  name: string;
+  amount: number;
+  category: ExpenseCategory;
+  date: string;
+  location: string;
+  note: string;
+  splitType: SplitType;
+  paidBy: TripPerson;
+  createdBy: TripPerson;
+  shares: SplitShare[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SplitExpenseList {
+  tripId: string;
+  currency: string;
+  total: number;
+  expenses: SplitExpense[];
+}
+
+// what the form sends: `participants` are ids for an equal split ({userId, amount} for a custom one)
+export interface SplitExpenseInput extends ExpenseInput {
+  splitType: SplitType;
+  paidBy: string;
+  participants: string[] | {userId: string; amount: number}[];
+}
+
+// "owed": the group owes this person; "owes": this person owes the group; "settled": nothing left to pay
+export type BalanceStatus = 'owed' | 'owes' | 'settled';
+
+export interface SplitMemberBalance {
+  user: TripPerson;
+  paid: number;
+  owed: number;
+  sent: number;
+  received: number;
+  net: number;
+  status: BalanceStatus;
+  isMember: boolean;
+}
+
+export interface SplitDebt {
+  from: TripPerson;
+  to: TripPerson;
+  amount: number;
+}
+
+export interface SplitOverview {
+  tripId: string;
+  currency: string;
+  count: number;
+  total: number;
+  settledAmount: number;
+  members: SplitMemberBalance[];
+  // who pays whom, the fewest payments
+  debts: SplitDebt[];
+  // the debts that involve the caller
+  mine: SplitDebt[];
+  allSettled: boolean;
+}
+
+export type SettlementStatus = 'paid' | 'voided';
+
+export interface Settlement {
+  id: string;
+  tripId: string;
+  from: TripPerson;
+  to: TripPerson;
+  amount: number;
+  note: string;
+  status: SettlementStatus;
+  createdBy: TripPerson;
+  voidedBy: TripPerson | null;
+  voidedAt: string | null;
+  createdAt: string;
+}
+
+export interface SettlementInput {
+  from: string;
+  to: string;
+  amount?: number;
+  note?: string;
+}
+
+// admin: everything about one trip's group money, to look into a dispute
+export interface AdminSplitOverview extends SplitOverview {
+  expenses: SplitExpense[];
+  settlements: Settlement[];
+}
+export const MAX_SETTLEMENT_NOTE = 200;

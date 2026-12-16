@@ -261,6 +261,8 @@ export type LogAction =
   | 'removePost'
   | 'revokeShare'
   | 'revokeInvitation'
+  | 'removeGroupExpense'
+  | 'voidSettlement'
   | 'removeTranslation'
   | 'deleteReview'
   | 'removeComment'

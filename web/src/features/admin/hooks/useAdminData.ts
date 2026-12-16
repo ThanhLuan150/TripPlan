@@ -144,6 +144,26 @@ export const useRevokeTripInvitation = () =>
     ({id, invitationId}: {id: string; invitationId: string}) => api.revokeTripInvitation(id, invitationId),
     ['trip-invitations', 'trip-history', 'invitation-stats'],
   );
+export const useAdminTripSplit = (id: string) =>
+  useQuery({
+    queryKey: ['admin', 'trip-split', id],
+    queryFn: () => api.fetchTripSplit(id),
+  });
+export const useSplitStats = () =>
+  useQuery({
+    queryKey: ['admin', 'split-stats'],
+    queryFn: api.fetchSplitStats,
+  });
+export const useRemoveGroupExpense = () =>
+  useChange(
+    ({id, expenseId}: {id: string; expenseId: string}) => api.removeGroupExpense(id, expenseId),
+    ['trip-split', 'split-stats'],
+  );
+export const useVoidSettlement = () =>
+  useChange(
+    ({id, settlementId}: {id: string; settlementId: string}) => api.voidTripSettlement(id, settlementId),
+    ['trip-split', 'split-stats'],
+  );
 export const useRemoveTripMember = () =>
   useChange(
     ({id, userId}: {id: string; userId: string}) => api.removeTripMember(id, userId),

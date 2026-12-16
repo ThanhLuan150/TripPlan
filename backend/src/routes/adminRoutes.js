@@ -32,6 +32,10 @@ router.get("/trips/:id/members", adminController.listTripMembers);       // the 
 router.get("/invitations/stats", adminController.invitationStats);        // { total, byStatus: { pending, accepted, declined, revoked, expired }, acceptRate }
 router.get("/trips/:id/invitations", adminController.listTripInvitations);  // invitations of a trip with their status (pending / accepted / declined / revoked / expired)
 router.delete("/trips/:id/invitations/:invitationId", adminController.revokeTripInvitation); // revokes a pending invitation; logged
+router.get("/split/stats", adminController.splitStats);                      // { groupExpenses, settlements, voidedSettlements, settledAmount } (counts only)
+router.get("/trips/:id/split", adminController.tripSplit);                   // dispute view: balances, group expenses and settlement history of a trip
+router.delete("/trips/:id/split/expenses/:expenseId", adminController.removeGroupExpense);   // removes a wrong / abusive group expense; logged
+router.post("/trips/:id/split/settlements/:settlementId/void", adminController.voidSettlement); // undoes a disputed payment (kept in the history); logged
 router.delete("/trips/:id/members/:userId", adminController.removeTripMember); // removes a member (never the owner); logged
 router.get("/trips/:id/history", adminController.getTripHistory);        // change history of a trip (?page &limit)
 router.delete("/trips/:id/share", adminController.revokeShare);       // turns the share link of a trip off (the old link stops working)

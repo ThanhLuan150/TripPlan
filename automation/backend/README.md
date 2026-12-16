@@ -27,6 +27,7 @@ set the AI answer, switch the rate limits on, take the database away.
 | `content.cy.ts` | public content, reports, profile, account delete, image upload and download |
 | `ai-geo.cy.ts` | chat with the assistant, trip generation, province / route lookup |
 | `admin.cy.ts` | 401 / 403 / 200 per admin route, users (create, suspend, bulk, edit), trips, challenges, announcements, videos, settings, logs, moderation, showcase |
+| `trip-split.cy.ts` | group expense splitting (TRIP-003) on the real database: equal and custom split (rounding), balances and debts, mark paid / partial / undo, history, who may edit or settle, outsiders get 404, admin view / remove / void / stats |
 | `errors.cy.ts` | error format, CORS, the database going down |
 | `limits.cy.ts` | the 429 rate limit of the sign-in routes |
 | `activityNotifications.cy.ts` | community activity notifications (COMMUNITY-010): like, comment, reply, mention, follow, save and comment like on the real database; no self-notification, no duplicates, paging, read / unread, ownership, per-kind switches, cleanup when a comment is removed |

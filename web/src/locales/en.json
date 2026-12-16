@@ -951,6 +951,100 @@
         "generic": "Could not answer this invitation."
       },
       "pageSubtitle": "Answer the invitations other people sent you to join their trips."
+    },
+    "split": {
+      "title": "Group expenses",
+      "hint": "Record who paid and split the cost with the people on this trip. Everyone on the trip can see and add group expenses. This only keeps the accounts: no money moves through the app.",
+      "add": "Add group expense",
+      "loadFailed": "Could not load the group expenses.",
+      "tabs": {
+        "expenses": "Expenses",
+        "balances": "Balances",
+        "history": "Payment history"
+      },
+      "empty": "No group expenses yet.",
+      "listTotal": "Group total: {{amount}}",
+      "paidBy": "Paid by {{name}}",
+      "addedBy": "added by {{name}}",
+      "people": "Shared by {{count}}",
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "detail": {
+        "paid": "{{name}} paid",
+        "share": "Share of {{name}}"
+      },
+      "splitType": {
+        "equal": "Equal",
+        "custom": "Custom"
+      },
+      "form": {
+        "addTitle": "New group expense",
+        "editTitle": "Edit group expense",
+        "paidBy": "Paid by",
+        "splitType": "How to split",
+        "participants": "Shared by",
+        "shareOf": "Share of {{name}}",
+        "remainingZero": "The shares add up to the expense.",
+        "remainingLeft": "{{amount}} still to share",
+        "remainingOver": "{{amount}} too much"
+      },
+      "errors": {
+        "payerRequired": "Choose who paid",
+        "participantsRequired": "Choose at least one person",
+        "participantsInvalid": "Only people on this trip can take part",
+        "shareInvalid": "Every share must be a whole number of at least 1",
+        "sharesMismatch": "The shares must add up to the expense",
+        "saveFailed": "Could not save the group expense",
+        "deleteFailed": "Could not delete the group expense",
+        "settleFailed": "Could not record the payment",
+        "undoFailed": "Could not undo the payment"
+      },
+      "deleteTitle": "Delete this expense?",
+      "deleteText": "\"{{name}}\" will be removed and the balances recalculated.",
+      "totals": "Group spending: {{total}} · Already settled: {{settled}}",
+      "membersTitle": "Balance of each person",
+      "columns": {
+        "person": "Person",
+        "paid": "Paid",
+        "owed": "Share",
+        "balance": "Balance",
+        "status": "Status"
+      },
+      "you": "you",
+      "status": {
+        "settled": "Settled",
+        "owes": "Not paid yet",
+        "owed": "To receive"
+      },
+      "debtsTitle": "Who owes whom",
+      "allSettled": "Everyone is settled up.",
+      "noExpensesYet": "No group expenses yet, nothing to settle.",
+      "owes": "{{from}} owes {{to}}",
+      "markPaid": "Mark as paid",
+      "markPaidItem": "Mark as paid: {{from}} to {{to}}",
+      "settle": {
+        "title": "Mark a debt as paid",
+        "text": "{{from}} paid {{to}}",
+        "amount": "Amount paid",
+        "note": "Note",
+        "confirm": "Mark as paid",
+        "amountInvalid": "Enter a whole amount from 1 to {{max}}",
+        "noteTooLong": "The note can have at most {{max}} characters",
+        "hint": "This only records the payment: no money moves through the app."
+      },
+      "history": {
+        "empty": "No payments yet.",
+        "paid": "{{from}} paid {{to}}",
+        "status": {
+          "paid": "Paid",
+          "voided": "Undone"
+        },
+        "undo": "Undo",
+        "undoItem": "Undo the payment of {{from}} to {{to}}",
+        "undoTitle": "Undo this payment?",
+        "undoText": "The payment of {{amount}} from {{from}} to {{to}} will be marked as undone and the debt comes back.",
+        "undoneBy": "undone by {{name}}"
+      }
     }
   },
   "destinations": {
@@ -1813,6 +1907,34 @@
         "title": "Trip invitations",
         "total": "Total",
         "acceptRate": "Acceptance rate"
+      },
+      "split": {
+        "title": "Group expenses",
+        "loading": "Loading…",
+        "loadFailed": "Could not load the group expenses.",
+        "none": "No group expenses on this trip.",
+        "totals": "{{count}} expenses · {{total}} · settled {{settled}}",
+        "paidOwed": "paid {{paid}} · share {{owed}}",
+        "expenses": "Expenses",
+        "payments": "Payments",
+        "noExpenses": "No expenses.",
+        "noPayments": "No payments.",
+        "removeExpenseItem": "Remove expense: {{name}}",
+        "removeExpenseTitle": "Remove this group expense?",
+        "removeExpenseText": "\"{{name}}\" will be removed and the balances of the trip recalculated. Use this only to settle a dispute.",
+        "removeExpense": "Remove",
+        "expenseRemoved": "\"{{name}}\" removed",
+        "undoItem": "Undo the payment of {{from}} to {{to}}",
+        "undoTitle": "Undo this payment?",
+        "undoText": "The payment from {{from}} to {{to}} will be marked as undone and the debt comes back. It stays in the history.",
+        "undo": "Undo",
+        "undone": "Payment undone"
+      },
+      "splitStats": {
+        "title": "Group expense splitting",
+        "groupExpenses": "Group expenses",
+        "settlements": "Payments",
+        "voided": "Undone"
       }
     },
     "challenges": {
@@ -2089,7 +2211,9 @@
         "removeComment": "Removed a comment",
         "revokeShare": "Turned off a share link",
         "removeTranslation": "Removed an AI translation",
-        "revokeInvitation": "Revoked a trip invitation"
+        "revokeInvitation": "Revoked a trip invitation",
+        "removeGroupExpense": "Removed a group expense",
+        "voidSettlement": "Undid a group payment"
       }
     },
     "rolesPage": {

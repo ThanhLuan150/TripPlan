@@ -848,6 +848,100 @@
         "generic": "이 초대에 응답할 수 없습니다."
       },
       "pageSubtitle": "다른 사람이 보낸 여행 초대에 응답하세요."
+    },
+    "split": {
+      "title": "그룹 지출",
+      "hint": "누가 결제했는지 기록하고 여행 멤버끼리 비용을 나눕니다. 여행의 모든 멤버가 그룹 지출을 보고 추가할 수 있습니다. 앱은 장부만 관리하며 돈은 앱을 거치지 않습니다.",
+      "add": "그룹 지출 추가",
+      "loadFailed": "그룹 지출을 불러오지 못했습니다.",
+      "tabs": {
+        "expenses": "지출",
+        "balances": "정산 현황",
+        "history": "결제 내역"
+      },
+      "empty": "아직 그룹 지출이 없습니다.",
+      "listTotal": "그룹 합계: {{amount}}",
+      "paidBy": "{{name}} 결제",
+      "addedBy": "{{name}} 추가",
+      "people": "{{count}}명이 분담",
+      "showDetails": "자세히 보기",
+      "hideDetails": "자세히 숨기기",
+      "detail": {
+        "paid": "{{name}} 결제",
+        "share": "{{name}}의 몫"
+      },
+      "splitType": {
+        "equal": "균등",
+        "custom": "직접 입력"
+      },
+      "form": {
+        "addTitle": "새 그룹 지출",
+        "editTitle": "그룹 지출 수정",
+        "paidBy": "결제한 사람",
+        "splitType": "나누는 방법",
+        "participants": "분담하는 사람",
+        "shareOf": "{{name}}의 몫",
+        "remainingZero": "각자의 몫의 합이 지출과 같습니다.",
+        "remainingLeft": "{{amount}} 남음",
+        "remainingOver": "{{amount}} 초과"
+      },
+      "errors": {
+        "payerRequired": "결제한 사람을 선택하세요",
+        "participantsRequired": "한 명 이상 선택하세요",
+        "participantsInvalid": "이 여행의 멤버만 참여할 수 있습니다",
+        "shareInvalid": "각 몫은 1 이상의 정수여야 합니다",
+        "sharesMismatch": "각자의 몫의 합이 지출과 같아야 합니다",
+        "saveFailed": "그룹 지출을 저장하지 못했습니다",
+        "deleteFailed": "그룹 지출을 삭제하지 못했습니다",
+        "settleFailed": "결제를 기록하지 못했습니다",
+        "undoFailed": "결제를 취소하지 못했습니다"
+      },
+      "deleteTitle": "이 지출을 삭제할까요?",
+      "deleteText": "\"{{name}}\"을(를) 삭제하고 정산 현황을 다시 계산합니다.",
+      "totals": "그룹 지출: {{total}} · 정산 완료: {{settled}}",
+      "membersTitle": "멤버별 잔액",
+      "columns": {
+        "person": "멤버",
+        "paid": "결제",
+        "owed": "분담액",
+        "balance": "잔액",
+        "status": "상태"
+      },
+      "you": "나",
+      "status": {
+        "settled": "정산 완료",
+        "owes": "미정산",
+        "owed": "받을 돈"
+      },
+      "debtsTitle": "누가 누구에게 줘야 하나",
+      "allSettled": "모두 정산을 마쳤습니다.",
+      "noExpensesYet": "그룹 지출이 없어 정산할 것이 없습니다.",
+      "owes": "{{from}} → {{to}}",
+      "markPaid": "결제 완료로 표시",
+      "markPaidItem": "결제 완료로 표시: {{from}} → {{to}}",
+      "settle": {
+        "title": "빚을 결제 완료로 표시",
+        "text": "{{from}}이(가) {{to}}에게 결제했습니다",
+        "amount": "결제한 금액",
+        "note": "메모",
+        "confirm": "결제 완료로 표시",
+        "amountInvalid": "1에서 {{max}} 사이의 정수를 입력하세요",
+        "noteTooLong": "메모는 최대 {{max}}자입니다",
+        "hint": "결제를 기록만 합니다. 돈은 앱을 거치지 않습니다."
+      },
+      "history": {
+        "empty": "아직 결제 내역이 없습니다.",
+        "paid": "{{from}} → {{to}} 결제",
+        "status": {
+          "paid": "결제 완료",
+          "voided": "취소됨"
+        },
+        "undo": "취소",
+        "undoItem": "{{from}}의 {{to}}에 대한 결제 취소",
+        "undoTitle": "이 결제를 취소할까요?",
+        "undoText": "{{from}}이(가) {{to}}에게 보낸 {{amount}} 결제를 취소됨으로 표시하고 빚이 다시 생깁니다.",
+        "undoneBy": "{{name}} 취소"
+      }
     }
   },
   "destinations": {
@@ -1594,6 +1688,34 @@
         "title": "여행 초대",
         "total": "전체",
         "acceptRate": "수락률"
+      },
+      "split": {
+        "title": "그룹 지출",
+        "loading": "불러오는 중…",
+        "loadFailed": "그룹 지출을 불러오지 못했습니다.",
+        "none": "이 여행에는 그룹 지출이 없습니다.",
+        "totals": "{{count}}건 · {{total}} · 정산 {{settled}}",
+        "paidOwed": "결제 {{paid}} · 분담액 {{owed}}",
+        "expenses": "지출",
+        "payments": "결제",
+        "noExpenses": "지출이 없습니다.",
+        "noPayments": "결제가 없습니다.",
+        "removeExpenseItem": "지출 삭제: {{name}}",
+        "removeExpenseTitle": "이 그룹 지출을 삭제할까요?",
+        "removeExpenseText": "\"{{name}}\"을(를) 삭제하고 여행의 정산 현황을 다시 계산합니다. 분쟁 해결에만 사용하세요.",
+        "removeExpense": "삭제",
+        "expenseRemoved": "\"{{name}}\" 삭제됨",
+        "undoItem": "{{from}}의 {{to}}에 대한 결제 취소",
+        "undoTitle": "이 결제를 취소할까요?",
+        "undoText": "{{from}}이(가) {{to}}에게 보낸 결제를 취소됨으로 표시하고 빚이 다시 생깁니다. 내역에는 남습니다.",
+        "undo": "취소",
+        "undone": "결제를 취소했습니다"
+      },
+      "splitStats": {
+        "title": "그룹 비용 분담",
+        "groupExpenses": "그룹 지출",
+        "settlements": "결제",
+        "voided": "취소됨"
       }
     },
     "challenges": {
@@ -1870,7 +1992,9 @@
         "removeComment": "댓글 제거함",
         "revokeShare": "공유 링크 끔",
         "removeTranslation": "AI 번역 제거함",
-        "revokeInvitation": "여행 초대 취소"
+        "revokeInvitation": "여행 초대 취소",
+        "removeGroupExpense": "그룹 지출 삭제",
+        "voidSettlement": "그룹 결제 취소"
       }
     },
     "rolesPage": {

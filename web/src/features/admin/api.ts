@@ -119,5 +119,18 @@ export const fetchTripInvitations = (id: string) =>
   get<{items: import('../trips/types').TripInvitation[]}>(`/admin/trips/${id}/invitations`);
 export const revokeTripInvitation = async (id: string, invitationId: string) =>
   (await api.delete(`/admin/trips/${id}/invitations/${invitationId}`)).data;
+// TRIP-003 admin: the group money of a trip, to look into a dispute
+export const fetchTripSplit = (id: string) => get<import('../trips/types').AdminSplitOverview>(`/admin/trips/${id}/split`);
+export interface SplitStats {
+  groupExpenses: number;
+  settlements: number;
+  voidedSettlements: number;
+  settledAmount: number;
+}
+export const fetchSplitStats = () => get<SplitStats>('/admin/split/stats');
+export const removeGroupExpense = async (id: string, expenseId: string) =>
+  (await api.delete(`/admin/trips/${id}/split/expenses/${expenseId}`)).data;
+export const voidTripSettlement = async (id: string, settlementId: string) =>
+  (await api.post(`/admin/trips/${id}/split/settlements/${settlementId}/void`)).data;
 export const removeTripMember = async (id: string, userId: string) =>
   (await api.delete(`/admin/trips/${id}/members/${userId}`)).data;

@@ -12,7 +12,7 @@ import AdminSearch from '../components/AdminSearch';
 import AdminStatusBadge from '../components/AdminStatusBadge';
 import NoResults from '../components/NoResults';
 import {adminToolbar} from '../components/styles';
-import {useAdminTrips, useInvitationStats, useDeleteTrip, useRevokeShare, useUnpublishTrip} from '../hooks/useAdminData';
+import {useAdminTrips, useInvitationStats, useSplitStats, useDeleteTrip, useRevokeShare, useUnpublishTrip} from '../hooks/useAdminData';
 import TripDetailDialog from '../users/TripDetailDialog';
 import {useAdminToast} from '../hooks/useAdminToast';
 import {useAdminFormat} from '../hooks/useAdminFormat';
@@ -31,6 +31,7 @@ export default function TripsPage() {
   const revoke = useRevokeShare();
   const {data, isLoading} = useAdminTrips();
   const invitationStats = useInvitationStats().data;
+  const splitStats = useSplitStats().data;
   const table = useTableState(data, {
     searchText: trip => `${trip.nameTrip} ${trip.location} ${trip.owner}`,
     filters: {
@@ -175,6 +176,23 @@ export default function TripsPage() {
                 {t('admin.trips.invitationStats.acceptRate')}: <strong>{invitationStats.acceptRate}%</strong>
               </span>
             )}
+          </section>
+        </AdminCard>
+      )}
+
+      {splitStats && (
+        <AdminCard>
+          <section aria-label={t('admin.trips.splitStats.title')} className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4 text-sm">
+            <h2 className="font-semibold text-slate-900">{t('admin.trips.splitStats.title')}</h2>
+            <span className="text-slate-600">
+              {t('admin.trips.splitStats.groupExpenses')}: <strong>{splitStats.groupExpenses}</strong>
+            </span>
+            <span className="text-slate-600">
+              {t('admin.trips.splitStats.settlements')}: <strong>{splitStats.settlements}</strong>
+            </span>
+            <span className="text-slate-600">
+              {t('admin.trips.splitStats.voided')}: <strong>{splitStats.voidedSettlements}</strong>
+            </span>
           </section>
         </AdminCard>
       )}
