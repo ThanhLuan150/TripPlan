@@ -1,0 +1,66 @@
+import {StyleSheet} from 'react-native';
+import {colors, radius} from '../../lib/theme';
+
+// Shared by the packing list and its form / AI panel.
+export const styles = StyleSheet.create({
+  card: {
+    marginTop: 8,
+    padding: 14,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  head: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8},
+  title: {flex: 1, fontSize: 16, fontWeight: '700', color: colors.text},
+  subtitle: {fontSize: 14, fontWeight: '700', color: colors.text, marginBottom: 6},
+  hint: {fontSize: 12, color: colors.muted, marginTop: 6},
+  error: {fontSize: 13, color: colors.error, marginTop: 6},
+  retry: {color: colors.primaryDark, fontWeight: '700'},
+  empty: {
+    marginTop: 10,
+    padding: 14,
+    alignItems: 'center',
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.border,
+  },
+  form: {
+    marginTop: 12,
+    padding: 12,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    backgroundColor: colors.tint,
+  },
+  ai: {
+    marginTop: 12,
+    padding: 12,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: '#DDD6FE',
+    backgroundColor: '#F5F3FF',
+  },
+  label: {fontSize: 13, color: colors.label, marginTop: 8, marginBottom: 4},
+  input: {
+    padding: 10,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    color: colors.text,
+  },
+  invalid: {borderColor: colors.error},
+  actions: {flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 10},
+  button: {
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primary,
+  },
+  buttonText: {color: '#fff', fontWeight: '700'},
+  cancel: {backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border},
+  cancelText: {color: colors.body, fontWeight: '700'},
+  disabled: {opacity: 0.6},
+});

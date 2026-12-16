@@ -28,6 +28,7 @@ set the AI answer, switch the rate limits on, take the database away.
 | `ai-geo.cy.ts` | chat with the assistant, trip generation, province / route lookup |
 | `admin.cy.ts` | 401 / 403 / 200 per admin route, users (create, suspend, bulk, edit), trips, challenges, announcements, videos, settings, logs, moderation, showcase |
 | `trip-split.cy.ts` | group expense splitting (TRIP-003) on the real database: equal and custom split (rounding), balances and debts, mark paid / partial / undo, history, who may edit or settle, outsiders get 404, admin view / remove / void / stats |
+| `trip-packing.cy.ts` | packing list and travel checklist (TRIP-004) on the real database: create (idempotent), add / edit / delete an item, duplicate and validation errors, mark / unmark and progress, own categories (limit 10, items move to "other"), AI suggestions on the stubbed AI (prompt content, regenerate keeps manual and packed items, invalid answers save nothing), a personal list per person (owner, edit and view members; strangers get 404), admin sees counts only |
 | `errors.cy.ts` | error format, CORS, the database going down |
 | `limits.cy.ts` | the 429 rate limit of the sign-in routes |
 | `activityNotifications.cy.ts` | community activity notifications (COMMUNITY-010): like, comment, reply, mention, follow, save and comment like on the real database; no self-notification, no duplicates, paging, read / unread, ownership, per-kind switches, cleanup when a comment is removed |

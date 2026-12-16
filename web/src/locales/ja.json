@@ -942,6 +942,110 @@
         "undoText": "{{from}}から{{to}}への{{amount}}の支払いを取り消し済みにし、借りが元に戻ります。",
         "undoneBy": "{{name}}が取り消し"
       }
+    },
+    "packing": {
+      "title": "持ち物リスト・チェックリスト",
+      "hint": "この旅行用のあなた専用リストです。旅行を共有していても、あなただけが見られます。",
+      "add": "アイテムを追加",
+      "create": "空のリストを作成",
+      "created": "持ち物リストを作成しました",
+      "empty": "この旅行の持ち物リストはまだありません。空のリストを作成するか、AI に持ち物を提案してもらいましょう。",
+      "noItems": "リストは空です。アイテムを追加するか、AI に提案を依頼してください。",
+      "emptyCategory": "まだアイテムがありません",
+      "allPacked": "すべて準備できました。良い旅を！",
+      "onlyOpen": "未準備のアイテムだけ表示",
+      "edit": "アイテムを編集",
+      "remove": "アイテムを削除",
+      "aiBadge": "AI",
+      "quantityLabel": "数量: {{count}}",
+      "loadFailed": "持ち物リストを読み込めませんでした。",
+      "retry": "再試行",
+      "deleteList": "リスト全体を削除",
+      "deleteListTitle": "この持ち物リストを削除しますか？",
+      "deleteListText": "すべてのアイテム、独自カテゴリ、進捗が削除されます。元に戻せません。",
+      "listDeleted": "持ち物リストを削除しました",
+      "categories": {
+        "clothing": "衣類",
+        "toiletries": "身の回り品",
+        "medical": "薬・応急用品",
+        "documents": "書類",
+        "electronics": "電子機器",
+        "accessories": "旅行小物",
+        "other": "その他"
+      },
+      "progress": {
+        "none": "アイテムはまだありません",
+        "count": "{{total}} 件中 {{packed}} 件を準備済み",
+        "label": "準備の進捗",
+        "complete": "すべて準備できました！"
+      },
+      "form": {
+        "addTitle": "アイテムを追加",
+        "editTitle": "アイテムを編集",
+        "name": "アイテム",
+        "quantity": "数量",
+        "category": "カテゴリ",
+        "note": "メモ（任意）",
+        "cancel": "キャンセル",
+        "saving": "保存中…",
+        "save": "保存"
+      },
+      "ai": {
+        "title": "AI の提案",
+        "hint": "AI が目的地、日程、日数、アクティビティ、好みをもとにリストを作成します。自分で追加したアイテムや準備済みのアイテムは変更されません。",
+        "tripType": "旅行のタイプ",
+        "anyType": "指定なし",
+        "types": {
+          "relaxation": "リラックス",
+          "adventure": "アドベンチャー",
+          "cultural": "文化",
+          "family": "家族",
+          "romantic": "ロマンチック",
+          "backpacking": "バックパック旅行",
+          "luxury": "ラグジュアリー",
+          "foodie": "グルメ旅"
+        },
+        "notes": "AI に伝えたいことはありますか？（任意）",
+        "notesPlaceholder": "例: 幼児連れ、1日ハイキング、フォーマルなディナーあり",
+        "weather": "リアルタイムの天気データはありません。AI は出発時期の目的地の平均的な気候をもとに提案します。",
+        "generate": "持ち物リストを提案",
+        "regenerate": "提案をやり直す",
+        "loading": "AI が考えています…",
+        "notesTitle": "AI からのヒント",
+        "done": "{{added}} 件を追加し、古い提案 {{removed}} 件を置き換えました。",
+        "failed": "提案を取得できませんでした。もう一度お試しください。",
+        "invalid": "AI の回答を利用できませんでした。リストは変更されていません。もう一度お試しください。",
+        "unavailable": "AI は現在利用できません。リストは変更されていません。",
+        "regenerateTitle": "提案をやり直しますか？",
+        "regenerateText": "未準備の提案は新しい提案に置き換えられます。自分で追加したアイテムと準備済みのアイテムはそのまま残ります。"
+      },
+      "categoryManager": {
+        "title": "独自のカテゴリ",
+        "placeholder": "例: ビーチ用品",
+        "add": "カテゴリを追加",
+        "rename": "カテゴリ名を変更",
+        "renameLabel": "カテゴリ名",
+        "save": "名前を保存",
+        "cancel": "名前の変更をキャンセル",
+        "delete": "カテゴリを削除",
+        "deleteTitle": "このカテゴリを削除しますか？",
+        "deleteText": "カテゴリ「{{name}}」を削除します。中のアイテムは「その他」に移動します。",
+        "full": "独自カテゴリは最大 {{max}} 個までです。"
+      },
+      "errors": {
+        "nameRequired": "アイテム名を入力してください",
+        "nameLong": "名前は {{max}} 文字以内で入力してください",
+        "quantityInvalid": "数量は 1 から {{max}} までの整数にしてください",
+        "noteLong": "メモは {{max}} 文字以内で入力してください",
+        "categoryNameInvalid": "カテゴリ名は 1〜{{max}} 文字にしてください",
+        "hintLong": "この内容は {{max}} 文字以内で入力してください",
+        "duplicate": "このアイテムはすでにリストにあります",
+        "limit": "このリストの上限に達しました",
+        "categoryExists": "同じ名前のカテゴリがすでにあります",
+        "saveFailed": "保存できませんでした。もう一度お試しください。",
+        "deleteFailed": "削除できませんでした。もう一度お試しください。",
+        "toggleFailed": "このアイテムを更新できませんでした。もう一度お試しください。"
+      }
     }
   },
   "destinations": {
@@ -1781,7 +1885,10 @@
         "budgetEstimates": "予算見積もり",
         "usersWithPreferences": "旅行の好みが設定されているアカウント",
         "expensesTracked": "記録された支出",
-        "expenseTrackers": "支出を記録している人"
+        "expenseTrackers": "支出を記録している人",
+        "packingLists": "作成された持ち物リスト",
+        "packingAiLists": "AI の提案がある持ち物リスト",
+        "packingItems": "持ち物アイテム"
       }
     },
     "videos": {

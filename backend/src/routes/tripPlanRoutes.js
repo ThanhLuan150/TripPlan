@@ -4,6 +4,7 @@ import tripPostController from "../controllers/tripPostController.js";
 import tripNoteController from "../controllers/tripNoteController.js";
 import tripExpenseController from "../controllers/tripExpenseController.js";
 import tripSplitController from "../controllers/tripSplitController.js";
+import tripPackingController from "../controllers/tripPackingController.js";
 import tripInvitationController from "../controllers/tripInvitationController.js";
 import tripMemberController from "../controllers/tripMemberController.js";
 import tripBudgetController from "../controllers/tripBudgetController.js";
@@ -88,6 +89,18 @@ router.get("/:id/split/balances", viewTrip, tripSplitController.overview);      
 router.get("/:id/split/settlements", viewTrip, tripSplitController.listSettlements);    // role: user|admin + owner or member — settlement history
 router.post("/:id/split/settlements", viewTrip, tripSplitController.createSettlement); // role: user|admin + the debtor, the creditor or the owner — { from, to, amount?, note? }; marks a debt as paid
 router.post("/:id/split/settlements/:settlementId/void", viewTrip, tripSplitController.voidSettlement); // role: user|admin + the two people or the owner — undoes a payment (kept in the history)
+// TRIP-004 packing list and travel checklist: each person who can open the trip (owner, edit, view) has a list of their own; a stranger gets 404
+router.get("/:id/packing", viewTrip, tripPackingController.get);                 // role: user|admin + owner or member — the caller's own packing list with its items and progress (packing: null when none yet)
+router.post("/:id/packing", viewTrip, tripPackingController.create);              // role: user|admin + owner or member — creates the (empty) list; 201, or 200 when it already exists
+router.delete("/:id/packing", viewTrip, tripPackingController.remove);            // role: user|admin + owner or member — deletes the caller's list and items (idempotent)
+router.post("/:id/packing/generate", viewTrip, logActivity("useAi", (req) => `packing: ${req.trip?.nameTrip ?? ""}`), tripPackingController.generate); // role: user|admin + owner or member — { tripType?, notes? }; AI suggestions put on the list (what the user added or packed stays)
+router.post("/:id/packing/items", viewTrip, tripPackingController.addItem);       // role: user|admin + owner or member — { name, category?, quantity?, note? }; adds an item by hand
+router.put("/:id/packing/items/:itemId", viewTrip, tripPackingController.updateItem);        // role: user|admin + owner or member — { name?, category?, quantity?, note? }
+router.patch("/:id/packing/items/:itemId/packed", viewTrip, tripPackingController.setPacked); // role: user|admin + owner or member — { packed: true | false }; marks / unmarks
+router.delete("/:id/packing/items/:itemId", viewTrip, tripPackingController.removeItem);     // role: user|admin + owner or member
+router.post("/:id/packing/categories", viewTrip, tripPackingController.addCategory);          // role: user|admin + owner or member — { name }; an own category (max 10)
+router.put("/:id/packing/categories/:categoryId", viewTrip, tripPackingController.renameCategory);    // role: user|admin + owner or member — { name }
+router.delete("/:id/packing/categories/:categoryId", viewTrip, tripPackingController.removeCategory); // role: user|admin + owner or member — its items move to "other"
 router.delete("/:id", ownTrip, tripPlanController.deleteTrip);           // role: user|admin + owner of the trip — soft delete
 router.get("/location/:id", viewTrip, tripPlanController.getTripLocations); // role: user|admin + owner of the trip
 

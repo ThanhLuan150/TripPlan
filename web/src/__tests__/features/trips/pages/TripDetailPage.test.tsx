@@ -68,6 +68,8 @@ beforeEach(() => {
   // the notes block under the days loads its own list
   vi.mocked(tripsApi.notes).mockResolvedValue([]);
   vi.mocked(tripsApi.budgetEstimate).mockResolvedValue(null);
+  // the packing list under the group expenses: no list yet
+  vi.mocked(tripsApi.packing).mockResolvedValue(null);
   vi.mocked(tripsApi.addFavorite).mockResolvedValue({});
   vi.mocked(tripsApi.removeFavorite).mockResolvedValue({});
 });
@@ -125,6 +127,14 @@ describe('TripDetailPage', () => {
     expect(await screen.findByText('Pack a coat')).toBeInTheDocument();
     expect(tripsApi.notes).toHaveBeenCalledWith('t1');
     expect(screen.getByRole('heading', {name: t('trips.notes.title')})).toBeInTheDocument();
+  });
+
+  it('shows the personal packing list of the trip', async () => {
+    render();
+
+    expect(await screen.findByRole('heading', {name: t('trips.packing.title')})).toBeInTheDocument();
+    expect(await screen.findByTestId('packing-empty')).toBeInTheDocument();
+    expect(tripsApi.packing).toHaveBeenCalledWith('t1');
   });
 
   it('opens and closes the days', async () => {

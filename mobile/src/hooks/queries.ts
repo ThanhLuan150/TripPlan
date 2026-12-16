@@ -41,6 +41,7 @@ export const queryKeys = {
   splitExpenses: (id: string) => ['splitExpenses', id] as const,
   splitBalances: (id: string) => ['splitBalances', id] as const,
   splitSettlements: (id: string) => ['splitSettlements', id] as const,
+  tripPacking: (id: string) => ['tripPacking', id] as const,
   publicTrips: ['publicTrips'] as const,
   tripPost: (id: string) => ['tripPost', id] as const,
   destinationReviews: (destination: string) =>
@@ -196,6 +197,10 @@ export const useSplitBalances = (id: string) =>
 
 export const useSplitSettlements = (id: string) =>
   useQuery({queryKey: queryKeys.splitSettlements(id), queryFn: () => tripsApi.settlements(id)});
+
+// packing list of the signed-in person (TRIP-004): null while they have none
+export const useTripPacking = (id: string) =>
+  useQuery({queryKey: queryKeys.tripPacking(id), queryFn: () => tripsApi.packing(id)});
 
 export const useTripBudget = (id: string) =>
   useQuery({

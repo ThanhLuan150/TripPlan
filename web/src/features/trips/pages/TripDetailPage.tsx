@@ -36,6 +36,7 @@ import ShareTripDialog from '../components/ShareTripDialog';
 import SharePostDialog from '../components/SharePostDialog';
 import TripMembersDialog, {RoleBadge} from '../components/TripMembersDialog';
 import GroupExpenses from '../components/GroupExpenses';
+import PackingList from '../components/PackingList';
 import TripExpenses from '../components/TripExpenses';
 import TripNotes from '../components/TripNotes';
 import TripVisibilityButton from '../components/TripVisibilityButton';
@@ -438,6 +439,9 @@ export default function TripDetailPage() {
 
       {/* group expenses are shared with every member of the trip, the owner included */}
       {idTrip && <GroupExpenses tripId={idTrip} role={role} />}
+
+      {/* the packing list is personal: every person who can open the trip has a list of their own */}
+      {idTrip && <PackingList tripId={idTrip} />}
 
       {isOwner && idTrip && <TripNotes tripId={idTrip} />}
 

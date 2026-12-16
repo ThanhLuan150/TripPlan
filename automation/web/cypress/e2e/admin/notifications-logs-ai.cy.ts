@@ -140,6 +140,16 @@ describe('admin: AI usage', () => {
     bodyRows(t('admin.ai.conversations')).first().should('contain.text', chat.title);
   });
 
+  it('counts the packing lists (TRIP-004): lists, lists with AI suggestions and items, never their content', () => {
+    openAdmin('/admin/ai');
+
+    cy.findByRole('region', {name: t('admin.ai.tools')}).within(() => {
+      cy.findByText(t('admin.ai.features.packingLists')).closest('div.rounded-xl').should('contain.text', '731');
+      cy.findByText(t('admin.ai.features.packingAiLists')).closest('div.rounded-xl').should('contain.text', '502');
+      cy.findByText(t('admin.ai.features.packingItems')).closest('div.rounded-xl').should('contain.text', '14.870');
+    });
+  });
+
   it('searches by user and title', () => {
     openAdmin('/admin/ai');
     bodyRows(t('admin.ai.conversations')).should('have.length', 8);

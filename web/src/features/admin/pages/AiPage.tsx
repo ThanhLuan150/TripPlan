@@ -1,8 +1,10 @@
 import {useTranslation} from 'react-i18next';
 import {
+  IoBagCheckOutline,
   IoCalculatorOutline,
   IoChatbubblesOutline,
   IoCompassOutline,
+  IoListOutline,
   IoOptionsOutline,
   IoSparklesOutline,
   IoPeopleOutline,
@@ -101,6 +103,9 @@ export default function AiPage() {
               <AdminStatCard label={t('admin.ai.features.budgetEstimates')} value={format.number(data.features?.budgetEstimates ?? 0)} icon={IoCalculatorOutline} />
               <AdminStatCard label={t('admin.ai.features.expensesTracked')} value={format.number(data.features?.expensesTracked ?? 0)} icon={IoReceiptOutline} />
               <AdminStatCard label={t('admin.ai.features.expenseTrackers')} value={format.number(data.features?.expenseTrackers ?? 0)} icon={IoPeopleOutline} />
+              <AdminStatCard label={t('admin.ai.features.packingLists')} value={format.number(data.features?.packingLists ?? 0)} icon={IoBagCheckOutline} />
+              <AdminStatCard label={t('admin.ai.features.packingAiLists')} value={format.number(data.features?.packingAiLists ?? 0)} icon={IoSparklesOutline} />
+              <AdminStatCard label={t('admin.ai.features.packingItems')} value={format.number(data.features?.packingItems ?? 0)} icon={IoListOutline} />
               <AdminStatCard label={t('admin.ai.features.usersWithPreferences')} value={format.number(data.features?.usersWithPreferences ?? 0)} icon={IoOptionsOutline} />
             </div>
           </section>

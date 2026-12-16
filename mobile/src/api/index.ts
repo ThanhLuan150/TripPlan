@@ -432,6 +432,32 @@ export const tripsApi = {
   voidSettlement: async (id: string, settlementId: string) =>
     (await api.post<{settlement: Settlement}>(`/trip-plan/${id}/split/settlements/${settlementId}/void`)).data.settlement,
 
+  // packing list and travel checklist (TRIP-004): the list of the signed-in person (owner, edit and view members each have their own)
+  packing: async (id: string) =>
+    (await api.get<{packing: PackingList | null}>(`/trip-plan/${id}/packing`)).data.packing ?? null,
+  createPacking: async (id: string) =>
+    (await api.post<{packing: PackingList}>(`/trip-plan/${id}/packing`)).data.packing,
+  deletePacking: async (id: string) => (await api.delete(`/trip-plan/${id}/packing`)).data,
+  // AI suggestions put on the list; what the person added or packed stays
+  generatePacking: async (id: string, body: PackingGenerateInput) =>
+    (await api.post<PackingGenerateResult>(`/trip-plan/${id}/packing/generate`, body)).data,
+  addPackingItem: async (id: string, body: PackingItemInput) =>
+    (await api.post<{item: PackingItem; progress: PackingProgress}>(`/trip-plan/${id}/packing/items`, body)).data,
+  updatePackingItem: async (id: string, itemId: string, body: Partial<PackingItemInput>) =>
+    (await api.put<{item: PackingItem; progress: PackingProgress}>(`/trip-plan/${id}/packing/items/${itemId}`, body)).data,
+  // marks / unmarks an item as packed
+  setPackingItemPacked: async (id: string, itemId: string, packed: boolean) =>
+    (await api.patch<{item: PackingItem; progress: PackingProgress}>(`/trip-plan/${id}/packing/items/${itemId}/packed`, {packed})).data,
+  removePackingItem: async (id: string, itemId: string) =>
+    (await api.delete<{progress: PackingProgress}>(`/trip-plan/${id}/packing/items/${itemId}`)).data,
+  addPackingCategory: async (id: string, name: string) =>
+    (await api.post<{packing: PackingList}>(`/trip-plan/${id}/packing/categories`, {name})).data.packing,
+  renamePackingCategory: async (id: string, categoryId: string, name: string) =>
+    (await api.put<{packing: PackingList}>(`/trip-plan/${id}/packing/categories/${categoryId}`, {name})).data.packing,
+  // the items of a deleted category move to "other"
+  removePackingCategory: async (id: string, categoryId: string) =>
+    (await api.delete<{packing: PackingList}>(`/trip-plan/${id}/packing/categories/${categoryId}`)).data.packing,
+
   // personal notes of the trip (owner only; nobody else can read or change them)
   notes: async (id: string) =>
     (await api.get<{notes: TripNote[]}>(`/trip-plan/${id}/notes`)).data.notes,
@@ -1368,4 +1394,64 @@ export interface SettlementInput {
   to: string;
   amount?: number;
   note?: string;
+}
+// Packing list and travel checklist (TRIP-004): the list of the signed-in person for one trip. A category is one of
+// the standard ones (translated by the app) or the id of a category the person made up.
+export const PACKING_CATEGORIES = ['clothing', 'toiletries', 'medical', 'documents', 'electronics', 'accessories', 'other'] as const;
+export type PackingCategoryKey = (typeof PACKING_CATEGORIES)[number];
+// kinds of trip the AI can be told about (the same list as the travel preferences)
+export const PACKING_TRIP_TYPES = ['relaxation', 'adventure', 'cultural', 'family', 'romantic', 'backpacking', 'luxury', 'foodie'] as const;
+export type PackingTripType = (typeof PACKING_TRIP_TYPES)[number];
+export const MAX_PACKING_NAME = 80;
+export const MAX_PACKING_NOTE = 200;
+export const MAX_PACKING_QUANTITY = 99;
+export const MAX_PACKING_CATEGORY_NAME = 40;
+export const MAX_PACKING_CUSTOM_CATEGORIES = 10;
+export const MAX_PACKING_HINT = 300;
+
+export interface PackingItem {
+  id: string;
+  name: string;
+  // a PackingCategoryKey or the id of a custom category
+  category: string;
+  quantity: number;
+  note: string;
+  packed: boolean;
+  packedAt: string | null;
+  // "ai": suggested by the AI; "manual": added or edited by the person
+  source: 'ai' | 'manual';
+  createdAt: string;
+}
+export interface PackingProgress {
+  total: number;
+  packed: number;
+  // 0 to 100
+  percent: number;
+  // every item is packed (and there is at least one)
+  complete: boolean;
+  byCategory: {category: string; total: number; packed: number}[];
+}
+export interface PackingList {
+  id: string;
+  tripId: string;
+  customCategories: {id: string; name: string}[];
+  // what the AI said the last time it wrote suggestions (weather, assumptions)
+  aiNotes: string[];
+  aiGeneratedAt: string | null;
+  items: PackingItem[];
+  progress: PackingProgress;
+}
+export interface PackingItemInput {
+  name: string;
+  category: string;
+  quantity: number;
+  note: string;
+}
+export interface PackingGenerateInput {
+  tripType?: PackingTripType;
+  notes?: string;
+}
+export interface PackingGenerateResult {
+  packing: PackingList;
+  summary: {added: number; removed: number; kept: number};
 }

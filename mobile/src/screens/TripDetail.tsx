@@ -19,6 +19,7 @@ import BudgetEstimatePanel from '../components/BudgetEstimatePanel';
 import DayRegeneratePanel from '../components/DayRegeneratePanel';
 import RouteOptimizePanel from '../components/RouteOptimizePanel';
 import GroupExpenses from '../components/GroupExpenses';
+import PackingList from '../components/PackingList';
 import TripExpenses from '../components/TripExpenses';
 import TripNotes from '../components/TripNotes';
 import {queryKeys, useTrip, useTripVisibility} from '../hooks/queries';
@@ -272,6 +273,8 @@ export default function TripDetail() {
             )}
             {/* group expenses are shared with every member, the owner included */}
             <GroupExpenses tripId={id} role={role} />
+            {/* the packing list is personal: every person who can open the trip has a list of their own */}
+            <PackingList tripId={id} />
           </>
         }
         data={trip.data?.dataTripDays ?? []}
