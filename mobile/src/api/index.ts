@@ -1,4 +1,5 @@
 import {api} from '../lib/apiClient';
+import {registerCurrencies, type Currency} from '../lib/currency';
 import type {StoredSession} from '../store/session';
 import type {ReactionCounts, ReactionType} from '../lib/reactions';
 import type {
@@ -390,8 +391,13 @@ export const tripsApi = {
   rejectRoute: async (id: string, proposalId: string) =>
     (await api.delete(`/trip-plan/${id}/route-optimization/${proposalId}`)).data,
   // AI budget estimate (owner only): an estimate, never an expense. null when none was made yet
-  budgetEstimate: async (id: string) =>
-    (await api.get<{estimate: BudgetEstimate | null}>(`/trip-plan/${id}/budget-estimate`)).data.estimate,
+  budgetEstimate: async (id: string, currency?: string) =>
+    (
+      await api.get<{estimate: BudgetEstimate | null}>(
+        `/trip-plan/${id}/budget-estimate`,
+        currency && currency !== 'VND' ? {params: {currency}} : undefined,
+      )
+    ).data.estimate,
   estimateBudget: async (id: string, body: {travelers: number; spendingLevel: SpendingLevel}) =>
     (await api.post<{estimate: BudgetEstimate}>(`/trip-plan/${id}/budget-estimate`, body)).data.estimate,
   // the user corrects amounts; the server recomputes the total
@@ -403,8 +409,14 @@ export const tripsApi = {
   // expense tracker (owner only): what the user really spent. Never changes the AI budget estimate
   expenses: async (id: string, filter: ExpenseFilter = {}) =>
     (await api.get<ExpenseList>(`/trip-plan/${id}/expenses`, {params: filter})).data,
-  expenseSummary: async (id: string) =>
-    (await api.get<ExpenseSummary>(`/trip-plan/${id}/expenses/summary`)).data,
+  // currency (TRIP-006): also show every figure in that currency; VND / none: the report as it always was
+  expenseSummary: async (id: string, currency?: string) =>
+    (
+      await api.get<ExpenseSummary>(
+        `/trip-plan/${id}/expenses/summary`,
+        currency && currency !== 'VND' ? {params: {currency}} : undefined,
+      )
+    ).data,
   addExpense: async (id: string, body: ExpenseInput) =>
     (await api.post<{expense: Expense}>(`/trip-plan/${id}/expenses`, body)).data.expense,
   updateExpense: async (id: string, expenseId: string, body: ExpenseInput) =>
@@ -560,6 +572,37 @@ export interface BudgetEstimate {
   // "manual": the user adjusted the amounts after the AI answered
   source: 'ai' | 'manual';
   updatedAt: string;
+  // TRIP-006: the same estimate converted for display when a currency was asked for (the VND amounts never change)
+  display?: DisplayCurrencyInfo & {total: number; categories: {key: BudgetCategoryKey; amount: number}[]};
+}
+
+// TRIP-006: multi-currency. The ledger currency is VND: every expense keeps its amount in whole VND next to the amount
+// the user really paid and the rate of the day it was recorded.
+export interface RateProvider {
+  name: string;
+  url: string;
+}
+// 1 unit of `from` in `to`; updatedAt: when the PROVIDER computed it; stale: the last stored rates are shown
+export interface ExchangeRate {
+  from: string;
+  to: string;
+  rate: number;
+  inverseRate: number;
+  updatedAt: string | null;
+  fetchedAt: string | null;
+  stale: boolean;
+  provider: RateProvider | null;
+}
+export interface TripCurrency {
+  tripId: string;
+  currency: string;
+  decimals: number;
+  ledgerCurrency: string;
+}
+export interface DisplayCurrencyInfo {
+  currency: string;
+  decimals: number;
+  rate: ExchangeRate;
 }
 
 // Expense tracker: money the user ACTUALLY spent on a trip. Compared with the AI budget estimate
@@ -582,15 +625,28 @@ export interface Expense {
   note: string;
   createdAt: string;
   updatedAt: string;
+  // TRIP-006: what was really paid and the rate of the day it was recorded (VND per 1 unit, never changed later).
+  // Missing on an expense saved before multi-currency: it was paid in VND.
+  currency?: string;
+  originalAmount?: number;
+  exchangeRate?: number;
+  rateAt?: string | null;
+  rateSource?: string;
+  // the amount in the currency a report was asked in
+  displayAmount?: number;
 }
 export interface ExpenseList {
   currency: string;
   total: number;
   expenses: Expense[];
+  tripCurrency?: string;
+  display?: DisplayCurrencyInfo & {total: number};
 }
 export interface ExpenseInput {
   name: string;
   amount: number;
+  // TRIP-006: the currency of `amount`; missing: VND (or the expense's own when editing)
+  currency?: string;
   category: ExpenseCategory;
   date: string;
   location: string;
@@ -600,9 +656,20 @@ export interface ExpenseFilter {
   from?: string;
   to?: string;
   category?: ExpenseCategory;
+  // show every amount in this currency too (TRIP-006)
+  currency?: string;
 }
 export interface ExpenseSummary {
   currency: string;
+  // TRIP-006: the same report in another currency (every line converted on its own, so the columns add up)
+  display?: DisplayCurrencyInfo & {
+    total: number;
+    budget: {total: number} | null;
+    remaining: number | null;
+    byCategory: {key: ExpenseCategory; spent: number}[];
+    byDay: {date: string; total: number}[];
+    comparison: ExpenseSummary['comparison'];
+  };
   count: number;
   total: number;
   // the AI estimate it is compared with; null when there is none yet
@@ -686,6 +753,20 @@ export interface SearchSummary {
 export interface SearchDetail extends SearchSummary {
   recommendations: Recommendation[];
 }
+
+// exchange rates (TRIP-006): the backend asks the provider and caches; the app never holds a rate
+export const currencyApi = {
+  list: async () => {
+    const {data} = await api.get<{base: string; currencies: Currency[]}>('/currency/currencies');
+    registerCurrencies(data.currencies);
+    return data.currencies;
+  },
+  rate: async (from: string, to: string) =>
+    (await api.get<{rate: ExchangeRate}>('/currency/rate', {params: {from, to}})).data.rate,
+  tripCurrency: async (tripId: string) => (await api.get<TripCurrency>(`/trip-plan/${tripId}/currency`)).data,
+  setTripCurrency: async (tripId: string, currency: string) =>
+    (await api.put<TripCurrency>(`/trip-plan/${tripId}/currency`, {currency})).data,
+};
 
 export const destinationsApi = {
   // AI suggestions: the answer is kept in the history, no trip is touched

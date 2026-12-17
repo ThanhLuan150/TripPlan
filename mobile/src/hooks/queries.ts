@@ -3,6 +3,7 @@ import {
   GenerateParams,
   chatApi,
   communityApi,
+  currencyApi,
   ExpenseFilter,
   FollowKind,
   contentApi,
@@ -184,10 +185,24 @@ export const useTripExpenses = (id: string, filter: ExpenseFilter = {}) =>
     queryFn: () => tripsApi.expenses(id, filter),
   });
 
-export const useTripExpenseSummary = (id: string) =>
+// currency: the currency to show the report in too (TRIP-006); VND / none: as always
+export const useTripExpenseSummary = (id: string, currency = 'VND') =>
   useQuery({
-    queryKey: queryKeys.tripExpenseSummary(id),
-    queryFn: () => tripsApi.expenseSummary(id),
+    queryKey: [...queryKeys.tripExpenseSummary(id), currency],
+    queryFn: () => (currency === 'VND' ? tripsApi.expenseSummary(id) : tripsApi.expenseSummary(id, currency)),
+  });
+
+// supported currencies (they hold no rate: it never goes stale)
+export const useCurrencies = () => useQuery({queryKey: ['currencies'], queryFn: currencyApi.list, staleTime: Infinity});
+
+// 1 `from` in `to`. A currency against itself is 1 and asks nothing; the backend caches, a few minutes here too.
+export const useExchangeRate = (from: string, to: string, enabled = true) =>
+  useQuery({
+    queryKey: ['currencyRate', from, to],
+    queryFn: () => currencyApi.rate(from, to),
+    enabled: enabled && !!from && !!to && from !== to,
+    staleTime: 5 * 60 * 1000,
+    retry: false,
   });
 
 // group expense splitting (TRIP-003)
@@ -209,10 +224,10 @@ export const WEATHER_STALE_MS = 10 * 60 * 1000;
 export const useTripWeather = (id: string) =>
   useQuery({queryKey: queryKeys.tripWeather(id), queryFn: () => tripsApi.weather(id), staleTime: WEATHER_STALE_MS, retry: false});
 
-export const useTripBudget = (id: string) =>
+export const useTripBudget = (id: string, currency = 'VND') =>
   useQuery({
-    queryKey: queryKeys.tripBudget(id),
-    queryFn: () => tripsApi.budgetEstimate(id),
+    queryKey: currency === 'VND' ? queryKeys.tripBudget(id) : [...queryKeys.tripBudget(id), currency],
+    queryFn: () => (currency === 'VND' ? tripsApi.budgetEstimate(id) : tripsApi.budgetEstimate(id, currency)),
   });
 
 // q: the keyword of the search (empty: every public plan); a new keyword starts again at page 1

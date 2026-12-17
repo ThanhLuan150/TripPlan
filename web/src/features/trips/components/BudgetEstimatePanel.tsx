@@ -3,6 +3,11 @@ import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {IoCheckmark, IoWalletOutline} from 'react-icons/io5';
 import FieldError from '@/components/ui/FieldError';
+import DisplayCurrencyPicker from '@/features/currency/components/DisplayCurrencyPicker';
+import RateNote from '@/features/currency/components/RateNote';
+import {currencyErrorKey, formatMoney} from '@/features/currency/format';
+import {useDisplayCurrency} from '@/features/currency/hooks';
+import {LEDGER_CURRENCY} from '@/features/currency/types';
 import Toast from '@/components/ui/Toast';
 import {apiBody, apiStatus, connectionErrorKey, isAiError} from '@/lib/apiClient';
 import {addCommas} from '@/lib/date';
@@ -31,22 +36,41 @@ const estimateErrorKey = (error: unknown) => {
 export default function BudgetEstimatePanel({tripId, days = []}: {tripId: string; days?: TripDay[]}) {
   const {t} = useTranslation();
   const queryClient = useQueryClient();
-  const queryKey = ['tripBudget', tripId];
+  // the currency the estimate is SHOWN in too (shared with the expense tracker); the stored amounts stay in VND
+  const [display, setDisplay] = useDisplayCurrency(tripId);
+  const queryKey = ['tripBudget', tripId, display];
   const [travelers, setTravelers] = useState('1');
   const [level, setLevel] = useState<SpendingLevel>('moderate');
   const [touched, setTouched] = useState(false);
   // amounts being edited (as typed), or null when not editing
   const [draft, setDraft] = useState<Record<string, string> | null>(null);
 
-  const saved = useQuery({queryKey, queryFn: () => tripsApi.budgetEstimate(tripId)});
+  const saved = useQuery({
+    queryKey,
+    queryFn: () => (display === LEDGER_CURRENCY ? tripsApi.budgetEstimate(tripId) : tripsApi.budgetEstimate(tripId, display)),
+  });
   const estimate = saved.data ?? null;
 
   const notify = (type: 'error' | 'success', text2: string) =>
-    Toast.show({type, text1: t(type === 'error' ? 'common.failed' : 'common.success'), text2});
-  const store = (next: BudgetEstimate) => queryClient.setQueryData(queryKey, next);
+    Toast.show({
+      type,
+      text1: t(type === 'error' ? 'common.failed' : 'common.success'),
+      text2,
+    });
+  const store = (next: BudgetEstimate) => {
+    queryClient.setQueryData(queryKey, next);
+    // the answer of an estimate / an edit has no converted figures: ask again when a currency is shown
+    if (display !== LEDGER_CURRENCY) {
+      queryClient.invalidateQueries({queryKey: ['tripBudget', tripId]});
+    }
+  };
 
   const ask = useMutation({
-    mutationFn: () => tripsApi.estimateBudget(tripId, {travelers: Number(travelers), spendingLevel: level}),
+    mutationFn: () =>
+      tripsApi.estimateBudget(tripId, {
+        travelers: Number(travelers),
+        spendingLevel: level,
+      }),
     onSuccess: next => {
       store(next);
       setDraft(null);
@@ -55,8 +79,12 @@ export default function BudgetEstimatePanel({tripId, days = []}: {tripId: string
     onError: error => notify('error', t(estimateErrorKey(error))),
   });
   const update = useMutation({
-    mutationFn: (amounts: {key: BudgetEstimate['categories'][number]['key']; amount: number}[]) =>
-      tripsApi.updateBudgetEstimate(tripId, amounts),
+    mutationFn: (
+      amounts: {
+        key: BudgetEstimate['categories'][number]['key'];
+        amount: number;
+      }[],
+    ) => tripsApi.updateBudgetEstimate(tripId, amounts),
     onSuccess: next => {
       store(next);
       setDraft(null);
@@ -144,15 +172,23 @@ export default function BudgetEstimatePanel({tripId, days = []}: {tripId: string
       </form>
 
       {ask.isPending && <p className="text-sm text-slate-500">{t('trips.budget.loading')}</p>}
-      {saved.isError && <p className="text-sm text-red-600">{t('trips.budget.loadFailed')}</p>}
+      {saved.isError && (
+        <p className="text-sm text-red-600">
+          {display !== LEDGER_CURRENCY ? t(currencyErrorKey(saved.error)) : t('trips.budget.loadFailed')}
+        </p>
+      )}
       {!saved.isLoading && !saved.isError && !estimate && <p className="text-sm text-slate-500">{t('trips.budget.empty')}</p>}
 
       {estimate && (
         <div className="space-y-3 rounded-xl border border-slate-200 p-3" role="group" aria-label={t('trips.budget.title')}>
           <p className="text-xs text-slate-500">
-            {t('trips.budget.forPeople', {count: estimate.travelers, level: t(`trips.budget.levels.${estimate.spendingLevel}`)})}
+            {t('trips.budget.forPeople', {
+              count: estimate.travelers,
+              level: t(`trips.budget.levels.${estimate.spendingLevel}`),
+            })}
             {estimate.source === 'manual' && <span className="ml-2 font-semibold text-sky-700">{t('trips.budget.edited')}</span>}
           </p>
+          <DisplayCurrencyPicker value={display} onChange={setDisplay} />
           <ul className="divide-y divide-slate-100">
             {estimate.categories.map(category => (
               <li key={category.key} className="flex items-start justify-between gap-3 py-2 text-sm">
@@ -168,14 +204,28 @@ export default function BudgetEstimatePanel({tripId, days = []}: {tripId: string
                       value={draft[category.key]}
                       aria-label={t(`trips.budget.categories.${category.key}`)}
                       aria-invalid={draftErrors[category.key] ? true : undefined}
-                      onChange={event => setDraft({...draft, [category.key]: event.target.value})}
+                      onChange={event =>
+                        setDraft({
+                          ...draft,
+                          [category.key]: event.target.value,
+                        })
+                      }
                       className="field w-40 text-right"
                     />
                     <FieldError role="alert">{draftErrors[category.key] ? String(t(draftErrors[category.key] as string)) : undefined}</FieldError>
                   </span>
                 ) : (
-                  <span className="whitespace-nowrap font-medium text-slate-900">
+                  <span className="whitespace-nowrap text-right font-medium text-slate-900">
                     {addCommas(category.amount)} {estimate.currency}
+                    {estimate.display && (
+                      <span className="block text-xs font-normal text-slate-500" data-testid={`budget-shown-${category.key}`}>
+                        ≈{' '}
+                        {formatMoney(
+                          estimate.display.categories.find(c => c.key === category.key)?.amount ?? 0,
+                          estimate.display.currency,
+                        )}
+                      </span>
+                    )}
                   </span>
                 )}
               </li>
@@ -187,6 +237,14 @@ export default function BudgetEstimatePanel({tripId, days = []}: {tripId: string
               {addCommas(draft ? draftTotal : estimate.total)} {estimate.currency}
             </span>
           </p>
+          {estimate.display && !draft && (
+            <div className="space-y-1 text-right" data-testid="budget-shown">
+              <p className="text-sm font-semibold text-slate-800" data-testid="budget-shown-total">
+                ≈ {formatMoney(estimate.display.total, estimate.display.currency)}
+              </p>
+              <RateNote rate={estimate.display.rate} />
+            </div>
+          )}
 
           <div>
             <h3 className="text-sm font-semibold text-slate-900">{t('trips.budget.assumptions')}</h3>

@@ -8,6 +8,7 @@ const KEYS = [
     "ACCESS_TOKEN_SECRET", "REFRESH_TOKEN_SECRET", "API_KEY_CHAT", "MODEL_NAME", "MODEL_FALLBACKS",
     "REMINDER_SCHEDULER", "REMINDER_INTERVAL_SECONDS", "HERE_API_KEY", "USERNAME_MAIL", "PASSWORD_MAIL", "ADMIN_USERNAME", "ADMIN_EMAIL", "ADMIN_PASSWORD",
     "WEATHER_API_KEY", "WEATHER_API_URL", "WEATHER_FORECAST_DAYS", "WEATHER_CACHE_MINUTES", "WEATHER_TIMEOUT_MS", "WEATHER_COOLDOWN_MINUTES",
+    "EXCHANGE_RATE_API_KEY", "EXCHANGE_RATE_API_URL", "EXCHANGE_RATE_CACHE_MINUTES", "EXCHANGE_RATE_STALE_HOURS", "EXCHANGE_RATE_TIMEOUT_MS", "EXCHANGE_RATE_COOLDOWN_MINUTES",
 ];
 let saved;
 
@@ -110,6 +111,18 @@ describe("env", () => {
         const extreme = await load({ ...required, WEATHER_FORECAST_DAYS: "90", WEATHER_CACHE_MINUTES: "-5", WEATHER_TIMEOUT_MS: "5" });
         expect(extreme.weather).toMatchObject({ forecastDays: 16, cacheMinutes: 1, timeoutMs: 1000 });
         expect((await load({ ...required, WEATHER_FORECAST_DAYS: "abc" })).weather.forecastDays).toBe(16);
+    });
+
+    it("currency: free open.er-api.com endpoint and safe limits by default (TRIP-006)", async () => {
+        const env = await load(required);
+        expect(env.currency).toEqual({ apiKey: "", baseUrl: "https://open.er-api.com/v6", cacheMinutes: 360, staleHours: 72, timeoutMs: 8000, cooldownMinutes: 30 });
+    });
+
+    it("currency: a key moves to the keyed endpoint, every limit can be set, and nothing goes below its minimum", async () => {
+        expect((await load({ ...required, EXCHANGE_RATE_API_KEY: "k" })).currency).toMatchObject({ apiKey: "k", baseUrl: "https://v6.exchangerate-api.com/v6" });
+        const custom = await load({ ...required, EXCHANGE_RATE_API_URL: "https://rates.example.com/v6//", EXCHANGE_RATE_CACHE_MINUTES: "15", EXCHANGE_RATE_STALE_HOURS: "6", EXCHANGE_RATE_TIMEOUT_MS: "3000", EXCHANGE_RATE_COOLDOWN_MINUTES: "5" });
+        expect(custom.currency).toEqual({ apiKey: "", baseUrl: "https://rates.example.com/v6", cacheMinutes: 15, staleHours: 6, timeoutMs: 3000, cooldownMinutes: 5 });
+        expect((await load({ ...required, EXCHANGE_RATE_CACHE_MINUTES: "-5", EXCHANGE_RATE_TIMEOUT_MS: "5", EXCHANGE_RATE_STALE_HOURS: "abc" })).currency).toMatchObject({ cacheMinutes: 1, timeoutMs: 1000, staleHours: 72 });
     });
 
     it("falls back on invalid numbers", async () => {

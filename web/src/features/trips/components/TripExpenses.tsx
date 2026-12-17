@@ -3,7 +3,14 @@ import {useMemo, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Link} from 'react-router-dom';
 import {routes} from '@/app/routes';
-import {IoAddOutline, IoCreateOutline, IoDownloadOutline, IoReceiptOutline, IoTrashOutline} from 'react-icons/io5';
+import {
+  IoAddOutline,
+  IoCreateOutline,
+  IoDownloadOutline,
+  IoReceiptOutline,
+  IoSwapHorizontalOutline,
+  IoTrashOutline,
+} from 'react-icons/io5';
 import ConfirmModal from '@/components/ui/ConfirmModal';
 import DatePicker from '@/components/ui/DatePicker';
 import DropdownSelect from '@/components/ui/DropdownSelect';
@@ -12,8 +19,16 @@ import Toast from '@/components/ui/Toast';
 import {connectionErrorKey} from '@/lib/apiClient';
 import {formatDate, toInputDate} from '@/lib/date';
 import {safeFileName, saveBlob} from '@/lib/download';
+import {currencyApi} from '@/features/currency/api/currencyApi';
+import CurrencyConverter from '@/features/currency/components/CurrencyConverter';
+import CurrencySelect from '@/features/currency/components/CurrencySelect';
+import DisplayCurrencyPicker from '@/features/currency/components/DisplayCurrencyPicker';
+import RateNote from '@/features/currency/components/RateNote';
+import {currencyErrorKey, formatMoney, parseMoney, rateLine, roundMoney} from '@/features/currency/format';
+import {useDisplayCurrency, useExchangeRate} from '@/features/currency/hooks';
+import {LEDGER_CURRENCY} from '@/features/currency/types';
 import {tripsApi} from '../api/tripsApi';
-import {BAR, money} from '../expenseFormat';
+import {BAR, money, paidOf} from '../expenseFormat';
 import ExpenseSummaryCard from './ExpenseSummaryCard';
 import {expenseErrors, toExpenseInput, type ExpenseForm} from '../expenseValidation';
 import {
@@ -25,10 +40,21 @@ import {
   type ExpenseCategory,
 } from '../types';
 
-const emptyForm = (): ExpenseForm => ({name: '', amount: '', category: 'food', date: toInputDate(new Date()), location: '', note: ''});
+// a new expense starts in the default currency of the trip
+const emptyForm = (currency = LEDGER_CURRENCY): ExpenseForm => ({
+  name: '',
+  amount: '',
+  currency,
+  category: 'food',
+  date: toInputDate(new Date()),
+  location: '',
+  note: '',
+});
+// editing shows what was PAID (original amount and currency), not the VND value
 const formOf = (expense: Expense): ExpenseForm => ({
   name: expense.name,
-  amount: String(expense.amount),
+  amount: String(paidOf(expense).amount),
+  currency: paidOf(expense).currency,
   category: expense.category,
   date: expense.date,
   location: expense.location,
@@ -56,7 +82,19 @@ function ExpenseFormPanel({
     const message = errors[key];
     return message ? String(t(message, {max: MAX_EXPENSE_NAME})) : undefined;
   };
-  const categoryOptions = EXPENSE_CATEGORIES.map(value => ({value, label: t(`trips.expenses.categories.${value}`)}));
+  const categoryOptions = EXPENSE_CATEGORIES.map(value => ({
+    value,
+    label: t(`trips.expenses.categories.${value}`),
+  }));
+  const currency = form.currency ?? LEDGER_CURRENCY;
+  const foreign = currency !== LEDGER_CURRENCY;
+  // what the amount is worth in VND today (the rate is fixed with the expense when it is saved)
+  const rate = useExchangeRate(currency, LEDGER_CURRENCY, foreign);
+  const typed = parseMoney(form.amount, currency);
+  const preview =
+    foreign && rate.data && Number.isFinite(typed) && typed > 0
+      ? Math.max(1, roundMoney(typed * rate.data.rate, LEDGER_CURRENCY))
+      : null;
 
   return (
     <form
@@ -90,7 +128,7 @@ function ExpenseFormPanel({
           <label htmlFor="expense-amount">{t('trips.expenses.form.amount')}</label>
           <input
             id="expense-amount"
-            inputMode="numeric"
+            inputMode={foreign ? 'decimal' : 'numeric'}
             value={form.amount}
             aria-invalid={errors.amount ? true : undefined}
             onChange={event => set('amount', event.target.value)}
@@ -98,6 +136,38 @@ function ExpenseFormPanel({
           />
           <FieldError role="alert">{err('amount')}</FieldError>
         </div>
+        <div className="text-sm text-slate-700">
+          <span>{t('trips.expenses.form.currency')}</span>
+          <CurrencySelect
+            label={t('trips.expenses.form.currency')}
+            value={currency}
+            onChange={code => set('currency', code)}
+            className="mt-1"
+          />
+        </div>
+        {foreign && (
+          <div className="space-y-1 sm:col-span-2" data-testid="expense-rate-preview">
+            {rate.isError ? (
+              <p role="alert" className="text-xs font-medium text-rose-600">
+                {t(currencyErrorKey(rate.error))}
+              </p>
+            ) : rate.data ? (
+              <>
+                {preview !== null && (
+                  <p className="text-sm font-semibold text-slate-800" data-testid="expense-ledger-preview">
+                    {t('trips.expenses.form.worth', {
+                      amount: formatMoney(preview, LEDGER_CURRENCY),
+                    })}
+                  </p>
+                )}
+                <RateNote rate={rate.data} />
+                <p className="text-xs text-slate-500">{t('trips.expenses.form.rateFixed')}</p>
+              </>
+            ) : (
+              <p className="text-xs text-slate-500">{t('currency.loading')}</p>
+            )}
+          </div>
+        )}
         <div className="text-sm text-slate-700">
           <span id="expense-category-label">{t('trips.expenses.form.category')}</span>
           <DropdownSelect
@@ -162,6 +232,42 @@ function ExpenseFormPanel({
   );
 }
 
+// The money of one expense: what was paid first, then what it is worth (VND at the rate of the day it was recorded), or the
+// amount in the currency the list is shown in with the original under it.
+function ExpenseAmount({expense, shown}: {expense: Expense; shown?: string}) {
+  const paid = paidOf(expense);
+  const foreign = paid.currency !== LEDGER_CURRENCY;
+  const line = foreign ? rateLine(paid.currency, LEDGER_CURRENCY, paid.rate) : '';
+  return (
+    <span className="text-right whitespace-nowrap" data-testid={`expense-amount-${expense._id}`}>
+      {shown && expense.displayAmount !== undefined ? (
+        <>
+          <span className="block text-sm font-semibold text-slate-900">{money(expense.displayAmount, shown)}</span>
+          {paid.currency !== shown && (
+            <span className="block text-xs text-slate-500" data-testid="expense-original">
+              {money(paid.amount, paid.currency)}
+            </span>
+          )}
+        </>
+      ) : (
+        <>
+          <span className="block text-sm font-semibold text-slate-900">{money(paid.amount, paid.currency)}</span>
+          {foreign && (
+            <span className="block text-xs text-slate-500" data-testid="expense-ledger" title={line}>
+              ≈ {money(expense.amount)}
+            </span>
+          )}
+        </>
+      )}
+      {foreign && (
+        <span className="block text-[11px] text-slate-400" data-testid="expense-rate">
+          {line}
+        </span>
+      )}
+    </span>
+  );
+}
+
 // The expense tracker of a trip: add, edit, delete, filter by day and category, compare with the AI
 // budget and export the report. Only the owner reaches this page; the backend enforces it on every request.
 export default function TripExpenses({tripId, tripName}: {tripId: string; tripName?: string}) {
@@ -173,17 +279,36 @@ export default function TripExpenses({tripId, tripName}: {tripId: string; tripNa
   const [editing, setEditing] = useState<Expense | 'new' | null>(null);
   const [deleting, setDeleting] = useState<Expense | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [converter, setConverter] = useState(false);
+  // the currency the money is SHOWN in (VND = as recorded); a display choice, nothing recorded changes
+  const [display, setDisplay] = useDisplayCurrency(tripId);
 
-  const filter = {...(day && {from: day, to: day}), ...(category && {category: category as ExpenseCategory})};
-  const list = useQuery({queryKey: ['tripExpenses', tripId, filter], queryFn: () => tripsApi.expenses(tripId, filter)});
-  const summary = useQuery({queryKey: ['tripExpenseSummary', tripId], queryFn: () => tripsApi.expenseSummary(tripId)});
+  const filter = {
+    ...(day && {from: day, to: day}),
+    ...(category && {category: category as ExpenseCategory}),
+    ...(display !== LEDGER_CURRENCY && {currency: display}),
+  };
+  const list = useQuery({
+    queryKey: ['tripExpenses', tripId, filter],
+    queryFn: () => tripsApi.expenses(tripId, filter),
+  });
+  const summary = useQuery({
+    queryKey: ['tripExpenseSummary', tripId, display],
+    queryFn: () => (display === LEDGER_CURRENCY ? tripsApi.expenseSummary(tripId) : tripsApi.expenseSummary(tripId, display)),
+  });
+  const tripCurrency = list.data?.tripCurrency ?? LEDGER_CURRENCY;
+  const shown = list.data?.display?.currency;
 
   const reload = () => {
     queryClient.invalidateQueries({queryKey: ['tripExpenses', tripId]});
     queryClient.invalidateQueries({queryKey: ['tripExpenseSummary', tripId]});
   };
   const fail = (fallbackKey: string) => (error: unknown) =>
-    Toast.show({type: 'error', text1: t('common.failed'), text2: t(connectionErrorKey(error) ?? fallbackKey)});
+    Toast.show({
+      type: 'error',
+      text1: t('common.failed'),
+      text2: t(connectionErrorKey(error) ?? fallbackKey),
+    });
 
   const save = useMutation({
     mutationFn: (form: ExpenseForm) =>
@@ -195,6 +320,12 @@ export default function TripExpenses({tripId, tripName}: {tripId: string; tripNa
       reload();
     },
     onError: fail('trips.expenses.errors.saveFailed'),
+  });
+  // the default currency of the trip (owner): new expenses start with it; recorded expenses never change
+  const setTripCurrency = useMutation({
+    mutationFn: (code: string) => currencyApi.setTripCurrency(tripId, code),
+    onSuccess: () => queryClient.invalidateQueries({queryKey: ['tripExpenses', tripId]}),
+    onError: fail('currency.trip.failed'),
   });
   const remove = useMutation({
     mutationFn: (id: string) => tripsApi.removeExpense(tripId, id),
@@ -231,7 +362,10 @@ export default function TripExpenses({tripId, tripName}: {tripId: string; tripNa
   ];
   const categoryOptions = [
     {value: '', label: t('trips.expenses.filters.allCategories')},
-    ...EXPENSE_CATEGORIES.map(value => ({value, label: t(`trips.expenses.categories.${value}`)})),
+    ...EXPENSE_CATEGORIES.map(value => ({
+      value,
+      label: t(`trips.expenses.categories.${value}`),
+    })),
   ];
   const filtered = day !== '' || category !== '';
 
@@ -259,6 +393,43 @@ export default function TripExpenses({tripId, tripName}: {tripId: string; tripNa
       </div>
       <p className="text-xs text-slate-500">{t('trips.expenses.hint')}</p>
 
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="currency-bar">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+          <span>{t('currency.trip.label')}</span>
+          <CurrencySelect
+            label={t('currency.trip.label')}
+            value={tripCurrency}
+            onChange={code => setTripCurrency.mutate(code)}
+            className="w-28"
+          />
+        </div>
+        <DisplayCurrencyPicker value={display} onChange={setDisplay} />
+        <button
+          type="button"
+          aria-expanded={converter}
+          className="btn btn-outline flex items-center gap-1 px-3 py-1.5 text-sm"
+          onClick={() => setConverter(!converter)}>
+          <IoSwapHorizontalOutline size={16} />
+          {t('currency.converter.title')}
+        </button>
+      </div>
+      {converter && (
+        <div className="rounded-xl border border-slate-200 p-3">
+          <CurrencyConverter initialFrom={tripCurrency === LEDGER_CURRENCY ? 'USD' : tripCurrency} initialTo={LEDGER_CURRENCY} />
+        </div>
+      )}
+      {list.data?.display && (
+        <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600" data-testid="display-note">
+          {t('currency.display.note', {currency: list.data.display.currency})}{' '}
+          <RateNote rate={list.data.display.rate} className="mt-1" />
+        </p>
+      )}
+      {list.isError && display !== LEDGER_CURRENCY && (
+        <p role="alert" className="text-xs font-medium text-rose-600">
+          {t(currencyErrorKey(list.error))}
+        </p>
+      )}
+
       {summary.isError ? (
         <div className="flex items-center justify-between gap-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
           <span>{t('trips.expenses.loadFailed')}</span>
@@ -280,7 +451,7 @@ export default function TripExpenses({tripId, tripName}: {tripId: string; tripNa
       {editing && (
         <ExpenseFormPanel
           key={editing === 'new' ? 'new' : editing._id}
-          initial={editing === 'new' ? emptyForm() : formOf(editing)}
+          initial={editing === 'new' ? emptyForm(tripCurrency) : formOf(editing)}
           busy={save.isPending}
           onSubmit={form => save.mutate(form)}
           onCancel={() => setEditing(null)}
@@ -315,7 +486,11 @@ export default function TripExpenses({tripId, tripName}: {tripId: string; tripNa
         )}
         {list.data && filtered && (
           <span className="ml-auto text-sm text-slate-600" data-testid="expense-filtered-total">
-            {t('trips.expenses.filters.total', {amount: money(list.data.total, list.data.currency)})}
+            {t('trips.expenses.filters.total', {
+              amount: list.data.display
+                ? money(list.data.display.total, list.data.display.currency)
+                : money(list.data.total, list.data.currency),
+            })}
           </span>
         )}
       </div>
@@ -338,7 +513,17 @@ export default function TripExpenses({tripId, tripName}: {tripId: string; tripNa
           <div key={date} data-testid={`expense-day-${date}`}>
             <div className="mb-1 flex justify-between text-xs font-semibold text-slate-500">
               <span>{formatDate(date)}</span>
-              <span>{money(items.reduce((sum, e) => sum + e.amount, 0))}</span>
+              <span>
+                {shown
+                  ? money(
+                      roundMoney(
+                        items.reduce((sum, e) => sum + (e.displayAmount ?? 0), 0),
+                        shown,
+                      ),
+                      shown,
+                    )
+                  : money(items.reduce((sum, e) => sum + e.amount, 0))}
+              </span>
             </div>
             <ul className="space-y-2">
               {items.map(expense => (
@@ -352,7 +537,7 @@ export default function TripExpenses({tripId, tripName}: {tripId: string; tripNa
                     </p>
                     {expense.note && <p className="mt-0.5 text-xs break-words text-slate-500">{expense.note}</p>}
                   </div>
-                  <span className="text-sm font-semibold whitespace-nowrap text-slate-900">{money(expense.amount)}</span>
+                  <ExpenseAmount expense={expense} shown={shown} />
                   <button
                     type="button"
                     aria-label={`${t('trips.expenses.edit')}: ${expense.name}`}

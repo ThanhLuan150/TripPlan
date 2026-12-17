@@ -1,6 +1,8 @@
 import {fireEvent, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {currencyApi} from '@/features/currency/api/currencyApi';
+import type {ExchangeRate} from '@/features/currency/types';
 import {tripsApi} from '@/features/trips/api/tripsApi';
 import TripExpenses from '@/features/trips/components/TripExpenses';
 import type {Expense, ExpenseSummary} from '@/features/trips/types';
@@ -8,12 +10,36 @@ import * as download from '@/lib/download';
 import {httpError, renderWithProviders, t} from '../../../utils/render';
 
 vi.mock('@/features/trips/api/tripsApi');
+vi.mock('@/features/currency/api/currencyApi');
+
+const CURRENCIES = [
+  {code: 'VND', decimals: 0},
+  {code: 'USD', decimals: 2},
+  {code: 'JPY', decimals: 0},
+  {code: 'EUR', decimals: 2},
+];
+// as the backend would answer (the numbers are the test's: the app holds no rate)
+const rate = (from: string, to: string, value: number): ExchangeRate => ({
+  from,
+  to,
+  rate: value,
+  inverseRate: 1 / value,
+  updatedAt: '2026-12-17T00:00:01.000Z',
+  fetchedAt: '2026-12-17T01:00:00.000Z',
+  stale: false,
+  provider: {name: 'ExchangeRate-API', url: 'https://www.exchangerate-api.com/'},
+});
 
 const expense = (extra: Partial<Expense> = {}): Expense => ({
   _id: 'e1',
   tripId: 't1',
   name: 'Taxi',
   amount: 100000,
+  currency: 'VND',
+  originalAmount: 100000,
+  exchangeRate: 1,
+  rateAt: null,
+  rateSource: '',
   category: 'transport',
   date: '2026-03-02',
   location: 'Da Lat',
@@ -32,10 +58,34 @@ const summary = (extra: Partial<ExpenseSummary> = {}): ExpenseSummary => ({
   percentUsed: 15,
   status: 'ok',
   comparison: [
-    {key: 'accommodation', budget: 500000, spent: 0, remaining: 500000, over: false},
-    {key: 'food', budget: 200000, spent: 50000, remaining: 150000, over: false},
-    {key: 'transport', budget: 100000, spent: 100000, remaining: 0, over: false},
-    {key: 'activities', budget: 100000, spent: 0, remaining: 100000, over: false},
+    {
+      key: 'accommodation',
+      budget: 500000,
+      spent: 0,
+      remaining: 500000,
+      over: false,
+    },
+    {
+      key: 'food',
+      budget: 200000,
+      spent: 50000,
+      remaining: 150000,
+      over: false,
+    },
+    {
+      key: 'transport',
+      budget: 100000,
+      spent: 100000,
+      remaining: 0,
+      over: false,
+    },
+    {
+      key: 'activities',
+      budget: 100000,
+      spent: 0,
+      remaining: 100000,
+      over: false,
+    },
     {key: 'other', budget: 100000, spent: 0, remaining: 100000, over: false},
   ],
   byCategory: [
@@ -53,13 +103,27 @@ const summary = (extra: Partial<ExpenseSummary> = {}): ExpenseSummary => ({
   ...extra,
 });
 
-const list = (expenses: Expense[]) => ({currency: 'VND', total: expenses.reduce((s, e) => s + e.amount, 0), expenses});
-const food = expense({_id: 'e2', name: 'Pho', amount: 50000, category: 'food', date: '2026-03-03', location: '', note: ''});
+const list = (expenses: Expense[]) => ({
+  currency: 'VND',
+  total: expenses.reduce((s, e) => s + e.amount, 0),
+  expenses,
+});
+const food = expense({
+  _id: 'e2',
+  name: 'Pho',
+  amount: 50000,
+  category: 'food',
+  date: '2026-03-03',
+  location: '',
+  note: '',
+});
 
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(tripsApi.expenses).mockResolvedValue(list([food, expense()]));
   vi.mocked(tripsApi.expenseSummary).mockResolvedValue(summary());
+  vi.mocked(currencyApi.list).mockResolvedValue(CURRENCIES);
+  vi.mocked(currencyApi.rate).mockImplementation(async (from, to) => rate(from, to, from === 'JPY' ? 173.3333333 : 26000));
 });
 
 const render = () => renderWithProviders(<TripExpenses tripId="t1" tripName="Da Lat" />);
@@ -97,7 +161,13 @@ describe('TripExpenses: list and totals', () => {
     vi.mocked(tripsApi.expenses).mockRejectedValueOnce(httpError(500)).mockResolvedValue(list([expense()]));
     render();
 
-    await userEvent.click((await screen.findAllByRole('button', {name: t('trips.expenses.retry')}))[0]);
+    await userEvent.click(
+      (
+        await screen.findAllByRole('button', {
+          name: t('trips.expenses.retry'),
+        })
+      )[0],
+    );
 
     expect(await screen.findByText('Taxi')).toBeInTheDocument();
   });
@@ -109,7 +179,9 @@ describe('TripExpenses: AI budget', () => {
     render();
     await screen.findByText('Taxi');
 
-    const retries = await screen.findAllByRole('button', {name: t('trips.expenses.retry')});
+    const retries = await screen.findAllByRole('button', {
+      name: t('trips.expenses.retry'),
+    });
     await userEvent.click(retries[retries.length - 1]);
 
     expect(await screen.findByTestId('expense-total')).toBeInTheDocument();
@@ -135,7 +207,12 @@ describe('TripExpenses: AI budget', () => {
 
   it('warns when the budget is exceeded and shows by how much', async () => {
     vi.mocked(tripsApi.expenseSummary).mockResolvedValue(
-      summary({status: 'over', total: 1200000, remaining: -200000, percentUsed: 100}),
+      summary({
+        status: 'over',
+        total: 1200000,
+        remaining: -200000,
+        percentUsed: 100,
+      }),
     );
     render();
 
@@ -181,6 +258,7 @@ describe('TripExpenses: add', () => {
     expect(tripsApi.addExpense).toHaveBeenCalledWith('t1', {
       name: 'Bun cha',
       amount: 45000,
+      currency: 'VND',
       category: 'shopping',
       date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
       location: 'Hanoi',
@@ -234,8 +312,12 @@ describe('TripExpenses: add', () => {
     const form = await open();
 
     await fill(form, 'Lunch', '5000');
-    fireEvent.change(form.querySelector('#expense-note')!, {target: {value: 'x'.repeat(505)}});
-    fireEvent.change(form.querySelector('#expense-location')!, {target: {value: 'x'.repeat(205)}});
+    fireEvent.change(form.querySelector('#expense-note')!, {
+      target: {value: 'x'.repeat(505)},
+    });
+    fireEvent.change(form.querySelector('#expense-location')!, {
+      target: {value: 'x'.repeat(205)},
+    });
     await userEvent.click(within(form).getByRole('button', {name: t('trips.expenses.form.save')}));
 
     expect(form.querySelector('#expense-note')).toHaveAttribute('aria-invalid', 'true');
@@ -270,9 +352,15 @@ describe('TripExpenses: edit and delete', () => {
   it('edits an expense: the form starts with its values and saves the changes', async () => {
     vi.mocked(tripsApi.updateExpense).mockResolvedValue(expense({name: 'Grab'}));
     render();
-    await userEvent.click(await screen.findByRole('button', {name: `${t('trips.expenses.edit')}: Taxi`}));
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: `${t('trips.expenses.edit')}: Taxi`,
+      }),
+    );
 
-    const form = screen.getByRole('form', {name: t('trips.expenses.form.editTitle')});
+    const form = screen.getByRole('form', {
+      name: t('trips.expenses.form.editTitle'),
+    });
     const name = within(form).getByLabelText(t('trips.expenses.form.name'));
     expect(name).toHaveValue('Taxi');
     expect(within(form).getByLabelText(t('trips.expenses.form.amount'))).toHaveValue('100000');
@@ -284,6 +372,7 @@ describe('TripExpenses: edit and delete', () => {
     expect(tripsApi.updateExpense).toHaveBeenCalledWith('t1', 'e1', {
       name: 'Grab',
       amount: 100000,
+      currency: 'VND',
       category: 'transport',
       date: '2026-03-02',
       location: 'Da Lat',
@@ -296,7 +385,11 @@ describe('TripExpenses: edit and delete', () => {
     const confirm = vi.spyOn(window, 'confirm');
     vi.mocked(tripsApi.removeExpense).mockResolvedValue({});
     render();
-    await userEvent.click(await screen.findByRole('button', {name: `${t('trips.expenses.remove')}: Taxi`}));
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: `${t('trips.expenses.remove')}: Taxi`,
+      }),
+    );
 
     expect(await screen.findByText(t('trips.expenses.deleteTitle'))).toBeInTheDocument();
     expect(tripsApi.removeExpense).not.toHaveBeenCalled();
@@ -308,7 +401,11 @@ describe('TripExpenses: edit and delete', () => {
 
   it('cancelling the confirmation deletes nothing', async () => {
     render();
-    await userEvent.click(await screen.findByRole('button', {name: `${t('trips.expenses.remove')}: Taxi`}));
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: `${t('trips.expenses.remove')}: Taxi`,
+      }),
+    );
     await userEvent.click(await screen.findByRole('button', {name: t('common.cancel')}));
 
     expect(tripsApi.removeExpense).not.toHaveBeenCalled();
@@ -317,7 +414,11 @@ describe('TripExpenses: edit and delete', () => {
   it('says so when the delete fails', async () => {
     vi.mocked(tripsApi.removeExpense).mockRejectedValue(httpError(500));
     render();
-    await userEvent.click(await screen.findByRole('button', {name: `${t('trips.expenses.remove')}: Taxi`}));
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: `${t('trips.expenses.remove')}: Taxi`,
+      }),
+    );
     await userEvent.click(await screen.findByRole('button', {name: t('common.delete')}));
 
     expect(await screen.findByText(t('trips.expenses.errors.deleteFailed'))).toBeInTheDocument();
@@ -332,7 +433,11 @@ describe('TripExpenses: filters', () => {
 
     await pick(t('trips.expenses.filters.category'), t('trips.expenses.categories.food'));
 
-    await waitFor(() => expect(tripsApi.expenses).toHaveBeenLastCalledWith('t1', {category: 'food'}));
+    await waitFor(() =>
+      expect(tripsApi.expenses).toHaveBeenLastCalledWith('t1', {
+        category: 'food',
+      }),
+    );
     expect(await screen.findByTestId('expense-filtered-total')).toHaveTextContent('50.000 VND');
     expect(screen.queryByText('Taxi')).toBeNull();
   });
@@ -343,7 +448,12 @@ describe('TripExpenses: filters', () => {
 
     await pick(t('trips.expenses.filters.day'), '2/3/2026');
 
-    await waitFor(() => expect(tripsApi.expenses).toHaveBeenLastCalledWith('t1', {from: '2026-03-02', to: '2026-03-02'}));
+    await waitFor(() =>
+      expect(tripsApi.expenses).toHaveBeenLastCalledWith('t1', {
+        from: '2026-03-02',
+        to: '2026-03-02',
+      }),
+    );
     await userEvent.click(screen.getByRole('button', {name: t('trips.expenses.filters.clear')}));
     await waitFor(() => expect(tripsApi.expenses).toHaveBeenLastCalledWith('t1', {}));
   });

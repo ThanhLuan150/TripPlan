@@ -472,7 +472,10 @@
         "addTitle": "Nouvelle dépense",
         "editTitle": "Modifier la dépense",
         "name": "Nom",
-        "amount": "Montant (VND)",
+        "amount": "Montant",
+        "currency": "Devise",
+        "worth": "≈ {{amount}} au taux du jour",
+        "rateFixed": "Le taux est enregistré avec la dépense et ne change plus ensuite.",
         "category": "Catégorie",
         "date": "Date",
         "location": "Lieu",
@@ -485,6 +488,7 @@
         "nameRequired": "Veuillez saisir un nom",
         "nameTooLong": "Le nom est trop long ({{max}} caractères maximum)",
         "amountInvalid": "Saisissez un montant entier supérieur à 0",
+        "amountInvalidDecimal": "Saisissez un montant d'au moins la plus petite unité de la devise",
         "categoryInvalid": "Choisissez une catégorie",
         "dateInvalid": "Choisissez une date valide",
         "locationTooLong": "Le lieu est trop long ({{max}} caractères maximum)",
@@ -1391,5 +1395,37 @@
     "plans": "Voir les plans pour {{place}}",
     "notFound": "Cette destination est introuvable.",
     "more": "Afficher plus d'avis"
+  },
+  "currency": {
+    "loading": "Chargement du taux de change…",
+    "updated": "Taux mis à jour {{time}}",
+    "source": "Source : {{provider}}",
+    "stale": "Le fournisseur de taux ne répond pas : derniers taux reçus affichés.",
+    "retry": "Réessayer",
+    "errors": {
+      "busy": "Le service de taux de change est surchargé, réessayez dans quelques minutes.",
+      "unavailable": "Le service de taux de change est indisponible pour le moment. Réessayez plus tard.",
+      "provider": "Le fournisseur de taux a refusé la requête.",
+      "notSupported": "Cette devise n'est pas prise en charge.",
+      "failed": "Impossible d'obtenir le taux de change."
+    },
+    "converter": {
+      "title": "Convertisseur de devises",
+      "amount": "Montant",
+      "from": "Devise de départ",
+      "to": "Devise d'arrivée",
+      "swap": "Inverser les devises",
+      "result": "Montant converti",
+      "invalidAmount": "Saisissez un montant supérieur ou égal à 0",
+      "sameCurrency": "Les deux devises sont identiques : le taux est exactement 1."
+    },
+    "display": {
+      "label": "Afficher les montants en",
+      "note": "Les montants sont aussi affichés en {{currency}} au taux du jour. Ce que vous avez payé et le taux du jour d'enregistrement ne changent jamais."
+    },
+    "trip": {
+      "label": "Devise du voyage",
+      "failed": "Impossible de changer la devise du voyage"
+    }
   }
 }

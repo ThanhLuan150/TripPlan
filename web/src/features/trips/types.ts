@@ -1,3 +1,4 @@
+import type {DisplayCurrencyInfo} from '@/features/currency/types';
 import type {ReactionCounts, ReactionType} from './reactions';
 export interface Trip {
   _id: string;
@@ -354,6 +355,11 @@ export interface BudgetEstimate {
   // "manual": the user adjusted the amounts after the AI answered
   source: 'ai' | 'manual';
   updatedAt: string;
+  // TRIP-006: the same estimate converted for display when a currency was asked for (the VND amounts above never change)
+  display?: DisplayCurrencyInfo & {
+    total: number;
+    categories: {key: BudgetCategoryKey; amount: number}[];
+  };
 }
 
 // AI route optimization of one day: the current visiting order and the proposed one, with the distances
@@ -395,7 +401,16 @@ export interface Expense {
   _id: string;
   tripId: string;
   name: string;
+  // the LEDGER amount: whole VND (originalAmount x exchangeRate), what every total is made of
   amount: number;
+  // TRIP-006: what the user really paid and the rate of the day it was recorded (VND per 1 unit, never changed later)
+  currency: string;
+  originalAmount: number;
+  exchangeRate: number;
+  rateAt: string | null;
+  rateSource: string;
+  // the amount in the currency a report was asked in (only when one was asked)
+  displayAmount?: number;
   category: ExpenseCategory;
   // yyyy-mm-dd
   date: string;
@@ -407,13 +422,20 @@ export interface Expense {
 
 export interface ExpenseList {
   currency: string;
+  // default currency of the trip: new expenses start with it
+  tripCurrency?: string;
   total: number;
+  // the same list shown in another currency: the sum of the lines shown, with the rate used
+  display?: DisplayCurrencyInfo & {total: number};
   expenses: Expense[];
 }
 
 export interface ExpenseInput {
   name: string;
+  // the amount in `currency` (decimals allowed when that currency has them)
   amount: number;
+  // missing: VND, or the currency the expense already has when editing
+  currency?: string;
   category: ExpenseCategory;
   date: string;
   location: string;
@@ -424,6 +446,8 @@ export interface ExpenseFilter {
   from?: string;
   to?: string;
   category?: ExpenseCategory;
+  // show every amount in this currency too (TRIP-006)
+  currency?: string;
 }
 
 export interface ExpenseSummary {
@@ -445,6 +469,15 @@ export interface ExpenseSummary {
   }[];
   byCategory: {key: ExpenseCategory; spent: number}[];
   byDay: {date: string; total: number}[];
+  // TRIP-006: the same report in another currency (every line converted on its own, so the columns add up)
+  display?: DisplayCurrencyInfo & {
+    total: number;
+    budget: {total: number} | null;
+    remaining: number | null;
+    byCategory: {key: ExpenseCategory; spent: number}[];
+    byDay: {date: string; total: number}[];
+    comparison: ExpenseSummary['comparison'];
+  };
 }
 
 export interface TripPerson {
@@ -493,7 +526,14 @@ export interface MyInvitation {
   inviter: TripPerson | null;
   expiresAt: string;
   createdAt: string;
-  trip: {id: string; nameTrip: string; location: string; startDate: string; endDate: string; imageUrl: string};
+  trip: {
+    id: string;
+    nameTrip: string;
+    location: string;
+    startDate: string;
+    endDate: string;
+    imageUrl: string;
+  };
 }
 
 export type TripChangeAction =
@@ -781,7 +821,12 @@ interface WeatherBase {
   available: boolean;
   reason: 'NO_LOCATION' | null;
   provider: {name: string; url: string};
-  location: {name: string; latitude: number; longitude: number; timezone: string} | null;
+  location: {
+    name: string;
+    latitude: number;
+    longitude: number;
+    timezone: string;
+  } | null;
   // the dates the provider really forecasts (local dates of the destination); null when unavailable
   range: {from: string; to: string} | null;
   today: string | null;
@@ -803,5 +848,9 @@ export interface DayWeather extends WeatherBase {
 // AI proposal for ONE day because of its weather: the same proposal as a day regeneration (nothing saved,
 // accepted through the day-regeneration apply), with the reason the AI gave and the forecast it was based on
 export interface WeatherSuggestion extends DayRegeneration {
-  weather: {mode: 'indoor' | 'outdoor' | 'balanced'; day: WeatherDay; provider: {name: string; url: string}};
+  weather: {
+    mode: 'indoor' | 'outdoor' | 'balanced';
+    day: WeatherDay;
+    provider: {name: string; url: string};
+  };
 }

@@ -530,7 +530,10 @@
         "addTitle": "Khoản chi mới",
         "editTitle": "Sửa khoản chi",
         "name": "Tên khoản chi",
-        "amount": "Số tiền (VND)",
+        "amount": "Số tiền",
+        "currency": "Loại tiền",
+        "worth": "≈ {{amount}} theo tỷ giá hôm nay",
+        "rateFixed": "Tỷ giá được lưu cùng khoản chi và không thay đổi về sau.",
         "category": "Danh mục",
         "date": "Ngày chi",
         "location": "Địa điểm",
@@ -543,6 +546,7 @@
         "nameRequired": "Vui lòng nhập tên khoản chi",
         "nameTooLong": "Tên quá dài (tối đa {{max}} ký tự)",
         "amountInvalid": "Nhập số tiền nguyên lớn hơn 0",
+        "amountInvalidDecimal": "Nhập số tiền tối thiểu bằng đơn vị nhỏ nhất của loại tiền",
         "categoryInvalid": "Hãy chọn danh mục",
         "dateInvalid": "Hãy chọn ngày hợp lệ",
         "locationTooLong": "Địa điểm quá dài (tối đa {{max}} ký tự)",
@@ -1635,5 +1639,37 @@
     "deleteFailed": "Không thể xóa đánh giá.",
     "more": "Xem thêm đánh giá",
     "plans": "Xem kế hoạch về {{place}}"
+  },
+  "currency": {
+    "loading": "Đang tải tỷ giá…",
+    "updated": "Tỷ giá cập nhật {{time}}",
+    "source": "Nguồn: {{provider}}",
+    "stale": "Nhà cung cấp tỷ giá không phản hồi: đang hiển thị tỷ giá nhận được gần nhất.",
+    "retry": "Thử lại",
+    "errors": {
+      "busy": "Dịch vụ tỷ giá đang quá tải, vui lòng thử lại sau vài phút.",
+      "unavailable": "Dịch vụ tỷ giá hiện không khả dụng. Vui lòng thử lại sau.",
+      "provider": "Nhà cung cấp tỷ giá đã từ chối yêu cầu.",
+      "notSupported": "Loại tiền này chưa được hỗ trợ.",
+      "failed": "Không lấy được tỷ giá."
+    },
+    "converter": {
+      "title": "Chuyển đổi tiền tệ",
+      "amount": "Số tiền",
+      "from": "Từ loại tiền",
+      "to": "Sang loại tiền",
+      "swap": "Đổi chiều hai loại tiền",
+      "result": "Số tiền quy đổi",
+      "invalidAmount": "Nhập số tiền từ 0 trở lên",
+      "sameCurrency": "Hai loại tiền giống nhau: tỷ giá đúng bằng 1."
+    },
+    "display": {
+      "label": "Hiển thị số tiền theo",
+      "note": "Số tiền cũng được hiển thị theo {{currency}} với tỷ giá hôm nay. Số tiền bạn đã chi và tỷ giá ngày ghi nhận không bao giờ thay đổi."
+    },
+    "trip": {
+      "label": "Tiền tệ của chuyến đi",
+      "failed": "Không đổi được tiền tệ của chuyến đi"
+    }
   }
 }

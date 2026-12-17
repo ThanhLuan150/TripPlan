@@ -805,7 +805,10 @@
         "addTitle": "New expense",
         "editTitle": "Edit expense",
         "name": "Name",
-        "amount": "Amount (VND)",
+        "amount": "Amount",
+        "currency": "Currency",
+        "worth": "≈ {{amount}} at today's rate",
+        "rateFixed": "The rate is saved with the expense and never changes afterwards.",
         "category": "Category",
         "date": "Date",
         "location": "Place",
@@ -818,6 +821,7 @@
         "nameRequired": "Please enter a name",
         "nameTooLong": "The name is too long ({{max}} characters at most)",
         "amountInvalid": "Enter a whole amount greater than 0",
+        "amountInvalidDecimal": "Enter an amount of at least the smallest unit of the currency",
         "categoryInvalid": "Choose a category",
         "dateInvalid": "Choose a valid date",
         "locationTooLong": "The place is too long ({{max}} characters at most)",
@@ -2202,6 +2206,27 @@
         "clearText": "Stored forecasts are deleted and the next view asks the weather provider again. This can use up the provider's request limit.",
         "cleared_one": "Weather cache cleared ({{count}} entry)",
         "cleared_other": "Weather cache cleared ({{count}} entries)"
+      },
+      "currency": {
+        "title": "Exchange rates",
+        "hint": "Provider: {{provider}}. Rates are stored for a few hours so the provider's limits are respected; recorded expenses keep their own rate.",
+        "provider": "Provider",
+        "apiKey": "API key",
+        "keySet": "Set (EXCHANGE_RATE_API_KEY)",
+        "keyFree": "Not needed (free endpoint)",
+        "status": "Provider status",
+        "ready": "Ready",
+        "waiting": "Rate limited, resumes {{time}}",
+        "tables": "Stored rate tables",
+        "currencies": "Currencies offered",
+        "cacheTime": "Storage time",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "clear": "Clear rate cache",
+        "clearTitle": "Clear the exchange-rate cache?",
+        "clearText": "Stored rates are deleted and the next conversion asks the rate provider again. Expenses already recorded keep the rate of the day they were saved.",
+        "cleared_one": "Rate cache cleared ({{count}} table)",
+        "cleared_other": "Rate cache cleared ({{count}} tables)"
       }
     },
     "videos": {
@@ -2415,7 +2440,8 @@
         "revokeInvitation": "Revoked a trip invitation",
         "removeGroupExpense": "Removed a group expense",
         "voidSettlement": "Undid a group payment",
-        "clearWeatherCache": "Cleared the weather cache"
+        "clearWeatherCache": "Cleared the weather cache",
+        "clearCurrencyCache": "Cleared the exchange-rate cache"
       }
     },
     "rolesPage": {
@@ -2751,5 +2777,37 @@
     "next": "Next",
     "page": "Page {{page}} / {{pages}}",
     "pagination": "Pages"
+  },
+  "currency": {
+    "loading": "Loading the exchange rate…",
+    "updated": "Rates updated {{time}}",
+    "source": "Source: {{provider}}",
+    "stale": "The rate provider is not answering: showing the last rates received.",
+    "retry": "Try again",
+    "errors": {
+      "busy": "The exchange-rate service is busy, please try again in a few minutes.",
+      "unavailable": "The exchange-rate service is unavailable right now. Please try again later.",
+      "provider": "The exchange-rate provider refused the request.",
+      "notSupported": "This currency is not supported.",
+      "failed": "Could not get the exchange rate."
+    },
+    "converter": {
+      "title": "Currency converter",
+      "amount": "Amount",
+      "from": "From currency",
+      "to": "To currency",
+      "swap": "Swap currencies",
+      "result": "Converted amount",
+      "invalidAmount": "Enter an amount of 0 or more",
+      "sameCurrency": "Both currencies are the same: the rate is exactly 1."
+    },
+    "display": {
+      "label": "Show amounts in",
+      "note": "Amounts are also shown in {{currency}} at today's rate. What you paid and the rate of the day you recorded it never change."
+    },
+    "trip": {
+      "label": "Trip currency",
+      "failed": "Could not change the trip currency"
+    }
   }
 }

@@ -7,7 +7,7 @@ const listExpenses = asyncHandler(async (req, res) => {
 });
 
 const summary = asyncHandler(async (req, res) => {
-    res.status(200).json(await tripExpenseService.summary(req.trip, req.user._id));
+    res.status(200).json(await tripExpenseService.summary(req.trip, req.user._id, req.query));
 });
 
 const createExpense = asyncHandler(async (req, res) => {

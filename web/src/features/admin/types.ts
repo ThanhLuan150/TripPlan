@@ -55,7 +55,12 @@ export interface AdminUserDetail {
   user: AdminUser;
   aiConversations: number;
   // what the account does in the community
-  community?: {posts: number; reviews: number; followers: number; following: number};
+  community?: {
+    posts: number;
+    reviews: number;
+    followers: number;
+    following: number;
+  };
   trips: AdminTrip[];
   challenges: AdminUserChallenge[];
   activity: AdminUserActivity[];
@@ -175,8 +180,27 @@ export interface AdminWeatherStatus {
   cached: {forecasts: number; locations: number};
 }
 
+export interface AdminCurrencyStatus {
+  provider: {name: string; url: string};
+  baseUrl: string;
+  keyConfigured: boolean;
+  cacheMinutes: number;
+  staleHours: number;
+  cooldownMinutes: number;
+  // set while the provider told us to wait (rate limit); no calls are made until then
+  blockedUntil: string | null;
+  // stored rate tables, and the currencies the apps offer
+  cached: number;
+  currencies: number;
+}
+
 export interface AdminAiOverview {
-  stats: {conversations: Metric; messages: Metric; activeUsers: Metric; avgMessages: Metric};
+  stats: {
+    conversations: Metric;
+    messages: Metric;
+    activeUsers: Metric;
+    avgMessages: Metric;
+  };
   // the other AI tools of the app
   features: {
     destinationSearches: number;
@@ -191,6 +215,8 @@ export interface AdminAiOverview {
     usersWithPreferences: number;
     // weather forecast (TRIP-005): how the provider is set up and what is stored (never the key or a trip)
     weather?: AdminWeatherStatus;
+    // exchange rates (TRIP-006): how the provider is set up and what is stored (never the key)
+    currency?: AdminCurrencyStatus;
   };
   dailyMessages: SeriesPoint[];
   chats: AdminAiChat[];
@@ -283,6 +309,7 @@ export type LogAction =
   | 'voidSettlement'
   | 'removeTranslation'
   | 'clearWeatherCache'
+  | 'clearCurrencyCache'
   | 'deleteReview'
   | 'removeComment'
   | 'updateSettings';
@@ -401,7 +428,11 @@ export interface AdminRoles {
 export interface AdminRolePermissions {
   role: Role;
   members: number;
-  permissions: {permission: Permission; editable: boolean; allowed: boolean}[];
+  permissions: {
+    permission: Permission;
+    editable: boolean;
+    allowed: boolean;
+  }[];
 }
 
 // 409 of PUT when the change takes rights from existing accounts and was not confirmed
@@ -421,7 +452,12 @@ export interface AdminModerationHistoryItem extends Omit<AdminModerationItem, 's
 
 // What the decision wrote to the activity log (GET /admin/moderation/history/:id)
 export interface AdminModerationHistoryDetail extends AdminModerationHistoryItem {
-  activity: {at: string; action: LogAction; target: string; level: LogLevel}[];
+  activity: {
+    at: string;
+    action: LogAction;
+    target: string;
+    level: LogLevel;
+  }[];
 }
 
 export interface ModerationHistoryFilters {

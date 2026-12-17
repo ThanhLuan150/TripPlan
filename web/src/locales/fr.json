@@ -705,7 +705,10 @@
         "addTitle": "Nouvelle dépense",
         "editTitle": "Modifier la dépense",
         "name": "Nom",
-        "amount": "Montant (VND)",
+        "amount": "Montant",
+        "currency": "Devise",
+        "worth": "≈ {{amount}} au taux du jour",
+        "rateFixed": "Le taux est enregistré avec la dépense et ne change plus ensuite.",
         "category": "Catégorie",
         "date": "Date",
         "location": "Lieu",
@@ -718,6 +721,7 @@
         "nameRequired": "Veuillez saisir un nom",
         "nameTooLong": "Le nom est trop long ({{max}} caractères maximum)",
         "amountInvalid": "Saisissez un montant entier supérieur à 0",
+        "amountInvalidDecimal": "Saisissez un montant d'au moins la plus petite unité de la devise",
         "categoryInvalid": "Choisissez une catégorie",
         "dateInvalid": "Choisissez une date valide",
         "locationTooLong": "Le lieu est trop long ({{max}} caractères maximum)",
@@ -1986,6 +1990,27 @@
         "clearText": "Les prévisions conservées sont supprimées et la prochaine consultation interrogera de nouveau le fournisseur, ce qui peut consommer sa limite de requêtes.",
         "cleared_one": "Cache météo vidé ({{count}} entrée)",
         "cleared_other": "Cache météo vidé ({{count}} entrées)"
+      },
+      "currency": {
+        "title": "Taux de change",
+        "hint": "Fournisseur : {{provider}}. Les taux sont conservés quelques heures pour respecter les limites du fournisseur ; les dépenses enregistrées gardent leur propre taux.",
+        "provider": "Fournisseur",
+        "apiKey": "Clé API",
+        "keySet": "Définie (EXCHANGE_RATE_API_KEY)",
+        "keyFree": "Inutile (accès gratuit)",
+        "status": "État du fournisseur",
+        "ready": "Prêt",
+        "waiting": "Limité, reprise {{time}}",
+        "tables": "Tables de taux conservées",
+        "currencies": "Devises proposées",
+        "cacheTime": "Durée de conservation",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "clear": "Vider le cache des taux",
+        "clearTitle": "Vider le cache des taux de change ?",
+        "clearText": "Les taux conservés sont supprimés et la prochaine conversion interrogera à nouveau le fournisseur. Les dépenses déjà enregistrées gardent le taux du jour de leur enregistrement.",
+        "cleared_one": "Cache des taux vidé ({{count}} table)",
+        "cleared_other": "Cache des taux vidé ({{count}} tables)"
       }
     },
     "videos": {
@@ -2199,7 +2224,8 @@
         "revokeInvitation": "Invitation à un voyage annulée",
         "removeGroupExpense": "Dépense de groupe supprimée",
         "voidSettlement": "Paiement de groupe annulé",
-        "clearWeatherCache": "Cache météo vidé"
+        "clearWeatherCache": "Cache météo vidé",
+        "clearCurrencyCache": "Cache des taux de change vidé"
       }
     },
     "rolesPage": {
@@ -2501,5 +2527,37 @@
     "next": "Suivant",
     "page": "Page {{page}} / {{pages}}",
     "pagination": "Pages"
+  },
+  "currency": {
+    "loading": "Chargement du taux de change…",
+    "updated": "Taux mis à jour {{time}}",
+    "source": "Source : {{provider}}",
+    "stale": "Le fournisseur de taux ne répond pas : derniers taux reçus affichés.",
+    "retry": "Réessayer",
+    "errors": {
+      "busy": "Le service de taux de change est surchargé, réessayez dans quelques minutes.",
+      "unavailable": "Le service de taux de change est indisponible pour le moment. Réessayez plus tard.",
+      "provider": "Le fournisseur de taux a refusé la requête.",
+      "notSupported": "Cette devise n'est pas prise en charge.",
+      "failed": "Impossible d'obtenir le taux de change."
+    },
+    "converter": {
+      "title": "Convertisseur de devises",
+      "amount": "Montant",
+      "from": "Devise de départ",
+      "to": "Devise d'arrivée",
+      "swap": "Inverser les devises",
+      "result": "Montant converti",
+      "invalidAmount": "Saisissez un montant supérieur ou égal à 0",
+      "sameCurrency": "Les deux devises sont identiques : le taux est exactement 1."
+    },
+    "display": {
+      "label": "Afficher les montants en",
+      "note": "Les montants sont aussi affichés en {{currency}} au taux du jour. Ce que vous avez payé et le taux du jour d'enregistrement ne changent jamais."
+    },
+    "trip": {
+      "label": "Devise du voyage",
+      "failed": "Impossible de changer la devise du voyage"
+    }
   }
 }

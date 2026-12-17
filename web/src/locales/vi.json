@@ -802,7 +802,10 @@
         "addTitle": "Khoản chi mới",
         "editTitle": "Sửa khoản chi",
         "name": "Tên khoản chi",
-        "amount": "Số tiền (VND)",
+        "amount": "Số tiền",
+        "currency": "Loại tiền",
+        "worth": "≈ {{amount}} theo tỷ giá hôm nay",
+        "rateFixed": "Tỷ giá được lưu cùng khoản chi và không thay đổi về sau.",
         "category": "Danh mục",
         "date": "Ngày chi",
         "location": "Địa điểm",
@@ -815,6 +818,7 @@
         "nameRequired": "Vui lòng nhập tên khoản chi",
         "nameTooLong": "Tên quá dài (tối đa {{max}} ký tự)",
         "amountInvalid": "Nhập số tiền nguyên lớn hơn 0",
+        "amountInvalidDecimal": "Nhập số tiền tối thiểu bằng đơn vị nhỏ nhất của loại tiền",
         "categoryInvalid": "Hãy chọn danh mục",
         "dateInvalid": "Hãy chọn ngày hợp lệ",
         "locationTooLong": "Địa điểm quá dài (tối đa {{max}} ký tự)",
@@ -2210,6 +2214,27 @@
         "clearText": "Các dự báo đang lưu sẽ bị xóa và lần xem tiếp theo sẽ hỏi lại nhà cung cấp. Việc này có thể làm hết hạn mức yêu cầu của nhà cung cấp.",
         "cleared_one": "Đã xóa bộ nhớ đệm thời tiết ({{count}} mục)",
         "cleared_other": "Đã xóa bộ nhớ đệm thời tiết ({{count}} mục)"
+      },
+      "currency": {
+        "title": "Tỷ giá",
+        "hint": "Nhà cung cấp: {{provider}}. Tỷ giá được lưu vài giờ để tuân thủ giới hạn của nhà cung cấp; các khoản chi đã ghi nhận giữ nguyên tỷ giá của chúng.",
+        "provider": "Nhà cung cấp",
+        "apiKey": "Khóa API",
+        "keySet": "Đã đặt (EXCHANGE_RATE_API_KEY)",
+        "keyFree": "Không cần (endpoint miễn phí)",
+        "status": "Trạng thái nhà cung cấp",
+        "ready": "Sẵn sàng",
+        "waiting": "Bị giới hạn, tiếp tục {{time}}",
+        "tables": "Bảng tỷ giá đã lưu",
+        "currencies": "Loại tiền được hỗ trợ",
+        "cacheTime": "Thời gian lưu",
+        "minutes_one": "{{count}} phút",
+        "minutes_other": "{{count}} phút",
+        "clear": "Xóa bộ nhớ đệm tỷ giá",
+        "clearTitle": "Xóa bộ nhớ đệm tỷ giá?",
+        "clearText": "Tỷ giá đã lưu sẽ bị xóa và lần quy đổi tiếp theo sẽ hỏi lại nhà cung cấp. Các khoản chi đã ghi nhận vẫn giữ tỷ giá của ngày lưu.",
+        "cleared_one": "Đã xóa bộ nhớ đệm tỷ giá ({{count}} bảng)",
+        "cleared_other": "Đã xóa bộ nhớ đệm tỷ giá ({{count}} bảng)"
       }
     },
     "videos": {
@@ -2424,7 +2449,8 @@
         "revokeInvitation": "Thu hồi một lời mời vào chuyến đi",
         "removeGroupExpense": "Xóa một chi phí nhóm",
         "voidSettlement": "Hoàn tác một khoản thanh toán nhóm",
-        "clearWeatherCache": "Xóa bộ nhớ đệm thời tiết"
+        "clearWeatherCache": "Xóa bộ nhớ đệm thời tiết",
+        "clearCurrencyCache": "Xóa bộ nhớ đệm tỷ giá"
       }
     },
     "rolesPage": {
@@ -2758,5 +2784,37 @@
     "next": "Sau",
     "page": "Trang {{page}} / {{pages}}",
     "pagination": "Phân trang"
+  },
+  "currency": {
+    "loading": "Đang tải tỷ giá…",
+    "updated": "Tỷ giá cập nhật {{time}}",
+    "source": "Nguồn: {{provider}}",
+    "stale": "Nhà cung cấp tỷ giá không phản hồi: đang hiển thị tỷ giá nhận được gần nhất.",
+    "retry": "Thử lại",
+    "errors": {
+      "busy": "Dịch vụ tỷ giá đang quá tải, vui lòng thử lại sau vài phút.",
+      "unavailable": "Dịch vụ tỷ giá hiện không khả dụng. Vui lòng thử lại sau.",
+      "provider": "Nhà cung cấp tỷ giá đã từ chối yêu cầu.",
+      "notSupported": "Loại tiền này chưa được hỗ trợ.",
+      "failed": "Không lấy được tỷ giá."
+    },
+    "converter": {
+      "title": "Chuyển đổi tiền tệ",
+      "amount": "Số tiền",
+      "from": "Từ loại tiền",
+      "to": "Sang loại tiền",
+      "swap": "Đổi chiều hai loại tiền",
+      "result": "Số tiền quy đổi",
+      "invalidAmount": "Nhập số tiền từ 0 trở lên",
+      "sameCurrency": "Hai loại tiền giống nhau: tỷ giá đúng bằng 1."
+    },
+    "display": {
+      "label": "Hiển thị số tiền theo",
+      "note": "Số tiền cũng được hiển thị theo {{currency}} với tỷ giá hôm nay. Số tiền bạn đã chi và tỷ giá ngày ghi nhận không bao giờ thay đổi."
+    },
+    "trip": {
+      "label": "Tiền tệ của chuyến đi",
+      "failed": "Không đổi được tiền tệ của chuyến đi"
+    }
   }
 }
