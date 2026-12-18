@@ -1,6 +1,7 @@
 import PostComment from "../models/PostComment.js";
 
-const create = async (tripId, userId, content, parentId = null) => (await PostComment.create({ tripId, userId, content, parentId })).toObject();
+const create = async (tripId, userId, content, parentId = null, mentions = []) =>
+    (await PostComment.create({ tripId, userId, content, parentId, mentions })).toObject();
 
 const findById = (id) => PostComment.findById(id).lean();
 
@@ -32,19 +33,40 @@ const repliesCounts = async (parentIds) => {
     return Object.fromEntries(rows.map((row) => [String(row._id), row.count]));
 };
 
-// Comments and replies: what the number on the post counts.
-const countByTrip = (tripId) => PostComment.countDocuments({ tripId });
+// Comments and replies: what the number on the post counts (a hidden comment is not counted).
+const countByTrip = (tripId) => PostComment.countDocuments({ tripId, hidden: { $ne: true } });
 
 // { tripId: count } for a page of trips, in one query.
 const countByTrips = async (tripIds) => {
     if (tripIds.length === 0) {
         return {};
     }
-    const rows = await PostComment.aggregate([{ $match: { tripId: { $in: tripIds } } }, { $group: { _id: "$tripId", count: { $sum: 1 } } }]);
+    const rows = await PostComment.aggregate([{ $match: { tripId: { $in: tripIds }, hidden: { $ne: true } } }, { $group: { _id: "$tripId", count: { $sum: 1 } } }]);
     return Object.fromEntries(rows.map((row) => [String(row._id), row.count]));
 };
 
-const updateContent = (id, content) => PostComment.findByIdAndUpdate(id, { $set: { content, editedAt: new Date() } }, { new: true }).lean();
+const updateContent = (id, content, mentions = []) =>
+    PostComment.findByIdAndUpdate(id, { $set: { content, mentions, editedAt: new Date() } }, { new: true }).lean();
+
+// Who took part in the conversation of a post, most recent first (the @mention suggestions when nothing is typed yet).
+const recentWriterIds = async (tripId, limit) => {
+    const rows = await PostComment.aggregate([
+        { $match: { tripId, hidden: { $ne: true } } },
+        { $sort: { createdAt: -1 } },
+        { $group: { _id: "$userId", last: { $first: "$createdAt" } } },
+        { $sort: { last: -1 } },
+        { $limit: limit },
+    ]);
+    return rows.map((row) => row._id);
+};
+
+// ---- moderation (COMMUNITY-009) ----
+
+// Hides / restores a comment and appends the entry to its history. Returns the comment after the change.
+const setHidden = (id, hidden, entry) =>
+    PostComment.findByIdAndUpdate(id, { $set: { hidden }, $push: { moderation: { ...entry, at: new Date() } } }, { new: true }).lean();
+
+const listByIds = (ids) => PostComment.find({ _id: { $in: ids } }).lean();
 
 // Idempotent: liking twice counts once (the filter skips a comment the user already liked).
 const addLike = (id, userId) => PostComment.updateOne({ _id: id, likedBy: { $ne: userId } }, { $addToSet: { likedBy: userId }, $inc: { likesCount: 1 } });
@@ -84,6 +106,9 @@ export default {
     countByTrip,
     countByTrips,
     updateContent,
+    recentWriterIds,
+    setHidden,
+    listByIds,
     addLike,
     setReaction,
     removeLike,

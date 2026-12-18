@@ -90,3 +90,21 @@ describe('recentApi', () => {
     expect(del).toHaveBeenLastCalledWith('/recent-destinations');
   });
 });
+
+describe('comment mentions and reports (COMMUNITY-009)', () => {
+  it('asks the mention suggestions of a post for what follows the @', async () => {
+    get.mockResolvedValue(reply({items: [{id: 'u1', username: 'minh_tran'}]}));
+
+    await expect(tripsApi.mentionSuggestions('t1', 'min')).resolves.toEqual([{id: 'u1', username: 'minh_tran'}]);
+    expect(get).toHaveBeenLastCalledWith('/public-trip/t1/mention-suggestions', {params: {q: 'min'}});
+  });
+
+  it('reports a comment: the reason, and the description only when there is one', async () => {
+    post.mockResolvedValue(reply({message: 'Report sent successfully'}));
+
+    await tripsApi.reportComment('t1', 'c1', 'spam');
+    expect(post).toHaveBeenLastCalledWith('/public-trip/t1/comments/c1/report', {reason: 'spam'});
+    await tripsApi.reportComment('t1', 'c1', 'other', 'Rude');
+    expect(post).toHaveBeenLastCalledWith('/public-trip/t1/comments/c1/report', {reason: 'other', description: 'Rude'});
+  });
+});

@@ -303,6 +303,8 @@ export type LogAction =
   | 'manageAnnouncement'
   | 'moderate'
   | 'removePost'
+  | 'hideComment'
+  | 'restoreComment'
   | 'revokeShare'
   | 'revokeInvitation'
   | 'removeGroupExpense'
@@ -325,7 +327,7 @@ export interface AdminActivityLog {
 }
 
 export type ModerationStatus = 'pending' | 'approved' | 'rejected';
-export type ModerationType = 'challengePhoto' | 'chatMessage' | 'profile' | 'video' | 'post';
+export type ModerationType = 'challengePhoto' | 'chatMessage' | 'profile' | 'video' | 'post' | 'comment';
 export type ModerationReason = 'spam' | 'inappropriate' | 'wrongLocation' | 'copyright' | 'misinformation' | 'other';
 
 export interface AdminModerationItem {
@@ -458,6 +460,26 @@ export interface AdminModerationHistoryDetail extends AdminModerationHistoryItem
     target: string;
     level: LogLevel;
   }[];
+}
+
+// A reported comment (GET /admin/comments/reported): its reports (never who reported) and what moderators did
+export type CommentModerationFilter = 'all' | 'pending' | 'hidden';
+export interface AdminReportedComment {
+  id: string;
+  postId: string;
+  postTitle: string;
+  content: string;
+  isReply: boolean;
+  author: string;
+  authorUsername: string;
+  createdAt: string;
+  hidden: boolean;
+  reportsCount: number;
+  pendingReports: number;
+  reasons: Partial<Record<ModerationReason, number>>;
+  details: {reason: ModerationReason; details: string; at: string}[];
+  lastReportedAt: string;
+  history: {action: 'hide' | 'restore'; by: string; note: string; at: string}[];
 }
 
 export interface ModerationHistoryFilters {

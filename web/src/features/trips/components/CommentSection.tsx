@@ -2,7 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {useInfiniteQuery, useMutation, useQueryClient} from '@tanstack/react-query';
 import {Link, useLocation} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {IoEllipsisHorizontal, IoPencilOutline, IoSend, IoTrashOutline} from 'react-icons/io5';
+import {IoEllipsisHorizontal, IoEyeOffOutline, IoFlagOutline, IoPencilOutline, IoTrashOutline} from 'react-icons/io5';
 import {routes} from '@/app/routes';
 import ConfirmModal from '@/components/ui/ConfirmModal';
 import DropdownSelect from '@/components/ui/DropdownSelect';
@@ -16,7 +16,9 @@ import {intlLocale} from '@/lib/i18n';
 import {tripsApi} from '../api/tripsApi';
 import {REACTION_COLOR, REACTION_EMOJI, REACTIONS, topReactions} from '../reactions';
 import type {ReactionType} from '../reactions';
-import {MAX_COMMENT_LENGTH} from '../types';
+import CommentText from './CommentText';
+import MentionComposer from './MentionComposer';
+import {ReportPostDialog} from './ReportPostButton';
 import type {CommentSort, PostComment} from '../types';
 
 const SORTS: CommentSort[] = ['relevant', 'newest', 'oldest'];
@@ -34,61 +36,18 @@ function Avatar({name, image, small = false}: {name: string; image?: string; sma
   );
 }
 
-// A box to write a comment or a reply (Enter sends). Used for the post, for a reply and to edit.
-function Composer({
-  label,
-  placeholder,
-  initial = '',
-  autoFocus = false,
-  pending,
-  onSubmit,
-  onCancel,
+// The "..." of a comment: edit (its writer), report (another signed-in user) and delete (writer, post owner or admin).
+function CommentMenu({
+  comment,
+  onEdit,
+  onDelete,
+  onReport,
 }: {
-  label: string;
-  placeholder: string;
-  initial?: string;
-  autoFocus?: boolean;
-  pending: boolean;
-  onSubmit: (text: string) => void;
-  onCancel?: () => void;
+  comment: PostComment;
+  onEdit: () => void;
+  onDelete: () => void;
+  onReport: () => void;
 }) {
-  const {t} = useTranslation();
-  const [text, setText] = useState(initial);
-  const empty = text.trim() === '' || text.trim().length > MAX_COMMENT_LENGTH;
-
-  return (
-    <form
-      className="flex items-center gap-2"
-      onSubmit={event => {
-        event.preventDefault();
-        if (!empty) {
-          onSubmit(text.trim());
-          setText('');
-        }
-      }}>
-      <input
-        value={text}
-        maxLength={MAX_COMMENT_LENGTH}
-        aria-label={label}
-        placeholder={placeholder}
-        autoFocus={autoFocus}
-        onChange={event => setText(event.target.value)}
-        onKeyDown={event => event.key === 'Escape' && onCancel?.()}
-        className="min-w-0 flex-1 rounded-full bg-slate-100 px-4 py-2 text-[15px] outline-none focus:ring-2 focus:ring-brand-300"
-      />
-      <button
-        type="submit"
-        aria-label={t('trips.comments.send')}
-        disabled={empty || pending}
-        className="grid size-9 place-items-center rounded-full text-brand-600 hover:bg-brand-50 disabled:opacity-40">
-        <IoSend size={18} />
-      </button>
-    </form>
-  );
-}
-
-// The "..." of a comment: edit (its writer) and delete (writer, post owner or admin).
-function CommentMenu({comment, onEdit, onDelete}: {comment: PostComment; onEdit: () => void; onDelete: () => void}) {
   const {t} = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useClickOutside(() => setOpen(false));
@@ -117,6 +76,19 @@ function CommentMenu({comment, onEdit, onDelete}: {comment: PostComment; onEdit:
               }}>
               <IoPencilOutline size={16} />
               {t('trips.comments.edit')}
+            </button>
+          )}
+          {comment.canReport && (
+            <button
+              type="button"
+              role="menuitem"
+              className={`${item} text-slate-700`}
+              onClick={() => {
+                setOpen(false);
+                onReport();
+              }}>
+              <IoFlagOutline size={16} />
+              {t('trips.comments.report')}
             </button>
           )}
           {comment.canDelete && (
@@ -153,6 +125,7 @@ interface ItemProps {
 function CommentItem({tripId, comment, isReply = false, signedIn, onReply, onChanged, onDelete}: ItemProps) {
   const {t, i18n} = useTranslation();
   const [editing, setEditing] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const name = comment.author?.fullname ?? t('trips.postCard.anonymous');
   const likes = comment.likesCount ?? 0;
   const mine: ReactionType | null = comment.liked ? (comment.reaction ?? 'like') : null;
@@ -188,7 +161,8 @@ function CommentItem({tripId, comment, isReply = false, signedIn, onReply, onCha
       <div className="min-w-0 flex-1">
         {editing ? (
           <div className="space-y-1">
-            <Composer
+            <MentionComposer
+              tripId={tripId}
               label={t('trips.comments.editPlaceholder')}
               placeholder={t('trips.comments.editPlaceholder')}
               initial={comment.content}
@@ -209,7 +183,17 @@ function CommentItem({tripId, comment, isReply = false, signedIn, onReply, onCha
             <div className="flex items-start gap-1">
               <div className="relative min-w-0 rounded-2xl bg-slate-100 px-3 py-2">
                 <p className="text-[13px] font-semibold text-slate-900">{name}</p>
-                <p className="text-[15px] break-words whitespace-pre-line text-slate-800">{comment.content}</p>
+                {comment.hidden && !comment.content ? (
+                  <p className="flex items-center gap-1.5 text-[14px] text-slate-500 italic">
+                    <IoEyeOffOutline size={15} aria-hidden />
+                    {t('trips.comments.hiddenByModerator')}
+                  </p>
+                ) : (
+                  <p className="text-[15px] break-words whitespace-pre-line text-slate-800">
+                    {comment.hidden && <span className="mr-1 text-xs font-semibold text-rose-600">[{t('trips.comments.hidden')}]</span>}
+                    <CommentText content={comment.content} mentions={comment.mentions} />
+                  </p>
+                )}
                 {likes > 0 && (
                   <span
                     aria-label={t('trips.comments.likesCount', {count: likes})}
@@ -223,8 +207,13 @@ function CommentItem({tripId, comment, isReply = false, signedIn, onReply, onCha
                   </span>
                 )}
               </div>
-              {(comment.canEdit || comment.canDelete) && (
-                <CommentMenu comment={comment} onEdit={() => setEditing(true)} onDelete={() => onDelete(comment)} />
+              {(comment.canEdit || comment.canDelete || comment.canReport) && (
+                <CommentMenu
+                  comment={comment}
+                  onEdit={() => setEditing(true)}
+                  onDelete={() => onDelete(comment)}
+                  onReport={() => setReporting(true)}
+                />
               )}
             </div>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 px-3 text-xs text-slate-500">
@@ -279,7 +268,7 @@ function CommentItem({tripId, comment, isReply = false, signedIn, onReply, onCha
                   </button>
                 </span>
               )}
-              {signedIn && (
+              {signedIn && !comment.hidden && (
                 <button type="button" onClick={() => onReply(comment)} className={action}>
                   {t('trips.comments.reply')}
                 </button>
@@ -290,6 +279,7 @@ function CommentItem({tripId, comment, isReply = false, signedIn, onReply, onCha
           </>
         )}
       </div>
+      {reporting && <ReportPostDialog tripId={tripId} commentId={comment._id} onClose={() => setReporting(false)} />}
     </div>
   );
 }
@@ -489,7 +479,8 @@ export default function CommentSection({tripId, onCount}: {tripId: string; onCou
             )}
             {replyTo?._id === comment._id && (
               <div ref={replyBox} className="mt-2 space-y-1 pl-10">
-                <Composer
+                <MentionComposer
+                  tripId={tripId}
                   label={t('trips.comments.replyPlaceholder')}
                   placeholder={t('trips.comments.replyPlaceholder')}
                   autoFocus
@@ -520,7 +511,8 @@ export default function CommentSection({tripId, onCount}: {tripId: string; onCou
       )}
 
       {signedIn ? (
-        <Composer
+        <MentionComposer
+          tripId={tripId}
           label={t('trips.comments.placeholder')}
           placeholder={t('trips.comments.placeholder')}
           pending={add.isPending}

@@ -4,6 +4,7 @@ import contentService from "../services/contentService.js";
 import adminPdfService from "../services/adminPdfService.js";
 import i18nService from "../services/i18nService.js";
 import activityLogService from "../services/activityLogService.js";
+import commentModerationService from "../services/commentModerationService.js";
 import weatherService from "../services/weatherService.js";
 import currencyService from "../services/currencyService.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -79,6 +80,9 @@ export default {
     reports: ok((req) => adminService.reports(req.query.period ?? "30d")),
     listLogs: ok(() => adminService.listLogs()),
 
+    listReportedComments: ok((req) => commentModerationService.listReported(req.query)),
+    hideComment: ok((req) => commentModerationService.hide(req.user, req.params.id, req.body)),
+    restoreComment: ok((req) => commentModerationService.restore(req.user, req.params.id, req.body)),
     listModeration: ok(() => adminService.listReports()),
     listModerationHistory: ok((req) => adminService.listModerationHistory(req.query)),
     getModerationHistoryItem: ok((req) => adminService.getModerationHistoryItem(req.params.id)),

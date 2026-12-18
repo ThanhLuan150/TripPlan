@@ -31,4 +31,13 @@ const remove = asyncHandler(async (req, res) => {
     res.status(200).json(await postCommentService.remove(req.user, req.params.id, req.params.commentId));
 });
 
-export default { list, listReplies, add, edit, like, unlike, remove };
+const mentionSuggestions = asyncHandler(async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    res.status(200).json(await postCommentService.mentionSuggestions(req.user, req.params.id, req.query));
+});
+
+const report = asyncHandler(async (req, res) => {
+    res.status(201).json(await postCommentService.report(req.user, req.params.id, req.params.commentId, req.body));
+});
+
+export default { mentionSuggestions, report, list, listReplies, add, edit, like, unlike, remove };

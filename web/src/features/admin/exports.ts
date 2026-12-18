@@ -1,7 +1,7 @@
 import type {TFunction} from 'i18next';
 import type {AdminFormat} from './hooks/useAdminFormat';
 import {logActionLabel, roleBadge, userStatusBadge} from './status';
-import type {AdminActivityLog, AdminReport, AdminUser, ReportPeriod} from './types';
+import type {AdminActivityLog, AdminReport, AdminReportedComment, AdminUser, ReportPeriod} from './types';
 
 // The tables the admin pages export as PDF (the backend lays them out: POST /admin/export/pdf). Every
 // builder returns what is on screen: translated headings and formatted values, so the PDF reads like the page.
@@ -108,3 +108,32 @@ export const reportTable = (
     ],
   };
 };
+
+// Reported comments (COMMUNITY-009): one row per comment with its reports and the last moderation entry.
+export const commentsTable = (
+  comments: AdminReportedComment[],
+  t: TFunction,
+  format: AdminFormat,
+  language: string,
+): PdfTable => ({
+  title: t('admin.export.comments.title'),
+  subtitle: t('admin.export.count', {count: comments.length}),
+  lang: pdfLang(language),
+  columns: ['reportedAt', 'post', 'author', 'comment', 'reports', 'reasons', 'status', 'lastAction'].map(key =>
+    t(`admin.export.comments.columns.${key}`),
+  ),
+  rows: comments.map(comment => [
+    format.dateTime(comment.lastReportedAt),
+    comment.postTitle,
+    comment.author,
+    comment.content,
+    comment.reportsCount,
+    Object.entries(comment.reasons)
+      .map(([reason, count]) => `${t(`admin.moderation.reasons.${reason}`)} (${count})`)
+      .join(', '),
+    t(comment.hidden ? 'admin.commentModeration.hidden' : 'admin.commentModeration.visible'),
+    comment.history[0]
+      ? `${t(`admin.commentModeration.actions.${comment.history[0].action}`)} - ${comment.history[0].by} - ${format.dateTime(comment.history[0].at)}`
+      : '',
+  ]),
+});

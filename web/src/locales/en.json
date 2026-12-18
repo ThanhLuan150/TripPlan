@@ -675,7 +675,12 @@
       "own": "You cannot report your own post.",
       "unavailable": "This post is no longer available.",
       "failed": "Could not send the report.",
-      "signIn": "Sign in to report this post"
+      "signIn": "Sign in to report this post",
+      "commentTitle": "Report this comment",
+      "commentSubtitle": "Tell us what is wrong with this comment. Your report is private: the writer never sees who sent it.",
+      "commentSuccessText": "Thank you. A moderator will review this comment. The writer is not told who reported it.",
+      "commentDuplicate": "You already reported this comment.",
+      "commentOwn": "You cannot report your own comment."
     },
     "comments": {
       "title": "Comments",
@@ -712,7 +717,11 @@
       "editPlaceholder": "Edit your comment...",
       "editFailed": "Could not edit the comment. Try again later.",
       "likeFailed": "Could not like the comment. Try again later.",
-      "replyFailed": "Could not send the reply. Try again later."
+      "replyFailed": "Could not send the reply. Try again later.",
+      "mentionList": "People to mention",
+      "report": "Report",
+      "hidden": "Hidden",
+      "hiddenByModerator": "This comment was hidden by a moderator."
     },
     "reactions": {
       "title": "Reactions",
@@ -1723,7 +1732,8 @@
       "roles": "Roles & permissions",
       "settings": "Settings",
       "home": "App home page",
-      "reviews": "Reviews"
+      "reviews": "Reviews",
+      "commentModeration": "Comment moderation"
     },
     "layout": {
       "home": "Admin",
@@ -2380,7 +2390,8 @@
         "chatMessage": "Message",
         "profile": "Profile",
         "video": "Video",
-        "post": "Community post"
+        "post": "Community post",
+        "comment": "Comment"
       },
       "reasons": {
         "spam": "Spam",
@@ -2452,7 +2463,9 @@
         "removeGroupExpense": "Removed a group expense",
         "voidSettlement": "Undid a group payment",
         "clearWeatherCache": "Cleared the weather cache",
-        "clearCurrencyCache": "Cleared the exchange-rate cache"
+        "clearCurrencyCache": "Cleared the exchange-rate cache",
+        "hideComment": "Hid a comment",
+        "restoreComment": "Restored a comment"
       }
     },
     "rolesPage": {
@@ -2639,7 +2652,55 @@
           "trips": "Plans created",
           "provinces": "Destinations (plans / average cost)"
         }
+      },
+      "comments": {
+        "title": "Reported comments",
+        "columns": {
+          "reportedAt": "Last reported",
+          "post": "Post",
+          "author": "Writer",
+          "comment": "Comment",
+          "reports": "Reports",
+          "reasons": "Reasons",
+          "status": "Status",
+          "lastAction": "Last moderation"
+        }
       }
+    },
+    "commentModeration": {
+      "title": "Comment moderation",
+      "description": "Comments reported by users. Hide a comment to remove its text from the community, or restore it.",
+      "search": "Search by comment, writer, post",
+      "tabs": {
+        "pending": "To review",
+        "hidden": "Hidden",
+        "all": "All reported"
+      },
+      "unknownPost": "Post unavailable",
+      "hidden": "Hidden",
+      "visible": "Visible",
+      "reply": "Reply",
+      "reports_one": "{{count}} report",
+      "reports_other": "{{count}} reports",
+      "history_one": "History ({{count}} action)",
+      "history_other": "History ({{count}} actions)",
+      "historyTitle": "Moderation history",
+      "actions": {
+        "hide": "Hidden",
+        "restore": "Restored"
+      },
+      "hide": "Hide",
+      "restore": "Restore",
+      "hideItem": "Hide comment: {{name}}",
+      "restoreItem": "Restore comment: {{name}}",
+      "hideTitle": "Hide this comment?",
+      "hideText": "Its text will no longer be shown to anyone but admins, replies stay, and the open reports are closed. You can restore it later.",
+      "restoreTitle": "Restore this comment?",
+      "restoreText": "The comment will be visible again to everybody.",
+      "noteLabel": "Note (optional)",
+      "notePlaceholder": "Why? Kept in the moderation history",
+      "hidden_done": "Comment hidden",
+      "restored_done": "Comment restored"
     }
   },
   "route": {

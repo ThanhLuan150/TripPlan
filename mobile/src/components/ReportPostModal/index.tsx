@@ -25,13 +25,15 @@ import FieldError from '../FieldError';
 interface Props {
   // the post (public trip) being reported
   tripId: string;
+  // report this comment of the post instead of the post itself (COMMUNITY-009)
+  commentId?: string;
   visible: boolean;
   onClose: () => void;
 }
 
 // Report of a post: choose a reason, add details, send. The report is private: the author is
 // never told who sent it.
-export default function ReportPostModal({tripId, visible, onClose}: Props) {
+export default function ReportPostModal({tripId, commentId, visible, onClose}: Props) {
   const {t} = useTranslation();
   const [reason, setReason] = useState<ReportReason>('spam');
   const [description, setDescription] = useState('');
@@ -45,18 +47,21 @@ export default function ReportPostModal({tripId, visible, onClose}: Props) {
   const missing = reason === 'other' && trimmed.length === 0;
 
   const send = useApiMutation(
-    () => tripsApi.reportPost(tripId, reason, trimmed || undefined),
+    () =>
+      commentId
+        ? tripsApi.reportComment(tripId, commentId, reason, trimmed || undefined)
+        : tripsApi.reportPost(tripId, reason, trimmed || undefined),
     {
       onSuccess: () => setSent(true),
       onError: e => {
         const status = apiStatus(e);
         setServerError(
           status === 409
-            ? t('trips.reportDuplicate')
+            ? t(commentId ? 'trips.reportCommentDuplicate' : 'trips.reportDuplicate')
             : status === 404
               ? t('trips.reportUnavailable')
-              : status === 400 && /own post/i.test(apiMessage(e) ?? '')
-                ? t('trips.reportOwn')
+              : status === 400 && /own (post|comment)/i.test(apiMessage(e) ?? '')
+                ? t(commentId ? 'trips.reportCommentOwn' : 'trips.reportOwn')
                 : status
                   ? t('trips.reportFailed')
                   : errorText(e),
@@ -98,7 +103,9 @@ export default function ReportPostModal({tripId, visible, onClose}: Props) {
           <ScrollView
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.content}>
-            <Text style={styles.title}>{t('trips.reportTitle')}</Text>
+            <Text style={styles.title}>
+              {t(commentId ? 'trips.reportCommentTitle' : 'trips.reportTitle')}
+            </Text>
 
             {sent ? (
               <>
@@ -109,14 +116,18 @@ export default function ReportPostModal({tripId, visible, onClose}: Props) {
                   style={styles.sentIcon}
                 />
                 <Text style={styles.sentTitle}>{t('trips.reportSent')}</Text>
-                <Text style={styles.hint}>{t('trips.reportSentText')}</Text>
+                <Text style={styles.hint}>
+                  {t(commentId ? 'trips.reportCommentSentText' : 'trips.reportSentText')}
+                </Text>
                 <TouchableOpacity style={styles.primary} onPress={close}>
                   <Text style={styles.primaryText}>{t('common.close')}</Text>
                 </TouchableOpacity>
               </>
             ) : (
               <>
-                <Text style={styles.hint}>{t('trips.reportSubtitle')}</Text>
+                <Text style={styles.hint}>
+                  {t(commentId ? 'trips.reportCommentSubtitle' : 'trips.reportSubtitle')}
+                </Text>
                 <Text style={styles.label}>{t('trips.reportReason')}</Text>
                 <View accessibilityRole="radiogroup" style={styles.reasons}>
                   {REPORT_REASONS.map(value => (

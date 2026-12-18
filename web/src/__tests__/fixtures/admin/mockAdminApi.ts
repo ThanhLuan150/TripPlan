@@ -8,6 +8,7 @@ import {
   mockAnnouncements,
   mockChallenges,
   mockDashboard,
+  mockReportedComments,
   mockModeration,
   mockModerationHistory,
   mockReviews,
@@ -34,6 +35,7 @@ export const mockAdminApi = () => {
   m.fetchReport.mockImplementation(async period => mockReports[period]);
   m.fetchLogs.mockResolvedValue(mockActivityLogs);
   m.fetchModeration.mockResolvedValue(mockModeration);
+  m.fetchReportedComments.mockResolvedValue(mockReportedComments);
   m.fetchModerationHistory.mockResolvedValue(mockModerationHistory);
   m.fetchModerationHistoryItem.mockImplementation(async id => ({
     ...mockModerationHistory.find(item => item.id === id)!,

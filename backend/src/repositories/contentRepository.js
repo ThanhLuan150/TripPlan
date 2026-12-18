@@ -87,6 +87,13 @@ const createLog = (data) => ActivityLog.create(data);
 
 const listReports = (limit) => ContentReport.find({}).sort({ createdAt: -1 }).limit(limit).lean();
 
+// All the reports of one type, newest first (the reported comments are grouped from them).
+const listReportsByType = (type, limit) => ContentReport.find({ type }).sort({ createdAt: -1 }).limit(limit).lean();
+
+// Answers every pending report of one record at once (the admin acted on the record itself).
+const settleReportsOfTarget = (type, targetId, status, adminId) =>
+    ContentReport.updateMany({ type, targetId, status: "pending" }, { $set: { status, decidedBy: adminId, decidedAt: new Date() } });
+
 const countPendingReports = () => ContentReport.countDocuments({ status: "pending" });
 
 const createReport = (data) => ContentReport.create(data);
@@ -153,6 +160,8 @@ export default {
     createLog,
     listReports,
     countPendingReports,
+    listReportsByType,
+    settleReportsOfTarget,
     createReport,
     reportExists,
     decideReport,

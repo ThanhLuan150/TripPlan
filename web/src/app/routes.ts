@@ -60,6 +60,7 @@ export const adminRoutes = {
   activityLogs: '/admin/activity-logs',
   moderation: '/admin/moderation',
   moderationHistory: '/admin/moderation-history',
+  commentModeration: '/admin/comment-moderation',
   roles: '/admin/roles',
 } as const;
 

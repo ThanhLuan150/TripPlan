@@ -3,6 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {routes} from '@/app/routes';
 import {
   IoChatbubbleEllipsesOutline,
+  IoChatbubblesOutline,
   IoCheckmark,
   IoClose,
   IoDocumentTextOutline,
@@ -35,6 +36,7 @@ const typeIcon: Record<ModerationType, typeof IoImageOutline> = {
   profile: IoPersonOutline,
   video: IoVideocamOutline,
   post: IoDocumentTextOutline,
+  comment: IoChatbubblesOutline,
 };
 
 const tabs = Object.keys(moderationStatusBadge) as ModerationStatus[];

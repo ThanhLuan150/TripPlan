@@ -452,7 +452,11 @@
       "editPlaceholder": "Chỉnh sửa bình luận...",
       "editFailed": "Không sửa được bình luận. Thử lại sau.",
       "likeFailed": "Không thích được bình luận. Thử lại sau.",
-      "replyFailed": "Không gửi được phản hồi. Thử lại sau."
+      "replyFailed": "Không gửi được phản hồi. Thử lại sau.",
+      "mentionList": "Người có thể nhắc đến",
+      "report": "Báo cáo",
+      "hidden": "Đã ẩn",
+      "hiddenByModerator": "Bình luận này đã bị quản trị viên ẩn."
     },
     "audience": {
       "label": "Ai xem được bài viết?",
@@ -962,7 +966,12 @@
       "saved": "Đã lưu mô tả",
       "failed": "Không thể lưu mô tả.",
       "save": "Lưu"
-    }
+    },
+    "reportCommentTitle": "Báo cáo bình luận này",
+    "reportCommentSubtitle": "Cho chúng tôi biết bình luận này có vấn đề gì. Báo cáo được giữ kín: người viết không biết ai đã gửi.",
+    "reportCommentSentText": "Cảm ơn bạn. Quản trị viên sẽ xem xét bình luận này. Người viết không biết ai đã báo cáo.",
+    "reportCommentDuplicate": "Bạn đã báo cáo bình luận này rồi.",
+    "reportCommentOwn": "Bạn không thể báo cáo bình luận của chính mình."
   },
   "recommend": {
     "open": "Gợi ý điểm đến bằng AI",

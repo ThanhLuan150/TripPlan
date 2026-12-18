@@ -58,6 +58,10 @@ router.delete("/weather/cache", adminController.clearWeatherCache);       // emp
 router.get("/reports", adminController.reports);                       // ?period=7d|30d|90d
 router.get("/logs", adminController.listLogs);
 
+router.get("/comments/reported", adminController.listReportedComments);         // ?filter=all|pending|hidden — reported comments with reasons, counts and moderation history
+router.post("/comments/:id/hide", adminController.hideComment);                  // { note? } — hides a comment (its text is no longer shown; replies stay)
+router.post("/comments/:id/restore", adminController.restoreComment);            // { note? } — shows a hidden comment again
+
 router.get("/moderation", adminController.listModeration);
 router.get("/moderation/history", adminController.listModerationHistory);     // ?status=approved|rejected&from=&to= (date of the decision): decided reports, who decided and when
 router.get("/moderation/history/:id", adminController.getModerationHistoryItem); // one decided report + what its decision wrote to the activity log

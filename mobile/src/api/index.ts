@@ -262,6 +262,21 @@ export const tripsApi = {
         ...(description ? {description} : {}),
       })
     ).data,
+  // the accounts to suggest after "@" while writing a comment on this post (q: what follows the @)
+  mentionSuggestions: async (id: string, q: string) =>
+    (
+      await api.get<{items: MentionSuggestion[]}>(`/public-trip/${id}/mention-suggestions`, {
+        params: {q},
+      })
+    ).data.items,
+  // report a comment: one report per user per comment, the writer is never told who sent it
+  reportComment: async (id: string, commentId: string, reason: ReportReason, description?: string) =>
+    (
+      await api.post<{message: string}>(`/public-trip/${id}/comments/${commentId}/report`, {
+        reason,
+        ...(description ? {description} : {}),
+      })
+    ).data,
   // one public trip, read only (404: private, deleted or unknown)
   // (carries the like state of the post: likesCount and liked)
   getPublic: async (id: string): Promise<PublicTrip> => {
@@ -1002,7 +1017,19 @@ export interface PostComment {
   reactions?: ReactionCounts;
   repliesCount?: number;
   canEdit?: boolean;
+  // the viewer may report it (signed in, not the writer, not hidden)
+  canReport?: boolean;
   canDelete: boolean;
+  // COMMUNITY-009: hidden by a moderator (the text is empty for everybody but admins); the valid @mentions
+  hidden?: boolean;
+  mentions?: {id: string; username: string}[];
+}
+// An account suggested while typing "@..."
+export interface MentionSuggestion {
+  id: string;
+  username: string;
+  fullname: string;
+  image: string;
 }
 export interface ReactionPerson {
   type: ReactionType;

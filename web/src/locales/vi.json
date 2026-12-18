@@ -675,7 +675,12 @@
       "own": "Bạn không thể báo cáo bài viết của chính mình.",
       "unavailable": "Bài viết này không còn khả dụng.",
       "failed": "Không thể gửi báo cáo.",
-      "signIn": "Đăng nhập để báo cáo bài viết này"
+      "signIn": "Đăng nhập để báo cáo bài viết này",
+      "commentTitle": "Báo cáo bình luận này",
+      "commentSubtitle": "Hãy cho chúng tôi biết bình luận này có vấn đề gì. Báo cáo là riêng tư: người viết không biết ai đã gửi.",
+      "commentSuccessText": "Cảm ơn bạn. Quản trị viên sẽ xem xét bình luận này. Người viết không biết ai đã báo cáo.",
+      "commentDuplicate": "Bạn đã báo cáo bình luận này rồi.",
+      "commentOwn": "Bạn không thể báo cáo bình luận của chính mình."
     },
     "comments": {
       "title": "Bình luận",
@@ -710,7 +715,11 @@
       "editPlaceholder": "Chỉnh sửa bình luận...",
       "editFailed": "Không sửa được bình luận. Thử lại sau.",
       "likeFailed": "Không thích được bình luận. Thử lại sau.",
-      "replyFailed": "Không gửi được phản hồi. Thử lại sau."
+      "replyFailed": "Không gửi được phản hồi. Thử lại sau.",
+      "mentionList": "Người có thể nhắc đến",
+      "report": "Báo cáo",
+      "hidden": "Đã ẩn",
+      "hiddenByModerator": "Bình luận này đã bị quản trị viên ẩn."
     },
     "reactions": {
       "title": "Cảm xúc",
@@ -1717,7 +1726,8 @@
       "roles": "Vai trò & quyền",
       "settings": "Cài đặt",
       "home": "Trang chủ app",
-      "reviews": "Đánh giá"
+      "reviews": "Đánh giá",
+      "commentModeration": "Kiểm duyệt bình luận"
     },
     "layout": {
       "home": "Quản trị",
@@ -2389,7 +2399,8 @@
         "chatMessage": "Tin nhắn",
         "profile": "Hồ sơ",
         "video": "Video",
-        "post": "Bài viết cộng đồng"
+        "post": "Bài viết cộng đồng",
+        "comment": "Bình luận"
       },
       "reasons": {
         "spam": "Spam",
@@ -2461,7 +2472,9 @@
         "removeGroupExpense": "Xóa một chi phí nhóm",
         "voidSettlement": "Hoàn tác một khoản thanh toán nhóm",
         "clearWeatherCache": "Xóa bộ nhớ đệm thời tiết",
-        "clearCurrencyCache": "Xóa bộ nhớ đệm tỷ giá"
+        "clearCurrencyCache": "Xóa bộ nhớ đệm tỷ giá",
+        "hideComment": "Ẩn một bình luận",
+        "restoreComment": "Khôi phục một bình luận"
       }
     },
     "rolesPage": {
@@ -2649,7 +2662,53 @@
           "trips": "Kế hoạch được tạo",
           "provinces": "Điểm đến (kế hoạch / chi phí trung bình)"
         }
+      },
+      "comments": {
+        "title": "Bình luận bị báo cáo",
+        "columns": {
+          "reportedAt": "Báo cáo gần nhất",
+          "post": "Bài viết",
+          "author": "Người viết",
+          "comment": "Bình luận",
+          "reports": "Số báo cáo",
+          "reasons": "Lý do",
+          "status": "Trạng thái",
+          "lastAction": "Kiểm duyệt gần nhất"
+        }
       }
+    },
+    "commentModeration": {
+      "title": "Kiểm duyệt bình luận",
+      "description": "Các bình luận bị người dùng báo cáo. Ẩn bình luận để gỡ nội dung khỏi cộng đồng hoặc khôi phục lại.",
+      "search": "Tìm theo bình luận, người viết, bài viết",
+      "tabs": {
+        "pending": "Cần xem xét",
+        "hidden": "Đã ẩn",
+        "all": "Tất cả bị báo cáo"
+      },
+      "unknownPost": "Bài viết không còn",
+      "hidden": "Đã ẩn",
+      "visible": "Đang hiển thị",
+      "reply": "Trả lời",
+      "reports_other": "{{count}} báo cáo",
+      "history_other": "Lịch sử ({{count}} thao tác)",
+      "historyTitle": "Lịch sử kiểm duyệt",
+      "actions": {
+        "hide": "Đã ẩn",
+        "restore": "Đã khôi phục"
+      },
+      "hide": "Ẩn",
+      "restore": "Khôi phục",
+      "hideItem": "Ẩn bình luận: {{name}}",
+      "restoreItem": "Khôi phục bình luận: {{name}}",
+      "hideTitle": "Ẩn bình luận này?",
+      "hideText": "Nội dung sẽ không còn hiển thị với ai ngoài quản trị viên, các trả lời được giữ lại và báo cáo đang mở được đóng. Bạn có thể khôi phục sau.",
+      "restoreTitle": "Khôi phục bình luận này?",
+      "restoreText": "Bình luận sẽ hiển thị lại với mọi người.",
+      "noteLabel": "Ghi chú (không bắt buộc)",
+      "notePlaceholder": "Lý do? Được lưu vào lịch sử kiểm duyệt",
+      "hidden_done": "Đã ẩn bình luận",
+      "restored_done": "Đã khôi phục bình luận"
     }
   },
   "route": {

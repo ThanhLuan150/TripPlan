@@ -3,18 +3,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../../../src/repositories/postCommentRepository.js", () => ({
     default: {
         create: vi.fn(), findById: vi.fn(), listByTrip: vi.fn(), listReplies: vi.fn(), countTopByTrip: vi.fn(), countReplies: vi.fn(), repliesCounts: vi.fn(),
-        countByTrip: vi.fn(), countByTrips: vi.fn(), updateContent: vi.fn(), setReaction: vi.fn(), removeLike: vi.fn(), deleteById: vi.fn(), replyIds: vi.fn(),
+        countByTrip: vi.fn(), countByTrips: vi.fn(), updateContent: vi.fn(), recentWriterIds: vi.fn(), setReaction: vi.fn(), removeLike: vi.fn(), deleteById: vi.fn(), replyIds: vi.fn(),
     },
 }));
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({ default: { findPublicById: vi.fn() } }));
 vi.mock("../../../src/repositories/followRepository.js", () => ({ default: { exists: vi.fn() } }));
-vi.mock("../../../src/repositories/userRepository.js", () => ({ default: { findCardsByIds: vi.fn() } }));
+vi.mock("../../../src/repositories/userRepository.js", () => ({
+    default: { findCardsByIds: vi.fn(), findById: vi.fn(), findActiveByUsernames: vi.fn(), findMentionable: vi.fn(), findMentionableByIds: vi.fn() },
+}));
+vi.mock("../../../src/repositories/contentRepository.js", () => ({ default: { reportExists: vi.fn(), createReport: vi.fn() } }));
 vi.mock("../../../src/services/activityLogService.js", () => ({ default: { record: vi.fn() } }));
 
 const { default: repo } = await import("../../../src/repositories/postCommentRepository.js");
 const { default: tripPlanRepository } = await import("../../../src/repositories/tripPlanRepository.js");
 const { default: followRepository } = await import("../../../src/repositories/followRepository.js");
 const { default: userRepository } = await import("../../../src/repositories/userRepository.js");
+const { default: contentRepository } = await import("../../../src/repositories/contentRepository.js");
 const { default: activityLogService } = await import("../../../src/services/activityLogService.js");
 vi.mock("../../../src/services/activityNotificationService.js", () => ({ default: { commentAdded: vi.fn(), commentEdited: vi.fn(), commentLiked: vi.fn(), commentsRemoved: vi.fn() } }));
 const { default: activityNotificationService } = await import("../../../src/services/activityNotificationService.js");
@@ -35,6 +39,7 @@ beforeEach(() => {
     repo.countByTrip.mockResolvedValue(1);
     repo.countTopByTrip.mockResolvedValue(1);
     repo.repliesCounts.mockResolvedValue({});
+    userRepository.findActiveByUsernames.mockResolvedValue([]);
 });
 
 describe("list", () => {
@@ -48,7 +53,7 @@ describe("list", () => {
         expect(result).toMatchObject({ commentsCount: 1 });
         expect(result.items[0]).toEqual({
             _id: COMMENT, parentId: null, content: "Hay quá", createdAt: new Date(0), editedAt: null, author: { id: WRITER, fullname: "Lan Anh", image: "i.png" },
-            likesCount: 0, liked: false, reaction: null, reactions: {}, repliesCount: 0, canEdit: false, canDelete: false,
+            likesCount: 0, liked: false, reaction: null, reactions: {}, repliesCount: 0, canEdit: false, canReport: false, canDelete: false, hidden: false, mentions: [],
         });
         expect(JSON.stringify(result)).not.toContain("userId");
     });
@@ -77,7 +82,7 @@ describe("add", () => {
 
         const result = await service.add({ _id: WRITER, role: "user" }, POST, { content: "  Hay quá  " });
 
-        expect(repo.create).toHaveBeenCalledWith(POST, WRITER, "Hay quá", null);
+        expect(repo.create).toHaveBeenCalledWith(POST, WRITER, "Hay quá", null, []);
         expect(result).toMatchObject({ message: "Comment added", commentsCount: 4, item: { content: "Hay quá", canDelete: true } });
     });
 
@@ -167,8 +172,8 @@ describe("Facebook-style comments", () => {
         const first = await service.add(writer, POST, { content: "Đồng ý", parentId: COMMENT });
         await service.add(writer, POST, { content: "Ok", parentId: "64b0000000000000000000c2" });
 
-        expect(repo.create).toHaveBeenNthCalledWith(1, POST, WRITER, "Đồng ý", COMMENT);
-        expect(repo.create).toHaveBeenNthCalledWith(2, POST, WRITER, "Ok", COMMENT);
+        expect(repo.create).toHaveBeenNthCalledWith(1, POST, WRITER, "Đồng ý", COMMENT, []);
+        expect(repo.create).toHaveBeenNthCalledWith(2, POST, WRITER, "Ok", COMMENT, []);
         expect(first.message).toBe("Reply added");
     });
 
@@ -185,7 +190,7 @@ describe("Facebook-style comments", () => {
 
         const result = await service.edit(writer, POST, COMMENT, { content: "  Mới " });
 
-        expect(repo.updateContent).toHaveBeenCalledWith(COMMENT, "Mới");
+        expect(repo.updateContent).toHaveBeenCalledWith(COMMENT, "Mới", []);
         expect(result).toMatchObject({ message: "Comment updated", item: { content: "Mới", canEdit: true } });
         await expect(service.edit({ _id: AUTHOR, role: "user" }, POST, COMMENT, { content: "x" })).rejects.toMatchObject({ status: 403 });
         await expect(service.edit({ _id: OTHER, role: "admin" }, POST, COMMENT, { content: "x" })).rejects.toMatchObject({ status: 403 });
@@ -318,5 +323,114 @@ describe("activity notification of an edit (COMMUNITY-010)", () => {
         await expect(service.edit({ _id: OTHER }, POST, COMMENT, { content: "x" })).rejects.toMatchObject({ status: 403 });
         await expect(service.edit({ _id: WRITER }, POST, COMMENT, { content: " " })).rejects.toMatchObject({ status: 400 });
         expect(activityNotificationService.commentEdited).not.toHaveBeenCalled();
+    });
+});
+
+describe("mentions, hidden comments and reports (COMMUNITY-009)", () => {
+    const writer = { _id: WRITER, role: "user", username: "lan" };
+    const stranger = { _id: OTHER, role: "user", username: "minh" };
+    const admin = { _id: "64b000000000000000000009", role: "admin" };
+
+    it("stores only the valid mentions of a new comment and shows them to the clients", async () => {
+        userRepository.findActiveByUsernames.mockResolvedValue([{ _id: OTHER, username: "minh_tran", isActive: "active" }]);
+        repo.create.mockResolvedValue(comment({ content: "Hi @minh_tran @ghost", mentions: [{ userId: OTHER, username: "minh_tran" }] }));
+
+        const { item } = await service.add(writer, POST, { content: "Hi @minh_tran @ghost" });
+
+        expect(repo.create).toHaveBeenCalledWith(POST, WRITER, "Hi @minh_tran @ghost", null, [{ userId: OTHER, username: "minh_tran" }]);
+        expect(item.mentions).toEqual([{ id: OTHER, username: "minh_tran" }]);
+    });
+
+    it("keeps the mentions up to date when the writer edits the comment", async () => {
+        repo.findById.mockResolvedValue(comment());
+        userRepository.findActiveByUsernames.mockResolvedValue([{ _id: OTHER, username: "minh_tran", isActive: "active" }]);
+        repo.updateContent.mockResolvedValue(comment({ content: "@minh_tran" }));
+
+        await service.edit(writer, POST, COMMENT, { content: "@minh_tran" });
+
+        expect(repo.updateContent).toHaveBeenCalledWith(COMMENT, "@minh_tran", [{ userId: OTHER, username: "minh_tran" }]);
+    });
+
+    it("hides the text of a hidden comment from everybody but admins, and offers no edit / report", async () => {
+        repo.listByTrip.mockResolvedValue([comment({ hidden: true, content: "bad", mentions: [{ userId: OTHER, username: "minh" }] })]);
+
+        const [asWriter] = (await service.list(writer, POST)).items;
+        const [asAdmin] = (await service.list(admin, POST)).items;
+
+        expect(asWriter).toMatchObject({ hidden: true, content: "", mentions: [], canEdit: false, canReport: false });
+        expect(asAdmin).toMatchObject({ hidden: true, content: "bad" });
+    });
+
+    it("cannot reply to or edit a hidden comment", async () => {
+        repo.findById.mockResolvedValue(comment({ hidden: true }));
+
+        await expect(service.add(stranger, POST, { content: "x", parentId: COMMENT })).rejects.toMatchObject({ status: 400 });
+        await expect(service.edit(writer, POST, COMMENT, { content: "x" })).rejects.toMatchObject({ status: 403 });
+        expect(repo.create).not.toHaveBeenCalled();
+        expect(repo.updateContent).not.toHaveBeenCalled();
+    });
+
+    it("canReport is true for another signed-in user, false for the writer and for visitors", async () => {
+        repo.listByTrip.mockResolvedValue([comment()]);
+        const can = async (viewer) => (await service.list(viewer, POST)).items[0].canReport;
+
+        expect(await can(stranger)).toBe(true);
+        expect(await can(writer)).toBe(false);
+        expect(await can(null)).toBe(false);
+    });
+
+    describe("report", () => {
+        beforeEach(() => {
+            repo.findById.mockResolvedValue(comment());
+            contentRepository.reportExists.mockResolvedValue(false);
+            userRepository.findById.mockResolvedValue({ _id: WRITER, username: "lan" });
+        });
+
+        it("files a report of type comment with the reason and the reporter, and answers nothing about them", async () => {
+            const result = await service.report(stranger, POST, COMMENT, { reason: "spam" });
+
+            expect(contentRepository.createReport).toHaveBeenCalledWith({
+                type: "comment", reason: "spam", content: "Da Lat: Hay quá", authorName: "lan", reporterId: OTHER, targetId: COMMENT,
+            });
+            expect(result).toEqual({ message: "Report sent successfully" });
+        });
+
+        it("needs a known reason, and a description for \"other\"", async () => {
+            await expect(service.report(stranger, POST, COMMENT, { reason: "boring" })).rejects.toMatchObject({ status: 400 });
+            await expect(service.report(stranger, POST, COMMENT, { reason: "other" })).rejects.toMatchObject({ status: 400 });
+            await service.report(stranger, POST, COMMENT, { reason: "other", description: " rude " });
+
+            expect(contentRepository.createReport).toHaveBeenCalledWith(expect.objectContaining({ details: "rude" }));
+        });
+
+        it("refuses your own comment (400), a hidden one (400) and a second report (409, also on the unique index)", async () => {
+            await expect(service.report(writer, POST, COMMENT, { reason: "spam" })).rejects.toMatchObject({ status: 400 });
+
+            repo.findById.mockResolvedValueOnce(comment({ hidden: true }));
+            await expect(service.report(stranger, POST, COMMENT, { reason: "spam" })).rejects.toMatchObject({ status: 400 });
+
+            contentRepository.reportExists.mockResolvedValue(true);
+            await expect(service.report(stranger, POST, COMMENT, { reason: "spam" })).rejects.toMatchObject({ status: 409 });
+
+            contentRepository.reportExists.mockResolvedValue(false);
+            contentRepository.createReport.mockRejectedValue({ code: 11000 });
+            await expect(service.report(stranger, POST, COMMENT, { reason: "spam" })).rejects.toMatchObject({ status: 409 });
+        });
+
+        it("404 for a comment of another post", async () => {
+            repo.findById.mockResolvedValue(comment({ tripId: "64b0000000000000000000b2" }));
+
+            await expect(service.report(stranger, POST, COMMENT, { reason: "spam" })).rejects.toMatchObject({ status: 404 });
+            expect(contentRepository.createReport).not.toHaveBeenCalled();
+        });
+    });
+
+    it("mentionSuggestions asks the mention service for the post the caller may read", async () => {
+        userRepository.findMentionable.mockResolvedValue([{ _id: OTHER, username: "minh_tran", fullname: "Minh", image: "m.png" }]);
+
+        const result = await service.mentionSuggestions(writer, POST, { q: "@min" });
+
+        expect(userRepository.findMentionable).toHaveBeenCalledWith("min", 9);
+        expect(result.items).toEqual([{ id: OTHER, username: "minh_tran", fullname: "Minh", image: "m.png" }]);
     });
 });

@@ -25,8 +25,8 @@ describe("postCommentRepository", () => {
         await repo.create("t", "u", "hi");
         await repo.create("t", "u", "hi", "p");
 
-        expect(PostComment.create).toHaveBeenNthCalledWith(1, { tripId: "t", userId: "u", content: "hi", parentId: null });
-        expect(PostComment.create).toHaveBeenNthCalledWith(2, { tripId: "t", userId: "u", content: "hi", parentId: "p" });
+        expect(PostComment.create).toHaveBeenNthCalledWith(1, { tripId: "t", userId: "u", content: "hi", parentId: null, mentions: [] });
+        expect(PostComment.create).toHaveBeenNthCalledWith(2, { tripId: "t", userId: "u", content: "hi", parentId: "p", mentions: [] });
     });
 
     it("lists the comments of the post itself in the chosen order (oldest by default and for an unknown order)", async () => {
@@ -62,7 +62,7 @@ describe("postCommentRepository", () => {
         repo.countReplies("p");
         repo.countByTrip("t");
 
-        expect(PostComment.countDocuments.mock.calls).toEqual([[{ tripId: "t", parentId: null }], [{ parentId: "p" }], [{ tripId: "t" }]]);
+        expect(PostComment.countDocuments.mock.calls).toEqual([[{ tripId: "t", parentId: null }], [{ parentId: "p" }], [{ tripId: "t", hidden: { $ne: true } }]]);
     });
 
     it("counts replies and comments per id in one query, and nothing without ids", async () => {

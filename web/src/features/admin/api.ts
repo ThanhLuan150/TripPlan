@@ -11,6 +11,8 @@ import type {
   AdminModerationHistoryDetail,
   AdminModerationHistoryItem,
   AdminModerationItem,
+  AdminReportedComment,
+  CommentModerationFilter,
   AdminReport,
   AdminReview,
   AdminRolePermissions,
@@ -88,6 +90,14 @@ export const deleteChallenge = async (id: string) => (await api.delete(`/admin/c
 // a rejected report of a post also takes the post down (answer: postRemoved)
 export const decideModeration = async (id: string, status: 'approved' | 'rejected') =>
   (await api.patch<AdminModerationItem>(`/admin/moderation/${id}`, {status})).data;
+
+// Comment moderation (COMMUNITY-009): the reported comments, and hiding / restoring one (note: why, optional)
+export const fetchReportedComments = async (filter: CommentModerationFilter) =>
+  (await api.get<{items: AdminReportedComment[]}>('/admin/comments/reported', {params: {filter}})).data.items;
+export const hideComment = async (id: string, note?: string) =>
+  (await api.post(`/admin/comments/${id}/hide`, note ? {note} : {})).data;
+export const restoreComment = async (id: string, note?: string) =>
+  (await api.post(`/admin/comments/${id}/restore`, note ? {note} : {})).data;
 
 export const postVideo = async (video: AdminVideoInput) => (await api.post<AdminVideo>('/admin/videos', video)).data;
 export const patchVideo = async (id: string, video: AdminVideoInput) =>

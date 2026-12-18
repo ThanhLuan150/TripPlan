@@ -36,6 +36,7 @@ import type {
   PostAuthor,
   CommentLikeState,
   CommentSort,
+  MentionSuggestion,
   PostAudience,
   PostComment,
   PostCommentsPage,
@@ -164,6 +165,23 @@ export const tripsApi = {
         reason,
         ...(description ? {description} : {}),
       })
+    ).data,
+
+  // the accounts to suggest after "@" while writing a comment on this post (q: what follows the @)
+  mentionSuggestions: async (id: string, q: string) =>
+    (
+      await api.get<{items: MentionSuggestion[]}>(`/public-trip/${encodeURIComponent(id)}/mention-suggestions`, {
+        params: {q},
+      })
+    ).data.items,
+
+  // report a comment (signed in): one report per user per comment, the writer is never told who sent it
+  reportComment: async (id: string, commentId: string, reason: ReportReason, description?: string) =>
+    (
+      await api.post<{message: string}>(
+        `/public-trip/${encodeURIComponent(id)}/comments/${encodeURIComponent(commentId)}/report`,
+        {reason, ...(description ? {description} : {})},
+      )
     ).data,
 
   // AI itinerary editing (owner only): propose changes (nothing saved), then apply the accepted proposal
