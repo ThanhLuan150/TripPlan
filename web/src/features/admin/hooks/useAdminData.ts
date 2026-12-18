@@ -2,6 +2,7 @@ import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import * as api from '../api';
 import type {
   AdminAnnouncementInput,
+  CommentModerationFilter,
   ModerationHistoryFilters,
   Permission,
   AdminSettings,
@@ -95,6 +96,15 @@ export const useDecideModeration = () =>
   useChange(
     ({id, status}: {id: string; status: 'approved' | 'rejected'}) => api.decideModeration(id, status),
     ['moderation', 'trips'],
+  );
+
+export const useReportedComments = (filter: CommentModerationFilter) =>
+  useQuery({queryKey: ['admin', 'commentModeration', filter], queryFn: () => api.fetchReportedComments(filter)});
+export const useModerateComment = () =>
+  useChange(
+    ({id, hide, note}: {id: string; hide: boolean; note?: string}) =>
+      hide ? api.hideComment(id, note) : api.restoreComment(id, note),
+    ['commentModeration', 'moderation'],
   );
 
 export const useSaveVideo = () =>

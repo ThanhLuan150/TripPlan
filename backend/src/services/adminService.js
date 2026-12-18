@@ -25,6 +25,7 @@ import { ROLES } from "../models/User.js";
 import HttpError from "../utils/HttpError.js";
 import { isEmail } from "../utils/validators.js";
 import activityLogService from "./activityLogService.js";
+import commentModerationService from "./commentModerationService.js";
 import permissionService from "./permissionService.js";
 
 // Data of the admin panel, shaped for the web app (ids as strings, dates as
@@ -966,7 +967,9 @@ const decideReport = async (actor, id, status) => {
             postRemoved = true;
         }
     }
-    return { ...toReport(report), postRemoved };
+    // rejecting a reported COMMENT hides it (it can be restored from the comment moderation page)
+    const commentHidden = status === "rejected" && report.type === "comment" && report.targetId ? await commentModerationService.hideFromReport(actor, report.targetId) : false;
+    return { ...toReport(report), postRemoved, commentHidden };
 };
 
 // ---- moderation history ---------------------------------------------------------------
@@ -1024,7 +1027,7 @@ const getModerationHistoryItem = async (id) => {
     const item = toHistoryItem(report);
     let activity = [];
     if (report.decidedBy?._id && report.decidedAt) {
-        const actions = report.type === "post" && report.status === "rejected" ? ["moderate", "removePost"] : ["moderate"];
+        const actions = report.status === "rejected" && report.type === "post" ? ["moderate", "removePost"] : report.status === "rejected" && report.type === "comment" ? ["moderate", "hideComment"] : ["moderate"];
         const logs = await contentRepository.listDecisionLogs(report.decidedBy._id, actions, report.decidedAt, DECISION_LOG_WINDOW_MS);
         const expected = `${report.status}: ${report.content}`.slice(0, 200);
         activity = logs

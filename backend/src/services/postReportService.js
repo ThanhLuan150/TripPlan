@@ -14,7 +14,7 @@ import HttpError from "../utils/HttpError.js";
 const TYPE = "post";
 const DUPLICATE = "You already reported this post";
 
-const cleanDetails = (value, required) => {
+export const cleanDetails = (value, required) => {
     if (value === undefined || value === null || value === "") {
         if (required) {
             throw new HttpError(400, "description is required when the reason is other");

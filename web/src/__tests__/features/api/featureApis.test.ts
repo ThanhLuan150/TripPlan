@@ -285,6 +285,18 @@ describe('tripsApi / challengeApi', () => {
     expect(post).toHaveBeenLastCalledWith('/public-trip/t1/report', {reason: 'other', description: 'Rude'});
   });
 
+  it('comment mentions and reports (COMMUNITY-009)', async () => {
+    get.mockResolvedValue(reply({items: [{id: 'u1', username: 'minh_tran'}]}));
+    post.mockResolvedValue(reply({message: 'Report sent successfully'}));
+
+    await expect(tripsApi.mentionSuggestions('t 1', 'min')).resolves.toEqual([{id: 'u1', username: 'minh_tran'}]);
+    expect(get).toHaveBeenLastCalledWith('/public-trip/t%201/mention-suggestions', {params: {q: 'min'}});
+    await tripsApi.reportComment('t1', 'c 1', 'spam');
+    expect(post).toHaveBeenLastCalledWith('/public-trip/t1/comments/c%201/report', {reason: 'spam'});
+    await tripsApi.reportComment('t1', 'c1', 'other', 'Rude');
+    expect(post).toHaveBeenLastCalledWith('/public-trip/t1/comments/c1/report', {reason: 'other', description: 'Rude'});
+  });
+
   it('list / get / remove', async () => {
     get.mockResolvedValueOnce(reply({dataTrip: [{_id: 't1'}]})).mockResolvedValueOnce(reply({tripDatas: {location: 'x'}}));
     del.mockResolvedValue(reply({message: 'deleted'}));

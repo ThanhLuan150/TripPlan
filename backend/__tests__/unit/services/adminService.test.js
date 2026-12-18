@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import adminService from "../../../src/services/adminService.js";
 import adminRepository from "../../../src/repositories/adminRepository.js";
 import contentRepository from "../../../src/repositories/contentRepository.js";
+import commentModerationService from "../../../src/services/commentModerationService.js";
 import notificationRepository from "../../../src/repositories/notificationRepository.js";
 import tripPlanRepository from "../../../src/repositories/tripPlanRepository.js";
 import activityLogService from "../../../src/services/activityLogService.js";
@@ -37,6 +38,7 @@ vi.mock("../../../src/repositories/contentRepository.js", () => ({
         listDecidedReports: vi.fn(), findDecidedReport: vi.fn(), listDecisionLogs: vi.fn(),
     },
 }));
+vi.mock("../../../src/services/commentModerationService.js", () => ({ default: { hideFromReport: vi.fn() } }));
 vi.mock("../../../src/repositories/tripPlanRepository.js", () => ({
     default: { softDelete: vi.fn(), findById: vi.fn(), disableShare: vi.fn(), countPosts: vi.fn(), countPostsBetween: vi.fn(), countPostsByUser: vi.fn() },
 }));
@@ -463,6 +465,29 @@ describe("activity log and moderation", () => {
         expect(contentRepository.decideReport).toHaveBeenCalledWith(ID, "rejected", "a1");
         expect(result.status).toBe("rejected");
         expect(activityLogService.record).toHaveBeenCalledWith(expect.objectContaining({ action: "moderate", target: "rejected: Ảnh lạ" }));
+    });
+
+    describe("a reported comment (COMMUNITY-009)", () => {
+        const report = (extra = {}) => ({ _id: ID, type: "comment", targetId: "c1", content: "Da Lat: bad", status: "rejected", ...extra });
+
+        it("rejecting it hides the comment", async () => {
+            contentRepository.decideReport.mockResolvedValue(report());
+            commentModerationService.hideFromReport.mockResolvedValue(true);
+
+            const result = await adminService.decideReport(admin, ID, "rejected");
+
+            expect(commentModerationService.hideFromReport).toHaveBeenCalledWith(admin, "c1");
+            expect(result).toMatchObject({ status: "rejected", commentHidden: true });
+        });
+
+        it("approving it keeps the comment", async () => {
+            contentRepository.decideReport.mockResolvedValue(report({ status: "approved" }));
+
+            const result = await adminService.decideReport(admin, ID, "approved");
+
+            expect(commentModerationService.hideFromReport).not.toHaveBeenCalled();
+            expect(result.commentHidden).toBe(false);
+        });
     });
 
     describe("a reported post", () => {

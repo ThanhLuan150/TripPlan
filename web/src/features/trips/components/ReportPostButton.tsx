@@ -44,8 +44,10 @@ export default function ReportPostButton({tripId, className = ''}: Props) {
   );
 }
 
-export function ReportPostDialog({tripId, onClose}: {tripId: string; onClose: () => void}) {
+// commentId: report that comment of the post instead of the post itself (COMMUNITY-009)
+export function ReportPostDialog({tripId, commentId, onClose}: {tripId: string; commentId?: string; onClose: () => void}) {
   const {t} = useTranslation();
+  const scope = commentId ? 'comment' : 'post';
   const [reason, setReason] = useState<ReportReason>('spam');
   const [description, setDescription] = useState('');
   const [sent, setSent] = useState(false);
@@ -58,18 +60,21 @@ export function ReportPostDialog({tripId, onClose}: {tripId: string; onClose: ()
   const [showMissing, setShowMissing] = useState(false);
 
   const send = useMutation({
-    mutationFn: () => tripsApi.reportPost(tripId, reason, trimmed || undefined),
+    mutationFn: () =>
+      commentId
+        ? tripsApi.reportComment(tripId, commentId, reason, trimmed || undefined)
+        : tripsApi.reportPost(tripId, reason, trimmed || undefined),
     onSuccess: () => setSent(true),
     onError: error => {
       const status = apiStatus(error);
       setServerError(
         connectionErrorKey(error) ??
           (status === 409
-            ? 'trips.report.duplicate'
+            ? `trips.report.${commentId ? 'commentDuplicate' : 'duplicate'}`
             : status === 404
               ? 'trips.report.unavailable'
-              : status === 400 && /own post/i.test(apiMessage(error) ?? '')
-                ? 'trips.report.own'
+              : status === 400 && /own (post|comment)/i.test(apiMessage(error) ?? '')
+                ? `trips.report.${commentId ? 'commentOwn' : 'own'}`
                 : 'trips.report.failed'),
       );
     },
@@ -82,7 +87,7 @@ export function ReportPostDialog({tripId, onClose}: {tripId: string; onClose: ()
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-[900] grid place-items-center p-4 text-left" role="dialog" aria-modal="true" aria-label={t('trips.report.title')}>
+    <div className="fixed inset-0 z-[900] grid place-items-center p-4 text-left" role="dialog" aria-modal="true" aria-label={t(commentId ? 'trips.report.commentTitle' : 'trips.report.title')}>
       <div className="absolute inset-0 animate-fade-in bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
       <div className="relative w-full max-w-md animate-pop-in rounded-3xl bg-white p-6 text-slate-900 shadow-2xl">
         <button
@@ -94,14 +99,14 @@ export function ReportPostDialog({tripId, onClose}: {tripId: string; onClose: ()
         </button>
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <IoFlagOutline size={20} className="text-rose-500" />
-          {t('trips.report.title')}
+          {t(commentId ? 'trips.report.commentTitle' : 'trips.report.title')}
         </h2>
 
         {sent ? (
           <div className="mt-4 space-y-4 text-center">
             <IoCheckmarkCircle size={44} className="mx-auto text-brand-600" />
             <p className="font-semibold">{t('trips.report.success')}</p>
-            <p className="text-sm text-slate-600">{t('trips.report.successText')}</p>
+            <p className="text-sm text-slate-600">{t(commentId ? 'trips.report.commentSuccessText' : 'trips.report.successText')}</p>
             <button type="button" className="btn btn-primary" onClick={onClose}>
               {t('common.close')}
             </button>
@@ -120,7 +125,7 @@ export function ReportPostDialog({tripId, onClose}: {tripId: string; onClose: ()
                 send.mutate();
               }
             }}>
-            <p className="text-sm text-slate-500">{t('trips.report.subtitle')}</p>
+            <p className="text-sm text-slate-500">{t(commentId ? 'trips.report.commentSubtitle' : 'trips.report.subtitle')}</p>
 
             <fieldset>
               <legend className="mb-2 text-sm font-medium text-slate-700">{t('trips.report.reasonLabel')}</legend>
@@ -133,7 +138,7 @@ export function ReportPostDialog({tripId, onClose}: {tripId: string; onClose: ()
                     }`}>
                     <input
                       type="radio"
-                      name="report-reason"
+                      name={`${scope}-report-reason`}
                       value={value}
                       checked={reason === value}
                       onChange={() => {

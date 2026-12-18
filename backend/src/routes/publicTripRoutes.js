@@ -30,6 +30,8 @@ router.delete("/:id/save", authenticate, requireRole("user", "admin"), savedPost
 router.get("/:id/comments", optionalAuth, postCommentController.list);                                              // no sign-in: comments of a post the viewer may read, ?page&limit&sort=oldest|newest|relevant (canEdit / canDelete / liked when signed in)
 router.post("/:id/comments", authenticate, requireRole("user", "admin"), postCommentController.add);                // role: user|admin — { content, parentId? }; comment on a post (parentId: reply to a comment)
 router.delete("/:id/comments/:commentId", authenticate, requireRole("user", "admin"), postCommentController.remove); // role: user|admin — the comment's writer, the post's owner or an admin
+router.get("/:id/mention-suggestions", authenticate, requireRole("user", "admin"), postCommentController.mentionSuggestions); // role: user|admin — ?q= (what follows the @): active accounts to @mention, [{ id, username, fullname, image }]
+router.post("/:id/comments/:commentId/report", authenticate, requireRole("user", "admin"), postCommentController.report);      // role: user|admin — { reason, description? }; report a comment (one per user, never your own)
 router.get("/:id/comments/:commentId/replies", optionalAuth, postCommentController.listReplies);                                // no sign-in: the replies of a comment, oldest first, ?page&limit
 router.put("/:id/comments/:commentId", authenticate, requireRole("user", "admin"), postCommentController.edit);                   // role: user|admin — { content }; only the comment's writer
 router.post("/:id/comments/:commentId/like", authenticate, requireRole("user", "admin"), postCommentController.like);              // role: user|admin — like a comment (idempotent)

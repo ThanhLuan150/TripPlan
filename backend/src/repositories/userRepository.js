@@ -10,6 +10,18 @@ const findCardsByIds = (ids) => User.find({ _id: { $in: ids } }).select("fullnam
 const findActiveByUsernames = (usernames) =>
     User.find({ username: { $in: usernames }, isActive: "active" }).select("username isActive notificationPreferences").lean();
 
+// Active accounts whose username starts with `prefix` (already validated: letters, digits . _ -), for the
+// @mention autocomplete: only what a suggestion shows.
+const findMentionable = (prefix, limit) =>
+    User.find({ username: { $regex: `^${prefix.replace(/[.-]/g, "\\$&")}`, $options: "i" }, isActive: "active" })
+        .sort({ username: 1 })
+        .limit(limit)
+        .select("fullname username image isActive")
+        .lean();
+
+// The active accounts among these ids (the @mention suggestions of a conversation).
+const findMentionableByIds = (ids) => User.find({ _id: { $in: ids }, isActive: "active" }).select("fullname username image isActive").lean();
+
 // Accounts that can receive reminders (the scheduler): their schedule settings only.
 const findActiveReminderTargets = (ids) =>
     User.find({ _id: { $in: ids }, isActive: "active" }).select("reminderSettings").lean();
@@ -96,6 +108,8 @@ const countWithPreferences = () => User.countDocuments({ travelPreferences: { $e
 export default {
     findActiveReminderTargets,
     findActiveByUsernames,
+    findMentionable,
+    findMentionableByIds,
     findPeopleByIds,
     searchPeople,
     searchProfiles,

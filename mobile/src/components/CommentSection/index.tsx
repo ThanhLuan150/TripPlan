@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import {useNavigation} from '@react-navigation/native';
 import {useInfiniteQuery, useQueryClient} from '@tanstack/react-query';
 import {CommentSort, MAX_COMMENT_LENGTH, PostComment, tripsApi} from '../../api';
 import {useApiMutation} from '../../hooks/useApiMutation';
@@ -17,9 +18,13 @@ import {alert} from '../../lib/alert';
 import {errorText} from '../../lib/apiClient';
 import {timeAgo} from '../../lib/date';
 import {REACTION_EMOJI, REACTIONS, ReactionType, topReactions} from '../../lib/reactions';
+import {splitMentions} from '../../lib/mentions';
+import {useMentions} from '../../hooks/useMentions';
 import {colors} from '../../lib/theme';
 import {useAuth} from '../../store/session';
 import ConfirmModal from '../ConfirmModal';
+import MentionList from '../MentionList';
+import ReportPostModal from '../ReportPostModal';
 
 interface Props {
   tripId: string;
@@ -63,6 +68,8 @@ interface ItemProps {
 function CommentItem({tripId, comment, signedIn, reply, onReply, onCount}: ItemProps) {
   const {t, i18n} = useTranslation();
   const qc = useQueryClient();
+  const navigation = useNavigation<any>();
+  const [reporting, setReporting] = useState(false);
   const [mine, setMine] = useState<ReactionType | null>(comment.liked ? comment.reaction ?? 'like' : null);
   const [likes, setLikes] = useState(comment.likesCount ?? 0);
   const [counts, setCounts] = useState(comment.reactions ?? (comment.likesCount ? {like: comment.likesCount} : {}));
@@ -71,6 +78,7 @@ function CommentItem({tripId, comment, signedIn, reply, onReply, onCount}: ItemP
   const [edited, setEdited] = useState(Boolean(comment.editedAt));
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(comment.content);
+  const draftMentions = useMentions(tripId, draft, setDraft, editing);
   const [removing, setRemoving] = useState(false);
   const [showReplies, setShowReplies] = useState(false);
   // new data from the server (another sort, a refetch)
@@ -147,6 +155,7 @@ function CommentItem({tripId, comment, signedIn, reply, onReply, onCount}: ItemP
         <View style={styles.flex}>
           {editing ? (
             <View style={styles.editBox}>
+              <MentionList options={draftMentions.options} onChoose={draftMentions.choose} />
               <TextInput
                 multiline
                 autoFocus
@@ -155,7 +164,7 @@ function CommentItem({tripId, comment, signedIn, reply, onReply, onCount}: ItemP
                 placeholderTextColor={colors.faint}
                 value={draft}
                 maxLength={MAX_COMMENT_LENGTH}
-                onChangeText={setDraft}
+                {...draftMentions.inputProps}
                 style={styles.editInput}
               />
               <View style={styles.meta}>
@@ -170,7 +179,28 @@ function CommentItem({tripId, comment, signedIn, reply, onReply, onCount}: ItemP
             <>
               <View style={styles.bubble}>
                 <Text style={styles.name}>{name}</Text>
-                <Text style={styles.content}>{content}</Text>
+                {comment.hidden && !content ? (
+                  <Text style={styles.hiddenText}>{t('trips.comments.hiddenByModerator')}</Text>
+                ) : (
+                  <Text style={styles.content}>
+                    {comment.hidden && (
+                      <Text style={styles.hiddenTag}>[{t('trips.comments.hidden')}] </Text>
+                    )}
+                    {splitMentions(content, comment.mentions).map((part, index) =>
+                      part.mention ? (
+                        <Text
+                          key={index}
+                          accessibilityRole="link"
+                          style={styles.mention}
+                          onPress={() => navigation.navigate('UserProfile', {id: part.mention!.id})}>
+                          {part.text}
+                        </Text>
+                      ) : (
+                        part.text
+                      ),
+                    )}
+                  </Text>
+                )}
               </View>
               {likes > 0 && (
                 <View style={styles.likesBadge}>
@@ -198,8 +228,9 @@ function CommentItem({tripId, comment, signedIn, reply, onReply, onCount}: ItemP
                     </Text>
                   </TouchableOpacity>
                 )}
-                {signedIn && link(t('trips.comments.reply'), () => onReply(comment))}
+                {signedIn && !comment.hidden && link(t('trips.comments.reply'), () => onReply(comment))}
                 {comment.canEdit && link(t('trips.comments.edit'), () => setEditing(true))}
+                {comment.canReport && link(t('trips.comments.report'), () => setReporting(true))}
                 {comment.canDelete &&
                   link(t('trips.commentDelete'), () => setRemoving(true), remove.isPending)}
               </View>
@@ -266,6 +297,12 @@ function CommentItem({tripId, comment, signedIn, reply, onReply, onCount}: ItemP
           )}
         </View>
       </View>
+      <ReportPostModal
+        tripId={tripId}
+        commentId={comment._id}
+        visible={reporting}
+        onClose={() => setReporting(false)}
+      />
       <ConfirmModal
         visible={removing}
         title={t('trips.commentDelete')}
@@ -315,6 +352,7 @@ export default function CommentSection({tripId, onCount}: Props) {
     },
   );
 
+  const mentions = useMentions(tripId, text, setText, Boolean(user));
   const blank = text.trim() === '' || text.trim().length > MAX_COMMENT_LENGTH;
   const placeholder = t(replyTo ? 'trips.comments.replyPlaceholder' : 'trips.commentPlaceholder');
 
@@ -388,6 +426,7 @@ export default function CommentSection({tripId, onCount}: Props) {
               </TouchableOpacity>
             </View>
           )}
+          <MentionList options={mentions.options} onChoose={mentions.choose} />
           <View style={styles.composer}>
             <TextInput
               accessibilityLabel={placeholder}
@@ -395,7 +434,7 @@ export default function CommentSection({tripId, onCount}: Props) {
               placeholderTextColor={colors.faint}
               value={text}
               maxLength={MAX_COMMENT_LENGTH}
-              onChangeText={setText}
+              {...mentions.inputProps}
               style={styles.input}
             />
             <TouchableOpacity
@@ -453,6 +492,9 @@ const styles = StyleSheet.create({
   },
   name: {fontSize: 13, fontWeight: '700', color: colors.text},
   content: {fontSize: 15, color: colors.text},
+  mention: {fontWeight: '700', color: colors.primary},
+  hiddenText: {fontSize: 14, fontStyle: 'italic', color: colors.muted},
+  hiddenTag: {fontSize: 12, fontWeight: '700', color: colors.danger},
   likesBadge: {
     flexDirection: 'row',
     alignItems: 'center',

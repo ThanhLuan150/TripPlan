@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export const REPORT_TYPES = ["challengePhoto", "chatMessage", "profile", "video", "post"];
+export const REPORT_TYPES = ["challengePhoto", "chatMessage", "profile", "video", "post", "comment"];
 export const REPORT_REASONS = ["spam", "inappropriate", "wrongLocation", "copyright", "misinformation", "other"];
 export const MAX_REPORT_DETAILS = 500;
 export const REPORT_STATUSES = ["pending", "approved", "rejected"];

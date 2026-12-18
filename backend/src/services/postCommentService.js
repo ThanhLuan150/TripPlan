@@ -7,10 +7,16 @@ import { MAX_COMMENT_LENGTH } from "../models/PostComment.js";
 import { REACTIONS } from "../models/PostLike.js";
 import postAccessService from "./postAccessService.js";
 import activityNotificationService from "./activityNotificationService.js";
+import commentMentionService from "./commentMentionService.js";
+import { cleanDetails } from "./postReportService.js";
+import contentRepository from "../repositories/contentRepository.js";
+import userRepository from "../repositories/userRepository.js";
+import { REPORT_REASONS } from "../models/ContentReport.js";
 import HttpError from "../utils/HttpError.js";
 
-// Comments on posts, like Facebook: a comment of the post, replies to it (one level), likes, an edit by the
-// writer ("Edited") and a delete. A post is a public trip, so only a public, not deleted trip that the viewer
+// Comments on posts, like Facebook: a comment of the post, replies to it (one level, MAX_REPLY_DEPTH), @mentions,
+// likes, an edit by the writer ("Edited"), a report and a delete. A comment an admin hid keeps its place but
+// its text is not given to anybody but admins. A post is a public trip, so only a public, not deleted trip that the viewer
 // may read (its audience) can be read or commented; private, deleted, unknown, hidden and malformed ids all
 // give the same 404. The writer always comes from the token. Who may remove a comment: its writer, the owner
 // of the post, or an admin. Only the writer edits it.
@@ -93,10 +99,13 @@ const present = async (comments, post, viewer) => {
     const replies = await postCommentRepository.repliesCounts(comments.filter((c) => !c.parentId).map((c) => c._id));
     return withAuthor.map((comment, index) => {
         const row = comments[index];
+        const masked = Boolean(row.hidden) && viewer?.role !== "admin";
         return {
             _id: comment._id,
             parentId: comment.parentId ?? null,
-            content: comment.content,
+            content: masked ? "" : comment.content,
+            hidden: Boolean(row.hidden),
+            mentions: masked ? [] : (row.mentions ?? []).map((m) => ({ id: String(m.userId), username: m.username })),
             createdAt: comment.createdAt,
             editedAt: comment.editedAt ?? null,
             author: comment.author,
@@ -104,7 +113,8 @@ const present = async (comments, post, viewer) => {
             liked: Boolean(viewer) && (row.likedBy ?? []).some((id) => String(id) === String(viewer._id)),
             ...reactionsOf(row, viewer),
             repliesCount: replies[String(comment._id)] ?? 0,
-            canEdit: Boolean(viewer) && String(row.userId) === String(viewer._id),
+            canEdit: Boolean(viewer) && !row.hidden && String(row.userId) === String(viewer._id),
+            canReport: Boolean(viewer) && !row.hidden && String(row.userId) !== String(viewer._id),
             canDelete: canRemove(viewer, post, row.userId),
         };
     });
@@ -154,9 +164,13 @@ const add = async (actor, tripId, body = {}) => {
     let replied = null;
     if (body.parentId !== undefined && body.parentId !== null && body.parentId !== "") {
         replied = await findComment(post, body.parentId);
+        if (replied.hidden) {
+            throw new HttpError(400, "This comment is hidden");
+        }
         parentId = replied.parentId ?? replied._id;
     }
-    const created = await postCommentRepository.create(post._id, actor._id, content, parentId);
+    const mentions = await commentMentionService.resolve(post, content);
+    const created = await postCommentRepository.create(post._id, actor._id, content, parentId, mentions);
     await activityNotificationService.commentAdded(actor, post, created, replied);
     const [item] = await present([created], post, actor);
     return { message: parentId ? "Reply added" : "Comment added", item, commentsCount: await postCommentRepository.countByTrip(post._id) };
@@ -169,7 +183,11 @@ const edit = async (actor, tripId, commentId, body = {}) => {
     if (String(comment.userId) !== String(actor._id)) {
         throw new HttpError(403, "You can only edit your own comment");
     }
-    const updated = await postCommentRepository.updateContent(comment._id, cleanContent(body.content));
+    if (comment.hidden) {
+        throw new HttpError(403, "This comment is hidden");
+    }
+    const content = cleanContent(body.content);
+    const updated = await postCommentRepository.updateContent(comment._id, content, await commentMentionService.resolve(post, content));
     await activityNotificationService.commentEdited(actor, post, updated ?? { ...comment, content: body.content.trim() });
     const [item] = await present([updated ?? { ...comment, content: body.content.trim(), editedAt: new Date() }], post, actor);
     return { message: "Comment updated", item };
@@ -215,4 +233,49 @@ const decorate = async (items) => {
 
 const getCount = (tripId) => postCommentRepository.countByTrip(tripId);
 
-export default { list, listReplies, add, edit, like, unlike, remove, decorate, getCount };
+// The accounts to suggest after "@" while writing a comment (q: what follows the @). Anybody who may comment.
+const mentionSuggestions = async (actor, tripId, query = {}) => {
+    const post = await findPost(tripId, actor);
+    return { message: "Get mention suggestions successfully", items: await commentMentionService.suggest(actor, post, query.q) };
+};
+
+// A user reports a comment: a reason (the same list as a post report) and, for "other", a description. One report
+// per user per comment; not your own; a hidden comment is already handled. Goes to the admins' moderation.
+const REPORT_DUPLICATE = "You already reported this comment";
+const report = async (actor, tripId, commentId, body = {}) => {
+    const post = await findPost(tripId, actor);
+    const comment = await findComment(post, commentId);
+    if (!REPORT_REASONS.includes(body?.reason)) {
+        throw new HttpError(400, `reason must be one of: ${REPORT_REASONS.join(", ")}`);
+    }
+    const details = cleanDetails(body.description, body.reason === "other");
+    if (String(comment.userId) === String(actor._id)) {
+        throw new HttpError(400, "You cannot report your own comment");
+    }
+    if (comment.hidden) {
+        throw new HttpError(400, "This comment is already hidden");
+    }
+    if (await contentRepository.reportExists(actor._id, "comment", comment._id)) {
+        throw new HttpError(409, REPORT_DUPLICATE);
+    }
+    const writer = await userRepository.findById(comment.userId);
+    try {
+        await contentRepository.createReport({
+            type: "comment",
+            reason: body.reason,
+            content: `${post.nameTrip}: ${comment.content}`.slice(0, 500),
+            authorName: writer?.username ?? "",
+            reporterId: actor._id,
+            targetId: comment._id,
+            ...(details ? { details } : {}),
+        });
+    } catch (err) {
+        if (err?.code === 11000) {
+            throw new HttpError(409, REPORT_DUPLICATE);
+        }
+        throw err;
+    }
+    return { message: "Report sent successfully" };
+};
+
+export default { list, listReplies, add, edit, mentionSuggestions, report, like, unlike, remove, decorate, getCount };

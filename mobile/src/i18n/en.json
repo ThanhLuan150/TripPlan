@@ -455,7 +455,11 @@
       "editPlaceholder": "Edit your comment...",
       "editFailed": "Could not edit the comment. Try again later.",
       "likeFailed": "Could not like the comment. Try again later.",
-      "replyFailed": "Could not send the reply. Try again later."
+      "replyFailed": "Could not send the reply. Try again later.",
+      "mentionList": "People to mention",
+      "report": "Report",
+      "hidden": "Hidden",
+      "hiddenByModerator": "This comment was hidden by a moderator."
     },
     "audience": {
       "label": "Who can see this post?",
@@ -965,7 +969,12 @@
       "saved": "Description saved",
       "failed": "Could not save the description.",
       "save": "Save"
-    }
+    },
+    "reportCommentTitle": "Report this comment",
+    "reportCommentSubtitle": "Tell us what is wrong with this comment. Your report is private: the writer never sees who sent it.",
+    "reportCommentSentText": "Thank you. A moderator will review this comment. The writer is not told who reported it.",
+    "reportCommentDuplicate": "You already reported this comment.",
+    "reportCommentOwn": "You cannot report your own comment."
   },
   "recommend": {
     "open": "Get destination ideas from AI",

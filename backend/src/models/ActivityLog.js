@@ -21,6 +21,8 @@ export const LOG_ACTIONS = [
     "manageAnnouncement",
     "moderate",
     "removePost",
+    "hideComment",
+    "restoreComment",
     "revokeShare",
     "removeMember",
     "revokeInvitation",

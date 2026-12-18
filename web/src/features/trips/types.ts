@@ -174,7 +174,25 @@ export interface PostComment {
   reactions?: ReactionCounts;
   repliesCount?: number;
   canEdit?: boolean;
+  // the viewer may report it (signed in, not the writer, not hidden)
+  canReport?: boolean;
   canDelete: boolean;
+  // COMMUNITY-009: hidden by a moderator (the text is empty for everybody but admins); the valid @mentions
+  hidden?: boolean;
+  mentions?: CommentMention[];
+}
+
+export interface CommentMention {
+  id: string;
+  username: string;
+}
+
+// An account suggested while typing "@..." (GET /public-trip/:id/mention-suggestions)
+export interface MentionSuggestion {
+  id: string;
+  username: string;
+  fullname: string;
+  image: string;
 }
 
 export type CommentSort = 'relevant' | 'newest' | 'oldest';

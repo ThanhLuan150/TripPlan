@@ -78,7 +78,7 @@ describe("POST /public-trip/:id/comments", () => {
     it("a signed-in user comments", async () => {
         const res = await write({ content: "Hay quá" }).expect(201);
 
-        expect(commentRepository.create).toHaveBeenCalledWith(POST, WRITER, "Hay quá", null);
+        expect(commentRepository.create).toHaveBeenCalledWith(POST, WRITER, "Hay quá", null, []);
         expect(res.body).toMatchObject({ message: "Comment added", commentsCount: 1, item: { content: "Hay quá" } });
     });
 
@@ -127,7 +127,7 @@ describe("replies, likes, edits and the audience of the post", () => {
         expect(commentRepository.listByTrip).toHaveBeenCalledWith(POST, 0, 20, "relevant");
 
         const res = await request(app).post(`/public-trip/${POST}/comments`).set(as(STRANGER)).send({ content: "Đồng ý", parentId: COMMENT }).expect(201);
-        expect(commentRepository.create).toHaveBeenCalledWith(POST, STRANGER, "Đồng ý", COMMENT);
+        expect(commentRepository.create).toHaveBeenCalledWith(POST, STRANGER, "Đồng ý", COMMENT, []);
         expect(res.body.message).toBe("Reply added");
     });
 

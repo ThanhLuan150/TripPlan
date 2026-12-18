@@ -90,6 +90,8 @@ export const logActionLabel: Record<LogAction, string> = {
   manageAnnouncement: 'admin.activityLogs.actions.manageAnnouncement',
   moderate: 'admin.activityLogs.actions.moderate',
   removePost: 'admin.activityLogs.actions.removePost',
+  hideComment: 'admin.activityLogs.actions.hideComment',
+  restoreComment: 'admin.activityLogs.actions.restoreComment',
   revokeShare: 'admin.activityLogs.actions.revokeShare',
   revokeInvitation: 'admin.activityLogs.actions.revokeInvitation',
   removeGroupExpense: 'admin.activityLogs.actions.removeGroupExpense',
@@ -108,6 +110,7 @@ export const moderationTypeLabel: Record<ModerationType, string> = {
   profile: 'admin.moderation.types.profile',
   video: 'admin.moderation.types.video',
   post: 'admin.moderation.types.post',
+  comment: 'admin.moderation.types.comment',
 };
 
 export const moderationReasonLabel: Record<ModerationReason, string> = {

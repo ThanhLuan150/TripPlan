@@ -2,6 +2,9 @@ import notificationRepository from "../repositories/notificationRepository.js";
 import userRepository from "../repositories/userRepository.js";
 import notificationPreferenceService from "./notificationPreferenceService.js";
 import postAccessService from "./postAccessService.js";
+import { extractMentions } from "../utils/mentions.js";
+
+export { extractMentions };
 
 // Community activity notifications (COMMUNITY-010): somebody likes, comments on, replies to, follows or
 // mentions the user, or interacts with what they posted. They are rows of the same Notification
@@ -28,36 +31,11 @@ export const PREFERENCE_OF = {
 };
 
 const SNIPPET_LENGTH = 100;
-const MAX_MENTIONS = 10;
-// @username: the usernames of the app are lowercase letters, digits, "." "_" "-" (3 to 30 characters)
-const MENTION = /(^|[^\w@.])@([a-z0-9][a-z0-9._-]{2,29})/gi;
-
 const sameId = (a, b) => String(a) === String(b);
 
 // A recipient is an account document (or lean row) or just an id.
 const isAccount = (value) => Boolean(value) && typeof value === "object" && "isActive" in value;
 const idOf = (recipient) => (isAccount(recipient) ? recipient._id : recipient);
-
-// "lan_anh." -> "lan_anh". A plain loop (no regex backtracking on a long run of "." or "-").
-const stripTrailingPunctuation = (name) => {
-    let end = name.length;
-    while (end > 0 && (name[end - 1] === "." || name[end - 1] === "-")) {
-        end -= 1;
-    }
-    return name.slice(0, end);
-};
-
-// Usernames written as @name in a text, lowercase, without repeats (at most MAX_MENTIONS).
-export const extractMentions = (text) => {
-    const found = new Set();
-    for (const match of String(text ?? "").matchAll(MENTION)) {
-        found.add(stripTrailingPunctuation(match[2].toLowerCase()));
-        if (found.size >= MAX_MENTIONS) {
-            break;
-        }
-    }
-    return [...found];
-};
 
 const snippetOf = (text) => {
     const clean = String(text ?? "").replace(/\s+/g, " ").trim();

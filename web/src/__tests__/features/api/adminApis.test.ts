@@ -75,6 +75,17 @@ describe('admin API', () => {
     expect(put).toHaveBeenCalledWith('/admin/settings', {hotline: '1900'});
   });
 
+  it('comment moderation: the reported comments by filter, hide / restore with an optional note', async () => {
+    get.mockResolvedValue(reply({items: [{id: 'c1'}]}));
+
+    await expect(admin.fetchReportedComments('pending')).resolves.toEqual([{id: 'c1'}]);
+    expect(get).toHaveBeenCalledWith('/admin/comments/reported', {params: {filter: 'pending'}});
+    await admin.hideComment('c1', 'abuse');
+    await admin.restoreComment('c1');
+    expect(post).toHaveBeenCalledWith('/admin/comments/c1/hide', {note: 'abuse'});
+    expect(post).toHaveBeenCalledWith('/admin/comments/c1/restore', {});
+  });
+
   it('reads the moderation history: only the filters that are set (days as local-time instants), and one report by id', async () => {
     await admin.fetchModerationHistory({status: '', from: '', to: ''});
     await admin.fetchModerationHistory({status: 'rejected', from: '2026-12-01', to: ''});
