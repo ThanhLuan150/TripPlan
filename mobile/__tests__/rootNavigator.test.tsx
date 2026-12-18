@@ -37,6 +37,7 @@ jest.mock('@react-navigation/bottom-tabs', () => {
 });
 
 // the screens themselves are tested elsewhere
+jest.mock('../src/components/SearchFab', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/About', () => ({Benefit: () => null, WhatAloca: () => null}));
 jest.mock('../src/screens/Assistant', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/CreateTrip', () => ({__esModule: true, default: () => null}));
@@ -53,6 +54,7 @@ jest.mock('../src/screens/NotificationPreferences', () => ({__esModule: true, de
 jest.mock('../src/screens/ReminderSettings', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/UserProfile', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/People', () => ({__esModule: true, default: () => null}));
+jest.mock('../src/screens/Search', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/FollowList', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/UserPosts', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/Profile', () => ({__esModule: true, default: () => null}));
@@ -88,7 +90,7 @@ describe('RootNavigator', () => {
   it('offers the app to a signed-in user, with five tabs', () => {
     renderApp(<RootNavigator />);
     expect(mockNames).toEqual([
-      'Tabs', 'CreateTrip', 'GenerateTrips', 'TripDetail', 'TripMap', 'TripBudget', 'Recommend', 'PublicTripDetail', 'SavedPosts', 'Invitations', 'RecentDestinations', 'DestinationReviews', 'Notifications', 'NotificationPreferences', 'ReminderSettings', 'EditProfile', 'Preferences', 'UserProfile', 'People', 'FollowList', 'UserPosts', 'Videos', 'WhatAloca', 'Benefit',
+      'Tabs', 'CreateTrip', 'GenerateTrips', 'TripDetail', 'TripMap', 'TripBudget', 'Recommend', 'PublicTripDetail', 'SavedPosts', 'Invitations', 'RecentDestinations', 'DestinationReviews', 'Notifications', 'NotificationPreferences', 'ReminderSettings', 'EditProfile', 'Preferences', 'UserProfile', 'People', 'Search', 'FollowList', 'UserPosts', 'Videos', 'WhatAloca', 'Benefit',
     ]);
   });
 });

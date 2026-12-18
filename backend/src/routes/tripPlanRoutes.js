@@ -53,6 +53,7 @@ router.patch("/:id/members/:userId", ownTrip, tripMemberController.changeRole); 
 router.delete("/:id/members/:userId", viewTrip, tripMemberController.remove);   // role: user|admin + owner (anybody) or member (only themself = leave the trip)
 router.get("/:id/history", ownTrip, tripMemberController.history);          // role: user|admin + owner of the trip — change history, newest first (?page &limit)
 router.get("/:id/visibility", ownTrip, tripPlanController.getVisibility);   // role: user|admin + owner of the trip
+router.put("/:id/description", ownTrip, tripPlanController.setDescription); // role: user|admin + owner of the trip — { description }: text up to 500 characters, blank removes it (400 if longer / not text); searched by the global search
 router.put("/:id/visibility", ownTrip, tripPlanController.setVisibility);   // role: user|admin + owner of the trip — { visibility: "public" | "private" }
 router.get("/:id/post", ownTrip, tripPostController.getPost);              // role: user|admin + owner of the trip — is the trip shared as a post, and its introduction
 router.post("/:id/post", ownTrip, tripPostController.sharePost); // role: user|admin + owner of the trip — { content? }; makes the trip public as a post (idempotent)

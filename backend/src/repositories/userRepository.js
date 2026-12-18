@@ -61,6 +61,28 @@ const searchPeople = async ({ keyword, excludeId, skip, limit }) => {
     return { items, total };
 };
 
+// Global search: usable accounts (not admins, not the caller) whose display name or username contains the
+// keyword. Only public profile fields are selected: never the email, phone or address.
+const nameFilter = (keyword) => {
+    const pattern = new RegExp(keywordPattern(keyword), "i");
+    return { isActive: "active", role: { $ne: "admin" }, $or: [{ fullname: pattern }, { username: pattern }] };
+};
+
+const searchProfiles = async ({ keyword, excludeId, skip, limit }) => {
+    const filter = { ...nameFilter(keyword), _id: { $ne: excludeId } };
+    const [items, total] = await Promise.all([
+        User.find(filter).sort({ experience: -1, _id: 1 }).skip(skip).limit(limit).select("fullname username image experience").lean(),
+        User.countDocuments(filter),
+    ]);
+    return { items, total };
+};
+
+// ids of the usable accounts whose name or username contains the keyword (to find posts by author)
+const findIdsByName = async (keyword, max = 50) => {
+    const rows = await User.find(nameFilter(keyword)).limit(max).select("_id").lean();
+    return rows.map((row) => row._id);
+};
+
 // Cards of these accounts, in the order of `ids`; accounts that are not active are left out.
 const findPeopleByIds = async (ids) => {
     const rows = await User.find({ _id: { $in: ids }, isActive: "active" }).select("fullname image experience").lean();
@@ -76,6 +98,8 @@ export default {
     findActiveByUsernames,
     findPeopleByIds,
     searchPeople,
+    searchProfiles,
+    findIdsByName,
     findCardsByIds,
     countWithPreferences,
     findById,

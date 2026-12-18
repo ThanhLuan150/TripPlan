@@ -13,6 +13,8 @@ const ChallengeSchema = mongoose.Schema({
     order: Number,
 })
 
+ChallengeSchema.index({ tripDayId: 1 }); // places of a day (every trip page and the place search)
+
 const Challenge = mongoose.model("Challenge", ChallengeSchema);
 
 export default Challenge;

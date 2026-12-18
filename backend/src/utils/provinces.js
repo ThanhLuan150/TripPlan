@@ -1,4 +1,7 @@
 // Destinations of the app: the provinces a trip can be planned for (same list as the web and mobile apps).
+// Country of the destinations of the app
+export const COUNTRY = "Việt Nam";
+
 export const PROVINCES = [
     "An Giang",
     "Bà Rịa Vũng Tàu",

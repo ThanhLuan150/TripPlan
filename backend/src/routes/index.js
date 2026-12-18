@@ -15,6 +15,7 @@ import destinationRoutes from "./destinationRoutes.js";
 import destinationReviewRoutes from "./destinationReviewRoutes.js";
 import recentDestinationRoutes from "./recentDestinationRoutes.js";
 import searchHistoryRoutes from "./searchHistoryRoutes.js";
+import globalSearchRoutes from "./globalSearchRoutes.js";
 import i18nRoutes from "./i18nRoutes.js";
 import notificationRoutes from "./notificationRoutes.js";
 import currencyRoutes from "./currencyRoutes.js";
@@ -31,6 +32,7 @@ router.use("/destinations", destinationRoutes); // POST /destinations/recommend:
 router.use("/destination-reviews", destinationReviewRoutes); // reviews (1-5 stars) of a destination: public read, signed-in write
 router.use("/recent-destinations", recentDestinationRoutes); // the caller's own recently opened destinations (private)
 router.use("/search-history", searchHistoryRoutes); // the caller's own recent Explore search keywords (private)
+router.use("/search", globalSearchRoutes); // UX-006 GET /search, /search/suggest, /search/popular: one keyword over trips, posts, people and places (signed-in users)
 router.use("/shared", sharedTripRoutes); // GET /shared/:token: public, read only view of a shared trip
 router.use("/public-trip", publicTripRoutes); // GET /public-trip/:id: read only view of a public trip, no sign-in
 router.use("/notifications", notificationRoutes); // the caller's own reminders: list, badge, read, delete, reminder settings (private)

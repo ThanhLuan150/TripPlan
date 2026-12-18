@@ -12,6 +12,8 @@ const TripDaySchema = mongoose.Schema({
     otherCost: Number
 })
 
+TripDaySchema.index({ tripId: 1, day: 1 }); // days of a trip (every trip page and the place search)
+
 const TripDay = mongoose.model("TripDay", TripDaySchema);
 
 export default TripDay;

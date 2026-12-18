@@ -30,4 +30,16 @@ const removeOwned = (id, userId) => SearchHistory.deleteOne({ _id: { $eq: id }, 
 
 const clearByUser = (userId) => SearchHistory.deleteMany({ userId: { $eq: userId } });
 
-export default { touch, listByUser, trim, removeOwned, clearByUser };
+// Keywords that at least `minUsers` different accounts searched since `since` (one row per user and key, so
+// the row count is the number of users). Nothing about WHO searched is returned: only the keyword text.
+const popular = (since, minUsers, limit) =>
+    SearchHistory.aggregate([
+        { $match: { searchedAt: { $gte: since } } },
+        { $group: { _id: "$key", keyword: { $first: "$keyword" }, users: { $sum: 1 }, last: { $max: "$searchedAt" } } },
+        { $match: { users: { $gte: minUsers } } },
+        { $sort: { users: -1, last: -1, _id: 1 } },
+        { $limit: limit },
+        { $project: { _id: 0, keyword: 1, users: 1 } },
+    ]);
+
+export default { popular, touch, listByUser, trim, removeOwned, clearByUser };

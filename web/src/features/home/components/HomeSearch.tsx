@@ -5,6 +5,7 @@ import {IoAirplane, IoChatbubbles, IoClose, IoLocationOutline, IoSearch} from 'r
 import {routes} from '@/app/routes';
 import {removeVietnameseTones} from '@/lib/text';
 import {useClickOutside} from '@/hooks/useClickOutside';
+import {searchLink} from '@/features/search/links';
 import {provices} from '@/features/trips/data/provinces';
 
 const MAX_PROVINCES = 4;
@@ -52,6 +53,13 @@ export default function HomeSearch() {
         hint: t('home.searchPlanHint'),
         icon: IoAirplane,
         run: () => navigate(routes.TripPlanChoose, {state: {location: text}}),
+      },
+      {
+        id: 'global',
+        label: t('home.searchGlobal', {place: text}),
+        hint: t('home.searchGlobalHint'),
+        icon: IoSearch,
+        run: () => navigate(searchLink(text)),
       },
       {
         id: 'posts',

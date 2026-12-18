@@ -893,6 +893,15 @@
         "failed": "추천을 받지 못했습니다. 다시 시도해 주세요.",
         "applied": "이 날을 업데이트했습니다."
       }
+    },
+    "description": {
+      "title": "여행 설명",
+      "empty": "아직 설명이 없습니다. 이 여행에 대해 몇 줄 적어 보세요.",
+      "edit": "설명 수정",
+      "placeholder": "이 여행은 어떤 여행인가요?",
+      "saved": "설명이 저장되었습니다",
+      "failed": "설명을 저장할 수 없습니다.",
+      "save": "저장"
     }
   },
   "recommend": {
@@ -1072,7 +1081,9 @@
     "unread": "읽지 않은 알림 {{count}}개",
     "bannersEmpty": "아직 추천 이미지가 없습니다.",
     "suggestionsEmpty": "아직 추천 여행지가 없습니다.",
-    "planFor": "{{place}} 여행 계획하기"
+    "planFor": "{{place}} 여행 계획하기",
+    "searchGlobal": "Aloca에서 “{{place}}” 검색",
+    "searchGlobalHint": "여행, 게시물, 사람, 장소"
   },
   "ranking": {
     "title": "Aloca 레이스에 오신 것을 환영합니다",
@@ -1425,5 +1436,51 @@
       "label": "여행 통화",
       "failed": "여행 통화를 변경하지 못했습니다"
     }
+  },
+  "search": {
+    "title": "검색",
+    "hint": "여행, 게시물, 사람, 장소를 검색하려면 {{min}}자 이상 입력하세요.",
+    "popular": "인기 검색어",
+    "failed": "지금은 검색할 수 없습니다.",
+    "empty": "“{{q}}”에 대한 결과가 없습니다",
+    "emptyHint": "다른 키워드를 입력하거나 철자를 확인해 보세요.",
+    "count": "결과 {{count}}개",
+    "seeAll": "결과 {{count}}개 모두 보기",
+    "following": "팔로잉",
+    "points": "{{count}}포인트",
+    "unknownAuthor": "여행자",
+    "inTrip": "여행 {{name}} 안",
+    "box": {
+      "placeholder": "여행, 게시물, 사람, 장소 검색…",
+      "label": "Aloca 검색",
+      "clear": "검색어 지우기",
+      "searchFor": "“{{q}}” 검색"
+    },
+    "types": {
+      "all": "전체",
+      "trips": "여행",
+      "posts": "게시물",
+      "users": "사람",
+      "places": "장소"
+    },
+    "kinds": {
+      "place": "장소",
+      "destination": "여행지",
+      "beach": "해변",
+      "mountain": "산",
+      "waterfall": "폭포",
+      "island": "섬",
+      "nationalPark": "국립공원",
+      "museum": "박물관",
+      "temple": "사찰 / 교회",
+      "market": "시장 / 쇼핑",
+      "restaurant": "식당",
+      "cafe": "카페",
+      "hotel": "숙소",
+      "park": "공원",
+      "historic": "유적지"
+    },
+    "more": "더 보기",
+    "open": "검색"
   }
 }

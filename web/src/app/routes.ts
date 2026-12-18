@@ -29,6 +29,7 @@ export const routes = {
   UserFollowing: (id: string) => `/user/${id}/following`, // whom an account follows
   UserPosts: (id: string) => `/user/${id}/posts`, // public posts of an account (id or 'me')
   People: '/people', // find people by name (then open their profile / follow)
+  Search: '/search', // UX-006 global search: trips, posts, people and places (?q&type&page)
   UserProfile: (id: string) => `/user/${id}`, // public profile of another account (Follow)
   // stack screens without the tab bar
   Editprofile: '/profile/edit',
