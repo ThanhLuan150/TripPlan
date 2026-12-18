@@ -41,6 +41,7 @@ const TripPlanSchema = mongoose.Schema({
 // UX-006 global search and the lists: "my trips" and "public posts, newest first" are served by an index
 TripPlanSchema.index({ userId: 1, status: 1 });
 TripPlanSchema.index({ visibility: 1, status: 1, _id: -1 });
+TripPlanSchema.index({ visibility: 1, postedAt: 1 }); // admin analytics: posts shared in a date range
 
 // Model name kept as "Tripplan" so the existing "tripplans" collection is used.
 const TripPlan = mongoose.model("Tripplan", TripPlanSchema);

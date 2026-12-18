@@ -28,6 +28,8 @@ ContentReportSchema.index(
     { unique: true, partialFilterExpression: { targetId: { $exists: true } } },
 );
 
+ContentReportSchema.index({ createdAt: 1 }); // admin analytics: reports received in a date range
+
 const ContentReport = mongoose.model("ContentReport", ContentReportSchema);
 
 export default ContentReport;

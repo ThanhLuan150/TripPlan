@@ -1,4 +1,5 @@
 import {
+  analyticsFor,
   mockActivityLogs,
   mockAiOverview,
   mockAlerts,
@@ -16,6 +17,7 @@ import {
   mockUsers,
   mockVideos,
 } from '@/__tests__/fixtures/admin/data';
+import type {AnalyticsGranularity} from '@/features/admin/types';
 import type {Call} from './helpers';
 import {mockApi, signIn, t, visit} from './helpers';
 
@@ -27,6 +29,11 @@ export const adminData: Record<string, unknown> = {
   'GET /admin/invitations/stats': {total: 6, byStatus: {pending: 1, accepted: 3, declined: 1, revoked: 0, expired: 1}, acceptRate: 75},
   'GET /admin/challenges': mockChallenges,
   'GET /admin/ai': mockAiOverview,
+  'GET /admin/analytics': (call: Call) => analyticsFor({
+      from: call.query.from ?? '',
+      to: call.query.to ?? '',
+      granularity: (call.query.granularity || undefined) as AnalyticsGranularity | undefined,
+    }),
   'GET /admin/reports': (call: Call) => mockReports[(call.query.period ?? '30d') as keyof typeof mockReports],
   'GET /admin/logs': mockActivityLogs,
   'GET /admin/moderation': mockModeration,

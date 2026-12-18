@@ -1,5 +1,9 @@
 import {removeVietnameseTones} from '@/lib/text';
 import type {
+  AdminAnalytics,
+  AnalyticsMetric,
+  AnalyticsRange,
+  SeriesPoint,
   AdminActivityLog,
   AdminAiOverview,
   AdminAlert,
@@ -536,3 +540,49 @@ export const mockReportedComments: AdminReportedComment[] = [
     history: [{action: 'hide', by: 'Quản trị An', note: 'Vi phạm quy tắc', at: ago(3)}],
   },
 ];
+
+// Analytics of a date range (GET /admin/analytics, ADMIN-005): built from the range like the server does
+// (a point a day up to 31 days, a week up to 183, then a month), so a test can ask for any range.
+const DAY = 86_400_000;
+const utcDay = (time: number) => new Date(time).toISOString().slice(0, 10);
+
+export const analyticsFor = ({from, to, granularity: asked}: AnalyticsRange): AdminAnalytics => {
+  const last = Date.parse(to || utcDay(Date.now()));
+  const first = Date.parse(from || utcDay(last - 29 * DAY));
+  const days = Math.round((last - first) / DAY) + 1;
+  const granularity = asked ?? (days <= 31 ? 'day' : days <= 183 ? 'week' : 'month');
+  const points = granularity === 'day' ? days : granularity === 'week' ? Math.ceil(days / 7) : Math.ceil(days / 30);
+  const step = granularity === 'day' ? 1 : granularity === 'week' ? 7 : 30;
+  const series = (base: number): SeriesPoint[] =>
+    Array.from({length: points}, (_, i) => ({
+      date: new Date(first + i * step * DAY).toISOString(),
+      value: base + ((i * 7 + base) % 5),
+    }));
+  const sum = (list: SeriesPoint[]) => list.reduce((total, point) => total + point.value, 0);
+  const [users, trips, posts, reports] = [series(3), series(5), series(1), series(0)];
+  const metric = (list: SeriesPoint[], previous: number): AnalyticsMetric => ({
+    value: sum(list),
+    previous,
+    delta: previous ? (sum(list) - previous) / previous : null,
+  });
+  const reachesToday = utcDay(last) === utcDay(Date.now());
+
+  return {
+    range: {from: utcDay(first), to: utcDay(last), days, granularity},
+    previousRange: {from: utcDay(first - days * DAY), to: utcDay(first - DAY)},
+    totals: {users: 1284, trips: 3410, posts: 212, reports: 57},
+    summary: {
+      newUsers: metric(users, Math.round(sum(users) / 2)),
+      trips: metric(trips, Math.round(sum(trips) * 2)),
+      posts: metric(posts, 0),
+      reports: metric(reports, 4),
+      activeUsers: reachesToday ? {available: true, value: 321} : {available: false, value: null},
+    },
+    series: {users, trips, posts, reports},
+    reports: {
+      byStatus: {pending: 4, approved: 2, rejected: 1},
+      byReason: {spam: 3, inappropriate: 2, wrongLocation: 0, copyright: 1, misinformation: 0, other: 1},
+      byType: {challengePhoto: 0, chatMessage: 1, profile: 0, video: 0, post: 4, comment: 2},
+    },
+  };
+};

@@ -121,6 +121,8 @@ UserSchema.pre("save", function (next) {
 });
 
 UserSchema.index({ isActive: 1, role: 1, experience: -1 }); // people search / ranking: usable accounts, most experienced first
+UserSchema.index({ createdAt: 1 }); // admin analytics: sign-ups of a date range
+UserSchema.index({ lastActiveAt: 1 }); // admin analytics: active accounts of a date range
 
 const User = mongoose.model("User", UserSchema);
 

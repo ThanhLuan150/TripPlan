@@ -1,6 +1,7 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import * as api from '../api';
 import type {
+  AnalyticsRange,
   AdminAnnouncementInput,
   CommentModerationFilter,
   ModerationHistoryFilters,
@@ -30,6 +31,11 @@ export const useAdminReports = (period: ReportPeriod) =>
   useQuery({
     queryKey: ['admin', 'reports', period],
     queryFn: () => api.fetchReport(period),
+  });
+export const useAdminAnalytics = (range: AnalyticsRange) =>
+  useQuery({
+    queryKey: ['admin', 'analytics', range.from, range.to, range.granularity ?? ''],
+    queryFn: () => api.fetchAnalytics(range),
   });
 export const useAdminActivityLogs = () => useQuery({queryKey: ['admin', 'logs'], queryFn: api.fetchLogs});
 export const useAdminModeration = () => useQuery({queryKey: ['admin', 'moderation'], queryFn: api.fetchModeration});

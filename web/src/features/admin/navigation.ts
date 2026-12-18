@@ -1,6 +1,7 @@
 import type {IconType} from 'react-icons';
 import {
   IoBarChartOutline,
+  IoStatsChartOutline,
   IoGridOutline,
   IoImagesOutline,
   IoChatbubblesOutline,
@@ -37,6 +38,7 @@ export const adminNav: AdminNavGroup[] = [
     labelKey: 'admin.nav.groups.overview',
     items: [
       {to: adminRoutes.dashboard, labelKey: 'admin.nav.dashboard', icon: IoGridOutline},
+      {to: adminRoutes.analytics, labelKey: 'admin.nav.analytics', icon: IoStatsChartOutline},
       {to: adminRoutes.reports, labelKey: 'admin.nav.reports', icon: IoBarChartOutline},
     ],
   },

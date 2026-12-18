@@ -1713,6 +1713,7 @@
         "system": "Hệ thống"
       },
       "dashboard": "Bảng điều khiển",
+      "analytics": "Phân tích",
       "reports": "Báo cáo",
       "users": "Người dùng",
       "trips": "Chuyến đi",
@@ -1838,6 +1839,65 @@
       "pendingCount_other": "{{count}} mục đang chờ",
       "tripsCount": "{{value}} chuyến",
       "pendingCount": "{{count}} mục đang chờ xử lý"
+    },
+    "analytics": {
+      "title": "Phân tích",
+      "description": "Người dùng, chuyến đi, bài viết cộng đồng và báo cáo theo khoảng thời gian, so với kỳ trước.",
+      "preset": "Khoảng thời gian",
+      "presets": {
+        "7d": "7 ngày qua",
+        "30d": "30 ngày qua",
+        "90d": "90 ngày qua",
+        "365d": "12 tháng qua",
+        "custom": "Tùy chọn"
+      },
+      "grouping": "Nhóm theo",
+      "groupings": {
+        "auto": "Tự động",
+        "day": "Theo ngày",
+        "week": "Theo tuần",
+        "month": "Theo tháng"
+      },
+      "from": "Từ",
+      "to": "Đến",
+      "invalidRange": "Chọn khoảng từ 1 đến {{max}} ngày và không quá ngày hôm nay.",
+      "rangeLabel": "{{from}} – {{to}} ({{days}} ngày)",
+      "previousLabel": "So với {{from}} – {{to}}",
+      "granularity": {
+        "day": "Theo ngày",
+        "week": "Theo tuần",
+        "month": "Theo tháng"
+      },
+      "stats": {
+        "totalUsers": "Tổng người dùng",
+        "newUsers": "Người dùng mới",
+        "activeUsers": "Người dùng hoạt động",
+        "trips": "Chuyến đi được tạo",
+        "posts": "Bài viết mới",
+        "reports": "Báo cáo nhận được"
+      },
+      "noComparison": "Kỳ trước chưa có dữ liệu để so sánh",
+      "unavailable": "Không có dữ liệu",
+      "activeUnavailable": "Chỉ tính được người dùng hoạt động cho khoảng thời gian kết thúc hôm nay: hệ thống chỉ lưu lần hoạt động gần nhất của mỗi tài khoản.",
+      "charts": {
+        "users": "Tăng trưởng người dùng",
+        "usersHint": "Tài khoản mới trong kỳ",
+        "trips": "Chuyến đi",
+        "tripsHint": "Kế hoạch chuyến đi được tạo trong kỳ",
+        "posts": "Bài viết cộng đồng",
+        "postsHint": "Chuyến đi được chia sẻ thành bài viết trong kỳ",
+        "reports": "Báo cáo kiểm duyệt",
+        "reportsHint": "Báo cáo nhận được trong kỳ"
+      },
+      "moderation": {
+        "byStatus": "Báo cáo theo trạng thái",
+        "byReason": "Báo cáo theo lý do",
+        "byType": "Báo cáo theo loại"
+      },
+      "emptyTitle": "Không có hoạt động trong kỳ này",
+      "emptyDescription": "Không có gì được tạo hoặc báo cáo trong khoảng ngày đã chọn. Hãy thử khoảng dài hơn.",
+      "loadFailed": "Không tải được số liệu phân tích",
+      "loadFailedHint": "Kiểm tra kết nối rồi thử lại."
     },
     "users": {
       "title": "Quản lý người dùng",
@@ -2674,6 +2734,26 @@
           "reasons": "Lý do",
           "status": "Trạng thái",
           "lastAction": "Kiểm duyệt gần nhất"
+        }
+      },
+      "analytics": {
+        "title": "Phân tích Aloca",
+        "columns": {
+          "section": "Mục",
+          "name": "Tên",
+          "value": "Giá trị",
+          "previous": "Kỳ trước",
+          "change": "Thay đổi"
+        },
+        "sections": {
+          "summary": "Tổng quan",
+          "users": "Người dùng mới",
+          "trips": "Chuyến đi",
+          "posts": "Bài viết",
+          "reports": "Báo cáo",
+          "status": "Báo cáo theo trạng thái",
+          "reason": "Báo cáo theo lý do",
+          "type": "Báo cáo theo loại"
         }
       }
     },

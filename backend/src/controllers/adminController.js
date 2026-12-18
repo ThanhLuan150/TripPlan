@@ -1,4 +1,5 @@
 import adminService from "../services/adminService.js";
+import adminAnalyticsService from "../services/adminAnalyticsService.js";
 import permissionService from "../services/permissionService.js";
 import contentService from "../services/contentService.js";
 import adminPdfService from "../services/adminPdfService.js";
@@ -25,6 +26,7 @@ export default {
     exportPdf,
     dashboard: ok(() => adminService.dashboard()),
     alerts: ok(() => adminService.alerts()),
+    analytics: ok((req) => adminAnalyticsService.analytics(req.query)),
 
     listUsers: ok(() => adminService.listUsers()),
     getUser: ok((req) => adminService.getUser(req.params.id)),

@@ -55,6 +55,7 @@ export const adminRoutes = {
   videos: '/admin/videos',
   home: '/admin/home',
   notifications: '/admin/notifications',
+  analytics: '/admin/analytics',
   reports: '/admin/reports',
   settings: '/admin/settings',
   activityLogs: '/admin/activity-logs',

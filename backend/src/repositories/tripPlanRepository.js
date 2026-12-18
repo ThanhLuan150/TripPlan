@@ -145,6 +145,13 @@ const countPosts = () => TripPlan.countDocuments({ visibility: "public", ...ACTI
 const countPostsBetween = (from, to) =>
     TripPlan.countDocuments({ visibility: "public", ...ACTIVE, postedAt: { $gte: from, $lt: to } });
 
+// [{ _id: "yyyy-mm-dd", value }] of the posts shared in the period (admin analytics)
+const postsPerDay = (from, to) =>
+    TripPlan.aggregate([
+        { $match: { visibility: "public", ...ACTIVE, postedAt: { $gte: from, $lt: to } } },
+        { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$postedAt", timezone: "UTC" } }, value: { $sum: 1 } } },
+    ]);
+
 const countPostsByUser = (userId) => TripPlan.countDocuments({ userId, visibility: "public", ...ACTIVE });
 
 // Every trip the user created and has not deleted (private ones too: only for the owner's own numbers).
@@ -183,6 +190,7 @@ export default {
     countPosts,
     countPostsBetween,
     countPostsByUser,
+    postsPerDay,
     countActiveByUser,
     countActiveIn,
     findSharedByToken,

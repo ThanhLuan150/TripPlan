@@ -2,6 +2,7 @@ import {vi} from 'vitest';
 import * as admin from '@/features/admin/api';
 import * as users from '@/features/admin/users/api';
 import {
+  analyticsFor,
   mockActivityLogs,
   mockAiOverview,
   mockAlerts,
@@ -32,6 +33,7 @@ export const mockAdminApi = () => {
   m.fetchSplitStats.mockResolvedValue({groupExpenses: 7, settlements: 4, voidedSettlements: 1, settledAmount: 500000});
   m.fetchChallenges.mockResolvedValue(mockChallenges);
   m.fetchAi.mockResolvedValue(mockAiOverview);
+  m.fetchAnalytics.mockImplementation(async range => analyticsFor(range));
   m.fetchReport.mockImplementation(async period => mockReports[period]);
   m.fetchLogs.mockResolvedValue(mockActivityLogs);
   m.fetchModeration.mockResolvedValue(mockModeration);
