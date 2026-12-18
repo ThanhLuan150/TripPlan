@@ -86,8 +86,12 @@ const getVisibility = asyncHandler(async (req, res) => {
     res.status(200).json(await tripVisibilityService.getVisibility(req.trip));
 });
 
+const setDescription = asyncHandler(async (req, res) => {
+    res.status(200).json(await tripService.setDescription(req.trip, req.body?.description));
+});
+
 const setVisibility = asyncHandler(async (req, res) => {
     res.status(200).json(await tripVisibilityService.setVisibility(req.trip, req.body?.visibility));
 });
 
-export default { addPlace, discardAiEdit, proposeAiEdit, applyAiEdit, getVisibility, setVisibility, getShareStatus, enableShare, disableShare, exportTripPdf, listFavoriteTrips, addFavoriteTrip, removeFavoriteTrip, duplicateTrip, generatePlans, saveTrip, listTrips, getTripDetail, deleteTrip, getTripLocations };
+export default { setDescription, addPlace, discardAiEdit, proposeAiEdit, applyAiEdit, getVisibility, setVisibility, getShareStatus, enableShare, disableShare, exportTripPdf, listFavoriteTrips, addFavoriteTrip, removeFavoriteTrip, duplicateTrip, generatePlans, saveTrip, listTrips, getTripDetail, deleteTrip, getTripLocations };

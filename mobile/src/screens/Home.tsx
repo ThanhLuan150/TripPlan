@@ -119,6 +119,7 @@ export default function Home() {
         }
         onPlan={place => navigation.navigate('CreateTrip', {location: place})}
         onPosts={place => navigation.navigate('Explore', {q: place})}
+        onAll={place => navigation.navigate('Search', {q: place})}
       />
       {!searching && (
         <>

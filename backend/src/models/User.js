@@ -120,6 +120,8 @@ UserSchema.pre("save", function (next) {
     next();
 });
 
+UserSchema.index({ isActive: 1, role: 1, experience: -1 }); // people search / ranking: usable accounts, most experienced first
+
 const User = mongoose.model("User", UserSchema);
 
 export default User;

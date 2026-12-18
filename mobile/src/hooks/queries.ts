@@ -1,6 +1,9 @@
 import {useInfiniteQuery, useQuery} from '@tanstack/react-query';
 import {
   GenerateParams,
+  MIN_SEARCH,
+  SearchType,
+  globalSearchApi,
   chatApi,
   communityApi,
   currencyApi,
@@ -52,6 +55,9 @@ export const queryKeys = {
   savedPosts: ['savedPosts'] as const,
   recentDestinations: ['recentDestinations'] as const,
   searchHistory: ['searchHistory'] as const,
+  globalSearch: (q: string, type: string) => ['globalSearch', q, type] as const,
+  searchSuggest: (q: string) => ['searchSuggest', q] as const,
+  searchPopular: ['searchPopular'] as const,
   destinationHistory: ['destinationHistory'] as const,
   publicTrip: (id: string) => ['publicTrip', id] as const,
   notifications: ['notifications'] as const,
@@ -253,6 +259,37 @@ export const useSearchHistory = () =>
     queryKey: queryKeys.searchHistory,
     queryFn: searchHistoryApi.list,
     retry: false,
+  });
+
+// Global search results: the first few of every group ("all") or pages of one type
+export const useGlobalSearch = (q: string, type: SearchType) =>
+  useInfiniteQuery({
+    queryKey: queryKeys.globalSearch(q, type),
+    queryFn: ({pageParam}) => globalSearchApi.search(q, type, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: last => {
+      const group = last.type === 'all' ? undefined : last.groups[last.type];
+      return group && last.page * last.limit < group.total ? last.page + 1 : undefined;
+    },
+    enabled: q.length >= MIN_SEARCH,
+    retry: false,
+  });
+
+// A few mixed rows while typing (the caller waits for the pause in typing)
+export const useSearchSuggest = (q: string) =>
+  useQuery({
+    queryKey: queryKeys.searchSuggest(q),
+    queryFn: () => globalSearchApi.suggest(q),
+    enabled: q.length >= MIN_SEARCH,
+    retry: false,
+  });
+
+export const usePopularSearches = () =>
+  useQuery({
+    queryKey: queryKeys.searchPopular,
+    queryFn: globalSearchApi.popular,
+    retry: false,
+    staleTime: 5 * 60_000,
   });
 
 // The user's own saved posts (private list), newest save first

@@ -31,6 +31,10 @@ const create = (data) => TripPlan.create(data);
 
 const updateById = (id, update) => TripPlan.findByIdAndUpdate(id, update, { new: true });
 
+// a blank description is removed
+const setDescription = (id, description) =>
+    TripPlan.findByIdAndUpdate(id, description ? { $set: { description } } : { $unset: { description: "" } }, { new: true });
+
 const softDelete = (id) => TripPlan.findByIdAndUpdate(id, { $set: { status: "delete" } }, { new: true });
 
 // Trip behind a share link: sharing on, not deleted. Anything else -> null.
@@ -83,6 +87,44 @@ const publicFilter = (keyword, authorId, access) => {
 const listPublic = (skip, limit, keyword = "", authorId, access) =>
     TripPlan.find(publicFilter(keyword, authorId, access)).sort({ _id: -1 }).skip(skip).limit(limit).select(PUBLIC_CARD).lean();
 
+// Global search, trips: only the trips this user may open as a trip (their own and the ones shared with
+// them as a member), never deleted. The keyword can only narrow this filter. Matches the name, the
+// destination and the description (the post introduction).
+const accessibleTripFilter = (keyword, userId, memberTripIds) => {
+    const pattern = new RegExp(keywordPattern(keyword), "i");
+    return {
+        ...ACTIVE,
+        $and: [
+            { $or: [{ userId }, ...(memberTripIds.length ? [{ _id: { $in: memberTripIds } }] : [])] },
+            { $or: [{ nameTrip: pattern }, { location: pattern }, { description: pattern }, { postContent: pattern }] },
+        ],
+    };
+};
+
+const TRIP_SEARCH_CARD = "nameTrip location startDate endDate imageUrl visibility userId description postContent";
+
+const searchAccessibleTrips = async ({ keyword, userId, memberTripIds, skip, limit }) => {
+    const filter = accessibleTripFilter(keyword, userId, memberTripIds);
+    const [items, total] = await Promise.all([
+        TripPlan.find(filter).sort({ startDate: -1, _id: -1 }).skip(skip).limit(limit).select(TRIP_SEARCH_CARD).lean(),
+        TripPlan.countDocuments(filter),
+    ]);
+    return { items, total };
+};
+
+// Global search, posts: the readable posts (same public + audience rule as the feed) whose content, trip
+// name or destination contain the keyword, or whose author is one of `authorIds` (a name match).
+const searchPosts = async ({ keyword, authorIds, access, skip, limit }) => {
+    const pattern = new RegExp(keywordPattern(keyword), "i");
+    const filter = publicFilter("", undefined, access);
+    filter.$or = [{ nameTrip: pattern }, { location: pattern }, { postContent: pattern }, ...(authorIds.length ? [{ userId: { $in: authorIds } }] : [])];
+    const [items, total] = await Promise.all([
+        TripPlan.find(filter).sort({ _id: -1 }).skip(skip).limit(limit).select(PUBLIC_CARD).lean(),
+        TripPlan.countDocuments(filter),
+    ]);
+    return { items, total };
+};
+
 // Of these ids, the ones that are still public and not deleted (ids only).
 const findPublicIdsIn = async (ids, access) => {
     const rows = await TripPlan.find({ _id: { $in: ids }, visibility: "public", ...ACTIVE, ...(access ? { $and: [audienceFilter(access)] } : {}) }).select("_id").lean();
@@ -127,6 +169,9 @@ const setPost = (id, postContent, postedAt, images, audience) =>
 const setPostAudience = (id, postAudience) => TripPlan.findByIdAndUpdate(id, { $set: { postAudience } }, { new: true });
 
 export default {
+    setDescription,
+    searchAccessibleTrips,
+    searchPosts,
     setPostAudience,
     findPublicById,
     listPublic,

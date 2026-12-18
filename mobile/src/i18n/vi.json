@@ -953,6 +953,15 @@
         "failed": "Không lấy được gợi ý. Hãy thử lại.",
         "applied": "Đã cập nhật ngày này."
       }
+    },
+    "description": {
+      "title": "Mô tả chuyến đi",
+      "empty": "Chưa có mô tả. Thêm vài dòng về chuyến đi này.",
+      "edit": "Sửa mô tả",
+      "placeholder": "Chuyến đi này nói về điều gì?",
+      "saved": "Đã lưu mô tả",
+      "failed": "Không thể lưu mô tả.",
+      "save": "Lưu"
     }
   },
   "recommend": {
@@ -1178,7 +1187,9 @@
     "searchPlanHint": "Để AI gợi ý lịch trình",
     "searchPosts": "Xem bài đăng về {{place}}",
     "searchPostsHint": "Chuyến đi của cộng đồng",
-    "searchClear": "Xóa tìm kiếm"
+    "searchClear": "Xóa tìm kiếm",
+    "searchGlobal": "Tìm “{{place}}” trên Aloca",
+    "searchGlobalHint": "Chuyến đi, bài viết, người và địa điểm"
   },
   "ranking": {
     "title": "Chào mừng bạn đến với cuộc đua của Aloca",
@@ -1671,5 +1682,51 @@
       "label": "Tiền tệ của chuyến đi",
       "failed": "Không đổi được tiền tệ của chuyến đi"
     }
+  },
+  "search": {
+    "title": "Tìm kiếm",
+    "hint": "Nhập ít nhất {{min}} ký tự để tìm chuyến đi, bài viết, người dùng và địa điểm.",
+    "popular": "Từ khóa phổ biến",
+    "failed": "Không thể tìm kiếm lúc này.",
+    "empty": "Không có kết quả cho “{{q}}”",
+    "emptyHint": "Thử từ khóa khác hoặc kiểm tra chính tả.",
+    "count": "{{count}} kết quả",
+    "seeAll": "Xem tất cả {{count}} kết quả",
+    "more": "Xem thêm",
+    "following": "Đang theo dõi",
+    "points": "{{count}} điểm",
+    "unknownAuthor": "Người dùng",
+    "inTrip": "Trong chuyến đi {{name}}",
+    "box": {
+      "placeholder": "Tìm chuyến đi, bài viết, người, địa điểm…",
+      "label": "Tìm kiếm trên Aloca",
+      "clear": "Xóa từ khóa",
+      "searchFor": "Tìm “{{q}}”"
+    },
+    "types": {
+      "all": "Tất cả",
+      "trips": "Chuyến đi",
+      "posts": "Bài viết",
+      "users": "Mọi người",
+      "places": "Địa điểm"
+    },
+    "kinds": {
+      "place": "Địa điểm",
+      "destination": "Điểm đến",
+      "beach": "Bãi biển",
+      "mountain": "Núi",
+      "waterfall": "Thác nước",
+      "island": "Đảo",
+      "nationalPark": "Vườn quốc gia",
+      "museum": "Bảo tàng",
+      "temple": "Chùa / Đền",
+      "market": "Chợ / Mua sắm",
+      "restaurant": "Nhà hàng",
+      "cafe": "Quán cà phê",
+      "hotel": "Lưu trú",
+      "park": "Công viên",
+      "historic": "Di tích"
+    },
+    "open": "Tìm kiếm"
   }
 }

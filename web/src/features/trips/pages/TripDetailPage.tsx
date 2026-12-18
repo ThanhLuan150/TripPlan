@@ -41,6 +41,7 @@ import TripExpenses from '../components/TripExpenses';
 import TripNotes from '../components/TripNotes';
 import WeatherBadge from '../components/weather/WeatherBadge';
 import WeatherWidget from '../components/WeatherWidget';
+import TripDescription from '../components/TripDescription';
 import TripVisibilityButton from '../components/TripVisibilityButton';
 import {images} from '../data/provinceImages';
 import {useFavoriteTrips, useToggleFavorite, useTripDetail, useTripWeather} from '../hooks/useTrips';
@@ -317,6 +318,8 @@ export default function TripDetailPage() {
           )}
         </div>
       </div>
+
+      {idTrip && <TripDescription tripId={idTrip} description={result.description} canEdit={isOwner} />}
 
       {/* stats */}
       <div className="grid grid-cols-3 gap-3">

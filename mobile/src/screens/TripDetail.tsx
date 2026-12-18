@@ -25,6 +25,7 @@ import TripExpenses from '../components/TripExpenses';
 import TripNotes from '../components/TripNotes';
 import {queryKeys, useTrip, useTripVisibility, useTripWeather} from '../hooks/queries';
 import {tripsApi, TripVisibility} from '../api';
+import TripDescription from '../components/TripDescription';
 import {API_URL} from '../lib/config';
 import {useApiMutation} from '../hooks/useApiMutation';
 import {alert} from '../lib/alert';
@@ -246,6 +247,7 @@ export default function TripDetail() {
               endDate={trip.data?.endDate}
               onMap={() => navigation.navigate('TripMap', {id})}
             />
+            <TripDescription tripId={id} description={trip.data?.description} canEdit={isOwner} />
             {!isOwner && (
               <View style={styles.sharedBanner}>
                 <Text style={styles.sharedText}>{t('trips.members.sharedWithYou')}</Text>

@@ -31,6 +31,7 @@ import EditProfilePage from '@/features/profile/pages/EditProfilePage';
 import UserProfilePage from '@/features/community/pages/UserProfilePage';
 import FollowListPage from '@/features/community/pages/FollowListPage';
 import UserPostsPage from '@/features/community/pages/UserPostsPage';
+import SearchPage from '@/features/search/pages/SearchPage';
 import PeopleSearchPage from '@/features/community/pages/PeopleSearchPage';
 import PreferencesPage from '@/features/profile/pages/PreferencesPage';
 import NotificationPreferencesPage from '@/features/profile/pages/NotificationPreferencesPage';
@@ -83,6 +84,7 @@ export default function AppRouter() {
             <Route path={routes.RecentDestinations} element={<RecentDestinationsPage />} />
             <Route path={routes.Ranking} element={<RankingPage />} />
             <Route path={routes.Profile} element={<ProfilePage />} />
+            <Route path={routes.Search} element={<SearchPage />} />
             <Route path={routes.People} element={<PeopleSearchPage />} />
             <Route path="/user/:id" element={<UserProfilePage />} />
             <Route path="/user/:id/posts" element={<UserPostsPage />} />

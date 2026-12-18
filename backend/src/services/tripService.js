@@ -76,14 +76,32 @@ const generatePlans = async (userId, body) => {
 };
 
 // Save the plan the user picked: trip -> days -> challenges (+ progress per challenge).
-const saveTrip = async (userId, { jsonTrip, location, startDate, endDate, nameTrip }) => {
+export const MAX_DESCRIPTION = 500;
+
+// Clean description from a client: text up to MAX_DESCRIPTION characters (blank = none) or a 400.
+export const cleanDescription = (value) => {
+    if (value === undefined || value === null) {
+        return "";
+    }
+    if (typeof value !== "string") {
+        throw new HttpError(400, "description must be text");
+    }
+    const text = value.replace(/\r\n/g, "\n").trim();
+    if (text.length > MAX_DESCRIPTION) {
+        throw new HttpError(400, `description must be at most ${MAX_DESCRIPTION} characters`);
+    }
+    return text;
+};
+
+const saveTrip = async (userId, { jsonTrip, location, startDate, endDate, nameTrip, description }) => {
     if (!jsonTrip || !nameTrip) {
         throw new HttpError(400, "Missing trip data");
     }
     if (await tripPlanRepository.existsActiveWithName(userId, nameTrip)) {
         throw new HttpError(400, "A trip with the same name already exists");
     }
-    const tripPlan = await tripPlanRepository.create({ userId, startDate, endDate, location, nameTrip });
+    const text = cleanDescription(description);
+    const tripPlan = await tripPlanRepository.create({ userId, startDate, endDate, location, nameTrip, ...(text ? { description: text } : {}) });
     // a trip abroad is searched on the whole map, not only in Việt Nam
     const domestic = isDomesticLocation(location);
 
@@ -130,6 +148,13 @@ const saveTrip = async (userId, { jsonTrip, location, startDate, endDate, nameTr
 
     await tripPlanRepository.updateById(tripPlan._id, { transportCostTotal, foodCostTotal, otherCostTotal });
     return { message: "Trip plan saved successfully", tripId: tripPlan._id };
+};
+
+// Only the owner gets here (ownTrip). A blank text removes the description.
+const setDescription = async (trip, value) => {
+    const description = cleanDescription(value);
+    await tripPlanRepository.setDescription(trip._id, description);
+    return { message: "Trip description updated", tripId: trip._id, description };
 };
 
 const listTrips = async (userId) => ({
@@ -276,4 +301,4 @@ const removeFavoriteTrip = async (tripId, userId) => {
     return { message: "Trip removed from favorites", tripId, isFavorite: false };
 };
 
-export default { exportTripPdf, listFavoriteTrips, addFavoriteTrip, removeFavoriteTrip, generatePlans, saveTrip, listTrips, getTripDetail, deleteTrip, getTripLocations, duplicateTrip };
+export default { setDescription, exportTripPdf, listFavoriteTrips, addFavoriteTrip, removeFavoriteTrip, generatePlans, saveTrip, listTrips, getTripDetail, deleteTrip, getTripLocations, duplicateTrip };

@@ -135,7 +135,9 @@
     "unread": "{{count}} notifications non lues",
     "bannersEmpty": "Aucune image à la une pour le moment.",
     "suggestionsEmpty": "Aucune suggestion de destination pour le moment.",
-    "planFor": "Planifier un voyage à {{place}}"
+    "planFor": "Planifier un voyage à {{place}}",
+    "searchGlobal": "Rechercher « {{place}} » sur Aloca",
+    "searchGlobalHint": "Voyages, publications, personnes et lieux"
   },
   "assistant": {
     "welcome1": "Bonjour, je suis Aloca, votre assistante de voyage. Je peux vous aider à planifier un voyage, suggérer des destinations et des hôtels, ou répondre à toute question de voyage.",
@@ -1126,6 +1128,15 @@
         "failed": "Impossible d'obtenir une suggestion. Réessayez.",
         "applied": "Le jour a été mis à jour."
       }
+    },
+    "description": {
+      "title": "Description du voyage",
+      "empty": "Aucune description pour l’instant. Ajoutez quelques lignes sur ce voyage.",
+      "edit": "Modifier la description",
+      "placeholder": "De quoi parle ce voyage ?",
+      "saved": "Description enregistrée",
+      "failed": "Impossible d’enregistrer la description.",
+      "save": "Enregistrer"
     }
   },
   "destinations": {
@@ -2558,6 +2569,66 @@
     "trip": {
       "label": "Devise du voyage",
       "failed": "Impossible de changer la devise du voyage"
+    }
+  },
+  "search": {
+    "title": "Recherche",
+    "hint": "Saisissez au moins {{min}} caractères pour rechercher des voyages, publications, personnes et lieux.",
+    "filters": "Filtrer les résultats",
+    "recent": "Recherches récentes",
+    "popular": "Recherches populaires",
+    "failed": "Impossible de rechercher pour le moment.",
+    "empty": "Aucun résultat pour « {{q}} »",
+    "emptyHint": "Essayez un autre mot-clé ou vérifiez l’orthographe.",
+    "count": "{{count}} résultats",
+    "seeAll": "Voir les {{count}} résultats",
+    "following": "Abonné",
+    "points": "{{count}} points",
+    "unknownAuthor": "Voyageur",
+    "inTrip": "Dans le voyage {{name}}",
+    "box": {
+      "placeholder": "Rechercher voyages, publications, personnes, lieux…",
+      "label": "Rechercher sur Aloca",
+      "clear": "Effacer la recherche",
+      "searchFor": "Rechercher « {{q}} »"
+    },
+    "types": {
+      "all": "Tout",
+      "trips": "Voyages",
+      "posts": "Publications",
+      "users": "Personnes",
+      "places": "Lieux"
+    },
+    "role": {
+      "view": "Partagé avec vous · lecture",
+      "edit": "Partagé avec vous · modification"
+    },
+    "kinds": {
+      "place": "Lieu",
+      "destination": "Destination",
+      "beach": "Plage",
+      "mountain": "Montagne",
+      "waterfall": "Cascade",
+      "island": "Île",
+      "nationalPark": "Parc national",
+      "museum": "Musée",
+      "temple": "Temple / Église",
+      "market": "Marché / Shopping",
+      "restaurant": "Restaurant",
+      "cafe": "Café",
+      "hotel": "Hébergement",
+      "park": "Parc",
+      "historic": "Site historique"
+    },
+    "history": {
+      "title": "Historique de recherche",
+      "clearAll": "Tout effacer",
+      "remove": "Retirer « {{keyword}} » de l’historique",
+      "cleared": "Historique de recherche effacé",
+      "failed": "Impossible d’effacer l’historique.",
+      "clearTitle": "Effacer l’historique de recherche ?",
+      "clearAction": "Effacer",
+      "clearText": "Tous les mots-clés recherchés seront supprimés. Cette action est irréversible."
     }
   }
 }

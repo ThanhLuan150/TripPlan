@@ -893,6 +893,15 @@
         "failed": "提案を取得できませんでした。もう一度お試しください。",
         "applied": "この日を更新しました。"
       }
+    },
+    "description": {
+      "title": "旅行の説明",
+      "empty": "説明はまだありません。この旅行について数行追加しましょう。",
+      "edit": "説明を編集",
+      "placeholder": "この旅行はどんな内容ですか？",
+      "saved": "説明を保存しました",
+      "failed": "説明を保存できませんでした。",
+      "save": "保存"
     }
   },
   "recommend": {
@@ -1072,7 +1081,9 @@
     "unread": "未読の通知が {{count}} 件",
     "bannersEmpty": "注目の画像はまだありません。",
     "suggestionsEmpty": "目的地の提案はまだありません。",
-    "planFor": "{{place}} への旅行を計画"
+    "planFor": "{{place}} への旅行を計画",
+    "searchGlobal": "Alocaで「{{place}}」を検索",
+    "searchGlobalHint": "旅行、投稿、ユーザー、場所"
   },
   "ranking": {
     "title": "Aloca レースへようこそ",
@@ -1425,5 +1436,51 @@
       "label": "旅行の通貨",
       "failed": "旅行の通貨を変更できませんでした"
     }
+  },
+  "search": {
+    "title": "検索",
+    "hint": "旅行、投稿、ユーザー、場所を検索するには{{min}}文字以上入力してください。",
+    "popular": "人気の検索",
+    "failed": "現在検索できません。",
+    "empty": "「{{q}}」の結果はありません",
+    "emptyHint": "別のキーワードを試すか、スペルを確認してください。",
+    "count": "{{count}}件の結果",
+    "seeAll": "{{count}}件の結果をすべて表示",
+    "following": "フォロー中",
+    "points": "{{count}}ポイント",
+    "unknownAuthor": "旅行者",
+    "inTrip": "旅行「{{name}}」内",
+    "box": {
+      "placeholder": "旅行、投稿、ユーザー、場所を検索…",
+      "label": "Alocaを検索",
+      "clear": "検索をクリア",
+      "searchFor": "「{{q}}」を検索"
+    },
+    "types": {
+      "all": "すべて",
+      "trips": "旅行",
+      "posts": "投稿",
+      "users": "ユーザー",
+      "places": "場所"
+    },
+    "kinds": {
+      "place": "場所",
+      "destination": "目的地",
+      "beach": "ビーチ",
+      "mountain": "山",
+      "waterfall": "滝",
+      "island": "島",
+      "nationalPark": "国立公園",
+      "museum": "博物館",
+      "temple": "寺院 / 教会",
+      "market": "市場 / ショッピング",
+      "restaurant": "レストラン",
+      "cafe": "カフェ",
+      "hotel": "宿泊",
+      "park": "公園",
+      "historic": "史跡"
+    },
+    "more": "さらに読み込む",
+    "open": "検索"
   }
 }

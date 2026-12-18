@@ -956,6 +956,15 @@
         "failed": "Could not get a suggestion. Try again.",
         "applied": "The day was updated."
       }
+    },
+    "description": {
+      "title": "Trip description",
+      "empty": "No description yet. Add a few lines about this trip.",
+      "edit": "Edit description",
+      "placeholder": "What is this trip about?",
+      "saved": "Description saved",
+      "failed": "Could not save the description.",
+      "save": "Save"
     }
   },
   "recommend": {
@@ -1181,7 +1190,9 @@
     "searchPlanHint": "Let the AI suggest an itinerary",
     "searchPosts": "See posts about {{place}}",
     "searchPostsHint": "Trips shared by the community",
-    "searchClear": "Clear search"
+    "searchClear": "Clear search",
+    "searchGlobal": "Search Aloca for “{{place}}”",
+    "searchGlobalHint": "Trips, posts, people and places"
   },
   "ranking": {
     "title": "Welcome to the Aloca race",
@@ -1680,5 +1691,51 @@
       "label": "Trip currency",
       "failed": "Could not change the trip currency"
     }
+  },
+  "search": {
+    "title": "Search",
+    "hint": "Type at least {{min}} characters to search trips, posts, people and places.",
+    "popular": "Popular searches",
+    "failed": "Could not search right now.",
+    "empty": "No results for “{{q}}”",
+    "emptyHint": "Try another keyword or check the spelling.",
+    "count": "{{count}} results",
+    "seeAll": "See all {{count}} results",
+    "more": "Load more",
+    "following": "Following",
+    "points": "{{count}} points",
+    "unknownAuthor": "Traveler",
+    "inTrip": "In trip {{name}}",
+    "box": {
+      "placeholder": "Search trips, posts, people, places…",
+      "label": "Search Aloca",
+      "clear": "Clear search",
+      "searchFor": "Search for “{{q}}”"
+    },
+    "types": {
+      "all": "All",
+      "trips": "Trips",
+      "posts": "Posts",
+      "users": "People",
+      "places": "Places"
+    },
+    "kinds": {
+      "place": "Place",
+      "destination": "Destination",
+      "beach": "Beach",
+      "mountain": "Mountain",
+      "waterfall": "Waterfall",
+      "island": "Island",
+      "nationalPark": "National park",
+      "museum": "Museum",
+      "temple": "Temple / Church",
+      "market": "Market / Shopping",
+      "restaurant": "Restaurant",
+      "cafe": "Cafe",
+      "hotel": "Stay",
+      "park": "Park",
+      "historic": "Historic site"
+    },
+    "open": "Search"
   }
 }

@@ -10,6 +10,8 @@ const TripPlanSchema = mongoose.Schema({
     foodCostTotal: Number,
     otherCostTotal: Number,
     nameTrip: String,
+    // UX-006: a short description of the trip written by its owner (searched by the global search)
+    description: { type: String, trim: true, maxlength: 500 },
     // TRIP-006: default currency of the trip (ISO 4217). Old trips have none and count as VND.
     currency: { type: String, default: undefined, uppercase: true, trim: true, minlength: 3, maxlength: 3 },
     // "active" or "delete" (soft delete)
@@ -35,6 +37,10 @@ const TripPlanSchema = mongoose.Schema({
     // the owner's followers, or only the owner. Old posts have no value and count as "public".
     postAudience: { type: String, enum: ["public", "followers", "only_me"], default: undefined },
 });
+
+// UX-006 global search and the lists: "my trips" and "public posts, newest first" are served by an index
+TripPlanSchema.index({ userId: 1, status: 1 });
+TripPlanSchema.index({ visibility: 1, status: 1, _id: -1 });
 
 // Model name kept as "Tripplan" so the existing "tripplans" collection is used.
 const TripPlan = mongoose.model("Tripplan", TripPlanSchema);

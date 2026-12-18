@@ -15,6 +15,8 @@ interface Props {
   onProvince: (name: string) => void;
   onPlan: (place: string) => void;
   onPosts: (place: string) => void;
+  // UX-006: search the whole app (trips, posts, people, places)
+  onAll?: (text: string) => void;
 }
 
 // What the home search box offers while something is typed: the matching provinces (accents are
@@ -24,6 +26,7 @@ export default function SearchSuggestions({
   onProvince,
   onPlan,
   onPosts,
+  onAll,
 }: Props) {
   const {t} = useTranslation();
   const text = query.trim();
@@ -52,6 +55,17 @@ export default function SearchSuggestions({
       hint: t('home.searchPlanHint'),
       onPress: () => onPlan(text),
     },
+    ...(onAll
+      ? [
+          {
+            id: 'all',
+            icon: 'search',
+            label: t('home.searchGlobal', {place: text}),
+            hint: t('home.searchGlobalHint'),
+            onPress: () => onAll(text),
+          },
+        ]
+      : []),
     {
       id: 'posts',
       icon: 'chatbubbles',

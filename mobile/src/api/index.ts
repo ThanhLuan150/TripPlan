@@ -42,10 +42,15 @@ export interface TripDay {
 export type MemberRole = 'view' | 'edit';
 export type TripRole = 'owner' | MemberRole;
 
+// longest description of a trip (the backend refuses a longer one)
+export const MAX_TRIP_DESCRIPTION = 500;
+
 export interface TripDetail {
   // the caller's role (a missing value means the owner)
   role?: TripRole;
   nameTrip?: string;
+  // written by the owner; searched by the global search
+  description?: string;
   location: string;
   startDate: string;
   endDate: string;
@@ -361,6 +366,9 @@ export const tripsApi = {
   // who can see the trip (owner only): "public" = anyone, read only; "private" = only the owner
   visibility: async (id: string) =>
     (await api.get<VisibilityStatus>(`/trip-plan/${id}/visibility`)).data,
+  // owner only: text up to 500 characters; blank removes the description
+  setDescription: async (id: string, description: string) =>
+    (await api.put<{description: string}>(`/trip-plan/${id}/description`, {description})).data,
   setVisibility: async (id: string, visibility: TripVisibility) =>
     (await api.put<VisibilityStatus>(`/trip-plan/${id}/visibility`, {visibility})).data,
   // AI itinerary editing (owner only): propose changes (nothing saved), then apply the accepted proposal
@@ -1360,6 +1368,87 @@ export const searchHistoryApi = {
     (await api.delete<{message: string}>(`/search-history/${id}`)).data,
   clear: async () =>
     (await api.delete<{message: string}>('/search-history')).data,
+};
+
+// ---- UX-006 Global search: one keyword over trips, posts, people and places ----
+export type SearchType = 'all' | 'trips' | 'posts' | 'users' | 'places';
+export type SearchGroup = Exclude<SearchType, 'all'>;
+export const SEARCH_TYPES: SearchType[] = ['all', 'trips', 'posts', 'users', 'places'];
+export const SEARCH_GROUPS: SearchGroup[] = ['trips', 'posts', 'users', 'places'];
+export const SEARCH_PAGE_SIZE = 10;
+export const MIN_SEARCH = 2;
+
+export interface TripHit {
+  id: string;
+  nameTrip: string;
+  location: string;
+  imageUrl: string;
+  visibility: 'private' | 'public';
+  description: string;
+  role: 'owner' | 'edit' | 'view';
+}
+export interface PostHit {
+  id: string;
+  nameTrip: string;
+  location: string;
+  content: string;
+  image: string;
+  author: {id: string; fullname: string; image: string} | null;
+  mine: boolean;
+}
+export interface UserHit {
+  id: string;
+  fullname: string;
+  username: string;
+  image: string;
+  experience: number;
+  following: boolean;
+}
+export interface PlaceHit {
+  id: string;
+  source: 'destination' | 'trip';
+  name: string;
+  city: string;
+  country: string;
+  kind: string;
+  imageUrl?: string;
+  tripId?: string;
+  tripName?: string;
+  tripAccess?: 'own' | 'member' | 'public';
+}
+export interface HitsByGroup {
+  trips: TripHit;
+  posts: PostHit;
+  users: UserHit;
+  places: PlaceHit;
+}
+export interface SearchResponse {
+  q: string;
+  type: SearchType;
+  page: number;
+  limit: number;
+  counts: Partial<Record<SearchGroup, number>>;
+  groups: {[G in SearchGroup]?: {items: HitsByGroup[G][]; total: number}};
+}
+export interface SearchSuggestion {
+  type: SearchGroup;
+  id: string;
+  label: string;
+  subtitle: string;
+}
+
+export const globalSearchApi = {
+  search: async (q: string, type: SearchType = 'all', page = 1) =>
+    (
+      await api.get<SearchResponse>('/search', {
+        params: {q, type, page, limit: SEARCH_PAGE_SIZE},
+      })
+    ).data,
+  suggest: async (q: string) =>
+    (await api.get<{items: SearchSuggestion[]}>('/search/suggest', {params: {q}}))
+      .data.items,
+  popular: async () =>
+    (await api.get<{items: {keyword: string}[]}>('/search/popular')).data.items,
 };
 
 export const challengeApi = {

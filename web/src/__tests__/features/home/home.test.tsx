@@ -9,7 +9,7 @@ import {profileApi} from '@/features/profile/api/profileApi';
 import {tripsApi} from '@/features/trips/api/tripsApi';
 import {rankingApi} from '@/features/ranking/api/rankingApi';
 import {videosApi, type VideoItem} from '@/features/videos/api';
-import {currentPath, currentState, pending, renderWithProviders, t} from '../../utils/render';
+import {currentPath, currentSearch, currentState, pending, renderWithProviders, t} from '../../utils/render';
 
 vi.mock('@/features/ranking/api/rankingApi');
 vi.mock('@/features/videos/api');
@@ -324,12 +324,23 @@ describe('HomePage', () => {
       expect(await currentPath()).toBe('/explore');
     });
 
+    it('offers to search the whole app (trips, posts, people, places) for what was typed', async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<HomePage />, {route: '/home'});
+
+      await user.type(box(), 'Phú Quốc');
+      await user.click(screen.getByRole('option', {name: new RegExp(t('home.searchGlobal', {place: 'Phú Quốc'}))}));
+
+      expect(await currentPath()).toBe('/search');
+      expect(await currentSearch()).toBe(`?q=${encodeURIComponent('Phú Quốc')}`);
+    });
+
     it('plans a trip from the offered row, and the arrows + Enter pick a row', async () => {
       const user = userEvent.setup();
       renderWithProviders(<HomePage />, {route: '/home'});
 
       await user.type(box(), 'zzz');
-      expect(screen.getAllByRole('option')).toHaveLength(2);
+      expect(screen.getAllByRole('option')).toHaveLength(3);
       await user.keyboard('{ArrowDown}{Enter}');
 
       expect(await currentPath()).toBe('/assistant/trips/new');

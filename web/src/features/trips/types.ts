@@ -36,10 +36,15 @@ export interface TripDay {
 export type MemberRole = 'view' | 'edit';
 export type TripRole = 'owner' | MemberRole;
 
+// longest description of a trip (the backend refuses a longer one)
+export const MAX_TRIP_DESCRIPTION = 500;
+
 export interface TripDetail {
   // the caller's role (the backend sends it; a missing value means the owner)
   role?: TripRole;
   nameTrip?: string;
+  // written by the owner; searched by the global search
+  description?: string;
   location: string;
   startDate: string;
   endDate: string;

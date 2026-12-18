@@ -28,6 +28,8 @@ import Preferences from '../screens/Preferences';
 import PreferencesSetupGate from '../components/PreferencesSetupGate';
 import UserProfile from '../screens/UserProfile';
 import People from '../screens/People';
+import Search from '../screens/Search';
+import SearchFab from '../components/SearchFab';
 import FollowList from '../screens/FollowList';
 import UserPosts from '../screens/UserPosts';
 import Profile from '../screens/Profile';
@@ -71,6 +73,7 @@ export type RootStackParams = {
   Preferences: {setup?: boolean} | undefined;
   UserProfile: {id: string};
   People: undefined;
+  Search: {q?: string} | undefined;
   FollowList: {id: string; kind: 'followers' | 'following'};
   UserPosts: {id: string};
   Videos: undefined;
@@ -125,7 +128,14 @@ function Tabs() {
       <PreferencesSetupGate />
       <Tab.Navigator
         // not drawn at all while the keyboard is open
-        tabBar={props => (keyboard ? null : <BottomTabBar {...props} />)}
+        tabBar={props =>
+          keyboard ? null : (
+            <>
+              <SearchFab current={props.state?.routes?.[props.state.index]?.name} />
+              <BottomTabBar {...props} />
+            </>
+          )
+        }
         screenOptions={{
           headerShown: false,
           tabBarInactiveTintColor: '#000',
@@ -198,6 +208,7 @@ export default function RootNavigator() {
           <Stack.Screen name="Preferences" component={Preferences} />
           <Stack.Screen name="UserProfile" component={UserProfile} />
           <Stack.Screen name="People" component={People} />
+          <Stack.Screen name="Search" component={Search} />
           <Stack.Screen name="FollowList" component={FollowList} />
           <Stack.Screen name="UserPosts" component={UserPosts} />
           <Stack.Screen name="Videos" component={Videos} />

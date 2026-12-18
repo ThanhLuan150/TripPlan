@@ -131,6 +131,10 @@ export const tripsApi = {
   // visibility (owner only): "public" = anyone can read it, "private" = only the owner
   visibility: async (id: string) => (await api.get<{visibility: TripVisibility}>(`/trip-plan/${id}/visibility`)).data,
 
+  // owner only: text up to 500 characters; blank removes the description
+  setDescription: async (id: string, description: string) =>
+    (await api.put<{description: string}>(`/trip-plan/${id}/description`, {description})).data,
+
   setVisibility: async (id: string, visibility: TripVisibility) =>
     (await api.put<{visibility: TripVisibility}>(`/trip-plan/${id}/visibility`, {visibility})).data,
 

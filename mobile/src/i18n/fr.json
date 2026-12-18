@@ -895,6 +895,15 @@
         "failed": "Impossible d'obtenir une suggestion. Réessayez.",
         "applied": "Le jour a été mis à jour."
       }
+    },
+    "description": {
+      "title": "Description du voyage",
+      "empty": "Aucune description pour l’instant. Ajoutez quelques lignes sur ce voyage.",
+      "edit": "Modifier la description",
+      "placeholder": "De quoi parle ce voyage ?",
+      "saved": "Description enregistrée",
+      "failed": "Impossible d’enregistrer la description.",
+      "save": "Enregistrer"
     }
   },
   "recommend": {
@@ -1074,7 +1083,9 @@
     "unread": "{{count}} notifications non lues",
     "bannersEmpty": "Aucune image à la une pour le moment.",
     "suggestionsEmpty": "Aucune suggestion de destination pour le moment.",
-    "planFor": "Planifier un voyage à {{place}}"
+    "planFor": "Planifier un voyage à {{place}}",
+    "searchGlobal": "Rechercher « {{place}} » sur Aloca",
+    "searchGlobalHint": "Voyages, publications, personnes et lieux"
   },
   "ranking": {
     "title": "Bienvenue dans la course Aloca",
@@ -1427,5 +1438,51 @@
       "label": "Devise du voyage",
       "failed": "Impossible de changer la devise du voyage"
     }
+  },
+  "search": {
+    "title": "Recherche",
+    "hint": "Saisissez au moins {{min}} caractères pour rechercher des voyages, publications, personnes et lieux.",
+    "popular": "Recherches populaires",
+    "failed": "Impossible de rechercher pour le moment.",
+    "empty": "Aucun résultat pour « {{q}} »",
+    "emptyHint": "Essayez un autre mot-clé ou vérifiez l’orthographe.",
+    "count": "{{count}} résultats",
+    "seeAll": "Voir les {{count}} résultats",
+    "following": "Abonné",
+    "points": "{{count}} points",
+    "unknownAuthor": "Voyageur",
+    "inTrip": "Dans le voyage {{name}}",
+    "box": {
+      "placeholder": "Rechercher voyages, publications, personnes, lieux…",
+      "label": "Rechercher sur Aloca",
+      "clear": "Effacer la recherche",
+      "searchFor": "Rechercher « {{q}} »"
+    },
+    "types": {
+      "all": "Tout",
+      "trips": "Voyages",
+      "posts": "Publications",
+      "users": "Personnes",
+      "places": "Lieux"
+    },
+    "kinds": {
+      "place": "Lieu",
+      "destination": "Destination",
+      "beach": "Plage",
+      "mountain": "Montagne",
+      "waterfall": "Cascade",
+      "island": "Île",
+      "nationalPark": "Parc national",
+      "museum": "Musée",
+      "temple": "Temple / Église",
+      "market": "Marché / Shopping",
+      "restaurant": "Restaurant",
+      "cafe": "Café",
+      "hotel": "Hébergement",
+      "park": "Parc",
+      "historic": "Site historique"
+    },
+    "more": "Charger plus",
+    "open": "Rechercher"
   }
 }
