@@ -226,8 +226,13 @@ export const tripsApi = {
     (await api.delete(`/trip-plan/${id}/route-optimization/${proposalId}`)).data,
 
   // AI budget estimate (owner only): an estimate, never an expense. null when none was made yet
-  budgetEstimate: async (id: string) =>
-    (await api.get<{estimate: BudgetEstimate | null}>(`/trip-plan/${id}/budget-estimate`)).data.estimate,
+  // `currency`: also return it converted for display (the stored VND estimate never changes)
+  budgetEstimate: async (id: string, currency?: string) =>
+    (
+      await (currency && currency !== 'VND'
+        ? api.get<{estimate: BudgetEstimate | null}>(`/trip-plan/${id}/budget-estimate`, {params: {currency}})
+        : api.get<{estimate: BudgetEstimate | null}>(`/trip-plan/${id}/budget-estimate`))
+    ).data.estimate,
 
   estimateBudget: async (id: string, body: {travelers: number; spendingLevel: SpendingLevel}) =>
     (await api.post<{estimate: BudgetEstimate}>(`/trip-plan/${id}/budget-estimate`, body)).data.estimate,
@@ -249,7 +254,14 @@ export const tripsApi = {
       })
     ).data,
 
-  expenseSummary: async (id: string) => (await api.get<ExpenseSummary>(`/trip-plan/${id}/expenses/summary`)).data,
+  expenseSummary: async (id: string, currency?: string) =>
+    (
+      await (currency && currency !== 'VND'
+        ? api.get<ExpenseSummary>(`/trip-plan/${id}/expenses/summary`, {
+            params: {currency},
+          })
+        : api.get<ExpenseSummary>(`/trip-plan/${id}/expenses/summary`))
+    ).data,
 
   addExpense: async (id: string, body: ExpenseInput) =>
     (await api.post<{expense: Expense}>(`/trip-plan/${id}/expenses`, body)).data.expense,

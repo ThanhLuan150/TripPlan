@@ -5,6 +5,7 @@ import adminPdfService from "../services/adminPdfService.js";
 import i18nService from "../services/i18nService.js";
 import activityLogService from "../services/activityLogService.js";
 import weatherService from "../services/weatherService.js";
+import currencyService from "../services/currencyService.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
 // Thin HTTP layer of the admin panel (every route needs the "admin" role).
@@ -39,6 +40,11 @@ export default {
     clearWeatherCache: ok(async (req) => {
         const result = await weatherService.adminClearCache();
         await activityLogService.record({ actor: req.user, action: "clearWeatherCache", target: `${result.removed} entries`, level: "warning" });
+        return result;
+    }),
+    clearCurrencyCache: ok(async (req) => {
+        const result = await currencyService.adminClearCache();
+        await activityLogService.record({ actor: req.user, action: "clearCurrencyCache", target: `${result.removed} tables`, level: "warning" });
         return result;
     }),
     removeTranslation: ok(async (req) => {

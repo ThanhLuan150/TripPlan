@@ -702,7 +702,10 @@
         "addTitle": "新支出",
         "editTitle": "编辑支出",
         "name": "名称",
-        "amount": "金额 (VND)",
+        "amount": "金额",
+        "currency": "货币",
+        "worth": "≈ {{amount}}(今日汇率)",
+        "rateFixed": "汇率会随支出一起保存,之后不会再变化。",
         "category": "类别",
         "date": "日期",
         "location": "地点",
@@ -715,6 +718,7 @@
         "nameRequired": "请输入名称",
         "nameTooLong": "名称太长（最多 {{max}} 个字符）",
         "amountInvalid": "请输入大于 0 的整数",
+        "amountInvalidDecimal": "请输入不小于该货币最小单位的金额",
         "categoryInvalid": "请选择类别",
         "dateInvalid": "请选择有效日期",
         "locationTooLong": "地点太长（最多 {{max}} 个字符）",
@@ -1983,6 +1987,27 @@
         "clearText": "已存储的预报将被删除，下次查看时会重新向服务商请求，可能会用掉服务商的请求额度。",
         "cleared_one": "已清除天气缓存（{{count}} 条）",
         "cleared_other": "已清除天气缓存（{{count}} 条）"
+      },
+      "currency": {
+        "title": "汇率",
+        "hint": "提供方:{{provider}}。汇率会保存数小时以遵守提供方的限制;已记录的支出保留各自的汇率。",
+        "provider": "提供方",
+        "apiKey": "API 密钥",
+        "keySet": "已设置 (EXCHANGE_RATE_API_KEY)",
+        "keyFree": "无需(免费接口)",
+        "status": "提供方状态",
+        "ready": "就绪",
+        "waiting": "已限流,{{time}}恢复",
+        "tables": "已保存的汇率表",
+        "currencies": "提供的货币",
+        "cacheTime": "保存时间",
+        "minutes_one": "{{count}} 分钟",
+        "minutes_other": "{{count}} 分钟",
+        "clear": "清除汇率缓存",
+        "clearTitle": "清除汇率缓存?",
+        "clearText": "已保存的汇率将被删除,下次换算时会重新向提供方请求。已记录的支出保留保存当天的汇率。",
+        "cleared_one": "已清除汇率缓存({{count}} 张)",
+        "cleared_other": "已清除汇率缓存({{count}} 张)"
       }
     },
     "videos": {
@@ -2196,7 +2221,8 @@
         "revokeInvitation": "撤销行程邀请",
         "removeGroupExpense": "删除了团体费用",
         "voidSettlement": "撤销了团体付款",
-        "clearWeatherCache": "清除了天气缓存"
+        "clearWeatherCache": "清除了天气缓存",
+        "clearCurrencyCache": "清除了汇率缓存"
       }
     },
     "rolesPage": {
@@ -2498,5 +2524,37 @@
     "next": "下一页",
     "page": "第 {{page}} / {{pages}} 页",
     "pagination": "页码"
+  },
+  "currency": {
+    "loading": "正在加载汇率…",
+    "updated": "汇率更新于 {{time}}",
+    "source": "来源:{{provider}}",
+    "stale": "汇率提供方没有响应:显示最近一次获取的汇率。",
+    "retry": "重试",
+    "errors": {
+      "busy": "汇率服务繁忙,请几分钟后重试。",
+      "unavailable": "汇率服务暂时不可用,请稍后重试。",
+      "provider": "汇率提供方拒绝了请求。",
+      "notSupported": "不支持该货币。",
+      "failed": "无法获取汇率。"
+    },
+    "converter": {
+      "title": "货币换算",
+      "amount": "金额",
+      "from": "源货币",
+      "to": "目标货币",
+      "swap": "交换货币",
+      "result": "换算后金额",
+      "invalidAmount": "请输入不小于 0 的金额",
+      "sameCurrency": "两种货币相同:汇率恰好为 1。"
+    },
+    "display": {
+      "label": "金额显示货币",
+      "note": "金额也会按今日汇率以 {{currency}} 显示。您实际支付的金额和记录当天的汇率不会改变。"
+    },
+    "trip": {
+      "label": "旅行货币",
+      "failed": "无法更改旅行货币"
+    }
   }
 }

@@ -2,7 +2,7 @@ import tripBudgetService from "../services/tripBudgetService.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
 const getEstimate = asyncHandler(async (req, res) => {
-    res.status(200).json(await tripBudgetService.getEstimate(req.trip, req.user._id));
+    res.status(200).json(await tripBudgetService.getEstimate(req.trip, req.user._id, req.query?.currency));
 });
 
 const estimate = asyncHandler(async (req, res) => {

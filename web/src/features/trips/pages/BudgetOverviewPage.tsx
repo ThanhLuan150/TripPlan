@@ -5,6 +5,9 @@ import {IoArrowBack, IoDownloadOutline} from 'react-icons/io5';
 import {useNavigate, useParams} from 'react-router-dom';
 import {routes} from '@/app/routes';
 import Toast from '@/components/ui/Toast';
+import DisplayCurrencyPicker from '@/features/currency/components/DisplayCurrencyPicker';
+import {currencyErrorKey} from '@/features/currency/format';
+import {useDisplayCurrency} from '@/features/currency/hooks';
 import {connectionErrorKey} from '@/lib/apiClient';
 import {safeFileName, saveBlob} from '@/lib/download';
 import {tripsApi} from '../api/tripsApi';
@@ -19,7 +22,12 @@ export default function BudgetOverviewPage() {
   const {idTrip = ''} = useParams();
   const [exporting, setExporting] = useState(false);
   const {data: trip} = useTripDetail(idTrip);
-  const summary = useQuery({queryKey: ['tripExpenseSummary', idTrip], queryFn: () => tripsApi.expenseSummary(idTrip)});
+  // the currency the amounts are shown in (shared with the expense tracker and the AI budget of the trip)
+  const [display, setDisplay] = useDisplayCurrency(idTrip);
+  const summary = useQuery({
+    queryKey: ['tripExpenseSummary', idTrip, display],
+    queryFn: () => (display === 'VND' ? tripsApi.expenseSummary(idTrip) : tripsApi.expenseSummary(idTrip, display)),
+  });
   const name = trip?.nameTrip ?? trip?.location;
 
   const exportPdf = async () => {
@@ -58,9 +66,11 @@ export default function BudgetOverviewPage() {
           </button>
         </div>
 
+        <DisplayCurrencyPicker value={display} onChange={setDisplay} />
+
         {summary.isError && (
           <div className="flex items-center justify-between gap-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
-            <span>{t('trips.expenses.loadFailed')}</span>
+            <span>{display !== 'VND' ? t(currencyErrorKey(summary.error)) : t('trips.expenses.loadFailed')}</span>
             <button type="button" className="font-semibold underline" onClick={() => summary.refetch()}>
               {t('trips.expenses.retry')}
             </button>

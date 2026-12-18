@@ -424,6 +424,61 @@ describe('AiPage: weather forecast (TRIP-005)', () => {
   });
 });
 
+describe('AiPage: exchange rates (TRIP-006)', () => {
+  const rateCard = async () => within((await screen.findByRole('heading', {name: t('admin.ai.currency.title')})).closest('section')!);
+
+  it('shows how the rate provider is set up and what is stored, never a key', async () => {
+    renderWithProviders(<AiPage />, {route: '/admin/ai'});
+
+    const card = await rateCard();
+    expect(card.getByText(t('admin.ai.currency.provider')).closest('div.rounded-xl')).toHaveTextContent('ExchangeRate-API');
+    expect(card.getByText(t('admin.ai.currency.apiKey')).closest('div.rounded-xl')).toHaveTextContent(t('admin.ai.currency.keyFree'));
+    expect(card.getByText(t('admin.ai.currency.status')).closest('div.rounded-xl')).toHaveTextContent(t('admin.ai.currency.ready'));
+    expect(card.getByText(t('admin.ai.currency.tables')).closest('div.rounded-xl')).toHaveTextContent('1');
+    expect(card.getByText(t('admin.ai.currency.currencies')).closest('div.rounded-xl')).toHaveTextContent('55');
+    expect(card.getByText(t('admin.ai.currency.cacheTime')).closest('div.rounded-xl')).toHaveTextContent(t('admin.ai.currency.minutes', {count: 360}));
+  });
+
+  it('says so when a key is set and when the provider asked us to wait', async () => {
+    const overview = (await import('@/__tests__/fixtures/admin/data')).mockAiOverview;
+    const blockedUntil = new Date(Date.now() + 5 * 60_000).toISOString();
+    vi.mocked(adminApi.fetchAi).mockResolvedValue({...overview, features: {...overview.features, currency: {...overview.features.currency!, keyConfigured: true, blockedUntil}}});
+    renderWithProviders(<AiPage />, {route: '/admin/ai'});
+
+    const card = await rateCard();
+    expect(card.getByText(t('admin.ai.currency.apiKey')).closest('div.rounded-xl')).toHaveTextContent(t('admin.ai.currency.keySet'));
+    expect(card.getByText(t('admin.ai.currency.status')).closest('div.rounded-xl')).not.toHaveTextContent(t('admin.ai.currency.ready'));
+  });
+
+  it('clears the rate cache after a confirmation, and reloads the numbers', async () => {
+    vi.mocked(adminApi.clearCurrencyCache).mockResolvedValue({removed: 1});
+    renderWithProviders(<AiPage />, {route: '/admin/ai'});
+    await userEvent.click((await rateCard()).getByRole('button', {name: t('admin.ai.currency.clear')}));
+
+    expect(adminApi.clearCurrencyCache).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveTextContent(t('admin.ai.currency.clearTitle'));
+    const fetches = vi.mocked(adminApi.fetchAi).mock.calls.length;
+    await userEvent.click(within(dialog).getByRole('button', {name: t('admin.ai.currency.clear')}));
+
+    await waitFor(() => expect(adminApi.clearCurrencyCache).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText(t('admin.ai.currency.cleared', {count: 1}))).toBeInTheDocument();
+    await waitFor(() => expect(vi.mocked(adminApi.fetchAi).mock.calls.length).toBeGreaterThan(fetches));
+  });
+
+  it('does nothing when the confirmation is cancelled, and tells the admin when it fails', async () => {
+    renderWithProviders(<AiPage />, {route: '/admin/ai'});
+    await userEvent.click((await rateCard()).getByRole('button', {name: t('admin.ai.currency.clear')}));
+    await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', {name: t('common.cancel')}));
+    expect(adminApi.clearCurrencyCache).not.toHaveBeenCalled();
+
+    vi.mocked(adminApi.clearCurrencyCache).mockRejectedValue(httpError(500));
+    await userEvent.click((await rateCard()).getByRole('button', {name: t('admin.ai.currency.clear')}));
+    await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', {name: t('admin.ai.currency.clear')}));
+    expect(await screen.findByText(t('admin.common.actionFailed'))).toBeInTheDocument();
+  });
+});
+
 describe('AiPage: other AI tools', () => {
   it('shows the suggestions, the plans started from them, the budget estimates and the accounts with preferences', async () => {
     renderWithProviders(<AiPage />, {route: '/admin/ai'});

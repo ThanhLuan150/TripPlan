@@ -470,7 +470,10 @@
         "addTitle": "新支出",
         "editTitle": "编辑支出",
         "name": "名称",
-        "amount": "金额 (VND)",
+        "amount": "金额",
+        "currency": "货币",
+        "worth": "≈ {{amount}}(今日汇率)",
+        "rateFixed": "汇率会随支出一起保存,之后不会再变化。",
         "category": "类别",
         "date": "日期",
         "location": "地点",
@@ -483,6 +486,7 @@
         "nameRequired": "请输入名称",
         "nameTooLong": "名称太长（最多 {{max}} 个字符）",
         "amountInvalid": "请输入大于 0 的整数",
+        "amountInvalidDecimal": "请输入不小于该货币最小单位的金额",
         "categoryInvalid": "请选择类别",
         "dateInvalid": "请选择有效日期",
         "locationTooLong": "地点太长（最多 {{max}} 个字符）",
@@ -1389,5 +1393,37 @@
     "plans": "查看 {{place}} 的行程",
     "notFound": "未找到此目的地。",
     "more": "显示更多评价"
+  },
+  "currency": {
+    "loading": "正在加载汇率…",
+    "updated": "汇率更新于 {{time}}",
+    "source": "来源:{{provider}}",
+    "stale": "汇率提供方没有响应:显示最近一次获取的汇率。",
+    "retry": "重试",
+    "errors": {
+      "busy": "汇率服务繁忙,请几分钟后重试。",
+      "unavailable": "汇率服务暂时不可用,请稍后重试。",
+      "provider": "汇率提供方拒绝了请求。",
+      "notSupported": "不支持该货币。",
+      "failed": "无法获取汇率。"
+    },
+    "converter": {
+      "title": "货币换算",
+      "amount": "金额",
+      "from": "源货币",
+      "to": "目标货币",
+      "swap": "交换货币",
+      "result": "换算后金额",
+      "invalidAmount": "请输入不小于 0 的金额",
+      "sameCurrency": "两种货币相同:汇率恰好为 1。"
+    },
+    "display": {
+      "label": "金额显示货币",
+      "note": "金额也会按今日汇率以 {{currency}} 显示。您实际支付的金额和记录当天的汇率不会改变。"
+    },
+    "trip": {
+      "label": "旅行货币",
+      "failed": "无法更改旅行货币"
+    }
   }
 }

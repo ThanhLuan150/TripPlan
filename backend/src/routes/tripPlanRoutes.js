@@ -6,6 +6,7 @@ import tripExpenseController from "../controllers/tripExpenseController.js";
 import tripSplitController from "../controllers/tripSplitController.js";
 import tripPackingController from "../controllers/tripPackingController.js";
 import tripWeatherController from "../controllers/tripWeatherController.js";
+import tripCurrencyController from "../controllers/tripCurrencyController.js";
 import tripInvitationController from "../controllers/tripInvitationController.js";
 import tripMemberController from "../controllers/tripMemberController.js";
 import tripBudgetController from "../controllers/tripBudgetController.js";
@@ -90,6 +91,9 @@ router.get("/:id/split/balances", viewTrip, tripSplitController.overview);      
 router.get("/:id/split/settlements", viewTrip, tripSplitController.listSettlements);    // role: user|admin + owner or member — settlement history
 router.post("/:id/split/settlements", viewTrip, tripSplitController.createSettlement); // role: user|admin + the debtor, the creditor or the owner — { from, to, amount?, note? }; marks a debt as paid
 router.post("/:id/split/settlements/:settlementId/void", viewTrip, tripSplitController.voidSettlement); // role: user|admin + the two people or the owner — undoes a payment (kept in the history)
+// TRIP-006 multi-currency: the default currency of the trip (new expenses start with it); expenses keep their original currency
+router.get("/:id/currency", viewTrip, tripCurrencyController.get);   // role: user|admin + owner or member — { currency, decimals, ledgerCurrency }
+router.put("/:id/currency", ownTrip, tripCurrencyController.set);    // role: user|admin + owner of the trip — { currency }; recorded expenses are never changed
 // TRIP-005 weather forecast: read only for anybody who can open the trip; the AI suggestion only PROPOSES (saved through /day-regeneration/apply)
 router.get("/:id/weather", viewTrip, tripWeatherController.getTrip);                 // role: user|admin + owner or member — forecast of the destination for each trip day, with the real forecast range of the provider
 router.get("/:id/weather/days/:dayId", viewTrip, tripWeatherController.getDay);       // role: user|admin + owner or member — one day: destination + each place of the day

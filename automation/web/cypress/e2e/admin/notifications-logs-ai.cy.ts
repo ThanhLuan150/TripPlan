@@ -163,6 +163,29 @@ describe('admin: AI usage', () => {
     expectCall(calls, 'DELETE', '/admin/weather/cache');
   });
 
+  it('shows the exchange-rate service (TRIP-006): provider, key, status and cache; clearing the cache asks first', () => {
+    const calls = openAdmin('/admin/ai', {'DELETE /admin/currency/cache': {message: 'ok', removed: 3}});
+
+    cy.findByRole('heading', {name: t('admin.ai.currency.title')})
+      .closest('section')
+      .within(() => {
+        cy.findByText('ExchangeRate-API').should('be.visible');
+        cy.findByText(t('admin.ai.currency.keyFree')).should('be.visible');
+        cy.findByText(t('admin.ai.currency.ready')).should('be.visible');
+        cy.findByText(t('admin.ai.currency.tables')).closest('div.rounded-xl').should('contain.text', '1');
+        cy.findByText(t('admin.ai.currency.currencies')).closest('div.rounded-xl').should('contain.text', '55');
+        cy.findByRole('button', {name: t('admin.ai.currency.clear')}).click();
+      });
+
+    cy.findByRole('alertdialog', {name: t('admin.ai.currency.clearTitle')}).findByRole('button', {name: t('common.cancel')}).click();
+    expectNoCall(calls, 'DELETE');
+
+    cy.findByRole('button', {name: t('admin.ai.currency.clear')}).click();
+    cy.findByRole('alertdialog').findByRole('button', {name: t('admin.ai.currency.clear')}).click();
+    cy.findByText(t('admin.ai.currency.cleared', {count: 3})).should('be.visible');
+    expectCall(calls, 'DELETE', '/admin/currency/cache');
+  });
+
   it('counts the packing lists (TRIP-004): lists, lists with AI suggestions and items, never their content', () => {
     openAdmin('/admin/ai');
 

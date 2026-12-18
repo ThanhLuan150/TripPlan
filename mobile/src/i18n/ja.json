@@ -470,7 +470,10 @@
         "addTitle": "新しい支出",
         "editTitle": "支出を編集",
         "name": "名称",
-        "amount": "金額 (VND)",
+        "amount": "金額",
+        "currency": "通貨",
+        "worth": "≈ {{amount}}(本日のレート)",
+        "rateFixed": "レートは支出と一緒に保存され、その後変更されません。",
         "category": "カテゴリ",
         "date": "日付",
         "location": "場所",
@@ -483,6 +486,7 @@
         "nameRequired": "名称を入力してください",
         "nameTooLong": "名称が長すぎます（最大{{max}}文字）",
         "amountInvalid": "0より大きい整数を入力してください",
+        "amountInvalidDecimal": "その通貨の最小単位以上の金額を入力してください",
         "categoryInvalid": "カテゴリを選択してください",
         "dateInvalid": "有効な日付を選択してください",
         "locationTooLong": "場所が長すぎます（最大{{max}}文字）",
@@ -1389,5 +1393,37 @@
     "plans": "{{place}} のプランを見る",
     "notFound": "この目的地が見つかりませんでした。",
     "more": "さらにレビューを表示"
+  },
+  "currency": {
+    "loading": "為替レートを読み込み中…",
+    "updated": "レート更新: {{time}}",
+    "source": "提供元: {{provider}}",
+    "stale": "為替レートの提供元が応答していません。最後に取得したレートを表示しています。",
+    "retry": "再試行",
+    "errors": {
+      "busy": "為替レートサービスが混み合っています。数分後にもう一度お試しください。",
+      "unavailable": "為替レートサービスは現在利用できません。後でもう一度お試しください。",
+      "provider": "為替レートの提供元がリクエストを拒否しました。",
+      "notSupported": "この通貨はサポートされていません。",
+      "failed": "為替レートを取得できませんでした。"
+    },
+    "converter": {
+      "title": "通貨換算",
+      "amount": "金額",
+      "from": "換算元の通貨",
+      "to": "換算先の通貨",
+      "swap": "通貨を入れ替える",
+      "result": "換算後の金額",
+      "invalidAmount": "0以上の金額を入力してください",
+      "sameCurrency": "同じ通貨です。レートは正確に1です。"
+    },
+    "display": {
+      "label": "金額の表示通貨",
+      "note": "金額は本日のレートで{{currency}}でも表示されます。支払った金額と記録日のレートは変わりません。"
+    },
+    "trip": {
+      "label": "旅行の通貨",
+      "failed": "旅行の通貨を変更できませんでした"
+    }
   }
 }

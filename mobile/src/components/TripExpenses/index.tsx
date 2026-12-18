@@ -12,9 +12,10 @@ import {
   MAX_EXPENSE_LOCATION,
   MAX_EXPENSE_NAME,
   MAX_EXPENSE_NOTE,
+  currencyApi,
   tripsApi,
 } from '../../api';
-import {queryKeys, useTripExpenseSummary, useTripExpenses} from '../../hooks/queries';
+import {queryKeys, useExchangeRate, useTripExpenseSummary, useTripExpenses} from '../../hooks/queries';
 import {useApiMutation} from '../../hooks/useApiMutation';
 import {alert} from '../../lib/alert';
 import {errorText} from '../../lib/apiClient';
@@ -24,28 +25,38 @@ import {
   expenseErrors,
   fromDay,
   money,
+  paidOf,
   showDay,
   toDay,
   toExpenseInput,
 } from '../../lib/expenses';
 import {exportExpensesPdf} from '../../lib/exportPdf';
+import {LEDGER_CURRENCY, parseMoney, rateLine, roundMoney} from '../../lib/currency';
+import {useDisplayCurrency} from '../../lib/displayCurrency';
 import {colors, radius} from '../../lib/theme';
 import ConfirmModal from '../ConfirmModal';
+import CurrencyConverter from '../Currency/CurrencyConverter';
+import CurrencySelect from '../Currency/CurrencySelect';
+import DisplayCurrencyPicker from '../Currency/DisplayCurrencyPicker';
+import RateNote from '../Currency/RateNote';
 import ExpenseSummaryView from '../ExpenseSummary';
 import DropdownInput from '../DropdownInput';
 import FieldError from '../FieldError';
 
-const emptyForm = (): ExpenseForm => ({
+const emptyForm = (currency = LEDGER_CURRENCY): ExpenseForm => ({
   name: '',
   amount: '',
+  currency,
   category: 'food',
   date: toDay(new Date()),
   location: '',
   note: '',
 });
+// an expense is edited in the currency it was paid in
 const formOf = (e: Expense): ExpenseForm => ({
   name: e.name,
-  amount: String(e.amount),
+  amount: String(paidOf(e).amount),
+  currency: paidOf(e).currency,
   category: e.category,
   date: e.date,
   location: e.location,
@@ -58,6 +69,63 @@ interface FormProps {
   busy: boolean;
   onSubmit: (form: ExpenseForm) => void;
   onCancel: () => void;
+}
+
+// What a foreign amount is worth today in VND (a preview: the rate used is the one of the moment it is saved, then kept)
+function AmountWorth({form}: {form: ExpenseForm}) {
+  const {t} = useTranslation();
+  const currency = form.currency ?? LEDGER_CURRENCY;
+  const rate = useExchangeRate(currency, LEDGER_CURRENCY, currency !== LEDGER_CURRENCY);
+  if (currency === LEDGER_CURRENCY) {return null;}
+  const value = parseMoney(form.amount, currency);
+  return (
+    <View testID="expense-worth">
+      {rate.data && Number.isFinite(value) && value > 0 && (
+        <Text style={styles.hintInline} testID="expense-worth-amount">
+          {t('trips.expenses.form.worth', {amount: money(roundMoney(value * rate.data.rate, LEDGER_CURRENCY))})}
+        </Text>
+      )}
+      {rate.data && <RateNote rate={rate.data} />}
+      <Text style={styles.hintInline}>{t('trips.expenses.form.rateFixed')}</Text>
+    </View>
+  );
+}
+
+// The money of one expense: what was paid first, then what it is worth (VND at the rate of the day it was recorded), or
+// the amount in the currency the list is shown in with the original under it.
+function ExpenseAmount({expense, shown}: {expense: Expense; shown?: string}) {
+  const paid = paidOf(expense);
+  const foreign = paid.currency !== LEDGER_CURRENCY;
+  const line = foreign ? rateLine(paid.currency, LEDGER_CURRENCY, paid.rate) : '';
+  const converted = shown && expense.displayAmount !== undefined;
+  return (
+    <View style={styles.amountCol} testID={`expense-amount-${expense._id}`}>
+      {converted ? (
+        <>
+          <Text style={styles.itemAmount}>{money(expense.displayAmount!, shown)}</Text>
+          {paid.currency !== shown && (
+            <Text style={styles.itemMeta} testID="expense-original">
+              {money(paid.amount, paid.currency)}
+            </Text>
+          )}
+        </>
+      ) : (
+        <>
+          <Text style={styles.itemAmount}>{money(paid.amount, paid.currency)}</Text>
+          {foreign && (
+            <Text style={styles.itemMeta} testID="expense-ledger">
+              ≈ {money(expense.amount)}
+            </Text>
+          )}
+        </>
+      )}
+      {foreign && (
+        <Text style={styles.itemMeta} testID="expense-rate">
+          {line}
+        </Text>
+      )}
+    </View>
+  );
 }
 
 // Add / edit form of one expense. The values stay as typed when saving fails.
@@ -94,15 +162,23 @@ function ExpenseFormPanel({initial, isEdit, busy, onSubmit, onCancel}: FormProps
       />
       <FieldError message={err('name', MAX_EXPENSE_NAME)} />
 
+      <Text style={styles.label}>{t('trips.expenses.form.currency')}</Text>
+      <CurrencySelect
+        label={t('trips.expenses.form.currency')}
+        value={form.currency ?? LEDGER_CURRENCY}
+        onChange={code => set('currency', code)}
+      />
+
       <Text style={styles.label}>{t('trips.expenses.form.amount')}</Text>
       <TextInput
         value={form.amount}
         onChangeText={v => set('amount', v)}
-        keyboardType="number-pad"
+        keyboardType={form.currency && form.currency !== LEDGER_CURRENCY ? 'decimal-pad' : 'number-pad'}
         accessibilityLabel={t('trips.expenses.form.amount')}
         style={[styles.input, !!errors.amount && styles.invalid]}
       />
       <FieldError message={err('amount')} />
+      <AmountWorth form={form} />
 
       <Text style={styles.label}>{t('trips.expenses.form.category')}</Text>
       <DropdownInput
@@ -212,13 +288,18 @@ export default function TripExpenses({
   const [editing, setEditing] = useState<Expense | 'new' | null>(null);
   const [deleting, setDeleting] = useState<Expense | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [converting, setConverting] = useState(false);
+  // TRIP-006: the currency everything is also shown in (nothing recorded changes)
+  const [shown, setShown] = useDisplayCurrency(tripId);
+  const converted = shown !== LEDGER_CURRENCY;
 
   const filter: ExpenseFilter = {
     ...(day && {from: day, to: day}),
     ...(category && {category}),
+    ...(converted && {currency: shown}),
   };
   const list = useTripExpenses(tripId, filter);
-  const summary = useTripExpenseSummary(tripId);
+  const summary = useTripExpenseSummary(tripId, shown);
   const reload = () => {
     qc.invalidateQueries({queryKey: queryKeys.tripExpenses(tripId)});
     qc.invalidateQueries({queryKey: queryKeys.tripExpenseSummary(tripId)});
@@ -237,6 +318,11 @@ export default function TripExpenses({
       onError: e => alert.error(t('trips.expenses.errors.saveFailed'), errorText(e)),
     },
   );
+  // the default currency of the trip: new expenses start with it; recorded expenses never change
+  const setTripCurrency = useApiMutation((code: string) => currencyApi.setTripCurrency(tripId, code), {
+    onSuccess: () => qc.invalidateQueries({queryKey: queryKeys.tripExpenses(tripId)}),
+    onError: e => alert.error(t('currency.trip.failed'), errorText(e)),
+  });
   const remove = useApiMutation((id: string) => tripsApi.removeExpense(tripId, id), {
     onSuccess: reload,
     onError: e => alert.error(t('trips.expenses.errors.deleteFailed'), errorText(e)),
@@ -295,6 +381,28 @@ export default function TripExpenses({
         </TouchableOpacity>
       </View>
 
+      <Text style={styles.label}>{t('currency.trip.label')}</Text>
+      <CurrencySelect
+        label={t('currency.trip.label')}
+        value={list.data?.tripCurrency ?? LEDGER_CURRENCY}
+        onChange={code => setTripCurrency.mutate(code)}
+      />
+      <DisplayCurrencyPicker value={shown} onChange={setShown} />
+      {converted && list.data?.display && (
+        <>
+          <Text style={styles.hintInline}>{t('currency.display.note', {currency: shown})}</Text>
+          <RateNote rate={list.data.display.rate} />
+        </>
+      )}
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('currency.converter.title')}
+        accessibilityState={{expanded: converting}}
+        onPress={() => setConverting(c => !c)}>
+        <Text style={styles.link}>{t('currency.converter.title')}</Text>
+      </TouchableOpacity>
+      {converting && <CurrencyConverter initialFrom={converted ? shown : 'USD'} />}
+
       {summary.error ? (
         <Text style={styles.error}>{t('trips.expenses.loadFailed')}</Text>
       ) : (
@@ -316,7 +424,7 @@ export default function TripExpenses({
       {editing && (
         <ExpenseFormPanel
           key={editing === 'new' ? 'new' : editing._id}
-          initial={editing === 'new' ? emptyForm() : formOf(editing)}
+          initial={editing === 'new' ? emptyForm(list.data?.tripCurrency) : formOf(editing)}
           isEdit={editing !== 'new'}
           busy={save.isPending}
           onSubmit={form => save.mutate(form)}
@@ -366,7 +474,11 @@ export default function TripExpenses({
             </TouchableOpacity>
             {list.data && (
               <Text style={styles.hintInline}>
-                {t('trips.expenses.filters.total', {amount: money(list.data.total, list.data.currency)})}
+                {t('trips.expenses.filters.total', {
+                  amount: list.data.display
+                    ? money(list.data.display.total, list.data.display.currency)
+                    : money(list.data.total, list.data.currency),
+                })}
               </Text>
             )}
           </View>
@@ -384,7 +496,14 @@ export default function TripExpenses({
         <View key={date} style={styles.block}>
           <View style={styles.chartHead}>
             <Text style={styles.dayTitle}>{showDay(date)}</Text>
-            <Text style={styles.dayTitle}>{money(items.reduce((s, e) => s + e.amount, 0))}</Text>
+            <Text style={styles.dayTitle}>
+              {converted && items.every(e => e.displayAmount !== undefined)
+                ? money(
+                    roundMoney(items.reduce((s, e) => s + e.displayAmount!, 0), shown),
+                    shown,
+                  )
+                : money(items.reduce((s, e) => s + e.amount, 0))}
+            </Text>
           </View>
           {items.map(e => (
             <View key={e._id} style={styles.item}>
@@ -397,7 +516,7 @@ export default function TripExpenses({
                 </Text>
                 {!!e.note && <Text style={styles.itemMeta}>{e.note}</Text>}
               </View>
-              <Text style={styles.itemAmount}>{money(e.amount)}</Text>
+              <ExpenseAmount expense={e} shown={converted ? shown : undefined} />
               <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel={`${t('trips.expenses.edit')}: ${e.name}`}
@@ -512,5 +631,6 @@ const styles = StyleSheet.create({
   itemName: {fontSize: 14, fontWeight: '600', color: colors.text},
   itemMeta: {fontSize: 12, color: colors.muted},
   itemAmount: {fontSize: 13, fontWeight: '700', color: colors.text},
+  amountCol: {alignItems: 'flex-end'},
   icon: {padding: 4},
 });

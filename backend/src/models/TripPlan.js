@@ -10,6 +10,8 @@ const TripPlanSchema = mongoose.Schema({
     foodCostTotal: Number,
     otherCostTotal: Number,
     nameTrip: String,
+    // TRIP-006: default currency of the trip (ISO 4217). Old trips have none and count as VND.
+    currency: { type: String, default: undefined, uppercase: true, trim: true, minlength: 3, maxlength: 3 },
     // "active" or "delete" (soft delete)
     status: { type: String, default: "active" },
     // Who may open the trip: "private" (only the owner, and admins in the admin panel) or

@@ -1,7 +1,7 @@
 import {TextInput, TouchableOpacity} from 'react-native';
 import DatePicker from 'react-native-date-picker';
 import i18n from '../src/i18n';
-import {Expense, ExpenseSummary, tripsApi} from '../src/api';
+import {Expense, ExpenseSummary, currencyApi, tripsApi} from '../src/api';
 import ConfirmModal from '../src/components/ConfirmModal';
 import DropdownInput from '../src/components/DropdownInput';
 import TripExpenses from '../src/components/TripExpenses';
@@ -20,6 +20,7 @@ jest.mock('../src/api', () => ({
     estimateBudget: jest.fn(),
     updateBudgetEstimate: jest.fn(),
   },
+  currencyApi: {list: jest.fn(), rate: jest.fn()},
 }));
 jest.mock('../src/lib/exportPdf', () => ({exportExpensesPdf: jest.fn()}));
 
@@ -80,7 +81,8 @@ const button = (tree: Tree, label: string) =>
 const field = (tree: Tree, label: string) =>
   tree.root.findAll(n => n.type === TextInput && n.props.accessibilityLabel === label)[0];
 const type = (tree: Tree, label: string, text: string) => act(() => field(tree, label).props.onChangeText(text));
-const dropdowns = (tree: Tree) => tree.root.findAllByType(DropdownInput);
+// the currency pickers (TRIP-006) have their own tests: these helpers count the filters and the category only
+const dropdowns = (tree: Tree) => tree.root.findAllByType(DropdownInput).filter(d => d.props.icon !== 'cash-outline');
 const pick = (tree: Tree, i: number, label: string) => act(() => dropdowns(tree)[i].props.onPick(label));
 const modal = (tree: Tree) => tree.root.findAllByType(ConfirmModal)[0];
 const mount = async () => {
@@ -103,6 +105,10 @@ beforeEach(() => {
   jest.clearAllMocks();
   (tripsApi.expenses as jest.Mock).mockResolvedValue(list([food, expense()]));
   (tripsApi.expenseSummary as jest.Mock).mockResolvedValue(summary());
+  (currencyApi.list as jest.Mock).mockResolvedValue([
+    {code: 'VND', decimals: 0},
+    {code: 'USD', decimals: 2},
+  ]);
   alerts = [];
   off = subscribeAlert(a => alerts.push(a));
 });
@@ -194,6 +200,7 @@ describe('TripExpenses: add', () => {
     expect(tripsApi.addExpense).toHaveBeenCalledWith('t1', {
       name: 'Bun cha',
       amount: 45000,
+      currency: 'VND',
       category: 'shopping',
       date: '2026-03-05',
       location: 'Hanoi',
@@ -258,6 +265,7 @@ describe('TripExpenses: edit and delete', () => {
     expect(tripsApi.updateExpense).toHaveBeenCalledWith('t1', 'e1', {
       name: 'Grab',
       amount: 100000,
+      currency: 'VND',
       category: 'transport',
       date: '2026-03-02',
       location: 'Da Lat',

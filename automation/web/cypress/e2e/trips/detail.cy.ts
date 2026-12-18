@@ -7,6 +7,8 @@ const api = {
   'GET /trip-plan/get-trip': {dataTrip: trips},
   'GET /trip-plan/t1/expenses': {currency: 'VND', total: 0, expenses: []},
   'GET /trip-plan/t1/expenses/summary': noSpending,
+  // the weather widget (TRIP-005) is not what these specs are about: a trip without a known place shows no forecast and no error
+  'GET /trip-plan/t1/weather': {weather: {available: false, reason: 'NO_LOCATION', provider: {name: 'Open-Meteo', url: 'https://open-meteo.com/'}, location: null, range: null, today: null, days: []}},
 };
 
 // value of a stat card ("challenges", "points earned", "days")

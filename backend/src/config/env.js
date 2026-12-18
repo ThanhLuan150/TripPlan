@@ -55,6 +55,21 @@ const env = {
         cooldownMinutes: Math.max(1, Number(process.env.WEATHER_COOLDOWN_MINUTES) || 10),
     },
 
+    // exchange rates (TRIP-006): open.er-api.com (ExchangeRate-API open access): free, NO key, ~160 currencies incl. VND,
+    // refreshed once a day by the provider. A paid key switches to v6.exchangerate-api.com (same answer format).
+    // No rate is written in the code: every rate comes from the provider (or from its cached answer).
+    currency: {
+        apiKey: process.env.EXCHANGE_RATE_API_KEY || "",
+        baseUrl: (process.env.EXCHANGE_RATE_API_URL || (process.env.EXCHANGE_RATE_API_KEY ? "https://v6.exchangerate-api.com/v6" : "https://open.er-api.com/v6")).replace(/\/+$/, ""),
+        // a stored table of rates is used for this long, then fetched again
+        cacheMinutes: Math.max(1, Number(process.env.EXCHANGE_RATE_CACHE_MINUTES) || 360),
+        // when the provider is down, the last table is still served (flagged `stale`) for this long, never longer
+        staleHours: Math.max(1, Number(process.env.EXCHANGE_RATE_STALE_HOURS) || 72),
+        timeoutMs: Math.max(1000, Number(process.env.EXCHANGE_RATE_TIMEOUT_MS) || 8000),
+        // after the provider answers "too many requests", no call is made for this long (or its Retry-After)
+        cooldownMinutes: Math.max(1, Number(process.env.EXCHANGE_RATE_COOLDOWN_MINUTES) || 30),
+    },
+
     mailUser: process.env.USERNAME_MAIL,
     mailPassword: process.env.PASSWORD_MAIL,
 

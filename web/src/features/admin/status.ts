@@ -96,6 +96,7 @@ export const logActionLabel: Record<LogAction, string> = {
   voidSettlement: 'admin.activityLogs.actions.voidSettlement',
   removeTranslation: 'admin.activityLogs.actions.removeTranslation',
   clearWeatherCache: 'admin.activityLogs.actions.clearWeatherCache',
+  clearCurrencyCache: 'admin.activityLogs.actions.clearCurrencyCache',
   deleteReview: 'admin.activityLogs.actions.deleteReview',
   removeComment: 'admin.activityLogs.actions.removeComment',
   updateSettings: 'admin.activityLogs.actions.updateSettings',
@@ -145,5 +146,8 @@ export const optionsOf = <K extends string>(
 ) =>
   (Object.keys(map) as K[]).map(value => {
     const entry = map[value];
-    return {value, label: t(typeof entry === 'string' ? entry : entry.labelKey)};
+    return {
+      value,
+      label: t(typeof entry === 'string' ? entry : entry.labelKey),
+    };
   });

@@ -17,6 +17,9 @@ export const external = (globalThis.__aloca ??= {
     // answer of the weather provider: see stubs/weatherProvider.js (null = clear weather for 16 days)
     weather: null,
     weatherCalls: 0,
+    // answer of the exchange-rate provider: see stubs/currencyProvider.js (null = the default table)
+    currency: null,
+    currencyCalls: 0,
     place: { latitude: 16.0611, longitude: 108.2278 },
     // reset links "e-mailed" to users: { email, link }
     mails: [],

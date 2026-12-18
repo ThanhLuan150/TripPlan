@@ -702,7 +702,10 @@
         "addTitle": "새 지출",
         "editTitle": "지출 수정",
         "name": "이름",
-        "amount": "금액 (VND)",
+        "amount": "금액",
+        "currency": "통화",
+        "worth": "≈ {{amount}} (오늘 환율)",
+        "rateFixed": "환율은 지출과 함께 저장되며 이후에 바뀌지 않습니다.",
         "category": "카테고리",
         "date": "날짜",
         "location": "장소",
@@ -715,6 +718,7 @@
         "nameRequired": "이름을 입력해 주세요",
         "nameTooLong": "이름이 너무 깁니다 (최대 {{max}}자)",
         "amountInvalid": "0보다 큰 정수를 입력하세요",
+        "amountInvalidDecimal": "해당 통화의 최소 단위 이상의 금액을 입력하세요",
         "categoryInvalid": "카테고리를 선택하세요",
         "dateInvalid": "올바른 날짜를 선택하세요",
         "locationTooLong": "장소가 너무 깁니다 (최대 {{max}}자)",
@@ -1983,6 +1987,27 @@
         "clearText": "저장된 예보가 삭제되고 다음 조회 때 제공업체에 다시 요청합니다. 제공업체의 요청 한도를 소모할 수 있습니다.",
         "cleared_one": "날씨 캐시를 지웠습니다({{count}}건)",
         "cleared_other": "날씨 캐시를 지웠습니다({{count}}건)"
+      },
+      "currency": {
+        "title": "환율",
+        "hint": "제공처: {{provider}}. 제공처의 한도를 지키기 위해 환율을 몇 시간 저장합니다. 기록된 지출은 자신의 환율을 유지합니다.",
+        "provider": "제공처",
+        "apiKey": "API 키",
+        "keySet": "설정됨 (EXCHANGE_RATE_API_KEY)",
+        "keyFree": "불필요 (무료 엔드포인트)",
+        "status": "제공처 상태",
+        "ready": "준비됨",
+        "waiting": "제한됨, {{time}}에 재개",
+        "tables": "저장된 환율표",
+        "currencies": "제공 통화",
+        "cacheTime": "저장 시간",
+        "minutes_one": "{{count}}분",
+        "minutes_other": "{{count}}분",
+        "clear": "환율 캐시 지우기",
+        "clearTitle": "환율 캐시를 지울까요?",
+        "clearText": "저장된 환율이 삭제되고 다음 변환 때 제공처에 다시 요청합니다. 이미 기록된 지출은 저장한 날의 환율을 유지합니다.",
+        "cleared_one": "환율 캐시를 지웠습니다 ({{count}}개)",
+        "cleared_other": "환율 캐시를 지웠습니다 ({{count}}개)"
       }
     },
     "videos": {
@@ -2196,7 +2221,8 @@
         "revokeInvitation": "여행 초대 취소",
         "removeGroupExpense": "그룹 지출 삭제",
         "voidSettlement": "그룹 결제 취소",
-        "clearWeatherCache": "날씨 캐시를 지웠습니다"
+        "clearWeatherCache": "날씨 캐시를 지웠습니다",
+        "clearCurrencyCache": "환율 캐시를 지웠습니다"
       }
     },
     "rolesPage": {
@@ -2498,5 +2524,37 @@
     "next": "다음",
     "page": "{{page}} / {{pages}} 페이지",
     "pagination": "페이지"
+  },
+  "currency": {
+    "loading": "환율을 불러오는 중…",
+    "updated": "환율 업데이트: {{time}}",
+    "source": "출처: {{provider}}",
+    "stale": "환율 제공처가 응답하지 않습니다. 마지막으로 받은 환율을 표시합니다.",
+    "retry": "다시 시도",
+    "errors": {
+      "busy": "환율 서비스가 혼잡합니다. 몇 분 후에 다시 시도하세요.",
+      "unavailable": "환율 서비스를 지금은 사용할 수 없습니다. 나중에 다시 시도하세요.",
+      "provider": "환율 제공처가 요청을 거부했습니다.",
+      "notSupported": "지원하지 않는 통화입니다.",
+      "failed": "환율을 가져오지 못했습니다."
+    },
+    "converter": {
+      "title": "환율 계산기",
+      "amount": "금액",
+      "from": "변환할 통화",
+      "to": "변환 후 통화",
+      "swap": "통화 바꾸기",
+      "result": "변환된 금액",
+      "invalidAmount": "0 이상의 금액을 입력하세요",
+      "sameCurrency": "두 통화가 같습니다. 환율은 정확히 1입니다."
+    },
+    "display": {
+      "label": "금액 표시 통화",
+      "note": "금액은 오늘 환율로 {{currency}}로도 표시됩니다. 지불한 금액과 기록한 날의 환율은 바뀌지 않습니다."
+    },
+    "trip": {
+      "label": "여행 통화",
+      "failed": "여행 통화를 변경하지 못했습니다"
+    }
   }
 }

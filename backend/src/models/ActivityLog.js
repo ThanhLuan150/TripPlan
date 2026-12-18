@@ -28,6 +28,7 @@ export const LOG_ACTIONS = [
     "voidSettlement",
     "removeTranslation",
     "clearWeatherCache",
+    "clearCurrencyCache",
     "removeComment",
     "deleteReview",
     "updateSettings",

@@ -3,10 +3,12 @@ import {useTranslation} from 'react-i18next';
 import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import {BackPill, ErrorText} from '../components';
+import DisplayCurrencyPicker from '../components/Currency/DisplayCurrencyPicker';
 import ExpenseSummaryView from '../components/ExpenseSummary';
 import {PleaseWait} from '../components/GenerateStatus';
 import {useTrip, useTripExpenseSummary} from '../hooks/queries';
 import {alert} from '../lib/alert';
+import {useDisplayCurrency} from '../lib/displayCurrency';
 import {exportExpensesPdf} from '../lib/exportPdf';
 import {errorText} from '../lib/apiClient';
 import {colors, radius} from '../lib/theme';
@@ -18,7 +20,9 @@ export default function TripBudget() {
   const {id} = useRoute<any>().params as {id: string};
   const navigation = useNavigation<any>();
   const trip = useTrip(id);
-  const summary = useTripExpenseSummary(id);
+  // TRIP-006: the report can also be shown in another currency (a display choice)
+  const [shown, setShown] = useDisplayCurrency(id);
+  const summary = useTripExpenseSummary(id, shown);
   const [exporting, setExporting] = useState(false);
   const name = trip.data?.nameTrip ?? trip.data?.location;
 
@@ -42,6 +46,7 @@ export default function TripBudget() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>{t('trips.expenses.overview.title')}</Text>
         {!!name && <Text style={styles.subtitle}>{name}</Text>}
+        <DisplayCurrencyPicker value={shown} onChange={setShown} />
         {summary.data && <ExpenseSummaryView summary={summary.data} />}
         {summary.data?.count === 0 && <Text style={styles.empty}>{t('trips.expenses.empty')}</Text>}
         <View style={styles.actions}>

@@ -14,8 +14,12 @@ import {
 import {queryKeys, useTripBudget} from '../../hooks/queries';
 import {useApiMutation} from '../../hooks/useApiMutation';
 import {alert} from '../../lib/alert';
+import {formatMoney} from '../../lib/currency';
+import {useDisplayCurrency} from '../../lib/displayCurrency';
 import {addCommas} from '../../lib/money';
 import {colors, radius} from '../../lib/theme';
+import DisplayCurrencyPicker from '../Currency/DisplayCurrencyPicker';
+import RateNote from '../Currency/RateNote';
 import DropdownInput from '../DropdownInput';
 import FieldError from '../FieldError';
 
@@ -61,9 +65,17 @@ export default function BudgetEstimatePanel({tripId, days = []}: {tripId: string
   // amounts being edited (as typed), or null when not editing
   const [draft, setDraft] = useState<Record<string, string> | null>(null);
 
-  const saved = useTripBudget(tripId);
+  // TRIP-006: the currency the amounts are also shown in (a display choice: the VND estimate never changes)
+  const [shown, setShown] = useDisplayCurrency(tripId);
+  const saved = useTripBudget(tripId, shown);
   const estimate = saved.data ?? null;
-  const store = (next: BudgetEstimate) => qc.setQueryData(queryKeys.tripBudget(tripId), next);
+  const store = (next: BudgetEstimate) => {
+    qc.setQueryData(shown === 'VND' ? queryKeys.tripBudget(tripId) : [...queryKeys.tripBudget(tripId), shown], next);
+    // the converted figures come from the server: ask again after a new estimate or an edit
+    if (shown !== 'VND') {qc.invalidateQueries({queryKey: queryKeys.tripBudget(tripId)});}
+  };
+  const display = estimate?.display;
+  const shownOf = (key: BudgetCategoryKey) => display?.categories.find(c => c.key === key)?.amount;
 
   const ask = useApiMutation(
     () => tripsApi.estimateBudget(tripId, {travelers: Number(travelers), spendingLevel: level}),
@@ -184,6 +196,7 @@ export default function BudgetEstimatePanel({tripId, days = []}: {tripId: string
             })}
             {estimate.source === 'manual' && ` · ${t('trips.budgetEdited')}`}
           </Text>
+          <DisplayCurrencyPicker value={shown} onChange={setShown} />
           {estimate.categories.map(c => (
             <View key={c.key} style={styles.row}>
               <View style={styles.rowName}>
@@ -204,18 +217,33 @@ export default function BudgetEstimatePanel({tripId, days = []}: {tripId: string
                   />
                 </View>
               ) : (
-                <Text style={styles.amount}>
-                  {addCommas(c.amount)} {estimate.currency}
-                </Text>
+                <View style={styles.amountBox}>
+                  <Text style={styles.amount}>
+                    {addCommas(c.amount)} {estimate.currency}
+                  </Text>
+                  {display && shownOf(c.key) !== undefined && (
+                    <Text style={styles.note} testID={`budget-shown-${c.key}`}>
+                      ≈ {formatMoney(shownOf(c.key)!, display.currency)}
+                    </Text>
+                  )}
+                </View>
               )}
             </View>
           ))}
           <View style={[styles.row, styles.totalRow]}>
             <Text style={styles.category}>{t('trips.budgetTotal')}</Text>
-            <Text style={styles.amount}>
-              {addCommas(draft ? draftTotal : estimate.total)} {estimate.currency}
-            </Text>
+            <View style={styles.amountBox}>
+              <Text style={styles.amount} testID="budget-total">
+                {addCommas(draft ? draftTotal : estimate.total)} {estimate.currency}
+              </Text>
+              {display && !draft && (
+                <Text style={styles.note} testID="budget-shown-total">
+                  ≈ {formatMoney(display.total, display.currency)}
+                </Text>
+              )}
+            </View>
           </View>
+          {display && !draft && <RateNote rate={display.rate} />}
 
           <Text style={styles.sub}>{t('trips.budgetAssumptions')}</Text>
           {estimate.assumptions.map((a, i) => (

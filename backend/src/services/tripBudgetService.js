@@ -5,6 +5,8 @@ import challengeRepository from "../repositories/challengeRepository.js";
 import HttpError from "../utils/HttpError.js";
 import parseJsonObject from "../utils/parseJsonObject.js";
 import { startChat, getResponseText } from "../utils/gemini.js";
+import currencyService from "./currencyService.js";
+import { BASE_CURRENCY, decimalsOf, normalizeCurrency, roundMoney } from "../utils/currencies.js";
 
 // AI budget estimation: the AI forecasts the cost of a trip from its itinerary. The result is a
 // stored ESTIMATE (isEstimate: true) shown as such. It is never saved as an expense and never
@@ -110,10 +112,27 @@ const buildPrompt = (trip, itinerary, { travelers, spendingLevel }) => `
         Trả về DUY NHẤT một chuỗi JSON: {"categories":[{"key":"accommodation","amount":number,"note":string},{"key":"food",...},{"key":"transport",...},{"key":"activities",...},{"key":"other",...}],"assumptions":[string]}
         amount là số nguyên >= 0 (VND). "assumptions" là 3 đến 6 giả định ngắn gọn đã dùng (loại phòng, bữa ăn, phương tiện...). KHÔNG tự tính tổng. KHÔNG có văn bản nào khác ngoài JSON, ${languageRule()}`;
 
-// The saved estimate of the trip, or null when there is none yet
-const getEstimate = async (trip, userId) => {
+// The estimate shown in another currency (TRIP-006): the stored VND amounts are NEVER changed, only converted for display
+// at the current rate, which is returned with its time. Each category is rounded on its own and the total is the sum of
+// those lines, so the column adds up. { currency, decimals, rate, total, categories: [{ key, amount }] }
+const displayOf = async (estimate, currency) => {
+    const rate = await currencyService.getRate(BASE_CURRENCY, currency);
+    const categories = estimate.categories.map(({ key, amount }) => ({ key, amount: roundMoney(amount * rate.rate, currency) }));
+    return { currency, decimals: decimalsOf(currency), rate, total: roundMoney(categories.reduce((t, c) => t + c.amount, 0), currency), categories };
+};
+
+// The saved estimate of the trip, or null when there is none yet. `displayCurrency` (optional): also shown in that currency.
+const getEstimate = async (trip, userId, displayCurrency) => {
+    const asked = displayCurrency === undefined || displayCurrency === null || displayCurrency === "" ? null : normalizeCurrency(displayCurrency);
+    if (displayCurrency !== undefined && displayCurrency !== null && displayCurrency !== "" && !asked) {
+        throw new HttpError(400, "currency must be a supported currency code", { code: "CURRENCY_NOT_SUPPORTED" });
+    }
     const doc = await tripBudgetEstimateRepository.findByTrip(trip._id, userId);
-    return { estimate: doc ? view(doc) : null };
+    const estimate = doc ? view(doc) : null;
+    if (estimate && asked && asked !== BASE_CURRENCY) {
+        estimate.display = await displayOf(estimate, asked);
+    }
+    return { estimate };
 };
 
 // Asks the AI, validates, and stores the result as the (single) estimate of the trip.

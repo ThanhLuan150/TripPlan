@@ -7,11 +7,14 @@ import {
   MAX_EXPENSE_NAME,
   MAX_EXPENSE_NOTE,
 } from '../api';
-import {addCommas} from './money';
+import {decimalsOf, formatMoney, parseMoney, roundMoney} from './currency';
 
 export interface ExpenseForm {
   name: string;
+  // as typed, in `currency`
   amount: string;
+  // TRIP-006: the currency the amount is written in (missing: VND)
+  currency?: string;
   category: ExpenseCategory;
   // yyyy-mm-dd
   date: string;
@@ -61,9 +64,19 @@ export const expenseErrors = (form: ExpenseForm): ExpenseErrors => {
   } else if (name.length > MAX_EXPENSE_NAME) {
     errors.name = 'trips.expenses.errors.nameTooLong';
   }
-  const amount = parseAmount(form.amount);
-  if (!form.amount.trim() || !Number.isInteger(amount) || amount < 1 || amount > MAX_EXPENSE_AMOUNT) {
-    errors.amount = 'trips.expenses.errors.amountInvalid';
+  // VND (and any currency without decimals) is a whole number from 1; another currency needs at least its smallest unit
+  const currency = form.currency ?? 'VND';
+  const whole = decimalsOf(currency) === 0;
+  const amount = whole ? parseAmount(form.amount) : parseMoney(form.amount, currency);
+  const smallest = 1 / 10 ** decimalsOf(currency);
+  if (
+    !form.amount.trim() ||
+    !Number.isFinite(amount) ||
+    (whole && !Number.isInteger(amount)) ||
+    roundMoney(amount, currency) < smallest ||
+    amount > MAX_EXPENSE_AMOUNT
+  ) {
+    errors.amount = whole ? 'trips.expenses.errors.amountInvalid' : 'trips.expenses.errors.amountInvalidDecimal';
   }
   if (!EXPENSE_CATEGORIES.includes(form.category)) {
     errors.category = 'trips.expenses.errors.categoryInvalid';
@@ -82,14 +95,28 @@ export const expenseErrors = (form: ExpenseForm): ExpenseErrors => {
 
 export const toExpenseInput = (form: ExpenseForm): ExpenseInput => ({
   name: form.name.trim(),
-  amount: parseAmount(form.amount),
+  amount:
+    decimalsOf(form.currency ?? 'VND') === 0
+      ? parseAmount(form.amount)
+      : roundMoney(parseMoney(form.amount, form.currency), form.currency ?? 'VND'),
+  // always sent when the form has one: editing a foreign expense into VND must say so
+  ...(form.currency && {currency: form.currency}),
   category: form.category,
   date: form.date,
   location: form.location.trim(),
   note: form.note.trim(),
 });
 
-export const money = (n: number, currency = 'VND') => `${addCommas(n)} ${currency}`;
+// "1.500.000 VND", "38,46 USD": whole units for a currency without decimals, its own decimals for the others
+export const money = (n: number, currency = 'VND') => formatMoney(n, currency);
+
+// The money of an expense as recorded: what was paid, in which currency, and the rate of that day. An expense saved before
+// multi-currency has none of it: it was paid in VND, exactly its amount.
+export const paidOf = (e: {amount: number; currency?: string; originalAmount?: number; exchangeRate?: number}) => ({
+  currency: e.currency ?? 'VND',
+  amount: e.originalAmount ?? e.amount,
+  rate: e.exchangeRate ?? 1,
+});
 
 // bar colours per category
 export const BAR: Record<ExpenseCategory, string> = {

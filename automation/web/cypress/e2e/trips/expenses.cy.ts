@@ -22,6 +22,8 @@ const summary = (extra: Record<string, unknown> = {}) => ({
 const base = {
   'GET /trip-plan/get-trip/t1': {tripDatas: tripDetail},
   'GET /trip-plan/get-trip': {dataTrip: trips},
+  // the weather widget (TRIP-005) is not what these specs are about: a trip without a known place shows no forecast and no error
+  'GET /trip-plan/t1/weather': {weather: {available: false, reason: 'NO_LOCATION', provider: {name: 'Open-Meteo', url: 'https://open-meteo.com/'}, location: null, range: null, today: null, days: []}},
 };
 const category = (label: string, option: string) => {
   cy.findByRole('button', {name: label}).click();

@@ -1,9 +1,10 @@
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, Text, View} from 'react-native';
 import {ExpenseSummary} from '../../api';
-import {BAR, BUDGET_KEYS, money} from '../../lib/expenses';
-import {addCommas} from '../../lib/money';
+import {formatAmount} from '../../lib/currency';
+import {BAR, BUDGET_KEYS, money as ledgerMoney} from '../../lib/expenses';
 import {colors, radius} from '../../lib/theme';
+import RateNote from '../Currency/RateNote';
 
 // One bar: `value` as a share of `max`
 function Bar({value, max, color, label}: {value: number; max: number; color: string; label: string}) {
@@ -18,36 +19,45 @@ function Bar({value, max, color, label}: {value: number; max: number; color: str
 // Spending against the AI budget: totals, what is left, a warning and two charts. Read only.
 export default function ExpenseSummaryView({summary, compact = false}: {summary: ExpenseSummary; compact?: boolean}) {
   const {t} = useTranslation();
-  const {budget, remaining, status} = summary;
+  // TRIP-006: when the report was asked in another currency every figure is shown in it (the bars keep their shares)
+  const shown = summary.display;
+  const currency = shown?.currency ?? summary.currency;
+  const money = (n: number, code = currency) => ledgerMoney(n, code);
+  const total = shown?.total ?? summary.total;
+  const budget = shown ? (summary.budget ? shown.budget : null) : summary.budget;
+  const remaining = shown ? shown.remaining : summary.remaining;
+  const status = summary.status;
   const percent = summary.percentUsed ?? 0;
-  const maxCategory = Math.max(0, ...summary.byCategory.map(c => c.spent));
-  const maxCompared = Math.max(1, ...summary.comparison.map(c => Math.max(c.budget ?? 0, c.spent)));
+  const byCategory = shown?.byCategory ?? summary.byCategory;
+  const comparison = shown?.comparison ?? summary.comparison;
+  const maxCategory = Math.max(0, ...byCategory.map(c => c.spent));
+  const maxCompared = Math.max(1, ...comparison.map(c => Math.max(c.budget ?? 0, c.spent)));
   const barColor = status === 'over' ? colors.error : status === 'near' ? colors.warning : colors.primary;
 
   return (
     <View>
       <View style={styles.stat}>
         <Text style={styles.statLabel}>{t('trips.expenses.summary.spent')}</Text>
-        <Text style={styles.statValue}>{money(summary.total, summary.currency)}</Text>
+        <Text style={styles.statValue}>{money(total)}</Text>
       </View>
       <View style={styles.stat}>
         <Text style={styles.statLabel}>
           {t('trips.expenses.summary.budget')} · {t('trips.budgetBadge')}
         </Text>
-        <Text style={styles.statValue}>{budget ? money(budget.total, summary.currency) : '—'}</Text>
+        <Text style={styles.statValue}>{budget ? money(budget.total) : '—'}</Text>
       </View>
       <View style={styles.stat}>
         <Text style={styles.statLabel}>
           {t(remaining !== null && remaining < 0 ? 'trips.expenses.summary.over' : 'trips.expenses.summary.remaining')}
         </Text>
         <Text style={[styles.statValue, status === 'over' && {color: colors.error}]}>
-          {remaining === null ? '—' : money(Math.abs(remaining), summary.currency)}
+          {remaining === null ? '—' : money(Math.abs(remaining))}
         </Text>
       </View>
 
       {budget ? (
         <View style={styles.block}>
-          <Bar value={summary.total} max={budget.total || 1} color={barColor} label={t('trips.expenses.summary.usedPercent', {percent})} />
+          <Bar value={total} max={budget.total || 1} color={barColor} label={t('trips.expenses.summary.usedPercent', {percent})} />
           <Text style={styles.hint}>{t('trips.expenses.summary.usedPercent', {percent})}</Text>
         </View>
       ) : (
@@ -55,7 +65,7 @@ export default function ExpenseSummaryView({summary, compact = false}: {summary:
       )}
       {status === 'over' && remaining !== null && (
         <Text accessibilityRole="alert" style={[styles.warning, styles.warningOver]}>
-          {t('trips.expenses.summary.overWarning', {amount: money(-remaining, summary.currency)})}
+          {t('trips.expenses.summary.overWarning', {amount: money(-remaining)})}
         </Text>
       )}
       {status === 'near' && (
@@ -64,18 +74,19 @@ export default function ExpenseSummaryView({summary, compact = false}: {summary:
         </Text>
       )}
       <Text style={styles.hint}>{t('trips.expenses.summary.neverOverwrites')}</Text>
+      {shown && <RateNote rate={shown.rate} />}
 
       {!compact && summary.total > 0 && (
         <View style={styles.block}>
           <Text style={styles.subtitle}>{t('trips.expenses.charts.byCategory')}</Text>
-          {summary.byCategory
+          {byCategory
             .filter(c => c.spent > 0)
             .map(c => (
               <View key={c.key} style={styles.chartRow}>
                 <View style={styles.chartHead}>
                   <Text style={styles.chartLabel}>{t(`trips.expenses.categories.${c.key}`)}</Text>
                   <Text style={styles.chartLabel}>
-                    {money(c.spent)} · {Math.round((c.spent / summary.total) * 100)}%
+                    {money(c.spent)} · {Math.round((c.spent / (total || 1)) * 100)}%
                   </Text>
                 </View>
                 <Bar value={c.spent} max={maxCategory} color={BAR[c.key]} label={`${t(`trips.expenses.categories.${c.key}`)}: ${money(c.spent)}`} />
@@ -86,12 +97,12 @@ export default function ExpenseSummaryView({summary, compact = false}: {summary:
       {!compact && summary.total > 0 && budget && (
         <View style={styles.block}>
           <Text style={styles.subtitle}>{t('trips.expenses.charts.compare')}</Text>
-          {summary.comparison.map(c => (
+          {comparison.map(c => (
             <View key={c.key} style={styles.chartRow}>
               <View style={styles.chartHead}>
                 <Text style={styles.chartLabel}>{t(BUDGET_KEYS[c.key])}</Text>
                 <Text style={[styles.chartLabel, c.over && styles.overText]}>
-                  {addCommas(c.spent)} / {addCommas(c.budget ?? 0)}
+                  {formatAmount(c.spent, currency)} / {formatAmount(c.budget ?? 0, currency)}
                 </Text>
               </View>
               <Bar value={c.budget ?? 0} max={maxCompared} color="#CBD5E1" label={`${t('trips.expenses.charts.planned')}: ${money(c.budget ?? 0)}`} />

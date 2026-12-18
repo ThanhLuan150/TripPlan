@@ -1,3 +1,4 @@
+import {decimalsOf, parseMoney, roundMoney} from '@/features/currency/format';
 import {
   EXPENSE_CATEGORIES,
   MAX_EXPENSE_AMOUNT,
@@ -10,7 +11,10 @@ import {
 
 export interface ExpenseForm {
   name: string;
+  // as typed, in `currency`
   amount: string;
+  // TRIP-006: the currency the amount is written in (missing: VND)
+  currency?: string;
   category: ExpenseCategory;
   date: string;
   location: string;
@@ -41,9 +45,13 @@ export const expenseErrors = (form: ExpenseForm): ExpenseErrors => {
   } else if (name.length > MAX_EXPENSE_NAME) {
     errors.name = 'trips.expenses.errors.nameTooLong';
   }
-  const amount = parseAmount(form.amount);
-  if (!form.amount.trim() || !Number.isInteger(amount) || amount < 1 || amount > MAX_EXPENSE_AMOUNT) {
-    errors.amount = 'trips.expenses.errors.amountInvalid';
+  // VND (and any currency without decimals) is a whole number from 1; another currency needs at least its smallest unit
+  const currency = form.currency ?? 'VND';
+  const amount = decimalsOf(currency) === 0 ? parseAmount(form.amount) : parseMoney(form.amount, currency);
+  const smallest = 1 / 10 ** decimalsOf(currency);
+  if (!form.amount.trim() || !Number.isFinite(amount) || roundMoney(amount, currency) < smallest || amount > MAX_EXPENSE_AMOUNT) {
+    errors.amount =
+      decimalsOf(currency) === 0 ? 'trips.expenses.errors.amountInvalid' : 'trips.expenses.errors.amountInvalidDecimal';
   }
   if (!EXPENSE_CATEGORIES.includes(form.category)) {
     errors.category = 'trips.expenses.errors.categoryInvalid';
@@ -62,7 +70,12 @@ export const expenseErrors = (form: ExpenseForm): ExpenseErrors => {
 
 export const toExpenseInput = (form: ExpenseForm): ExpenseInput => ({
   name: form.name.trim(),
-  amount: parseAmount(form.amount),
+  amount:
+    decimalsOf(form.currency ?? 'VND') === 0
+      ? parseAmount(form.amount)
+      : roundMoney(parseMoney(form.amount, form.currency), form.currency ?? 'VND'),
+  // always sent when the form has one: editing a foreign expense into VND must say so
+  ...(form.currency && {currency: form.currency}),
   category: form.category,
   date: form.date,
   location: form.location.trim(),

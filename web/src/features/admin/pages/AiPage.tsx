@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
+  IoCashOutline,
   IoCloudOutline,
   IoKeyOutline,
   IoLocationOutline,
@@ -28,7 +29,7 @@ import AdminSearch from '../components/AdminSearch';
 import AdminStatCard from '../components/AdminStatCard';
 import NoResults from '../components/NoResults';
 import {adminButton, adminToolbar} from '../components/styles';
-import {useAdminAi, useClearWeatherCache} from '../hooks/useAdminData';
+import {useAdminAi, useClearCurrencyCache, useClearWeatherCache} from '../hooks/useAdminData';
 import {useAdminToast} from '../hooks/useAdminToast';
 import {useAdminFormat} from '../hooks/useAdminFormat';
 import {useTableState} from '../hooks/useTableState';
@@ -42,6 +43,8 @@ export default function AiPage() {
   const clearWeather = useClearWeatherCache();
   const toast = useAdminToast();
   const [confirmClear, setConfirmClear] = useState(false);
+  const clearCurrency = useClearCurrencyCache();
+  const [confirmClearCurrency, setConfirmClearCurrency] = useState(false);
   const table = useTableState(data?.chats, {
     searchText: chat => `${chat.title} ${chat.user}`,
   });
@@ -57,7 +60,12 @@ export default function AiPage() {
         </div>
       ),
     },
-    {key: 'user', header: t('admin.ai.columns.user'), hideBelow: 'md', cell: chat => chat.user},
+    {
+      key: 'user',
+      header: t('admin.ai.columns.user'),
+      hideBelow: 'md',
+      cell: chat => chat.user,
+    },
     {
       key: 'messages',
       header: t('admin.ai.columns.messages'),
@@ -124,7 +132,9 @@ export default function AiPage() {
             <AdminCard
               className="mb-6"
               title={t('admin.ai.weather.title')}
-              description={t('admin.ai.weather.hint', {provider: data.features.weather.provider.name})}
+              description={t('admin.ai.weather.hint', {
+                provider: data.features.weather.provider.name,
+              })}
               actions={
                 <button type="button" className={adminButton.secondary} disabled={clearWeather.isPending} onClick={() => setConfirmClear(true)}>
                   {t('admin.ai.weather.clear')}
@@ -145,7 +155,9 @@ export default function AiPage() {
                   label={t('admin.ai.weather.status')}
                   value={
                     data.features.weather.blockedUntil
-                      ? t('admin.ai.weather.waiting', {time: format.relative(data.features.weather.blockedUntil)})
+                      ? t('admin.ai.weather.waiting', {
+                          time: format.relative(data.features.weather.blockedUntil),
+                        })
                       : t('admin.ai.weather.ready')
                   }
                   icon={IoTimerOutline}
@@ -162,7 +174,67 @@ export default function AiPage() {
                 />
                 <AdminStatCard
                   label={t('admin.ai.weather.cacheTime')}
-                  value={t('admin.ai.weather.minutes', {count: data.features.weather.cacheMinutes})}
+                  value={t('admin.ai.weather.minutes', {
+                    count: data.features.weather.cacheMinutes,
+                  })}
+                  icon={IoTimerOutline}
+                />
+              </div>
+            </AdminCard>
+          )}
+          {data.features?.currency && (
+            <AdminCard
+              className="mb-6"
+              title={t('admin.ai.currency.title')}
+              description={t('admin.ai.currency.hint', {
+                provider: data.features.currency.provider.name,
+              })}
+              actions={
+                <button
+                  type="button"
+                  className={adminButton.secondary}
+                  disabled={clearCurrency.isPending}
+                  onClick={() => setConfirmClearCurrency(true)}>
+                  {t('admin.ai.currency.clear')}
+                </button>
+              }>
+              <div className="grid grid-cols-2 gap-3 p-5 sm:gap-4 xl:grid-cols-3">
+                <AdminStatCard
+                  label={t('admin.ai.currency.provider')}
+                  value={data.features.currency.provider.name}
+                  icon={IoCashOutline}
+                />
+                <AdminStatCard
+                  label={t('admin.ai.currency.apiKey')}
+                  value={t(data.features.currency.keyConfigured ? 'admin.ai.currency.keySet' : 'admin.ai.currency.keyFree')}
+                  icon={IoKeyOutline}
+                />
+                <AdminStatCard
+                  label={t('admin.ai.currency.status')}
+                  value={
+                    data.features.currency.blockedUntil
+                      ? t('admin.ai.currency.waiting', {
+                          time: format.relative(data.features.currency.blockedUntil),
+                        })
+                      : t('admin.ai.currency.ready')
+                  }
+                  icon={IoTimerOutline}
+                />
+                <AdminStatCard
+                  label={t('admin.ai.currency.tables')}
+                  value={format.number(data.features.currency.cached)}
+                  icon={IoCloudOutline}
+                />
+                <AdminStatCard
+                  label={t('admin.ai.currency.currencies')}
+                  value={format.number(data.features.currency.currencies)}
+                  icon={IoCashOutline}
+                />
+                <AdminStatCard
+                  label={t('admin.ai.currency.cacheTime')}
+                  value={t('admin.ai.currency.minutes', {
+                    count: data.features.currency.cacheMinutes,
+                  })}
                   icon={IoTimerOutline}
                 />
               </div>
@@ -172,7 +244,10 @@ export default function AiPage() {
             <div className="p-5">
               <AdminBarChart
                 title={t('admin.ai.dailyMessages')}
-                data={data.dailyMessages.map(point => ({label: format.day(point.date), value: point.value}))}
+                data={data.dailyMessages.map(point => ({
+                  label: format.day(point.date),
+                  value: point.value,
+                }))}
                 format={format.number}
               />
             </div>
@@ -194,6 +269,22 @@ export default function AiPage() {
         />
         <AdminPagination {...table} onPageChange={table.setPage} />
       </AdminCard>
+
+      <AdminConfirmDialog
+        open={confirmClearCurrency}
+        title={t('admin.ai.currency.clearTitle')}
+        description={t('admin.ai.currency.clearText')}
+        confirmLabel={t('admin.ai.currency.clear')}
+        tone="primary"
+        onCancel={() => setConfirmClearCurrency(false)}
+        onConfirm={() => {
+          setConfirmClearCurrency(false);
+          clearCurrency.mutate(undefined, {
+            onSuccess: result => toast.done(t('admin.ai.currency.cleared', {count: result.removed})),
+            onError: toast.failed,
+          });
+        }}
+      />
 
       <AdminConfirmDialog
         open={confirmClear}

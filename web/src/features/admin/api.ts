@@ -66,6 +66,8 @@ export const putRolePermissions = async (role: string, permissions: Permission[]
 
 // weather cache (TRIP-005): forget every stored forecast, so the next view asks the provider again
 export const clearWeatherCache = async () => (await api.delete<{removed: number}>('/admin/weather/cache')).data;
+// exchange-rate cache (TRIP-006): forget the stored rates, so the next conversion asks the provider again (expenses keep their own rate)
+export const clearCurrencyCache = async () => (await api.delete<{removed: number}>('/admin/currency/cache')).data;
 export const deleteTrip = async (id: string) => (await api.delete(`/admin/trips/${id}`)).data;
 // takes a community post down: the trip goes back to private (kept for its owner)
 export const unpublishTrip = async (id: string) => (await api.post(`/admin/trips/${id}/unpublish`)).data;
