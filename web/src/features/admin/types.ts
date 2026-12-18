@@ -383,6 +383,45 @@ export interface AdminDashboard {
   topDestinations: {name: string; trips: number}[];
 }
 
+// Analytics dashboard (GET /admin/analytics, ADMIN-005): the range asked for, the figures with the previous
+// period of the same length, one series per metric and the moderation numbers. All counted by the server.
+export type AnalyticsGranularity = 'day' | 'week' | 'month';
+
+export interface AnalyticsRange {
+  // yyyy-mm-dd (UTC days, both ends included); empty = the server default (the last 30 days)
+  from: string;
+  to: string;
+  // missing = the server picks one for the length of the range
+  granularity?: AnalyticsGranularity;
+}
+
+// `delta` is null when the previous period had nothing to compare with
+export interface AnalyticsMetric {
+  value: number;
+  previous: number;
+  delta: number | null;
+}
+
+export interface AdminAnalytics {
+  range: {from: string; to: string; days: number; granularity: AnalyticsGranularity};
+  previousRange: {from: string; to: string};
+  totals: {users: number; trips: number; posts: number; reports: number};
+  summary: {
+    newUsers: AnalyticsMetric;
+    trips: AnalyticsMetric;
+    posts: AnalyticsMetric;
+    reports: AnalyticsMetric;
+    // only known for a period that reaches today
+    activeUsers: {available: boolean; value: number | null};
+  };
+  series: {users: SeriesPoint[]; trips: SeriesPoint[]; posts: SeriesPoint[]; reports: SeriesPoint[]};
+  reports: {
+    byStatus: Record<ModerationStatus, number>;
+    byReason: Record<ModerationReason, number>;
+    byType: Record<ModerationType, number>;
+  };
+}
+
 export type ReportPeriod = '7d' | '30d' | '90d';
 
 export interface AdminReport {

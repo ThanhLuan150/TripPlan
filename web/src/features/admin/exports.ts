@@ -1,7 +1,7 @@
 import type {TFunction} from 'i18next';
 import type {AdminFormat} from './hooks/useAdminFormat';
 import {logActionLabel, roleBadge, userStatusBadge} from './status';
-import type {AdminActivityLog, AdminReport, AdminReportedComment, AdminUser, ReportPeriod} from './types';
+import type {AdminActivityLog, AdminAnalytics, AdminReport, AdminReportedComment, AdminUser, ReportPeriod} from './types';
 
 // The tables the admin pages export as PDF (the backend lays them out: POST /admin/export/pdf). Every
 // builder returns what is on screen: translated headings and formatted values, so the PDF reads like the page.
@@ -137,3 +137,61 @@ export const commentsTable = (
       : '',
   ]),
 });
+
+// Analytics dashboard (ADMIN-005): what the admin sees for the chosen date range (summary with the previous
+// period, the four series, the moderation numbers), so the PDF always matches the filter on screen.
+export const analyticsTable = (
+  data: AdminAnalytics,
+  t: TFunction,
+  format: AdminFormat,
+  language: string,
+): PdfTable => {
+  const {summary, series, reports, range, previousRange} = data;
+  const section = (key: string) => t(`admin.export.analytics.sections.${key}`);
+  const change = (delta: number | null) => (delta === null ? t('admin.analytics.noComparison') : format.percent(delta));
+  const summaryRow = (key: 'newUsers' | 'trips' | 'posts' | 'reports'): PdfCell[] => [
+    section('summary'),
+    t(`admin.analytics.stats.${key}`),
+    format.number(summary[key].value),
+    format.number(summary[key].previous),
+    change(summary[key].delta),
+  ];
+  const points = (key: keyof AdminAnalytics['series']): PdfCell[][] =>
+    series[key].map(point => [section(key), format.date(point.date), format.number(point.value), '', '']);
+  const counts = (key: string, values: Record<string, number>, label: (value: string) => string): PdfCell[][] =>
+    Object.entries(values).map(([value, count]) => [section(key), label(value), format.number(count), '', '']);
+
+  return {
+    title: t('admin.export.analytics.title'),
+    subtitle: [
+      t('admin.analytics.rangeLabel', {from: format.date(range.from), to: format.date(range.to), days: range.days}),
+      t('admin.analytics.previousLabel', {from: format.date(previousRange.from), to: format.date(previousRange.to)}),
+      t(`admin.analytics.granularity.${range.granularity}`),
+    ].join(' · '),
+    lang: pdfLang(language),
+    columns: ['section', 'name', 'value', 'previous', 'change'].map(key => t(`admin.export.analytics.columns.${key}`)),
+    rows: [
+      [section('summary'), t('admin.analytics.stats.totalUsers'), format.number(data.totals.users), '', ''],
+      summaryRow('newUsers'),
+      [
+        section('summary'),
+        t('admin.analytics.stats.activeUsers'),
+        summary.activeUsers.available && summary.activeUsers.value !== null
+          ? format.number(summary.activeUsers.value)
+          : t('admin.analytics.unavailable'),
+        '',
+        '',
+      ],
+      summaryRow('trips'),
+      summaryRow('posts'),
+      summaryRow('reports'),
+      ...points('users'),
+      ...points('trips'),
+      ...points('posts'),
+      ...points('reports'),
+      ...counts('status', reports.byStatus, value => t(`admin.status.${value}`)),
+      ...counts('reason', reports.byReason, value => t(`admin.moderation.reasons.${value}`)),
+      ...counts('type', reports.byType, value => t(`admin.moderation.types.${value}`)),
+    ],
+  };
+};

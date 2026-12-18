@@ -34,6 +34,15 @@ describe('AdminStatCard', () => {
     expect(screen.queryByText(t('admin.common.increase'))).toBeNull();
   });
 
+  it('shows the note instead of a change when there is nothing to compare with, but not next to a change', () => {
+    const {unmount} = card({note: 'Chưa có dữ liệu kỳ trước'});
+    expect(screen.getByText('Chưa có dữ liệu kỳ trước')).toBeInTheDocument();
+    unmount();
+
+    card({delta: 0.1, note: 'Chưa có dữ liệu kỳ trước'});
+    expect(screen.queryByText('Chưa có dữ liệu kỳ trước')).toBeNull();
+  });
+
   it('shows a rise as good (green) with its period', () => {
     card({delta: 0.124, deltaLabel: 'so với tháng trước'});
 

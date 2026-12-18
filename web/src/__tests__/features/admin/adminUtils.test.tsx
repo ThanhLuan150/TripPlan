@@ -12,6 +12,7 @@ import {
   mockDashboard,
   mockModeration,
   mockRoles,
+  analyticsFor,
   mockReports,
   mockSettingsData,
   mockTrips,
@@ -158,6 +159,13 @@ describe('mock data', () => {
     expect(mockAnnouncements.filter(item => announcementState(item) === 'scheduled').every(item => new Date(item.publishAt) > new Date())).toBe(true);
   });
 
+  it('analytics fixture follows the range like the server: a point a day, a week or a month', () => {
+    expect(analyticsFor({from: '2026-12-01', to: '2026-12-18'}).series.users).toHaveLength(18);
+    expect(analyticsFor({from: '2026-10-01', to: '2026-12-18'}).range.granularity).toBe('week');
+    expect(analyticsFor({from: '2026-01-01', to: '2026-12-18'}).range.granularity).toBe('month');
+    expect(analyticsFor({from: '2026-12-01', to: '2026-12-17'}).summary.activeUsers.available).toBe(false);
+  });
+
   it('dashboard and reports are complete', () => {
     expect(mockDashboard.newUsers).toHaveLength(12);
     expect(mockDashboard.topDestinations.map(d => d.trips)).toEqual(
@@ -201,10 +209,10 @@ describe('status maps', () => {
 });
 
 describe('navigation', () => {
-  it('lists the 16 admin pages once each', () => {
+  it('lists the 17 admin pages once each', () => {
     const items = adminNav.flatMap(group => group.items);
-    expect(items).toHaveLength(16);
-    expect(new Set(items.map(item => item.to)).size).toBe(16);
+    expect(items).toHaveLength(17);
+    expect(new Set(items.map(item => item.to)).size).toBe(17);
     expect(items.every(item => item.to.startsWith('/admin/'))).toBe(true);
   });
 

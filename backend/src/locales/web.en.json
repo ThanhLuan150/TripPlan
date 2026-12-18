@@ -1719,6 +1719,7 @@
         "system": "System"
       },
       "dashboard": "Dashboard",
+      "analytics": "Analytics",
       "reports": "Reports",
       "users": "Users",
       "trips": "Trips",
@@ -1839,6 +1840,65 @@
       "pendingModeration": "Waiting for moderation",
       "pendingCount_one": "{{count}} item waiting",
       "pendingCount_other": "{{count}} items waiting"
+    },
+    "analytics": {
+      "title": "Analytics",
+      "description": "Users, trips, community posts and reports over a period, compared with the one before.",
+      "preset": "Period",
+      "presets": {
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "90d": "Last 90 days",
+        "365d": "Last 12 months",
+        "custom": "Custom range"
+      },
+      "grouping": "Group by",
+      "groupings": {
+        "auto": "Automatic",
+        "day": "By day",
+        "week": "By week",
+        "month": "By month"
+      },
+      "from": "From",
+      "to": "To",
+      "invalidRange": "Choose a range of 1 to {{max}} days that ends no later than today.",
+      "rangeLabel": "{{from}} – {{to}} ({{days}} days)",
+      "previousLabel": "Compared with {{from}} – {{to}}",
+      "granularity": {
+        "day": "Per day",
+        "week": "Per week",
+        "month": "Per month"
+      },
+      "stats": {
+        "totalUsers": "Total users",
+        "newUsers": "New users",
+        "activeUsers": "Active users",
+        "trips": "Trips created",
+        "posts": "New posts",
+        "reports": "Reports received"
+      },
+      "noComparison": "No previous data to compare",
+      "unavailable": "Not available",
+      "activeUnavailable": "Active users are only known for a period that ends today: only the latest activity of each account is stored.",
+      "charts": {
+        "users": "User growth",
+        "usersHint": "New accounts in the period",
+        "trips": "Trips",
+        "tripsHint": "Trip plans created in the period",
+        "posts": "Community posts",
+        "postsHint": "Trips shared as posts in the period",
+        "reports": "Moderation reports",
+        "reportsHint": "Reports received in the period"
+      },
+      "moderation": {
+        "byStatus": "Reports by status",
+        "byReason": "Reports by reason",
+        "byType": "Reports by type"
+      },
+      "emptyTitle": "No activity in this period",
+      "emptyDescription": "Nothing was created or reported in the chosen dates. Try a longer range.",
+      "loadFailed": "Could not load the analytics",
+      "loadFailedHint": "Check your connection and try again."
     },
     "users": {
       "title": "User Management",
@@ -2664,6 +2724,26 @@
           "reasons": "Reasons",
           "status": "Status",
           "lastAction": "Last moderation"
+        }
+      },
+      "analytics": {
+        "title": "Aloca analytics",
+        "columns": {
+          "section": "Section",
+          "name": "Name",
+          "value": "Value",
+          "previous": "Previous period",
+          "change": "Change"
+        },
+        "sections": {
+          "summary": "Summary",
+          "users": "New users",
+          "trips": "Trips",
+          "posts": "Posts",
+          "reports": "Reports",
+          "status": "Reports by status",
+          "reason": "Reports by reason",
+          "type": "Reports by type"
         }
       }
     },

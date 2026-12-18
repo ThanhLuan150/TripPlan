@@ -7,6 +7,7 @@ import type {
   AdminAnnouncement,
   AdminAnnouncementInput,
   AdminChallenge,
+  AdminAnalytics,
   AdminDashboard,
   AdminModerationHistoryDetail,
   AdminModerationHistoryItem,
@@ -25,6 +26,7 @@ import type {
   AdminTrip,
   AdminVideo,
   AdminVideoInput,
+  AnalyticsRange,
   ReportPeriod,
 } from './types';
 
@@ -38,6 +40,9 @@ export const fetchAlerts = () => get<AdminAlert[]>('/admin/alerts');
 export const fetchTrips = () => get<AdminTrip[]>('/admin/trips');
 export const fetchChallenges = () => get<AdminChallenge[]>('/admin/challenges');
 export const fetchAi = () => get<AdminAiOverview>('/admin/ai');
+// analytics of a date range (empty ends are not sent: the server answers the last 30 days)
+export const fetchAnalytics = ({from, to, granularity}: AnalyticsRange) =>
+  get<AdminAnalytics>('/admin/analytics', {...(from && {from}), ...(to && {to}), ...(granularity && {granularity})});
 export const fetchReport = (period: ReportPeriod) => get<AdminReport>('/admin/reports', {period});
 export const fetchLogs = () => get<AdminActivityLog[]>('/admin/logs');
 export const fetchModeration = () => get<AdminModerationItem[]>('/admin/moderation');

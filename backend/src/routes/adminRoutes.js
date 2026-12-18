@@ -2,6 +2,7 @@ import { Router } from "express";
 import adminController from "../controllers/adminController.js";
 import authenticate from "../middleware/auth.js";
 import requireRole from "../middleware/requireRole.js";
+import requirePermission from "../middleware/requirePermission.js";
 import { apiLimiter } from "../middleware/rateLimit.js";
 
 const router = Router();
@@ -14,6 +15,7 @@ router.use(authenticate, requireRole("admin"));
 
 router.get("/dashboard", adminController.dashboard);
 router.get("/alerts", adminController.alerts);
+router.get("/analytics", requirePermission("viewReports"), adminController.analytics); // ?from=YYYY-MM-DD&to=YYYY-MM-DD&granularity=day|week|month (UTC days, default last 30, max 366; day up to 92 days, default picks one): summary + previous period, series per day/week/month, reports by status/reason/type
 
 router.get("/users", adminController.listUsers);                       // 1000 newest accounts
 router.post("/users", adminController.createUser);                      // { fullname, username, email, password, phone?, role? } — active account

@@ -10,6 +10,7 @@ import CommentModerationPage from './pages/CommentModerationPage';
 import ModerationHistoryPage from './pages/ModerationHistoryPage';
 import ModerationPage from './pages/ModerationPage';
 import NotificationsPage from './pages/NotificationsPage';
+import AnalyticsPage from './pages/AnalyticsPage';
 import ReportsPage from './pages/ReportsPage';
 import ReviewsPage from './pages/ReviewsPage';
 import RolesPage from './pages/RolesPage';
@@ -37,6 +38,7 @@ export default function AdminRoutes() {
         <Route path="home" element={<HomeContentPage />} />
         <Route path="videos" element={<VideosPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="analytics" element={<AnalyticsPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="activity-logs" element={<ActivityLogsPage />} />

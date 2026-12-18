@@ -89,7 +89,7 @@ describe('sidebar', () => {
     renderLayout();
     const nav = screen.getByRole('navigation', {name: t('admin.nav.label')});
 
-    expect(within(nav).getAllByRole('link')).toHaveLength(16);
+    expect(within(nav).getAllByRole('link')).toHaveLength(17);
     for (const group of ['overview', 'management', 'system']) {
       expect(within(nav).getByText(t(`admin.nav.groups.${group}`))).toBeInTheDocument();
     }

@@ -4,6 +4,7 @@ describe('admin access', () => {
   const pages = [
     '/admin/dashboard', '/admin/users', '/admin/trips', '/admin/challenges', '/admin/roles', '/admin/logs', '/admin/settings',
     '/admin/alerts', '/admin/ai', '/admin/reports', '/admin/reports?period=7d', '/admin/reports?period=90d',
+    '/admin/analytics', '/admin/analytics?from=2026-01-01&to=2026-01-31',
     '/admin/moderation', '/admin/moderation/history', '/admin/videos', '/admin/showcase', '/admin/announcements',
   ];
 

@@ -114,6 +114,20 @@ const provincesInPeriod = (from, to) =>
         { $limit: 7 },
     ]);
 
+// ---- analytics (ADMIN-005) -----------------------------------------------------------
+
+// [{ _id: "yyyy-mm-dd", value }] of the accounts created in the period
+const usersPerDay = (from, to) =>
+    User.aggregate([
+        { $match: between("createdAt", from, to) },
+        { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "UTC" } }, value: { $sum: 1 } } },
+    ]);
+
+// Accounts whose last activity is in the period. Only the latest activity is stored, so this is exact for a
+// period that ends now (nobody can have been active later) and unknown for a period in the past.
+const countActiveUsersBetween = (from, to) =>
+    User.countDocuments({ isActive: { $ne: "delete" }, ...between("lastActiveAt", from, to) });
+
 // number of challenges of each trip: [{ _id: tripId, n }]
 const challengesPerTrip = async (tripIds) => {
     const days = await TripDay.find({ tripId: { $in: ids(tripIds) } }).select("_id tripId").lean();
@@ -241,6 +255,8 @@ export default {
     countUserChats,
     countUsers,
     countUsersBetween,
+    usersPerDay,
+    countActiveUsersBetween,
     signupsByMonth,
     findUsersByIds,
     listTrips,

@@ -13,6 +13,7 @@ export default function AdminStatCard({
   icon: Icon,
   delta,
   deltaLabel,
+  note,
   goodWhen = 'up',
 }: {
   label: string;
@@ -22,6 +23,8 @@ export default function AdminStatCard({
   delta?: number;
   // "so với tháng trước"
   deltaLabel?: string;
+  // shown instead of the change when there is none to show ("no previous data")
+  note?: string;
   goodWhen?: Direction;
 }) {
   return (
@@ -33,7 +36,11 @@ export default function AdminStatCard({
         </span>
       </div>
       <p className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
-      {delta !== undefined && <Delta delta={delta} label={deltaLabel} goodWhen={goodWhen} />}
+      {delta !== undefined ? (
+        <Delta delta={delta} label={deltaLabel} goodWhen={goodWhen} />
+      ) : (
+        note && <p className="mt-2 text-xs text-slate-500">{note}</p>
+      )}
     </div>
   );
 }

@@ -96,6 +96,25 @@ const settleReportsOfTarget = (type, targetId, status, adminId) =>
 
 const countPendingReports = () => ContentReport.countDocuments({ status: "pending" });
 
+// ---- analytics (ADMIN-005): reports of content, counted in the database --------------------
+
+const receivedBetween = (from, to) => ({ createdAt: { $gte: from, $lt: to } });
+
+const countReports = () => ContentReport.countDocuments({});
+
+const countReportsBetween = (from, to) => ContentReport.countDocuments(receivedBetween(from, to));
+
+// [{ _id: "yyyy-mm-dd", value }] of the reports received in the period
+const reportsPerDay = (from, to) =>
+    ContentReport.aggregate([
+        { $match: receivedBetween(from, to) },
+        { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "UTC" } }, value: { $sum: 1 } } },
+    ]);
+
+// [{ _id: status | reason | type, value }] of the reports received in the period
+const reportsGroupedBy = (field, from, to) =>
+    ContentReport.aggregate([{ $match: receivedBetween(from, to) }, { $group: { _id: `$${field}`, value: { $sum: 1 } } }]);
+
 const createReport = (data) => ContentReport.create(data);
 
 // Has this user already reported that record (e.g. a post)?
@@ -160,6 +179,10 @@ export default {
     createLog,
     listReports,
     countPendingReports,
+    countReports,
+    countReportsBetween,
+    reportsPerDay,
+    reportsGroupedBy,
     listReportsByType,
     settleReportsOfTarget,
     createReport,

@@ -49,6 +49,15 @@ describe('admin API', () => {
     expect(get).toHaveBeenCalledWith('/admin/reports', {params: {period: '7d'}});
   });
 
+  it('fetchAnalytics sends only the dates that are set', async () => {
+    await admin.fetchAnalytics({from: '2026-12-01', to: '2026-12-18'});
+    await admin.fetchAnalytics({from: '', to: ''});
+    expect(get).toHaveBeenCalledWith('/admin/analytics', {params: {from: '2026-12-01', to: '2026-12-18'}});
+    await admin.fetchAnalytics({from: '2026-12-01', to: '2026-12-18', granularity: 'week'});
+    expect(get).toHaveBeenCalledWith('/admin/analytics', {params: {from: '2026-12-01', to: '2026-12-18', granularity: 'week'}});
+    expect(get).toHaveBeenCalledWith('/admin/analytics', {params: {}});
+  });
+
   it('deletes trips, challenges, videos and announcements', async () => {
     await admin.deleteTrip('t1');
     await admin.deleteChallenge('c1');
