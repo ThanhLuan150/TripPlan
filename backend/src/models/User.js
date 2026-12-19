@@ -55,6 +55,10 @@ const UserSchema = mongoose.Schema({
     isActive: { type: String, default: "notActive" },
     suspendReason: String,
     suspendedAt: Date,
+    // end of a temporary suspension (ADMIN-006); empty = indefinite. The account is restored on its own after it.
+    suspendedUntil: Date,
+    // admin who suspended the account
+    suspendedBy: String,
     // last successful sign-in
     lastLoginAt: Date,
     // last authenticated request (updated at most every few minutes)
@@ -121,6 +125,7 @@ UserSchema.pre("save", function (next) {
 });
 
 UserSchema.index({ isActive: 1, role: 1, experience: -1 }); // people search / ranking: usable accounts, most experienced first
+UserSchema.index({ isActive: 1, suspendedUntil: 1 }); // automatic end of suspensions
 UserSchema.index({ createdAt: 1 }); // admin analytics: sign-ups of a date range
 UserSchema.index({ lastActiveAt: 1 }); // admin analytics: active accounts of a date range
 

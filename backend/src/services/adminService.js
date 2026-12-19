@@ -27,6 +27,7 @@ import { isEmail } from "../utils/validators.js";
 import activityLogService from "./activityLogService.js";
 import commentModerationService from "./commentModerationService.js";
 import permissionService from "./permissionService.js";
+import suspensionService from "./suspensionService.js";
 
 // Data of the admin panel, shaped for the web app (ids as strings, dates as
 // ISO strings). Lists are the 1000 newest records.
@@ -134,6 +135,9 @@ const toUser = (user, stats = EMPTY_STATS) => ({
     status: user.isActive || "notActive",
     suspendReason: user.isActive === "suspended" ? user.suspendReason || "" : "",
     suspendedAt: user.isActive === "suspended" ? user.suspendedAt ?? null : null,
+    // end of a temporary suspension; null = indefinite (or not suspended)
+    suspendedUntil: user.isActive === "suspended" ? user.suspendedUntil ?? null : null,
+    suspendedBy: user.isActive === "suspended" ? user.suspendedBy || "" : "",
     level: user.level ?? 1,
     experience: user.experience ?? 0,
     createdAt: user.createdAt,
@@ -161,7 +165,11 @@ const statsOfUsers = async () => {
     return stats;
 };
 
+// Accounts whose temporary suspension ended are restored before an admin looks at them.
+const settleSuspensions = () => suspensionService.expireDue().catch((err) => console.error(`[suspensions] ${err.message}`));
+
 const listUsers = async () => {
+    await settleSuspensions();
     const [users, stats] = await Promise.all([adminRepository.listUsers(LIST_LIMIT), statsOfUsers()]);
     return users.map((user) => toUser(user, stats.get(String(user._id))));
 };
@@ -173,11 +181,12 @@ const PHONE_PATTERN = /^[0-9+\s().-]{6,20}$/;
 // One account with its trips, challenges and what it did lately.
 const getUser = async (id) => {
     validId(id, "User not found");
+    await settleSuspensions();
     const user = await adminRepository.findUserById(id);
     if (!user) {
         throw new HttpError(404, "User not found");
     }
-    const [stats, trips, progress, aiConversations, logs, posts, reviews, followers, following] = await Promise.all([
+    const [stats, trips, progress, aiConversations, logs, posts, reviews, followers, following, suspensions] = await Promise.all([
         statsOfUsers(),
         adminRepository.listUserTrips(user._id, PROFILE_LIMIT),
         adminRepository.listUserProgress(user._id, PROFILE_LIMIT),
@@ -187,6 +196,7 @@ const getUser = async (id) => {
         destinationReviewRepository.countByUser(user._id),
         followRepository.countFollowers(user._id),
         followRepository.countFollowing(user._id),
+        suspensionService.history(user._id),
     ]);
     const [found, challengesOfTrip] = await Promise.all([
         adminRepository.findChallengesByIds(progress.map((row) => row.chaId)),
@@ -200,6 +210,8 @@ const getUser = async (id) => {
         aiConversations,
         // what the account does in the community
         community: { posts, reviews, followers, following },
+        // moderation history: suspensions, restorations and automatic expiries, newest first
+        suspensions,
         trips: trips.map((trip) => toTrip(trip, owners, challengesOfTrip)),
         challenges: progress.map((row) => {
             const challenge = challenges.get(String(row.chaId));
@@ -244,33 +256,32 @@ const checkStatusChange = (target, status) => {
     }
 };
 
-const statusUpdate = (status, reason) => {
-    const update = { isActive: status };
+// `days`: length of a suspension (whole days; empty = indefinite). The reason is required to suspend.
+const statusUpdate = (actor, status, reason, days) => {
     if (status === "suspended") {
-        const text = String(reason ?? "").trim();
-        if (text.length < 3) {
-            throw new HttpError(400, "A reason is required to suspend an account");
-        }
-        update.suspendReason = text.slice(0, 500);
-        update.suspendedAt = new Date();
-        // the signed-in sessions end now
+        return suspensionService.suspensionUpdate(actor, { reason, days: suspensionService.parseDays(days) });
+    }
+    const update = { isActive: status, ...suspensionService.clearedUpdate() };
+    if (status === "delete") {
         update.refreshToken = "";
-    } else {
-        update.suspendReason = "";
-        update.suspendedAt = null;
-        if (status === "delete") {
-            update.refreshToken = "";
-        }
     }
     return update;
 };
 
-const logStatus = (actor, user, status, reason) => {
+const lengthLabel = (days) => (days ? `${days}d` : "indefinite");
+
+// Logs the change and keeps the moderation history of the account (suspend / restore rows).
+const logStatus = async (actor, user, status, reason, days, previous, note) => {
     const action = { active: "restoreUser", suspended: "suspendUser", delete: "deleteUser" }[status];
+    if (status === "suspended") {
+        await suspensionService.recordSuspend(actor, user, { suspendReason: String(reason).trim().slice(0, 500), suspendedUntil: user.suspendedUntil ?? null }, suspensionService.parseDays(days));
+    } else if (status === "active" && previous === "suspended") {
+        await suspensionService.recordRestore(actor, user, note);
+    }
     return activityLogService.record({
         actor,
         action,
-        target: status === "suspended" ? `@${user.username} — ${String(reason).trim()}` : `@${user.username}`,
+        target: status === "suspended" ? `@${user.username} (${lengthLabel(suspensionService.parseDays(days))}) — ${String(reason).trim()}` : `@${user.username}`,
         level: status === "active" ? "info" : "warning",
     });
 };
@@ -320,7 +331,7 @@ const updateUser = async (actor, id, body = {}) => {
     if (String(actor._id) === String(id)) {
         throw new HttpError(400, "You cannot change your own account");
     }
-    const { role, status, suspendReason, fullname, email, phone, image } = body;
+    const { role, status, suspendReason, suspendDays, restoreNote, fullname, email, phone, image } = body;
     const target = await userRepository.findById(id);
     if (!target) {
         throw new HttpError(404, "User not found");
@@ -365,7 +376,7 @@ const updateUser = async (actor, id, body = {}) => {
             throw new HttpError(400, `Status must be one of: ${USER_STATUSES.join(", ")}`);
         }
         checkStatusChange(target, status);
-        Object.assign(update, statusUpdate(status, suspendReason));
+        Object.assign(update, statusUpdate(actor, status, suspendReason, suspendDays));
     }
     if (Object.keys(update).length === 0) {
         throw new HttpError(400, "Nothing to update");
@@ -377,13 +388,39 @@ const updateUser = async (actor, id, body = {}) => {
         await activityLogService.record({ actor, action: "changeRole", target: `${label}: ${target.role} → ${role}`, level: "warning" });
     }
     if (status !== undefined) {
-        await logStatus(actor, user, status, suspendReason);
+        await logStatus(actor, user, status, suspendReason, suspendDays, target.isActive, restoreNote);
     }
     if (update.fullname || update.email || update.phone !== undefined || update.image) {
         await activityLogService.record({ actor, action: "updateUser", target: label });
     }
     const stats = await statsOfUsers();
     return toUser(user.toObject(), stats.get(String(user._id)));
+};
+
+// Dedicated routes of the moderation panel (ADMIN-006). Nobody suspends their own account (403).
+const suspendUser = async (actor, id, { reason, days } = {}) => {
+    validId(id, "User not found");
+    if (String(actor._id) === String(id)) {
+        throw new HttpError(403, "You cannot suspend your own account");
+    }
+    return updateUser(actor, id, { status: "suspended", suspendReason: reason, suspendDays: days });
+};
+
+const restoreUser = async (actor, id, { note } = {}) => {
+    validId(id, "User not found");
+    if (String(actor._id) === String(id)) {
+        throw new HttpError(403, "You cannot change your own account");
+    }
+    return updateUser(actor, id, { status: "active", restoreNote: note });
+};
+
+const userSuspensions = async (id) => {
+    validId(id, "User not found");
+    const user = await adminRepository.findUserById(id);
+    if (!user) {
+        throw new HttpError(404, "User not found");
+    }
+    return suspensionService.history(user._id);
 };
 
 // Photo of an account: the URL of an uploaded image.
@@ -444,14 +481,14 @@ const BULK_LIMIT = 200;
 
 // The same state change for several accounts: the ones that cannot take it
 // (yourself, administrators, wrong current state) are skipped, not an error.
-const bulkUpdateUsers = async (actor, { ids, status, suspendReason } = {}) => {
+const bulkUpdateUsers = async (actor, { ids, status, suspendReason, suspendDays, restoreNote } = {}) => {
     if (!Array.isArray(ids) || ids.length === 0 || ids.length > BULK_LIMIT) {
         throw new HttpError(400, `Send between 1 and ${BULK_LIMIT} user ids`);
     }
     if (!USER_STATUSES.includes(status)) {
         throw new HttpError(400, `Status must be one of: ${USER_STATUSES.join(", ")}`);
     }
-    const update = statusUpdate(status, suspendReason);
+    statusUpdate(actor, status, suspendReason, suspendDays); // validates reason / length before anything changes
     const updated = [];
     const skipped = [];
     for (const id of [...new Set(ids.map(String))]) {
@@ -465,8 +502,8 @@ const bulkUpdateUsers = async (actor, { ids, status, suspendReason } = {}) => {
             skipped.push(id);
             continue;
         }
-        await userRepository.updateById(id, { ...update, updatedAt: new Date() });
-        await logStatus(actor, target, status, suspendReason);
+        const saved = await userRepository.updateById(id, { ...statusUpdate(actor, status, suspendReason, suspendDays), updatedAt: new Date() });
+        await logStatus(actor, saved ?? target, status, suspendReason, suspendDays, target.isActive, restoreNote);
         updated.push(id);
     }
     return { updated, skipped };
@@ -1045,6 +1082,9 @@ export default {
     listUsers,
     getUser,
     updateUser,
+    suspendUser,
+    restoreUser,
+    userSuspensions,
     changeUserRole,
     bulkUpdateUsers,
     createUser,

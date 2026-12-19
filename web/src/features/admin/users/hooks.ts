@@ -49,8 +49,8 @@ export const useAdminTrip = (id: string | null) =>
 export const useBulkUserStatus = () => {
   const refresh = useRefresh();
   return useMutation({
-    mutationFn: ({ids, status, reason}: {ids: string[]; status: UserStatusChange; reason?: string}) =>
-      patchUsersStatus(ids, status, reason),
+    mutationFn: ({ids, status, reason, days, note}: {ids: string[]; status: UserStatusChange; reason?: string; days?: number | null; note?: string}) =>
+      patchUsersStatus(ids, status, reason, days, note),
     onSuccess: refresh,
   });
 };

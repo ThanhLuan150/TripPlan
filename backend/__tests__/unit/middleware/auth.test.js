@@ -6,6 +6,8 @@ import { generateAccessToken, generateRefreshToken, verifyAccessToken } from "..
 import { mockReq, mockRes, runMiddleware } from "../../helpers/http.js";
 
 vi.mock("../../../src/repositories/userRepository.js", () => ({ default: { findById: vi.fn(), updateById: vi.fn() } }));
+vi.mock("../../../src/repositories/suspensionRepository.js", () => ({ default: { create: vi.fn(), listByUser: vi.fn(), findDue: vi.fn() } }));
+vi.mock("../../../src/services/activityLogService.js", () => ({ default: { record: vi.fn() } }));
 
 const userId = "64b000000000000000000001";
 const activeUser = (extra = {}) => ({
@@ -44,6 +46,37 @@ describe("authenticate", () => {
 
         const err = await runMiddleware(authenticate, bearer(generateAccessToken({ _id: userId })));
         expect(err).toMatchObject({ status: 401, message: "User not found" });
+    });
+
+    it("blocks a suspended account with 403 and tells why and until when", async () => {
+        const until = new Date(Date.now() + 86_400_000);
+        userRepository.findById.mockResolvedValue(activeUser({ isActive: "suspended", suspendReason: "Spam", suspendedUntil: until }));
+
+        const err = await runMiddleware(authenticate, bearer(generateAccessToken({ _id: userId })));
+
+        expect(err).toMatchObject({ status: 403, message: "The account has been suspended", body: { code: "ACCOUNT_SUSPENDED", reason: "Spam", until } });
+    });
+
+    it("an indefinite suspension has no end date", async () => {
+        userRepository.findById.mockResolvedValue(activeUser({ isActive: "suspended", suspendReason: "Abuse" }));
+
+        const err = await runMiddleware(authenticate, bearer(generateAccessToken({ _id: userId })));
+
+        expect(err).toMatchObject({ status: 403, body: { code: "ACCOUNT_SUSPENDED", until: null } });
+    });
+
+    it("restores the account on the first request after the end date", async () => {
+        const past = new Date(Date.now() - 1000);
+        const user = activeUser({ isActive: "suspended", suspendReason: "Spam", suspendedUntil: past });
+        userRepository.findById.mockResolvedValue(user);
+        userRepository.updateById.mockResolvedValue({ ...user, isActive: "active", suspendReason: "", suspendedUntil: null });
+        const req = bearer(generateAccessToken(user));
+
+        const err = await runMiddleware(authenticate, req);
+
+        expect(err).toBeUndefined();
+        expect(req.user.isActive).toBe("active");
+        expect(userRepository.updateById).toHaveBeenCalledWith(userId, expect.objectContaining({ isActive: "active", suspendedUntil: null }));
     });
 
     it("loads the user onto req for a valid token", async () => {

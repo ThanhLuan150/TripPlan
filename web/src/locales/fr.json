@@ -113,6 +113,14 @@
       "failed": "Impossible de mettre à jour le mot de passe",
       "mismatch": "Les mots de passe ne correspondent pas",
       "remember": "Vous vous souvenez de votre mot de passe ?"
+    },
+    "suspended": {
+      "title": "Votre compte est suspendu",
+      "reason": "Motif : {{reason}}",
+      "noReason": "Aucun motif n'a été indiqué.",
+      "until": "La suspension prend fin le {{date}}. Vous pourrez vous reconnecter ensuite.",
+      "indefinite": "La suspension n'a pas de date de fin. Contactez le support si vous pensez qu'il s'agit d'une erreur.",
+      "kept": "Vos voyages et contenus sont conservés."
     }
   },
   "home": {
@@ -1715,7 +1723,8 @@
         "overview": "Aperçu",
         "trips": "Plans de voyage",
         "challenges": "Défis et accomplissements",
-        "activity": "Historique d'activité"
+        "activity": "Historique d'activité",
+        "moderation": "Modération"
       },
       "trips": {
         "name": "Voyage",
@@ -1767,7 +1776,7 @@
           "user": "Utilise l'application Aloca : planifie des voyages, discute avec l'AI, participe à des défis. Aucun accès à la zone d'administration.",
           "admin": "Administration complète : gère les utilisateurs, le contenu, la modération et les paramètres système."
         },
-        "suspendText": "L'utilisateur est déconnecté et ne peut pas se connecter tant que le compte n'est pas réactivé.",
+        "suspendText": "L'utilisateur est déconnecté et ne peut plus utiliser Aloca jusqu'à la fin de la suspension ou le rétablissement du compte par un admin. Ses données et contenus sont conservés.",
         "suspendMany": "Suspendre {{count}} comptes",
         "reason": "Motif de la suspension",
         "reasonPlaceholder": "Ex. : violation des règles de la communauté, spam…",
@@ -1785,7 +1794,21 @@
         "uploading": "Téléchargement…",
         "createText": "Crée un compte qui est déjà actif. L'utilisateur peut modifier le mot de passe via \"Mot de passe oublié\".",
         "createAccount": "Créer un compte",
-        "passwordHint": "Au moins 8 caractères."
+        "passwordHint": "Au moins 8 caractères.",
+        "duration": "Durée de la suspension",
+        "durationHelp": "Le compte est rétabli automatiquement à l'échéance.",
+        "durations": {
+          "d1": "1 jour",
+          "d3": "3 jours",
+          "d7": "7 jours",
+          "d14": "14 jours",
+          "d30": "30 jours",
+          "d90": "90 jours",
+          "d365": "1 an",
+          "indefinite": "Indéfinie (jusqu'à rétablissement par un admin)"
+        },
+        "restoreNote": "Note (facultative)",
+        "restoreNotePlaceholder": "Ex. : recours accepté…"
       },
       "errors": {
         "generic": "L'action n'a pas pu être effectuée. Veuillez réessayer.",
@@ -1819,7 +1842,28 @@
         "created": "Compte créé"
       },
       "add": "Ajouter un utilisateur",
-      "community": "Communauté"
+      "community": "Communauté",
+      "suspension": {
+        "until": "Jusqu'au {{date}}",
+        "indefinite": "Indéfiniment",
+        "by": "par {{name}}",
+        "auto": "Rétabli automatiquement à l'échéance."
+      },
+      "moderation": {
+        "title": "Historique de modération",
+        "empty": "Aucune suspension enregistrée pour ce compte.",
+        "suspend": "Suspendu",
+        "restore": "Rétabli",
+        "expire": "Suspension terminée automatiquement",
+        "reason": "Motif",
+        "note": "Note",
+        "until": "Jusqu'au {{date}}",
+        "indefinite": "Indéfinie",
+        "days": "{{count}} jour",
+        "days_other": "{{count}} jours",
+        "by": "Par {{name}}",
+        "system": "Système"
+      }
     },
     "trips": {
       "title": "Voyages",
@@ -2236,7 +2280,8 @@
         "removeGroupExpense": "Dépense de groupe supprimée",
         "voidSettlement": "Paiement de groupe annulé",
         "clearWeatherCache": "Cache météo vidé",
-        "clearCurrencyCache": "Cache des taux de change vidé"
+        "clearCurrencyCache": "Cache des taux de change vidé",
+        "expireSuspension": "Suspension terminée automatiquement"
       }
     },
     "rolesPage": {

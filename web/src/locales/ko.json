@@ -113,6 +113,14 @@
       "failed": "비밀번호를 변경하지 못했습니다",
       "mismatch": "비밀번호가 일치하지 않습니다",
       "remember": "비밀번호가 기억나셨나요?"
+    },
+    "suspended": {
+      "title": "계정이 정지되었습니다",
+      "reason": "사유: {{reason}}",
+      "noReason": "기록된 사유가 없습니다.",
+      "until": "정지는 {{date}}에 종료됩니다. 그 이후 다시 로그인할 수 있습니다.",
+      "indefinite": "정지에 종료일이 없습니다. 오류라고 생각되면 지원팀에 문의하세요.",
+      "kept": "여행과 콘텐츠는 유지됩니다."
     }
   },
   "home": {
@@ -1712,7 +1720,8 @@
         "overview": "개요",
         "trips": "여행 계획",
         "challenges": "도전 과제 및 성취",
-        "activity": "활동 기록"
+        "activity": "활동 기록",
+        "moderation": "모더레이션"
       },
       "trips": {
         "name": "여행",
@@ -1764,7 +1773,7 @@
           "user": "Aloca 앱 사용: 여행 계획, AI와 채팅, 챌린지 참여. 관리자 구역 접근 불가.",
           "admin": "전체 관리: 사용자, 콘텐츠, 모더레이션 및 시스템 설정 관리."
         },
-        "suspendText": "사용자가 로그아웃되며 계정이 재활성화될 때까지 로그인할 수 없습니다.",
+        "suspendText": "사용자는 로그아웃되며 정지 기간이 끝나거나 관리자가 계정을 복구할 때까지 Aloca를 사용할 수 없습니다. 데이터와 콘텐츠는 유지됩니다.",
         "suspendMany": "{{count}}개 계정 정지",
         "reason": "정지 사유",
         "reasonPlaceholder": "예: 커뮤니티 가이드라인 위반, 스팸…",
@@ -1782,7 +1791,21 @@
         "uploading": "업로드 중…",
         "createText": "이미 활성화된 계정을 생성합니다. 사용자는 \"비밀번호 찾기\"를 통해 비밀번호를 변경할 수 있습니다.",
         "createAccount": "계정 생성",
-        "passwordHint": "8자 이상 입력하세요."
+        "passwordHint": "8자 이상 입력하세요.",
+        "duration": "정지 기간",
+        "durationHelp": "기간이 끝나면 계정이 자동으로 복구됩니다.",
+        "durations": {
+          "d1": "1일",
+          "d3": "3일",
+          "d7": "7일",
+          "d14": "14일",
+          "d30": "30일",
+          "d90": "90일",
+          "d365": "1년",
+          "indefinite": "무기한 (관리자가 복구할 때까지)"
+        },
+        "restoreNote": "메모(선택)",
+        "restoreNotePlaceholder": "예: 이의 제기 수락…"
       },
       "errors": {
         "generic": "작업을 완료할 수 없습니다. 다시 시도해 주세요.",
@@ -1816,7 +1839,28 @@
         "created": "계정이 생성되었습니다."
       },
       "add": "사용자 추가",
-      "community": "커뮤니티"
+      "community": "커뮤니티",
+      "suspension": {
+        "until": "{{date}}까지",
+        "indefinite": "무기한",
+        "by": "{{name}}",
+        "auto": "기간이 끝나면 자동으로 복구됩니다."
+      },
+      "moderation": {
+        "title": "모더레이션 기록",
+        "empty": "이 계정의 정지 기록이 없습니다.",
+        "suspend": "정지됨",
+        "restore": "복구됨",
+        "expire": "정지 기간 자동 종료",
+        "reason": "사유",
+        "note": "메모",
+        "until": "{{date}}까지",
+        "indefinite": "무기한",
+        "days": "{{count}}일",
+        "days_other": "{{count}}일",
+        "by": "처리자: {{name}}",
+        "system": "시스템"
+      }
     },
     "trips": {
       "title": "여행",
@@ -2233,7 +2277,8 @@
         "removeGroupExpense": "그룹 지출 삭제",
         "voidSettlement": "그룹 결제 취소",
         "clearWeatherCache": "날씨 캐시를 지웠습니다",
-        "clearCurrencyCache": "환율 캐시를 지웠습니다"
+        "clearCurrencyCache": "환율 캐시를 지웠습니다",
+        "expireSuspension": "정지 기간 자동 종료"
       }
     },
     "rolesPage": {

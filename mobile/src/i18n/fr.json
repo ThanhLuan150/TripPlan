@@ -1061,6 +1061,14 @@
     "forgot": {
       "title": "Mot de passe oublié",
       "email": "E-mail d'inscription"
+    },
+    "suspended": {
+      "title": "Votre compte est suspendu",
+      "reason": "Motif : {{reason}}",
+      "noReason": "Aucun motif n'a été indiqué.",
+      "until": "La suspension prend fin le {{date}}. Vous pourrez vous reconnecter ensuite.",
+      "indefinite": "La suspension n'a pas de date de fin. Contactez le support si vous pensez qu'il s'agit d'une erreur.",
+      "kept": "Vos voyages et contenus sont conservés."
     }
   },
   "home": {

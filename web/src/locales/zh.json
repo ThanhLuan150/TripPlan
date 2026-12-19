@@ -113,6 +113,14 @@
       "failed": "无法更新密码",
       "mismatch": "两次输入的密码不一致",
       "remember": "想起密码了？"
+    },
+    "suspended": {
+      "title": "您的账号已被封停",
+      "reason": "原因:{{reason}}",
+      "noReason": "未记录原因。",
+      "until": "封停将于 {{date}} 结束,之后您可以重新登录。",
+      "indefinite": "此封停没有结束日期。如认为有误,请联系支持团队。",
+      "kept": "您的行程和内容均已保留。"
     }
   },
   "home": {
@@ -1712,7 +1720,8 @@
         "overview": "概览",
         "trips": "行程计划",
         "challenges": "挑战与成就",
-        "activity": "活动历史"
+        "activity": "活动历史",
+        "moderation": "审核"
       },
       "trips": {
         "name": "行程",
@@ -1764,7 +1773,7 @@
           "user": "使用 Aloca 应用：规划行程、与 AI 聊天、参与挑战。无权访问管理后台。",
           "admin": "完全管理权限：管理用户、内容、审核及系统设置。"
         },
-        "suspendText": "用户已被登出，在账号重新激活之前将无法登录。",
+        "suspendText": "该用户将被登出，在封停结束或管理员恢复账号之前无法使用 Aloca。其数据和内容将被保留。",
         "suspendMany": "封禁 {{count}} 个账号",
         "reason": "封禁原因",
         "reasonPlaceholder": "例如：违反社区准则、垃圾信息…",
@@ -1782,7 +1791,21 @@
         "uploading": "正在上传…",
         "createText": "创建一个已激活的账户。用户可以通过“忘记密码”来修改密码。",
         "createAccount": "创建账户",
-        "passwordHint": "至少 8 个字符。"
+        "passwordHint": "至少 8 个字符。",
+        "duration": "封停时长",
+        "durationHelp": "到期后账号将自动恢复。",
+        "durations": {
+          "d1": "1 天",
+          "d3": "3 天",
+          "d7": "7 天",
+          "d14": "14 天",
+          "d30": "30 天",
+          "d90": "90 天",
+          "d365": "1 年",
+          "indefinite": "无限期(直到管理员恢复)"
+        },
+        "restoreNote": "备注(可选)",
+        "restoreNotePlaceholder": "例如:申诉已通过…"
       },
       "errors": {
         "generic": "操作无法完成，请重试。",
@@ -1816,7 +1839,28 @@
         "created": "账户已创建"
       },
       "add": "添加用户",
-      "community": "社区"
+      "community": "社区",
+      "suspension": {
+        "until": "至 {{date}}",
+        "indefinite": "无限期",
+        "by": "操作人:{{name}}",
+        "auto": "到期后自动恢复。"
+      },
+      "moderation": {
+        "title": "审核记录",
+        "empty": "此账号没有封停记录。",
+        "suspend": "已封停",
+        "restore": "已恢复",
+        "expire": "封停到期,自动结束",
+        "reason": "原因",
+        "note": "备注",
+        "until": "至 {{date}}",
+        "indefinite": "无限期",
+        "days": "{{count}} 天",
+        "days_other": "{{count}} 天",
+        "by": "操作人:{{name}}",
+        "system": "系统"
+      }
     },
     "trips": {
       "title": "行程",
@@ -2233,7 +2277,8 @@
         "removeGroupExpense": "删除了团体费用",
         "voidSettlement": "撤销了团体付款",
         "clearWeatherCache": "清除了天气缓存",
-        "clearCurrencyCache": "清除了汇率缓存"
+        "clearCurrencyCache": "清除了汇率缓存",
+        "expireSuspension": "封停到期,自动结束"
       }
     },
     "rolesPage": {

@@ -101,7 +101,14 @@ export default function UserTable({
       key: 'status',
       header: t('admin.users.columns.status'),
       cell: user => (
-        <AdminStatusBadge tone={userStatusBadge[user.status].tone}>{t(userStatusBadge[user.status].labelKey)}</AdminStatusBadge>
+        <div>
+          <AdminStatusBadge tone={userStatusBadge[user.status].tone}>{t(userStatusBadge[user.status].labelKey)}</AdminStatusBadge>
+          {user.status === 'suspended' && (
+            <p className="mt-1 text-xs text-slate-500">
+              {user.suspendedUntil ? t('admin.users.suspension.until', {date: format.date(user.suspendedUntil)}) : t('admin.users.suspension.indefinite')}
+            </p>
+          )}
+        </div>
       ),
     },
     {key: 'joined', header: t('admin.users.columns.joined'), hideBelow: 'lg', cell: user => format.date(user.createdAt)},

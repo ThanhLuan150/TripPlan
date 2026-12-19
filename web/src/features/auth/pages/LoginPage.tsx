@@ -1,5 +1,6 @@
 import {Formik} from 'formik';
 import {useMutation, useQueryClient} from '@tanstack/react-query';
+import {useState} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {routes} from '@/app/routes';
@@ -11,6 +12,8 @@ import {apiStatus, connectionErrorKey} from '@/lib/apiClient';
 import {authApi} from '../api/authApi';
 import AuthShell, {AuthLink} from '../components/AuthShell';
 import PasswordInput from '../components/PasswordInput';
+import SuspendedNotice from '../components/SuspendedNotice';
+import {clearNotice, noticeFromError, readNotice, saveNotice, type SuspensionNotice} from '../suspension';
 import {homeRouteFor, saveSession} from '../store/session';
 import {resetChatCache} from '@/features/assistant/store/chatCache';
 import {profileApi} from '@/features/profile/api/profileApi';
@@ -23,12 +26,15 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
+  // set when the account is suspended (sign-in refused, or a signed-in session ended by a suspension)
+  const [suspended, setSuspended] = useState<SuspensionNotice | null>(readNotice);
 
   const login = useMutation({
     mutationFn: (data: LoginInput) => authApi.login(data),
     onSuccess: async session => {
       // a different account may sign in on this browser without a logout: nothing cached for
       // the previous user (trips, favorites, chats...) may be shown to the new one
+      clearNotice();
       queryClient.clear();
       resetChatCache();
       saveSession(session);
@@ -49,6 +55,14 @@ export default function LoginPage() {
       navigate(setup ? routes.Preferences : target, {replace: true, state: setup ? {setup: true, next: target} : undefined});
     },
     onError: error => {
+      const notice = noticeFromError(error);
+      if (notice) {
+        saveNotice(notice);
+        setSuspended(notice);
+        return;
+      }
+      setSuspended(null);
+      clearNotice();
       const status = apiStatus(error);
       let text = t('auth.login.failed');
       if (connectionErrorKey(error)) {
@@ -70,6 +84,7 @@ export default function LoginPage() {
           <AuthLink to={routes.Registration}>{t('auth.login.signUp')}</AuthLink>
         </p>
       }>
+      {suspended && <SuspendedNotice notice={suspended} />}
       <Formik
         initialValues={{username: '', password: ''}}
         validationSchema={loginSchema}

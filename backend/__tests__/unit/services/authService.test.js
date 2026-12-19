@@ -18,6 +18,7 @@ vi.mock("../../../src/repositories/userRepository.js", () => ({
         updateById: vi.fn(),
     },
 }));
+vi.mock("../../../src/repositories/suspensionRepository.js", () => ({ default: { create: vi.fn() } }));
 vi.mock("../../../src/services/activityLogService.js", () => ({ default: { record: vi.fn() } }));
 vi.mock("../../../src/utils/mailer.js", () => ({ sendPasswordResetEmail: vi.fn() }));
 
@@ -103,6 +104,43 @@ describe("login", () => {
         userRepository.findByUsername.mockResolvedValue(state && user(state));
 
         await expect(authService.login({ username: "traveler", password: "secret123" })).rejects.toMatchObject({ status, message });
+    });
+
+    it("tells a suspended user why and until when", async () => {
+        const until = new Date(Date.now() + 86_400_000);
+        userRepository.findByUsername.mockResolvedValue(user({ isActive: "suspended", suspendReason: "Spam", suspendedUntil: until }));
+
+        await expect(authService.login({ username: "traveler", password: "secret123" })).rejects.toMatchObject({
+            status: 403,
+            body: { code: "ACCOUNT_SUSPENDED", reason: "Spam", until },
+        });
+    });
+
+    it("signs in again once a temporary suspension is over", async () => {
+        const suspended = user({ isActive: "suspended", suspendReason: "Spam", suspendedUntil: new Date(Date.now() - 1000) });
+        userRepository.findByUsername.mockResolvedValue(suspended);
+        userRepository.updateById.mockImplementation(async (id, update) => user(update));
+
+        const result = await authService.login({ username: "traveler", password: "secret123" });
+
+        expect(result.message).toBe("Login successfully");
+        expect(userRepository.updateById).toHaveBeenCalledWith(USER_ID, expect.objectContaining({ isActive: "active", suspendedUntil: null }));
+    });
+
+    it("does not reveal the reason or the end date without the right password", async () => {
+        userRepository.findByUsername.mockResolvedValue(user({ isActive: "suspended", suspendReason: "Spam" }));
+
+        const err = await authService.login({ username: "traveler", password: "wrong" }).catch((e) => e);
+
+        expect(err).toMatchObject({ status: 401, message: "Incorrect password" });
+        expect(err.body).toEqual({});
+        await expect(authService.login({ username: "traveler" })).rejects.toMatchObject({ status: 404 });
+    });
+
+    it("an indefinite suspension has no end date in the answer", async () => {
+        userRepository.findByUsername.mockResolvedValue(user({ isActive: "suspended", suspendReason: "Abuse" }));
+
+        await expect(authService.login({ username: "traveler", password: "secret123" })).rejects.toMatchObject({ status: 403, body: { until: null } });
     });
 
     it("activates an old never-confirmed account on its first sign-in", async () => {

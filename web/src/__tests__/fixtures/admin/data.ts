@@ -88,6 +88,8 @@ export const mockUsers: AdminUser[] = people.map(([fullname, city], i) => {
     status: i % 7 === 5 ? 'notActive' : i % 11 === 8 ? 'delete' : i % 13 === 4 ? 'suspended' : 'active',
     suspendReason: i % 13 === 4 ? 'Spam' : '',
     suspendedAt: i % 13 === 4 ? ago(3) : null,
+    suspendedUntil: i % 13 === 4 ? ago(-4) : null,
+    suspendedBy: i % 13 === 4 ? 'Admin' : '',
     level: between(i, 1, 12),
     experience: between(i + 100, 0, 4800),
     createdAt: ago(i * 9 + between(i + 200, 0, 8)),

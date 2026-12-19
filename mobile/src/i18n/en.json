@@ -1138,6 +1138,14 @@
       "checkText": "We sent a password reset link to {{email}}.",
       "checkHint": "Open the link in the email to choose a new password. It works once and expires in 15 minutes.",
       "resend": "Send the link again"
+    },
+    "suspended": {
+      "title": "Your account is suspended",
+      "reason": "Reason: {{reason}}",
+      "noReason": "No reason was given.",
+      "until": "The suspension ends on {{date}}. You can sign in again after that.",
+      "indefinite": "The suspension has no end date. Contact support if you think this is a mistake.",
+      "kept": "Your trips and content are kept."
     }
   },
   "home": {

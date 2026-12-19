@@ -1,9 +1,10 @@
 import {useId, useRef, useState, type KeyboardEvent} from 'react';
 import {useTranslation} from 'react-i18next';
 import type {AdminUserDetail} from '../types';
+import ModerationPanel from './ModerationPanel';
 import {ActivityPanel, ChallengesPanel, OverviewPanel, TripsPanel} from './UserTabPanels';
 
-const TABS = ['overview', 'trips', 'challenges', 'activity'] as const;
+const TABS = ['overview', 'trips', 'challenges', 'activity', 'moderation'] as const;
 type Tab = (typeof TABS)[number];
 
 // Overview / Trip plans / Challenges / Activity history (WAI-ARIA tabs: arrow
@@ -57,6 +58,7 @@ export default function UserDetailTabs({detail}: {detail: AdminUserDetail}) {
         {active === 'trips' && <TripsPanel trips={detail.trips} />}
         {active === 'challenges' && <ChallengesPanel challenges={detail.challenges} />}
         {active === 'activity' && <ActivityPanel detail={detail} />}
+        {active === 'moderation' && <ModerationPanel history={detail.suspensions ?? []} />}
       </div>
     </div>
   );

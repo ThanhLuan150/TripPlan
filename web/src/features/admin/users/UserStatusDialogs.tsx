@@ -2,6 +2,7 @@ import {useId, useState} from 'react';
 import FieldError from '@/components/ui/FieldError';
 import {useTranslation} from 'react-i18next';
 import AdminModal from '../components/AdminModal';
+import AdminSelect from '../components/AdminSelect';
 import {adminButton, adminInput} from '../components/styles';
 import type {AdminUser} from '../types';
 import {UserSummaryList} from './UserSummary';
@@ -20,19 +21,40 @@ const ErrorNote = ({error}: {error?: string}) =>
     </p>
   ) : null;
 
-// Suspend one or several accounts: the reason is required. The users cannot
-// sign in until an admin reactivates the account.
-export function UserSuspendDialog({users, busy, error, onSubmit, onClose}: DialogProps & {onSubmit: (reason: string) => void}) {
+// Lengths an admin can pick: days, or "indefinite" (until an admin restores the account).
+export const SUSPENSION_DURATIONS = [
+  {value: '1', days: 1, labelKey: 'd1'},
+  {value: '3', days: 3, labelKey: 'd3'},
+  {value: '7', days: 7, labelKey: 'd7'},
+  {value: '14', days: 14, labelKey: 'd14'},
+  {value: '30', days: 30, labelKey: 'd30'},
+  {value: '90', days: 90, labelKey: 'd90'},
+  {value: '365', days: 365, labelKey: 'd365'},
+  {value: 'indefinite', days: null, labelKey: 'indefinite'},
+] as const;
+
+export const DEFAULT_DURATION = '7';
+
+// Suspend one or several accounts: the reason is required and so is a length (days or indefinite).
+// The users cannot use the app until the time is up or an admin restores the account; their data is kept.
+export function UserSuspendDialog({
+  users,
+  busy,
+  error,
+  onSubmit,
+  onClose,
+}: DialogProps & {onSubmit: (reason: string, days: number | null) => void}) {
   const {t} = useTranslation();
   const id = useId();
   const [reason, setReason] = useState('');
+  const [duration, setDuration] = useState<string>(DEFAULT_DURATION);
   const [submitted, setSubmitted] = useState(false);
   const missing = reason.trim().length < 3;
 
   const submit = () => {
     setSubmitted(true);
     if (!missing) {
-      onSubmit(reason.trim());
+      onSubmit(reason.trim(), SUSPENSION_DURATIONS.find(option => option.value === duration)?.days ?? null);
     }
   };
 
@@ -56,6 +78,18 @@ export function UserSuspendDialog({users, busy, error, onSubmit, onClose}: Dialo
       <div className="space-y-4">
         <ErrorNote error={error} />
         <UserSummaryList users={users} />
+        <div>
+          <label htmlFor={`${id}-duration`} className="mb-1 block text-sm font-medium text-slate-700">
+            {t('admin.users.dialogs.duration')}
+          </label>
+          <AdminSelect
+            id={`${id}-duration`}
+            value={duration}
+            onChange={setDuration}
+            options={SUSPENSION_DURATIONS.map(option => ({value: option.value, label: t(`admin.users.dialogs.durations.${option.labelKey}`)}))}
+          />
+          <p className="mt-1 text-xs text-slate-500">{t('admin.users.dialogs.durationHelp')}</p>
+        </div>
         <div>
           <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
             {t('admin.users.dialogs.reason')}
@@ -81,8 +115,11 @@ export function UserSuspendDialog({users, busy, error, onSubmit, onClose}: Dialo
 }
 
 // Reactivate (unlock) one or several accounts.
-export function UserReactivateDialog({users, busy, error, onSubmit, onClose}: DialogProps & {onSubmit: () => void}) {
+// An optional note is kept in the moderation history of the account.
+export function UserReactivateDialog({users, busy, error, onSubmit, onClose}: DialogProps & {onSubmit: (note?: string) => void}) {
   const {t} = useTranslation();
+  const id = useId();
+  const [note, setNote] = useState('');
   return (
     <AdminModal
       title={users.length > 1 ? t('admin.users.dialogs.reactivateMany', {count: users.length}) : t('admin.users.reactivateAccount')}
@@ -95,7 +132,7 @@ export function UserReactivateDialog({users, busy, error, onSubmit, onClose}: Di
           <button type="button" className={adminButton.secondary} onClick={onClose} disabled={busy}>
             {t('common.cancel')}
           </button>
-          <button type="button" className={adminButton.primary} disabled={busy} onClick={onSubmit}>
+          <button type="button" className={adminButton.primary} disabled={busy} onClick={() => onSubmit(note.trim() || undefined)}>
             {busy ? t('admin.users.dialogs.saving') : t('admin.users.dialogs.confirmReactivation')}
           </button>
         </>
@@ -103,6 +140,20 @@ export function UserReactivateDialog({users, busy, error, onSubmit, onClose}: Di
       <div className="space-y-4">
         <ErrorNote error={error} />
         <UserSummaryList users={users} />
+        <div>
+          <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
+            {t('admin.users.dialogs.restoreNote')}
+          </label>
+          <textarea
+            id={id}
+            rows={2}
+            maxLength={500}
+            value={note}
+            onChange={e => setNote(e.target.value)}
+            placeholder={t('admin.users.dialogs.restoreNotePlaceholder')}
+            className={`${adminInput} h-auto resize-none py-2`}
+          />
+        </div>
       </div>
     </AdminModal>
   );

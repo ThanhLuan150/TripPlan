@@ -27,5 +27,6 @@ export interface BulkResult {
   skipped: string[];
 }
 
-export const patchUsersStatus = async (ids: string[], status: UserStatusChange, suspendReason?: string) =>
-  (await api.post<BulkResult>('/admin/users/bulk-status', {ids, status, suspendReason})).data;
+// suspendDays: length of a suspension in days (null / omitted = indefinite)
+export const patchUsersStatus = async (ids: string[], status: UserStatusChange, suspendReason?: string, suspendDays?: number | null, restoreNote?: string) =>
+  (await api.post<BulkResult>('/admin/users/bulk-status', {ids, status, suspendReason, suspendDays, restoreNote})).data;

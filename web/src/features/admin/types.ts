@@ -21,6 +21,10 @@ export interface AdminUser {
   // why an admin suspended the account (status "suspended")
   suspendReason: string;
   suspendedAt: string | null;
+  // end of a temporary suspension; null = indefinite
+  suspendedUntil: string | null;
+  // admin who suspended the account
+  suspendedBy: string;
   level: number;
   experience: number;
   createdAt: string;
@@ -64,6 +68,23 @@ export interface AdminUserDetail {
   trips: AdminTrip[];
   challenges: AdminUserChallenge[];
   activity: AdminUserActivity[];
+  // moderation history, newest first
+  suspensions?: AdminSuspension[];
+}
+
+// One row of the moderation history of an account (GET /admin/users/:id/suspensions)
+export type SuspensionKind = 'suspend' | 'restore' | 'expire';
+
+export interface AdminSuspension {
+  id: string;
+  kind: SuspensionKind;
+  reason: string;
+  // end of the suspension; null = indefinite (and for restore / expire rows)
+  until: string | null;
+  days: number | null;
+  // who did it: an admin, or "system" for an automatic expiry
+  actor: string;
+  at: string;
 }
 
 // Fields an admin may change (PATCH /admin/users/:id)
@@ -74,6 +95,10 @@ export interface AdminUserUpdate {
   role?: Role;
   status?: 'active' | 'suspended' | 'delete';
   suspendReason?: string;
+  // length of a suspension in days; empty = indefinite
+  suspendDays?: number | null;
+  // note kept in the history when an account is restored
+  restoreNote?: string;
   // URL of an uploaded photo
   image?: string;
 }
@@ -294,6 +319,7 @@ export type LogAction =
   | 'deleteUser'
   | 'restoreUser'
   | 'suspendUser'
+  | 'expireSuspension'
   | 'updateUser'
   | 'changeRole'
   | 'updatePermissions'

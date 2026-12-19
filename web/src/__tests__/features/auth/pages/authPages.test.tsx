@@ -9,6 +9,7 @@ import RegisterPage from '@/features/auth/pages/RegisterPage';
 import ForgotPasswordPage from '@/features/auth/pages/ForgotPasswordPage';
 import NewPasswordPage from '@/features/auth/pages/NewPasswordPage';
 import {getSession, saveSession} from '@/features/auth/store/session';
+import {clearNotice, saveNotice} from '@/features/auth/suspension';
 import {storage} from '@/lib/storage';
 import {
   currentPath,
@@ -84,6 +85,43 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText(t('auth.login.password')), password);
     await user.click(screen.getByRole('button', {name: t('auth.login.submit')}));
   };
+
+  it('tells a suspended user why and until when, and does not sign in', async () => {
+    vi.mocked(authApi.login).mockRejectedValue(
+      httpError(403, {message: 'The account has been suspended', code: 'ACCOUNT_SUSPENDED', reason: 'Spam links', until: '2099-01-01T10:00:00.000Z'}),
+    );
+    renderWithProviders(<LoginPage />, {route: '/login'});
+
+    await fill();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(t('auth.suspended.title'));
+    expect(alert).toHaveTextContent(t('auth.suspended.reason', {reason: 'Spam links'}));
+    expect(alert).toHaveTextContent(t('auth.suspended.kept'));
+    expect(alert).not.toHaveTextContent(t('auth.suspended.indefinite'));
+    expect(getSession()).toBeNull();
+    clearNotice();
+  });
+
+  it('an indefinite suspension has no end date in the notice', async () => {
+    vi.mocked(authApi.login).mockRejectedValue(httpError(403, {code: 'ACCOUNT_SUSPENDED', reason: '', until: null}));
+    renderWithProviders(<LoginPage />, {route: '/login'});
+
+    await fill();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(t('auth.suspended.noReason'));
+    expect(alert).toHaveTextContent(t('auth.suspended.indefinite'));
+    clearNotice();
+  });
+
+  it('shows the notice of a session that a suspension ended (kept across the redirect)', () => {
+    saveNotice({reason: 'Spam', until: null});
+    renderWithProviders(<LoginPage />, {route: '/login'});
+
+    expect(screen.getByRole('alert')).toHaveTextContent(t('auth.suspended.title'));
+    clearNotice();
+  });
 
   it('shows the validation errors', async () => {
     const user = userEvent.setup();

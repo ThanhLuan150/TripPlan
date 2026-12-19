@@ -14,6 +14,44 @@ export const api = axios.create({
   headers: {'ngrok-skip-browser-warning': '1'},
 });
 
+// Suspended account (ADMIN-006): the backend answers 403 { code: "ACCOUNT_SUSPENDED", reason, until } to the
+// sign-in and to every authenticated request (until: null = indefinite).
+export interface SuspensionNotice {
+  reason: string;
+  until: string | null;
+}
+
+export const suspensionNotice = (e: unknown): SuspensionNotice | null => {
+  const res = (e as {response?: {status?: number; data?: {code?: string; reason?: string; until?: string | null}}})?.response;
+  if (res?.status !== 403 || res.data?.code !== 'ACCOUNT_SUSPENDED') {
+    return null;
+  }
+  return {reason: res.data.reason ?? '', until: res.data.until ?? null};
+};
+
+// What the user is told: why, until when (or no end date), and that nothing was deleted.
+export const suspensionText = (n: SuspensionNotice) =>
+  [
+    i18n.t('auth.suspended.title'),
+    n.reason ? i18n.t('auth.suspended.reason', {reason: n.reason}) : i18n.t('auth.suspended.noReason'),
+    n.until
+      ? i18n.t('auth.suspended.until', {date: new Date(n.until).toLocaleString(i18n.language)})
+      : i18n.t('auth.suspended.indefinite'),
+    i18n.t('auth.suspended.kept'),
+  ].join('\n');
+
+// Kept across the sign-out a suspension causes, so the sign-in screen can say why.
+let pendingNotice: SuspensionNotice | null = null;
+// Read once: the sign-in screen shows it, then it is gone.
+export const takePendingNotice = () => {
+  const notice = pendingNotice;
+  pendingNotice = null;
+  return notice;
+};
+export const clearPendingNotice = () => {
+  pendingNotice = null;
+};
+
 let onUnauthorized: () => void = () => {};
 export const setOnUnauthorized = (fn: () => void) => {
   onUnauthorized = fn;
@@ -38,7 +76,13 @@ api.interceptors.response.use(
   async error => {
     const status = error?.response?.status;
     const url: string = error?.config?.url ?? '';
-    if (
+    const suspended = suspensionNotice(error);
+    if (suspended && error?.config?.headers?.Authorization && !url.startsWith('/auth/')) {
+      // suspended while signed in: signed out, the sign-in screen says why
+      pendingNotice = suspended;
+      await clearSession();
+      onUnauthorized();
+    } else if (
       status === 401 &&
       error?.config?.headers?.Authorization &&
       !url.startsWith('/auth/')
@@ -66,7 +110,15 @@ export const apiStatus = (e: unknown): number | undefined =>
 export const isPermissionDenied = (e: unknown) =>
   apiStatus(e) === 403 && apiMessage(e) === 'Permission denied';
 
-export const errorText = (e: unknown) =>
+export const errorText = (e: unknown) => {
+  const notice = suspensionNotice(e);
+  if (notice) {
+    return suspensionText(notice);
+  }
+  return errorTextOf(e);
+};
+
+const errorTextOf = (e: unknown) =>
   (isPermissionDenied(e) ? i18n.t('common.permissionDenied') : apiMessage(e)) ??
   i18n.t(
     (e as {response?: unknown})?.response ? 'common.error' : 'common.network',

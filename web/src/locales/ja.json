@@ -113,6 +113,14 @@
       "failed": "パスワードを更新できませんでした",
       "mismatch": "パスワードが一致しません",
       "remember": "パスワードを思い出しましたか？"
+    },
+    "suspended": {
+      "title": "アカウントは停止されています",
+      "reason": "理由: {{reason}}",
+      "noReason": "理由は記録されていません。",
+      "until": "停止は{{date}}に終了します。その後に再度ログインできます。",
+      "indefinite": "停止に終了日はありません。誤りだと思われる場合はサポートにご連絡ください。",
+      "kept": "旅行とコンテンツは保持されています。"
     }
   },
   "home": {
@@ -1712,7 +1720,8 @@
         "overview": "概要",
         "trips": "旅行プラン",
         "challenges": "チャレンジ＆実績",
-        "activity": "アクティビティ履歴"
+        "activity": "アクティビティ履歴",
+        "moderation": "モデレーション"
       },
       "trips": {
         "name": "旅行",
@@ -1764,7 +1773,7 @@
           "user": "Alocaアプリの利用：旅行プランの作成、AIとのチャット、チャレンジへの参加。管理画面へのアクセス権限はありません。",
           "admin": "完全な管理者権限：ユーザー、コンテンツ、モデレーション、システム設定の管理。"
         },
-        "suspendText": "ユーザーはサインアウトされ、アカウントが再有効化されるまでサインインできなくなります。",
+        "suspendText": "ユーザーはログアウトされ、停止期間が終了するか管理者がアカウントを復旧するまでAlocaを利用できません。データとコンテンツは保持されます。",
         "suspendMany": "{{count}}件のアカウントを停止",
         "reason": "停止理由",
         "reasonPlaceholder": "例：コミュニティガイドライン違反、スパムなど…",
@@ -1782,7 +1791,21 @@
         "uploading": "アップロード中…",
         "createText": "すでに有効なアカウントを作成します。ユーザーは「パスワードをお忘れですか」からパスワードを変更できます。",
         "createAccount": "アカウントを作成",
-        "passwordHint": "8文字以上。"
+        "passwordHint": "8文字以上。",
+        "duration": "停止期間",
+        "durationHelp": "期間が終了するとアカウントは自動的に復旧します。",
+        "durations": {
+          "d1": "1日",
+          "d3": "3日",
+          "d7": "7日",
+          "d14": "14日",
+          "d30": "30日",
+          "d90": "90日",
+          "d365": "1年",
+          "indefinite": "無期限(管理者が復旧するまで)"
+        },
+        "restoreNote": "メモ(任意)",
+        "restoreNotePlaceholder": "例: 異議申し立てを承認…"
       },
       "errors": {
         "generic": "処理を完了できませんでした。もう一度お試しください。",
@@ -1816,7 +1839,28 @@
         "created": "アカウントを作成しました"
       },
       "add": "ユーザーを追加",
-      "community": "コミュニティ"
+      "community": "コミュニティ",
+      "suspension": {
+        "until": "{{date}}まで",
+        "indefinite": "無期限",
+        "by": "{{name}}による",
+        "auto": "期間が終了すると自動的に復旧します。"
+      },
+      "moderation": {
+        "title": "モデレーション履歴",
+        "empty": "このアカウントの停止履歴はありません。",
+        "suspend": "停止",
+        "restore": "復旧",
+        "expire": "停止期間が自動終了",
+        "reason": "理由",
+        "note": "メモ",
+        "until": "{{date}}まで",
+        "indefinite": "無期限",
+        "days": "{{count}}日",
+        "days_other": "{{count}}日",
+        "by": "実行者: {{name}}",
+        "system": "システム"
+      }
     },
     "trips": {
       "title": "旅行",
@@ -2233,7 +2277,8 @@
         "removeGroupExpense": "グループの支出を削除しました",
         "voidSettlement": "グループの支払いを取り消しました",
         "clearWeatherCache": "天気キャッシュを削除しました",
-        "clearCurrencyCache": "為替レートのキャッシュを削除しました"
+        "clearCurrencyCache": "為替レートのキャッシュを削除しました",
+        "expireSuspension": "停止期間が自動終了"
       }
     },
     "rolesPage": {

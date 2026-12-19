@@ -22,6 +22,9 @@ router.post("/users", adminController.createUser);                      // { ful
 router.post("/users/bulk-status", adminController.bulkUpdateUsers);   // { ids, status, suspendReason? }: skips what cannot change
 router.get("/users/:id", adminController.getUser);                     // account + trips, challenges, activity
 router.patch("/users/:id", adminController.updateUser);                // { fullname?, email?, phone?, role?, status?, suspendReason? } — not your own account
+router.post("/users/:id/suspend", adminController.suspendUser);        // { reason, days? } — days empty = indefinite (1..3650); never yourself (403), admins / non-active accounts 409; sessions end, data is kept
+router.post("/users/:id/restore", adminController.restoreUser);        // { note? } — back to active; suspended (or deleted) accounts only
+router.get("/users/:id/suspensions", adminController.userSuspensions); // moderation history, newest first: [{ kind: suspend|restore|expire, reason, until, days, actor, at }]
 router.patch("/users/:id/role", adminController.changeUserRole);       // { role: "user" | "admin" } — never your own account (403), same role 409, logged "old → new"
 router.delete("/users/:id",adminController.deleteUser);               // soft delete: the account can no longer sign in
 

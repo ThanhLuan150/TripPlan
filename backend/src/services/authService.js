@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import crypto from "node:crypto";
 import userRepository from "../repositories/userRepository.js";
 import activityLogService from "./activityLogService.js";
+import suspensionService from "./suspensionService.js";
 import HttpError from "../utils/HttpError.js";
 import env from "../config/env.js";
 import { sendPasswordResetEmail } from "../utils/mailer.js";
@@ -18,7 +19,7 @@ const sha256 = (text) => crypto.createHash("sha256").update(text).digest("hex");
 // Fields never sent to the client
 const toPublicUser = (user) => {
     const data = user.toObject();
-    for (const key of ["refreshToken", "_id", "password", "code", "resetTokenHash", "resetPasswordExpires", "isActive", "suspendReason", "suspendedAt", "lastLoginAt", "lastActiveAt", "createdAt", "updatedAt", "__v"]) {
+    for (const key of ["refreshToken", "_id", "password", "code", "resetTokenHash", "resetPasswordExpires", "isActive", "suspendReason", "suspendedAt", "suspendedUntil", "suspendedBy", "lastLoginAt", "lastActiveAt", "createdAt", "updatedAt", "__v"]) {
         delete data[key];
     }
     return data;
@@ -52,7 +53,7 @@ const register = async ({ username, email, password, confirmPassword }) => {
 };
 
 const login = async ({ username, password, fcmToken }) => {
-    const user = await userRepository.findByUsername(username);
+    let user = await userRepository.findByUsername(username);
     if (!user) {
         throw new HttpError(404, "The account is not registered");
     }
@@ -60,13 +61,17 @@ const login = async ({ username, password, fcmToken }) => {
         throw new HttpError(400, "The account has been deleted");
     }
     if (user.isActive === "suspended") {
-        throw new HttpError(403, "The account has been suspended", { reason: user.suspendReason || "" });
+        user = await suspensionService.expireIfDue(user);
     }
     if (!password) {
         throw new HttpError(404, "Password not found");
     }
     if (!(await bcrypt.compare(password, user.password))) {
         throw new HttpError(401, "Incorrect password");
+    }
+    // the reason and end date are only told to whoever knows the password (not to anyone who knows the username)
+    if (user.isActive === "suspended") {
+        throw new HttpError(403, "The account has been suspended", suspensionService.notice(user));
     }
 
     const accessToken = generateAccessToken(user);
@@ -139,7 +144,13 @@ const refreshAccessToken = async (accessToken) => {
     if (!decoded?.userId) {
         throw new HttpError(400, "Missing token parameter");
     }
-    const user = await userRepository.findById(decoded.userId);
+    let user = await userRepository.findById(decoded.userId);
+    if (user?.isActive === "suspended") {
+        user = await suspensionService.expireIfDue(user);
+        if (user.isActive === "suspended") {
+            throw new HttpError(403, "The account has been suspended", suspensionService.notice(user));
+        }
+    }
     if (!user || user.isActive !== "active") {
         throw new HttpError(401, "User not found");
     }

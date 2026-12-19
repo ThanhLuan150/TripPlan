@@ -1059,6 +1059,14 @@
     "forgot": {
       "title": "忘记密码",
       "email": "注册邮箱"
+    },
+    "suspended": {
+      "title": "您的账号已被封停",
+      "reason": "原因:{{reason}}",
+      "noReason": "未记录原因。",
+      "until": "封停将于 {{date}} 结束,之后您可以重新登录。",
+      "indefinite": "此封停没有结束日期。如认为有误,请联系支持团队。",
+      "kept": "您的行程和内容均已保留。"
     }
   },
   "home": {

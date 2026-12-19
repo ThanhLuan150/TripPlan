@@ -343,7 +343,7 @@ describe('UsersPage', () => {
     await user.type(within(dialog).getByLabelText(t('admin.users.dialogs.reason')), 'Spam');
     await user.click(within(dialog).getByRole('button', {name: t('admin.users.dialogs.confirmSuspension')}));
 
-    await waitFor(() => expect(patchUsersStatus).toHaveBeenCalledWith([second.id, third.id], 'suspended', 'Spam'));
+    await waitFor(() => expect(patchUsersStatus).toHaveBeenCalledWith([second.id, third.id], 'suspended', 'Spam', 7, undefined));
     expect(await screen.findByText(t('admin.users.toasts.suspended', {count: 2}))).toBeInTheDocument();
     expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(fetchUsers).toHaveBeenCalledTimes(2);
@@ -381,6 +381,35 @@ describe('UsersPage', () => {
     expect(await screen.findByText(t('admin.users.toasts.reactivated', {count: 1}))).toBeInTheDocument();
   });
 
+  it('restores with an optional note kept in the history', async () => {
+    patchUser.mockResolvedValue({...suspended, status: 'active'});
+    const user = userEvent.setup();
+    page();
+    await screen.findByText(mockUsers[0].fullname);
+
+    await user.click(screen.getByRole('button', {name: t('admin.users.moreActions', {name: suspended.fullname})}));
+    await user.click(screen.getByRole('menuitem', {name: t('admin.users.reactivateAccount')}));
+    const dialog = screen.getByRole('alertdialog');
+    await user.type(within(dialog).getByLabelText(t('admin.users.dialogs.restoreNote')), 'Appeal accepted');
+    await user.click(within(dialog).getByRole('button', {name: t('admin.users.dialogs.confirmReactivation')}));
+
+    await waitFor(() => expect(patchUser).toHaveBeenCalledWith(suspended.id, {status: 'active', restoreNote: 'Appeal accepted'}));
+  });
+
+  it('shows in the list until when an account is suspended, or that it is indefinite', async () => {
+    const until = new Date(Date.now() + 5 * 86_400_000).toISOString();
+    fetchUsers.mockResolvedValue([
+      {...second, status: 'suspended', suspendReason: 'Spam', suspendedUntil: until},
+      {...third, status: 'suspended', suspendReason: 'Abuse', suspendedUntil: null},
+    ]);
+    page();
+    await screen.findByText(second.fullname);
+
+    const prefix = t('admin.users.suspension.until', {date: ''}).trim();
+    expect(within(rowOf(second.fullname)).getByText(new RegExp(`^${prefix}\\s*\\S`))).toBeInTheDocument();
+    expect(within(rowOf(third.fullname)).getByText(t('admin.users.suspension.indefinite'))).toBeInTheDocument();
+  });
+
   it('suspends one account with a reason', async () => {
     patchUser.mockResolvedValue({...second, status: 'suspended'});
     const user = userEvent.setup();
@@ -393,7 +422,55 @@ describe('UsersPage', () => {
     await user.type(within(dialog).getByLabelText(t('admin.users.dialogs.reason')), '  Vi phạm  ');
     await user.click(within(dialog).getByRole('button', {name: t('admin.users.dialogs.confirmSuspension')}));
 
-    await waitFor(() => expect(patchUser).toHaveBeenCalledWith(second.id, {status: 'suspended', suspendReason: 'Vi phạm'}));
+    await waitFor(() => expect(patchUser).toHaveBeenCalledWith(second.id, {status: 'suspended', suspendReason: 'Vi phạm', suspendDays: 7}));
+  });
+
+  it('suspends for the length picked in the dialog (7 days by default)', async () => {
+    patchUser.mockResolvedValue({...second, status: 'suspended'});
+    const user = userEvent.setup();
+    page();
+    await screen.findByText(mockUsers[0].fullname);
+
+    await user.click(screen.getByRole('button', {name: t('admin.users.moreActions', {name: second.fullname})}));
+    await user.click(screen.getByRole('menuitem', {name: t('admin.users.suspendAccount')}));
+    const dialog = screen.getByRole('alertdialog', {name: t('admin.users.suspendAccount')});
+    const duration = within(dialog).getByLabelText(t('admin.users.dialogs.duration'));
+    await pickOption(user, duration, '30');
+    await user.type(within(dialog).getByLabelText(t('admin.users.dialogs.reason')), 'Spam');
+    await user.click(within(dialog).getByRole('button', {name: t('admin.users.dialogs.confirmSuspension')}));
+
+    await waitFor(() => expect(patchUser).toHaveBeenCalledWith(second.id, {status: 'suspended', suspendReason: 'Spam', suspendDays: 30}));
+  });
+
+  it('an indefinite suspension sends no length', async () => {
+    patchUser.mockResolvedValue({...second, status: 'suspended'});
+    const user = userEvent.setup();
+    page();
+    await screen.findByText(mockUsers[0].fullname);
+
+    await user.click(screen.getByRole('button', {name: t('admin.users.moreActions', {name: second.fullname})}));
+    await user.click(screen.getByRole('menuitem', {name: t('admin.users.suspendAccount')}));
+    const dialog = screen.getByRole('alertdialog', {name: t('admin.users.suspendAccount')});
+    await pickOption(user, within(dialog).getByLabelText(t('admin.users.dialogs.duration')), 'indefinite');
+    await user.type(within(dialog).getByLabelText(t('admin.users.dialogs.reason')), 'Harassment');
+    await user.click(within(dialog).getByRole('button', {name: t('admin.users.dialogs.confirmSuspension')}));
+
+    await waitFor(() => expect(patchUser).toHaveBeenCalledWith(second.id, {status: 'suspended', suspendReason: 'Harassment', suspendDays: null}));
+  });
+
+  it('keeps the suspension dialog open with the message of the backend when it refuses', async () => {
+    patchUser.mockRejectedValueOnce(httpError(409, {message: 'Only active accounts can be suspended'}));
+    const user = userEvent.setup();
+    page();
+    await screen.findByText(mockUsers[0].fullname);
+
+    await user.click(screen.getByRole('button', {name: t('admin.users.moreActions', {name: second.fullname})}));
+    await user.click(screen.getByRole('menuitem', {name: t('admin.users.suspendAccount')}));
+    const dialog = screen.getByRole('alertdialog', {name: t('admin.users.suspendAccount')});
+    await user.type(within(dialog).getByLabelText(t('admin.users.dialogs.reason')), 'Spam');
+    await user.click(within(dialog).getByRole('button', {name: t('admin.users.dialogs.confirmSuspension')}));
+
+    expect(await within(dialog).findByText('Only active accounts can be suspended')).toBeInTheDocument();
   });
 
   it('shows the current role and the valid roles, and keeps the dialog open when the backend refuses', async () => {
@@ -616,7 +693,53 @@ describe('UserDetailsPage', () => {
     expect(stats.getByText(t('admin.users.stats.points'))).toBeInTheDocument();
   });
 
-  it('switches between the four tabs', async () => {
+  it('shows the suspension of the account: reason, who, end date and the moderation history', async () => {
+    const until = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    const who = {...second, status: 'suspended' as const, suspendReason: 'Spam', suspendedAt: at(1), suspendedUntil: until, suspendedBy: 'Boss'};
+    fetchUser.mockResolvedValue(
+      detail(
+        {
+          suspensions: [
+            {id: 'h3', kind: 'expire', reason: 'Spam', until: null, days: null, actor: 'system', at: at(0)},
+            {id: 'h2', kind: 'restore', reason: 'Appeal accepted', until: null, days: null, actor: 'Boss', at: at(1)},
+            {id: 'h1', kind: 'suspend', reason: 'Spam', until, days: 3, actor: 'Boss', at: at(5)},
+            {id: 'h0', kind: 'suspend', reason: 'Harassment', until: null, days: null, actor: 'Boss', at: at(9)},
+          ],
+        },
+        who,
+      ),
+    );
+    const u = userEvent.setup();
+    page(who);
+    await screen.findByRole('heading', {level: 1, name: second.fullname});
+
+    const note = screen.getByRole('note');
+    expect(note).toHaveTextContent('Spam');
+    expect(note).toHaveTextContent(t('admin.users.suspension.by', {name: 'Boss'}));
+    expect(note).toHaveTextContent(t('admin.users.suspension.auto'));
+
+    await u.click(screen.getByRole('tab', {name: t('admin.users.tabs.moderation')}));
+    const list = screen.getByRole('list', {name: t('admin.users.moderation.title')});
+    const items = within(list).getAllByRole('listitem');
+    expect(items).toHaveLength(4);
+    expect(items[0]).toHaveTextContent(t('admin.users.moderation.expire'));
+    expect(items[0]).toHaveTextContent(t('admin.users.moderation.system'));
+    expect(items[1]).toHaveTextContent('Appeal accepted');
+    expect(items[2]).toHaveTextContent(t('admin.users.moderation.days', {count: 3}));
+    expect(items[3]).toHaveTextContent(t('admin.users.moderation.indefinite'));
+  });
+
+  it('an indefinite suspension says so in the banner', async () => {
+    const who = {...second, status: 'suspended' as const, suspendReason: 'Abuse', suspendedAt: at(1), suspendedUntil: null};
+    fetchUser.mockResolvedValue(detail({}, who));
+    page(who);
+    await screen.findByRole('heading', {level: 1, name: second.fullname});
+
+    expect(screen.getByRole('note')).toHaveTextContent(t('admin.users.suspension.indefinite'));
+    expect(screen.getByRole('note')).not.toHaveTextContent(t('admin.users.suspension.auto'));
+  });
+
+  it('switches between the five tabs', async () => {
     fetchUser.mockResolvedValue(detail());
     const user = userEvent.setup();
     page();
@@ -636,6 +759,9 @@ describe('UserDetailsPage', () => {
 
     await user.click(tab(t('admin.users.tabs.activity')));
     expect(screen.getByText(t('admin.activityLogs.actions.login'))).toBeInTheDocument();
+
+    await user.click(tab(t('admin.users.tabs.moderation')));
+    expect(screen.getByText(t('admin.users.moderation.empty'))).toBeInTheDocument();
 
     // arrow keys move between the tabs
     await user.keyboard('{ArrowRight}');

@@ -125,6 +125,14 @@
       "invalidTitle": "Liên kết không hợp lệ",
       "invalidText": "Hãy mở đúng liên kết trong email, hoặc yêu cầu một liên kết mới.",
       "requestNew": "Gửi liên kết mới"
+    },
+    "suspended": {
+      "title": "Tài khoản của bạn đang bị đình chỉ",
+      "reason": "Lý do: {{reason}}",
+      "noReason": "Không có lý do được ghi nhận.",
+      "until": "Đình chỉ kết thúc vào {{date}}. Bạn có thể đăng nhập lại sau thời điểm đó.",
+      "indefinite": "Đình chỉ không có ngày kết thúc. Hãy liên hệ hỗ trợ nếu bạn cho rằng đây là nhầm lẫn.",
+      "kept": "Chuyến đi và nội dung của bạn vẫn được giữ nguyên."
     }
   },
   "home": {
@@ -2001,7 +2009,8 @@
         "overview": "Tổng quan",
         "trips": "Kế hoạch chuyến đi",
         "challenges": "Thử thách & thành tích",
-        "activity": "Lịch sử hoạt động"
+        "activity": "Lịch sử hoạt động",
+        "moderation": "Kiểm duyệt"
       },
       "trips": {
         "name": "Chuyến đi",
@@ -2053,7 +2062,7 @@
           "user": "Dùng ứng dụng Aloca: lên kế hoạch, trò chuyện với AI, tham gia thử thách. Không vào được khu vực quản trị.",
           "admin": "Toàn quyền quản trị: quản lý người dùng, nội dung, kiểm duyệt và cài đặt hệ thống."
         },
-        "suspendText": "Người dùng sẽ bị đăng xuất và không thể đăng nhập cho đến khi được mở khóa.",
+        "suspendText": "Người dùng bị đăng xuất và không thể dùng Aloca cho đến khi hết thời hạn đình chỉ hoặc admin khôi phục tài khoản. Dữ liệu và nội dung của họ được giữ nguyên.",
         "suspendMany": "Khóa {{count}} tài khoản",
         "reason": "Lý do khóa tài khoản",
         "reasonPlaceholder": "Ví dụ: Vi phạm quy tắc cộng đồng, spam…",
@@ -2072,7 +2081,21 @@
         "createText": "Tạo tài khoản đã kích hoạt sẵn. Người dùng có thể đổi mật khẩu bằng \"Quên mật khẩu\".",
         "createAccount": "Tạo tài khoản",
         "passwordHint": "Ít nhất 8 ký tự.",
-        "selectedCount": "{{count}} người dùng được chọn"
+        "selectedCount": "{{count}} người dùng được chọn",
+        "duration": "Thời hạn đình chỉ",
+        "durationHelp": "Tài khoản được khôi phục tự động khi hết thời hạn.",
+        "durations": {
+          "d1": "1 ngày",
+          "d3": "3 ngày",
+          "d7": "7 ngày",
+          "d14": "14 ngày",
+          "d30": "30 ngày",
+          "d90": "90 ngày",
+          "d365": "1 năm",
+          "indefinite": "Vô thời hạn (đến khi admin khôi phục)"
+        },
+        "restoreNote": "Ghi chú (không bắt buộc)",
+        "restoreNotePlaceholder": "VD: đã chấp nhận khiếu nại…"
       },
       "errors": {
         "generic": "Không thể hoàn tất thao tác. Vui lòng thử lại.",
@@ -2112,7 +2135,28 @@
       },
       "add": "Thêm người dùng",
       "community": "Cộng đồng",
-      "points": "{{value}} điểm"
+      "points": "{{value}} điểm",
+      "suspension": {
+        "until": "Đến {{date}}",
+        "indefinite": "Vô thời hạn",
+        "by": "bởi {{name}}",
+        "auto": "Tự động khôi phục khi hết thời hạn."
+      },
+      "moderation": {
+        "title": "Lịch sử kiểm duyệt",
+        "empty": "Tài khoản này chưa có đình chỉ nào.",
+        "suspend": "Đã đình chỉ",
+        "restore": "Đã khôi phục",
+        "expire": "Hết hạn đình chỉ (tự động)",
+        "reason": "Lý do",
+        "note": "Ghi chú",
+        "until": "Đến {{date}}",
+        "indefinite": "Vô thời hạn",
+        "days": "{{count}} ngày",
+        "days_other": "{{count}} ngày",
+        "by": "Bởi {{name}}",
+        "system": "Hệ thống"
+      }
     },
     "trips": {
       "title": "Chuyến đi",
@@ -2534,7 +2578,8 @@
         "clearWeatherCache": "Xóa bộ nhớ đệm thời tiết",
         "clearCurrencyCache": "Xóa bộ nhớ đệm tỷ giá",
         "hideComment": "Ẩn một bình luận",
-        "restoreComment": "Khôi phục một bình luận"
+        "restoreComment": "Khôi phục một bình luận",
+        "expireSuspension": "Tự động hết hạn đình chỉ"
       }
     },
     "rolesPage": {

@@ -9,6 +9,7 @@ import destinationReviewRepository from "../../../src/repositories/destinationRe
 import postLikeRepository from "../../../src/repositories/postLikeRepository.js";
 import savedPostRepository from "../../../src/repositories/savedPostRepository.js";
 import followRepository from "../../../src/repositories/followRepository.js";
+import suspensionRepository from "../../../src/repositories/suspensionRepository.js";
 import { doc } from "../../helpers/http.js";
 
 vi.mock("../../../src/repositories/adminRepository.js", () => ({
@@ -39,6 +40,7 @@ vi.mock("../../../src/repositories/postLikeRepository.js", () => ({ default: { c
 vi.mock("../../../src/repositories/savedPostRepository.js", () => ({ default: { countByTrips: vi.fn() } }));
 vi.mock("../../../src/repositories/followRepository.js", () => ({ default: { countFollowers: vi.fn(), countFollowing: vi.fn() } }));
 vi.mock("../../../src/services/tripVisibilityService.js", () => ({ default: {}, visibilityOf: (trip) => (trip?.visibility === "public" ? "public" : "private") }));
+vi.mock("../../../src/repositories/suspensionRepository.js", () => ({ default: { create: vi.fn(), listByUser: vi.fn(), findDue: vi.fn() } }));
 vi.mock("../../../src/services/activityLogService.js", () => ({ default: { record: vi.fn() } }));
 
 const ADMIN = { _id: "64b000000000000000000001", username: "boss", role: "admin" };
@@ -64,6 +66,9 @@ beforeEach(() => {
     destinationReviewRepository.countByUser.mockResolvedValue(2);
     followRepository.countFollowers.mockResolvedValue(7);
     followRepository.countFollowing.mockResolvedValue(5);
+    suspensionRepository.create.mockResolvedValue({});
+    suspensionRepository.listByUser.mockResolvedValue([]);
+    suspensionRepository.findDue.mockResolvedValue([]);
     adminRepository.tripStatsByUser.mockResolvedValue([]);
     adminRepository.challengeStatsByUser.mockResolvedValue([]);
 });
@@ -175,6 +180,109 @@ describe("updateUser", () => {
     it("changes the role", async () => {
         await adminService.updateUser(ADMIN, ID, { role: "admin" });
         expect(activityLogService.record).toHaveBeenCalledWith(expect.objectContaining({ action: "changeRole" }));
+    });
+});
+
+describe("suspension (ADMIN-006)", () => {
+    beforeEach(() => {
+        userRepository.findById.mockResolvedValue(account());
+        userRepository.updateById.mockImplementation(async (id, update) => doc({ ...account(), ...update }));
+    });
+
+    it("suspends for a number of days: end date, who did it, history row", async () => {
+        const before = Date.now();
+        const result = await adminService.suspendUser(ADMIN, ID, { reason: " Spam links ", days: 7 });
+
+        const update = userRepository.updateById.mock.calls[0][1];
+        expect(update).toMatchObject({ isActive: "suspended", suspendReason: "Spam links", suspendedBy: "boss", refreshToken: "" });
+        expect(update.suspendedUntil.getTime()).toBeGreaterThanOrEqual(before + 7 * 86_400_000);
+        expect(result).toMatchObject({ status: "suspended", suspendReason: "Spam links", suspendedBy: "boss" });
+        expect(result.suspendedUntil).toEqual(update.suspendedUntil);
+        expect(suspensionRepository.create).toHaveBeenCalledWith(expect.objectContaining({ userId: ID, kind: "suspend", reason: "Spam links", days: 7, actorName: "boss" }));
+        expect(activityLogService.record).toHaveBeenCalledWith(expect.objectContaining({ action: "suspendUser", target: expect.stringContaining("7d") }));
+    });
+
+    it("an empty length is an indefinite suspension (no end date)", async () => {
+        await adminService.suspendUser(ADMIN, ID, { reason: "Harassment" });
+
+        expect(userRepository.updateById.mock.calls[0][1].suspendedUntil).toBeNull();
+        expect(suspensionRepository.create).toHaveBeenCalledWith(expect.objectContaining({ kind: "suspend", until: null, days: null }));
+        expect(activityLogService.record).toHaveBeenCalledWith(expect.objectContaining({ target: expect.stringContaining("indefinite") }));
+    });
+
+    it.each([[0], [-3], [1.5], ["abc"], [4000]])("refuses the length %j", async (days) => {
+        await expect(adminService.suspendUser(ADMIN, ID, { reason: "Spam", days })).rejects.toMatchObject({ status: 400 });
+        expect(userRepository.updateById).not.toHaveBeenCalled();
+    });
+
+    it("needs a reason", async () => {
+        await expect(adminService.suspendUser(ADMIN, ID, { days: 3 })).rejects.toMatchObject({ status: 400 });
+    });
+
+    it("an admin cannot suspend or restore their own account (403)", async () => {
+        await expect(adminService.suspendUser(ADMIN, ADMIN._id, { reason: "Spam" })).rejects.toMatchObject({ status: 403 });
+        await expect(adminService.restoreUser(ADMIN, ADMIN._id)).rejects.toMatchObject({ status: 403 });
+        expect(userRepository.updateById).not.toHaveBeenCalled();
+    });
+
+    it("refuses to suspend another admin, a suspended or an unknown account", async () => {
+        userRepository.findById.mockResolvedValue(account({ role: "admin" }));
+        await expect(adminService.suspendUser(ADMIN, ID, { reason: "Spam" })).rejects.toMatchObject({ status: 409 });
+        userRepository.findById.mockResolvedValue(account({ isActive: "suspended" }));
+        await expect(adminService.suspendUser(ADMIN, ID, { reason: "Spam" })).rejects.toMatchObject({ status: 409 });
+        userRepository.findById.mockResolvedValue(null);
+        await expect(adminService.suspendUser(ADMIN, ID, { reason: "Spam" })).rejects.toMatchObject({ status: 404 });
+        await expect(adminService.suspendUser(ADMIN, "bad", { reason: "Spam" })).rejects.toMatchObject({ status: 404 });
+    });
+
+    it("restores a suspended account: fields cleared, history row with the note", async () => {
+        userRepository.findById.mockResolvedValue(account({ isActive: "suspended", suspendReason: "Spam", suspendedUntil: new Date("2027-01-01") }));
+
+        const result = await adminService.restoreUser(ADMIN, ID, { note: "Appeal accepted" });
+
+        expect(userRepository.updateById).toHaveBeenCalledWith(ID, expect.objectContaining({ isActive: "active", suspendReason: "", suspendedUntil: null, suspendedBy: "" }));
+        expect(result).toMatchObject({ status: "active", suspendedUntil: null });
+        expect(suspensionRepository.create).toHaveBeenCalledWith(expect.objectContaining({ kind: "restore", reason: "Appeal accepted", actorName: "boss" }));
+        expect(activityLogService.record).toHaveBeenCalledWith(expect.objectContaining({ action: "restoreUser" }));
+    });
+
+    it("an active account cannot be restored", async () => {
+        await expect(adminService.restoreUser(ADMIN, ID)).rejects.toMatchObject({ status: 409 });
+    });
+
+    it("lists the moderation history and the detail carries it", async () => {
+        const rows = [{ _id: "s2", kind: "restore", reason: "ok", actorName: "boss", createdAt: new Date("2026-02-01") }, { _id: "s1", kind: "suspend", reason: "Spam", days: 3, until: new Date("2026-01-04"), actorName: "boss", createdAt: new Date("2026-01-01") }];
+        suspensionRepository.listByUser.mockResolvedValue(rows);
+        adminRepository.findUserById.mockResolvedValue(account());
+        adminRepository.listUserTrips.mockResolvedValue([]);
+        adminRepository.listUserProgress.mockResolvedValue([]);
+        adminRepository.findChallengesByIds.mockResolvedValue([]);
+        adminRepository.challengesPerTrip.mockResolvedValue({});
+        adminRepository.countUserChats.mockResolvedValue(0);
+        contentRepository.listLogsByActor.mockResolvedValue([]);
+
+        const history = await adminService.userSuspensions(ID);
+        expect(history.map((row) => row.kind)).toEqual(["restore", "suspend"]);
+        expect(history[1]).toMatchObject({ reason: "Spam", days: 3, actor: "boss" });
+        expect((await adminService.getUser(ID)).suspensions).toHaveLength(2);
+        adminRepository.findUserById.mockResolvedValue(null);
+        await expect(adminService.userSuspensions(ID)).rejects.toMatchObject({ status: 404 });
+    });
+
+    it("the list and the detail first restore the accounts whose time is up", async () => {
+        adminRepository.listUsers.mockResolvedValue([]);
+        await adminService.listUsers();
+        expect(suspensionRepository.findDue).toHaveBeenCalled();
+    });
+
+    it("bulk suspension takes the length and keeps one history row per account", async () => {
+        userRepository.updateById.mockImplementation(async (id, update) => doc({ ...account({ _id: id }), ...update }));
+
+        const result = await adminService.bulkUpdateUsers(ADMIN, { ids: [ID], status: "suspended", suspendReason: "Spam", suspendDays: 14 });
+
+        expect(result.updated).toEqual([ID]);
+        expect(suspensionRepository.create).toHaveBeenCalledWith(expect.objectContaining({ kind: "suspend", days: 14 }));
+        await expect(adminService.bulkUpdateUsers(ADMIN, { ids: [ID], status: "suspended", suspendReason: "Spam", suspendDays: 0 })).rejects.toMatchObject({ status: 400 });
     });
 });
 

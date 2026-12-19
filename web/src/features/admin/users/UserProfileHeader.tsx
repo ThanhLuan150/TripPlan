@@ -70,6 +70,13 @@ export default function UserProfileHeader({
           <span className="font-medium">{t('admin.users.suspendedBanner')}</span>{' '}
           {user.suspendReason || t('admin.users.noReason')}
           {user.suspendedAt && ` · ${format.dateTime(user.suspendedAt)}`}
+          {user.suspendedBy && ` · ${t('admin.users.suspension.by', {name: user.suspendedBy})}`}
+          <span className="mt-1 block font-medium">
+            {user.suspendedUntil
+              ? t('admin.users.suspension.until', {date: format.dateTime(user.suspendedUntil)})
+              : t('admin.users.suspension.indefinite')}
+          </span>
+          {user.suspendedUntil && <span className="block text-xs text-amber-800">{t('admin.users.suspension.auto')}</span>}
         </p>
       )}
     </div>

@@ -1,11 +1,13 @@
 import {Formik} from 'formik';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {useState} from 'react';
 import {useNavigation} from '@react-navigation/native';
 import {authApi} from '../api';
 import {Button, ErrorText, FormInput} from '../components';
 import {useApiMutation} from '../hooks/useApiMutation';
 import {AuthScreen} from '../layout';
+import {suspensionText, takePendingNotice} from '../lib/apiClient';
 import {colors} from '../lib/theme';
 import {loginSchema} from '../lib/validation';
 import {useAuth} from '../store/session';
@@ -14,6 +16,11 @@ export default function Login() {
   const {t} = useTranslation();
   const {signIn} = useAuth();
   const navigation = useNavigation<any>();
+  // a session ended by a suspension: say why until the user tries again
+  const [ended] = useState(() => {
+    const notice = takePendingNotice();
+    return notice ? suspensionText(notice) : '';
+  });
   const login = useApiMutation(authApi.login, {onSuccess: signIn});
 
   return (
@@ -47,7 +54,7 @@ export default function Login() {
             style={styles.forgot}>
             <Text style={styles.link}>{t('auth.login.forgot')}</Text>
           </TouchableOpacity>
-          <ErrorText message={login.errorMessage} />
+          <ErrorText message={login.errorMessage || ended} />
           <Button
             title={t('auth.login.submit')}
             onPress={() => handleSubmit()}

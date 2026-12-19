@@ -56,18 +56,18 @@ export default function UserDialogs({
   const change = (id: string, patch: AdminUserUpdate, message: string) =>
     update.mutate({id, update: patch}, {onSuccess: () => done([id], message), onError: failed});
 
-  const changeStatus = (status: UserStatusChange, reason?: string) => {
+  const changeStatus = (status: UserStatusChange, reason?: string, days?: number | null, note?: string) => {
     const messages = {
       active: 'admin.users.toasts.reactivated',
       suspended: 'admin.users.toasts.suspended',
       delete: 'admin.users.toasts.deleted',
     } as const;
     if (users.length === 1) {
-      change(users[0].id, {status, suspendReason: reason}, t(messages[status], {count: 1}));
+      change(users[0].id, {status, suspendReason: reason, ...(status === 'suspended' ? {suspendDays: days ?? null} : {}), ...(status === 'active' && note ? {restoreNote: note} : {})}, t(messages[status], {count: 1}));
       return;
     }
     bulk.mutate(
-      {ids: users.map(user => user.id), status, reason},
+      {ids: users.map(user => user.id), status, reason, days, note},
       {
         onSuccess: ({updated, skipped}) => {
           done(updated, t(messages[status], {count: updated.length}));
@@ -104,9 +104,9 @@ export default function UserDialogs({
         />
       );
     case 'suspend':
-      return <UserSuspendDialog {...common} users={users} onSubmit={reason => changeStatus('suspended', reason)} />;
+      return <UserSuspendDialog {...common} users={users} onSubmit={(reason, days) => changeStatus('suspended', reason, days)} />;
     case 'reactivate':
-      return <UserReactivateDialog {...common} users={users} onSubmit={() => changeStatus('active')} />;
+      return <UserReactivateDialog {...common} users={users} onSubmit={note => changeStatus('active', undefined, undefined, note)} />;
     case 'delete':
       return <UserDeleteDialog {...common} users={users} onSubmit={() => changeStatus('delete')} />;
   }

@@ -1135,6 +1135,14 @@
       "checkText": "Chúng tôi đã gửi liên kết đặt lại mật khẩu tới {{email}}.",
       "checkHint": "Mở liên kết trong email để chọn mật khẩu mới. Liên kết dùng được một lần và hết hạn sau 15 phút.",
       "resend": "Gửi lại liên kết"
+    },
+    "suspended": {
+      "title": "Tài khoản của bạn đang bị đình chỉ",
+      "reason": "Lý do: {{reason}}",
+      "noReason": "Không có lý do được ghi nhận.",
+      "until": "Đình chỉ kết thúc vào {{date}}. Bạn có thể đăng nhập lại sau thời điểm đó.",
+      "indefinite": "Đình chỉ không có ngày kết thúc. Hãy liên hệ hỗ trợ nếu bạn cho rằng đây là nhầm lẫn.",
+      "kept": "Chuyến đi và nội dung của bạn vẫn được giữ nguyên."
     }
   },
   "home": {

@@ -150,5 +150,7 @@ describe('admin users API', () => {
     expect(patch).toHaveBeenCalledWith('/admin/users/u1', {role: 'admin'});
     expect(patch).toHaveBeenCalledWith('/admin/users/u1/role', {role: 'user'});
     expect(post).toHaveBeenCalledWith('/admin/users/bulk-status', {ids: ['u1', 'u2'], status: 'suspended', suspendReason: 'Spam'});
+    await users.patchUsersStatus(['u1'], 'suspended', 'Spam', 14);
+    expect(post).toHaveBeenCalledWith('/admin/users/bulk-status', {ids: ['u1'], status: 'suspended', suspendReason: 'Spam', suspendDays: 14});
   });
 });

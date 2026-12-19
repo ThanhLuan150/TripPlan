@@ -180,7 +180,7 @@ describe("save endpoints", () => {
     it("refuses a suspended account", async () => {
         accounts[USER].isActive = "suspended";
 
-        expect((await request(app).post(`/public-trip/${POST}/save`).set("Authorization", auth())).status).toBe(401);
+        expect((await request(app).post(`/public-trip/${POST}/save`).set("Authorization", auth())).status).toBe(403);
         expect(savedPostRepository.add).not.toHaveBeenCalled();
     });
 });

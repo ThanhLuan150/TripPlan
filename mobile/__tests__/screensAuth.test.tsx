@@ -76,6 +76,39 @@ describe('Login', () => {
     expect(allText(tree)).toContain('Incorrect password');
   });
 
+  it('tells a suspended user why and until when', async () => {
+    (authApi.login as jest.Mock).mockRejectedValue({
+      response: {status: 403, data: {message: 'The account has been suspended', code: 'ACCOUNT_SUSPENDED', reason: 'Spam links', until: null}},
+    });
+    const {tree, auth} = mount();
+    type(tree, 0, 'luanle');
+    type(tree, 1, 'secret123');
+    await submit(tree, t('auth.login.submit'));
+    expect(allText(tree)).toContain(t('auth.suspended.title'));
+    expect(allText(tree)).toContain(t('auth.suspended.reason', {reason: 'Spam links'}));
+    expect(allText(tree)).toContain(t('auth.suspended.indefinite'));
+    expect(auth.signIn).not.toHaveBeenCalled();
+  });
+
+  it('shows why on the sign-in screen after a suspension ended the session', async () => {
+    const {api, setOnUnauthorized} = require('../src/lib/apiClient');
+    const {saveSession} = require('../src/store/session');
+    await saveSession({accessToken: 'tok', data: {username: 'luan'}});
+    setOnUnauthorized(() => {});
+    api.defaults.adapter = async (config: any) => {
+      const err: any = new Error('403');
+      err.config = config;
+      err.response = {status: 403, data: {code: 'ACCOUNT_SUSPENDED', reason: 'Harassment', until: null}, headers: {}, config};
+      throw err;
+    };
+    await api.get('/trip-plan/get-trip').catch(() => {});
+
+    const {tree} = mount();
+
+    expect(allText(tree)).toContain(t('auth.suspended.reason', {reason: 'Harassment'}));
+    expect(allText(tree)).toContain(t('auth.suspended.kept'));
+  });
+
   it('links to forgot password and register', () => {
     const {tree} = mount();
     pressText(tree, t('auth.login.forgot'));

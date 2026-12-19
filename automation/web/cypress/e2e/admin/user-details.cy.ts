@@ -38,7 +38,7 @@ describe('admin: user profile', () => {
     });
   });
 
-  it('switches between the four tabs, also with the arrow keys', () => {
+  it('switches between the five tabs, also with the arrow keys', () => {
     openAdmin(`/admin/users/${second.id}`, {[`GET /admin/users/${second.id}`]: detail()});
     loaded();
 
@@ -54,8 +54,41 @@ describe('admin: user profile', () => {
     tab('activity').click();
     cy.findByText(t('admin.activityLogs.actions.login')).should('be.visible');
 
+    tab('moderation').click();
+    cy.findByText(t('admin.users.moderation.empty')).should('be.visible');
+
     cy.focused().type('{rightarrow}');
     tab('overview').should('have.attr', 'aria-selected', 'true');
+  });
+
+  it('shows the suspension, its end date and the moderation history', () => {
+    const until = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    const blocked = {...suspended, suspendReason: 'Spam links', suspendedAt: at(2), suspendedUntil: until, suspendedBy: 'Boss'};
+    openAdmin(`/admin/users/${blocked.id}`, {
+      [`GET /admin/users/${blocked.id}`]: detail(
+        {
+          suspensions: [
+            {id: 'h2', kind: 'expire', reason: 'Old spam', until: null, days: null, actor: 'system', at: at(20)},
+            {id: 'h1', kind: 'suspend', reason: 'Spam links', until, days: 3, actor: 'Boss', at: at(2)},
+          ],
+        },
+        blocked,
+      ),
+    });
+    loaded(blocked);
+
+    cy.findByRole('note').should('contain.text', 'Spam links').and('contain.text', t('admin.users.suspension.auto'));
+    tab('moderation').click();
+    cy.findAllByRole('listitem').filter(`:contains("${t('admin.users.moderation.expire')}")`).should('have.length', 1);
+    cy.findAllByRole('listitem').should('have.length.at.least', 2);
+  });
+
+  it('shows an empty moderation history', () => {
+    openAdmin(`/admin/users/${second.id}`, {[`GET /admin/users/${second.id}`]: detail({suspensions: []})});
+    loaded();
+
+    tab('moderation').click();
+    cy.findByText(t('admin.users.moderation.empty')).should('be.visible');
   });
 
   it('shows empty states for a user without trips or challenges', () => {

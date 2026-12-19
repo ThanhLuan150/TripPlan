@@ -10,6 +10,7 @@ import {
   isNetworkError,
 } from '@/lib/apiClient';
 import {getAccessToken, getSession, saveSession} from '@/features/auth/store/session';
+import {clearNotice, readNotice} from '@/features/auth/suspension';
 
 // Error shaped like the ones axios rejects with
 const httpError = (status: number, data: unknown = {}) =>
@@ -147,6 +148,33 @@ describe('api instance', () => {
 
     expect(getSession()).not.toBeNull();
     expect(assign).not.toHaveBeenCalled();
+  });
+
+  const reject403 = (config: InternalAxiosRequestConfig, data: unknown) =>
+    Promise.reject(new AxiosError('Forbidden', 'ERR_BAD_REQUEST', config, null, {status: 403, statusText: 'Forbidden', data, headers: {}, config}));
+
+  it('a suspension signs out, keeps the notice and goes to the login page', async () => {
+    saveSession(session);
+    const until = '2027-01-01T00:00:00.000Z';
+    reply = config => reject403(config, {message: 'The account has been suspended', code: 'ACCOUNT_SUSPENDED', reason: 'Spam', until});
+
+    await expect(api.get('/trip-plan/get-trip')).rejects.toBeInstanceOf(AxiosError);
+
+    expect(getSession()).toBeNull();
+    expect(assign).toHaveBeenCalledWith('/login');
+    expect(readNotice()).toEqual({reason: 'Spam', until});
+    clearNotice();
+  });
+
+  it('a 403 that is not a suspension keeps the session', async () => {
+    saveSession(session);
+    reply = config => reject403(config, {message: 'Permission denied'});
+
+    await expect(api.get('/admin/users')).rejects.toBeInstanceOf(AxiosError);
+
+    expect(getSession()).not.toBeNull();
+    expect(assign).not.toHaveBeenCalled();
+    expect(readNotice()).toBeNull();
   });
 
   it('does not reload when already on the landing page', async () => {

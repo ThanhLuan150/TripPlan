@@ -1,4 +1,4 @@
-import {PASSWORD, del, get, idOf, makeUser, patch, post, put, saveTrip, signIn, signInAdmin, stored} from '../support/api';
+import {PASSWORD, del, get, idOf, makeUser, patch, post, put, saveTrip, signIn, signInAdmin, stored, update} from '../support/api';
 
 describe('admin access', () => {
   const pages = [
@@ -212,6 +212,152 @@ describe('admin: users', () => {
         change({email: 'nope'}).its('status').should('eq', 400);
         change({role: 'root'}).its('status').should('eq', 400);
         stored(user.user.id).its('fullname').should('eq', 'Edited Name');
+      });
+    });
+  });
+});
+
+describe('admin: suspension and account moderation (ADMIN-006)', () => {
+  const login = (username: string) => post('/auth/login', undefined, {username, password: PASSWORD});
+
+  it('only an admin may suspend, restore or read the history; nothing changes for others', () => {
+    signIn().then(user => {
+      makeUser().then(target => {
+        post(`/admin/users/${target.id}/suspend`, undefined, {reason: 'spam'}).its('status').should('eq', 401);
+        post(`/admin/users/${target.id}/suspend`, user.token, {reason: 'spam'}).its('status').should('eq', 403);
+        post(`/admin/users/${target.id}/restore`, user.token, {}).its('status').should('eq', 403);
+        get(`/admin/users/${target.id}/suspensions`, user.token).its('status').should('eq', 403);
+        login(target.username).its('status').should('eq', 200);
+      });
+    });
+  });
+
+  it('suspends for some days: sign-in is refused with the reason and end date, the token stops working, the history records it', () => {
+    signInAdmin().then(admin => {
+      signIn().then(victim => {
+        post(`/admin/users/${victim.user.id}/suspend`, admin.token, {reason: 'Spam links', days: 7}).then(res => {
+          expect(res.status).to.eq(200);
+          expect(res.body.status).to.eq('suspended');
+          expect(new Date(res.body.suspendedUntil).getTime()).to.be.greaterThan(Date.now() + 6 * 86_400_000);
+        });
+        login(victim.user.username).then(res => {
+          expect(res.status).to.eq(403);
+          expect(res.body).to.include({code: 'ACCOUNT_SUSPENDED', reason: 'Spam links'});
+          expect(res.body.until).to.be.a('string');
+        });
+        // the session that was open is cut on its next request, whatever the role or permission of the route
+        get('/user/preferences', victim.token).then(res => {
+          expect(res.status).to.eq(403);
+          expect(res.body.code).to.eq('ACCOUNT_SUSPENDED');
+        });
+        get(`/admin/users/${victim.user.id}/suspensions`, admin.token).then(res => {
+          expect(res.status).to.eq(200);
+          expect(res.body).to.have.length(1);
+          expect(res.body[0]).to.include({kind: 'suspend', reason: 'Spam links', days: 7});
+        });
+        // the data of the account is kept
+        stored(victim.user.id).then(row => expect(row.email).to.eq(victim.user.email));
+      });
+    });
+  });
+
+  it('tells the reason and the end date only to whoever knows the password', () => {
+    signInAdmin().then(admin => {
+      makeUser().then(target => {
+        post(`/admin/users/${target.id}/suspend`, admin.token, {reason: 'Secret reason', days: 2}).its('status').should('eq', 200);
+        post('/auth/login', undefined, {username: target.username, password: 'wrong-password'}).then(res => {
+          expect(res.status).to.eq(401);
+          expect(JSON.stringify(res.body)).not.to.contain('Secret reason');
+        });
+        login(target.username).then(res => {
+          expect(res.status).to.eq(403);
+          expect(res.body.reason).to.eq('Secret reason');
+        });
+      });
+    });
+  });
+
+  it('an indefinite suspension has no end date, and restoring it lets the user in again and adds a history row', () => {
+    signInAdmin().then(admin => {
+      makeUser().then(target => {
+        post(`/admin/users/${target.id}/suspend`, admin.token, {reason: 'Harassment'}).then(res => {
+          expect(res.status).to.eq(200);
+          expect(res.body.suspendedUntil).to.eq(null);
+        });
+        login(target.username).then(res => expect(res.body.until).to.eq(null));
+        post(`/admin/users/${target.id}/restore`, admin.token, {note: 'Appeal accepted'}).its('body.status').should('eq', 'active');
+        login(target.username).its('status').should('eq', 200);
+        get(`/admin/users/${target.id}/suspensions`, admin.token).then(res => {
+          expect(res.body.map((row: {kind: string}) => row.kind)).to.deep.eq(['restore', 'suspend']);
+          expect(res.body[0].reason).to.eq('Appeal accepted');
+        });
+        get(`/admin/users/${target.id}`, admin.token).its('body.suspensions').should('have.length', 2);
+        post(`/admin/users/${target.id}/restore`, admin.token, {}).its('status').should('eq', 409);
+      });
+    });
+  });
+
+  it('ends a temporary suspension on its own: the next sign-in works and the history says "expire"', () => {
+    signInAdmin().then(admin => {
+      makeUser().then(target => {
+        post(`/admin/users/${target.id}/suspend`, admin.token, {reason: 'Spam', days: 1}).its('status').should('eq', 200);
+        login(target.username).its('status').should('eq', 403);
+
+        update(target.id, {suspendedUntil: new Date(Date.now() - 60_000).toISOString()});
+
+        login(target.username).its('status').should('eq', 200);
+        get(`/admin/users/${target.id}/suspensions`, admin.token).then(res => {
+          expect(res.body.map((row: {kind: string}) => row.kind)).to.deep.eq(['expire', 'suspend']);
+          expect(res.body[0].actor).to.eq('system');
+        });
+        get(`/admin/users/${target.id}`, admin.token).its('body.user.status').should('eq', 'active');
+      });
+    });
+  });
+
+  it('the admin list restores the accounts whose time is up, and an open session works again', () => {
+    signInAdmin().then(admin => {
+      signIn().then(victim => {
+        post(`/admin/users/${victim.user.id}/suspend`, admin.token, {reason: 'Spam', days: 1}).its('status').should('eq', 200);
+        update(victim.user.id, {suspendedUntil: new Date(Date.now() - 60_000).toISOString()});
+
+        get('/admin/users', admin.token).then(res => {
+          const row = res.body.find((item: {id: string}) => item.id === victim.user.id);
+          expect(row.status).to.eq('active');
+        });
+        login(victim.user.username).its('status').should('eq', 200);
+      });
+    });
+  });
+
+  it('validates the request and protects admins: no self-suspension, no other admin, no wrong length', () => {
+    signInAdmin().then(admin => {
+      signInAdmin().then(other => {
+        makeUser().then(target => {
+          const suspend = (id: string, body: object) => post(`/admin/users/${id}/suspend`, admin.token, body);
+          suspend(admin.user.id, {reason: 'spam'}).its('status').should('eq', 403);
+          suspend(other.user.id, {reason: 'spam'}).its('status').should('eq', 409);
+          suspend(target.id, {days: 3}).its('status').should('eq', 400);
+          suspend(target.id, {reason: 'spam', days: 0}).its('status').should('eq', 400);
+          suspend(target.id, {reason: 'spam', days: 99999}).its('status').should('eq', 400);
+          suspend('not-an-id', {reason: 'spam'}).its('status').should('eq', 404);
+          login(target.username).its('status').should('eq', 200);
+          suspend(target.id, {reason: 'spam', days: 2}).its('status').should('eq', 200);
+          suspend(target.id, {reason: 'spam again'}).its('status').should('eq', 409);
+        });
+      });
+    });
+  });
+
+  it('a suspended admin loses the admin routes too (roles and permissions come after the account check)', () => {
+    signInAdmin().then(boss => {
+      signInAdmin().then(sub => {
+        update(sub.user.id, {isActive: 'suspended', suspendReason: 'Policy'});
+        get('/admin/users', sub.token).then(res => {
+          expect(res.status).to.eq(403);
+          expect(res.body.code).to.eq('ACCOUNT_SUSPENDED');
+        });
+        get('/admin/users', boss.token).its('status').should('eq', 200);
       });
     });
   });

@@ -1,4 +1,5 @@
 import userRepository from "../repositories/userRepository.js";
+import suspensionService from "../services/suspensionService.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import HttpError from "../utils/HttpError.js";
 import { generateAccessToken, verifyAccessToken, verifyRefreshToken } from "../utils/jwt.js";
@@ -13,7 +14,15 @@ const authenticate = asyncHandler(async (req, res, next) => {
         throw new HttpError(401, "Invalid token");
     }
 
-    const user = await userRepository.findById(decoded.userId);
+    let user = await userRepository.findById(decoded.userId);
+    // a temporary suspension whose time is up ends here, on the first request after it
+    if (user?.isActive === "suspended") {
+        user = await suspensionService.expireIfDue(user);
+        if (user.isActive === "suspended") {
+            // blocks every authenticated action (roles and permissions come after this) and tells why and until when
+            throw new HttpError(403, "The account has been suspended", suspensionService.notice(user));
+        }
+    }
     if (!user || user.isActive !== "active") {
         throw new HttpError(401, "User not found");
     }

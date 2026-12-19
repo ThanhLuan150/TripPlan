@@ -118,6 +118,31 @@ describe('login', () => {
     });
   });
 
+  it('tells a suspended user why and until when', () => {
+    mockApi({
+      'POST /auth/login': reply(403, {message: 'The account has been suspended', code: 'ACCOUNT_SUSPENDED', reason: 'Spam links', until: '2099-01-01T10:00:00.000Z'}),
+    });
+    visit('/login');
+
+    cy.get('#username').type('traveler');
+    cy.get('#password').type('secret1');
+    cy.findByRole('button', {name: t('auth.login.submit')}).click();
+
+    cy.findByRole('alert').should('contain.text', t('auth.suspended.title')).and('contain.text', 'Spam links').and('contain.text', t('auth.suspended.kept'));
+    cy.location('pathname').should('eq', '/login');
+  });
+
+  it('an indefinite suspension says it has no end date', () => {
+    mockApi({'POST /auth/login': reply(403, {code: 'ACCOUNT_SUSPENDED', reason: '', until: null})});
+    visit('/login');
+
+    cy.get('#username').type('traveler');
+    cy.get('#password').type('secret1');
+    cy.findByRole('button', {name: t('auth.login.submit')}).click();
+
+    cy.findByRole('alert').should('contain.text', t('auth.suspended.indefinite'));
+  });
+
   it('links to the other auth pages', () => {
     mockApi();
     visit('/login');

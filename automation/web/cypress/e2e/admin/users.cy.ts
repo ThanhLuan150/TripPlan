@@ -151,7 +151,7 @@ describe('admin: selecting users', () => {
     cy.findByText(t('admin.users.toasts.suspended', {count: 2})).should('be.visible');
     expectCall(calls, 'POST', '/admin/users/bulk-status')
       .its('body')
-      .should('deep.equal', {ids: [second.id, third.id], status: 'suspended', suspendReason: 'Spam'});
+      .should('deep.equal', {ids: [second.id, third.id], status: 'suspended', suspendReason: 'Spam', suspendDays: 7});
   });
 
   it('exports only the selection', () => {
@@ -190,7 +190,48 @@ describe('admin: one account', () => {
     });
 
     cy.findByRole('alertdialog').should('not.exist');
-    expectCall(calls, 'PATCH', `/admin/users/${second.id}`).its('body').should('deep.equal', {status: 'suspended', suspendReason: 'Vi phạm'});
+    expectCall(calls, 'PATCH', `/admin/users/${second.id}`).its('body').should('deep.equal', {status: 'suspended', suspendReason: 'Vi phạm', suspendDays: 7});
+  });
+
+  it('restores with a note', () => {
+    const calls = openAdmin('/admin/users', {[`PATCH /admin/users/${suspended.id}`]: {...suspended, status: 'active'}});
+
+    menuOf(suspended.fullname);
+    menuItem('admin.users.reactivateAccount').click();
+    cy.findByRole('alertdialog').within(() => {
+      cy.findByLabelText(t('admin.users.dialogs.restoreNote')).type('Appeal accepted');
+      cy.findByRole('button', {name: t('admin.users.dialogs.confirmReactivation')}).click();
+    });
+    expectCall(calls, 'PATCH', `/admin/users/${suspended.id}`).its('body').should('deep.equal', {status: 'active', restoreNote: 'Appeal accepted'});
+  });
+
+  it('shows until when an account is suspended in the list', () => {
+    openAdmin('/admin/users');
+
+    cy.findByLabelText(t('admin.users.columns.status')).pick('suspended');
+    bodyRows().first().should('contain.text', t('admin.users.suspension.until', {date: ''}).trim());
+  });
+
+  it('suspends for the length picked, or indefinitely', () => {
+    const calls = openAdmin('/admin/users', {[`PATCH /admin/users/${second.id}`]: {...second, status: 'suspended'}});
+
+    menuOf(second.fullname);
+    menuItem('admin.users.suspendAccount').click();
+    cy.findByRole('alertdialog', {name: t('admin.users.suspendAccount')}).within(() => {
+      cy.findByLabelText(t('admin.users.dialogs.duration')).pick('30');
+      cy.findByLabelText(t('admin.users.dialogs.reason')).type('Spam');
+      cy.findByRole('button', {name: t('admin.users.dialogs.confirmSuspension')}).click();
+    });
+    expectCall(calls, 'PATCH', `/admin/users/${second.id}`).its('body').should('deep.equal', {status: 'suspended', suspendReason: 'Spam', suspendDays: 30});
+
+    menuOf(second.fullname);
+    menuItem('admin.users.suspendAccount').click();
+    cy.findByRole('alertdialog', {name: t('admin.users.suspendAccount')}).within(() => {
+      cy.findByLabelText(t('admin.users.dialogs.duration')).pick('indefinite');
+      cy.findByLabelText(t('admin.users.dialogs.reason')).type('Harassment');
+      cy.findByRole('button', {name: t('admin.users.dialogs.confirmSuspension')}).click();
+    });
+    cy.wrap(calls).should(list => expect(callsTo(list, 'PATCH', `/admin/users/${second.id}`)).to.have.length(2));
   });
 
   it('reactivates a suspended account', () => {

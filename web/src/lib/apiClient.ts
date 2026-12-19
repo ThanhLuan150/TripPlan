@@ -7,6 +7,7 @@ import {
   getAccessToken,
   updateAccessToken,
 } from '@/features/auth/store/session';
+import {noticeFromError, saveNotice} from '@/features/auth/suspension';
 
 // Shared axios instance for the Aloca backend.
 export const api = axios.create({baseURL: API_URL});
@@ -37,7 +38,15 @@ api.interceptors.response.use(
     const status = error?.response?.status;
     const url: string = error?.config?.url ?? '';
     const sentToken = !!error?.config?.headers?.Authorization;
-    if (status === 401 && sentToken && !url.startsWith('/auth/')) {
+    // the account was suspended while signed in: signed out, and the login page says why and until when
+    const suspension = sentToken && !url.startsWith('/auth/') ? noticeFromError(error) : null;
+    if (suspension) {
+      saveNotice(suspension);
+      clearSession();
+      if (window.location.pathname !== routes.Login) {
+        window.location.assign(routes.Login);
+      }
+    } else if (status === 401 && sentToken && !url.startsWith('/auth/')) {
       clearSession();
       if (window.location.pathname !== routes.LandingPage) {
         window.location.assign(routes.LandingPage);
