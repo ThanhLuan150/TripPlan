@@ -4,7 +4,8 @@ import {expectCall, expectNoCall, reply, t} from '../../support/helpers';
 
 // COMMUNITY-009: the admin page of reported comments.
 const [pending, hidden] = mockReportedComments;
-const route = {'GET /admin/comments/reported': mockReportedComments};
+// the API answers { items }; the page asks for every comment and filters the tabs itself
+const route = {'GET /admin/comments/reported': {items: mockReportedComments}};
 const items = () => cy.findByRole('main').findAllByRole('listitem');
 const tab = (name: string) => cy.findByRole('button', {name: new RegExp(`^${t(`admin.commentModeration.tabs.${name}`)}`)});
 

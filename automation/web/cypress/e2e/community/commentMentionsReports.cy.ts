@@ -56,7 +56,7 @@ describe('replies and mentions', () => {
   it('suggests accounts after "@", the keyboard chooses one and the comment is sent with it', () => {
     const calls = mockApi({
       ...feed,
-      'GET /public-trip/p1/mention-suggestions': people,
+      'GET /public-trip/p1/mention-suggestions': {items: people},
       'POST /public-trip/p1/comments': {item: comment({_id: 'c2'}), commentsCount: 2},
     });
     visit('/explore');
@@ -77,7 +77,7 @@ describe('replies and mentions', () => {
   });
 
   it('a click chooses a suggestion and Escape closes the list', () => {
-    mockApi({...feed, 'GET /public-trip/p1/mention-suggestions': people});
+    mockApi({...feed, 'GET /public-trip/p1/mention-suggestions': {items: people}});
     visit('/explore');
     open();
 

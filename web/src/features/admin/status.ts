@@ -103,6 +103,7 @@ export const logActionLabel: Record<LogAction, string> = {
   deleteReview: 'admin.activityLogs.actions.deleteReview',
   removeComment: 'admin.activityLogs.actions.removeComment',
   updateSettings: 'admin.activityLogs.actions.updateSettings',
+  updateTravelAssistant: 'admin.activityLogs.actions.updateTravelAssistant',
 };
 
 export const moderationTypeLabel: Record<ModerationType, string> = {

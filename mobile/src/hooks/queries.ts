@@ -6,6 +6,7 @@ import {
   globalSearchApi,
   chatApi,
   communityApi,
+  travelAssistantApi,
   currencyApi,
   ExpenseFilter,
   FollowKind,
@@ -71,6 +72,8 @@ export const queryKeys = {
   follows: (id: string, kind: string) => ['follows', id, kind] as const,
   userPosts: (id: string) => ['userPosts', id] as const,
   chats: ['chats'] as const,
+  copilotContext: (tripId: string) => ['copilotContext', tripId] as const,
+  copilotConversations: (tripId: string) => ['copilotConversations', tripId] as const,
   generate: (params: GenerateParams) => ['generate', params] as const,
 };
 
@@ -359,6 +362,33 @@ export const useGeneratedPlans = (params: GenerateParams) =>
 // Saved conversations (loaded when the history drawer opens).
 export const useChats = (enabled: boolean) =>
   useQuery({queryKey: queryKeys.chats, queryFn: chatApi.list, enabled});
+
+// AI-008: the trip a Live Travel Copilot conversation works from (what a question can point at)
+export const useCopilotContext = (tripId: string) =>
+  useQuery({
+    queryKey: queryKeys.copilotContext(tripId),
+    queryFn: () => travelAssistantApi.tripContext(tripId),
+    retry: false,
+  });
+
+// AI-008: one saved conversation and its messages (not kept: it is read again every time it is opened)
+export const useCopilotConversation = (id: string | null) =>
+  useQuery({
+    queryKey: ['copilotConversation', id] as const,
+    queryFn: () => travelAssistantApi.get(id as string),
+    enabled: !!id,
+    retry: false,
+    staleTime: Infinity,
+    gcTime: 0,
+  });
+
+// AI-008: the conversations about one trip (loaded when the history opens)
+export const useCopilotConversations = (tripId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: queryKeys.copilotConversations(tripId),
+    queryFn: () => travelAssistantApi.list(tripId),
+    enabled,
+  });
 
 // Is the plan shared as a post (owner only), and its introduction
 export const useTripPost = (id: string, enabled = true) =>

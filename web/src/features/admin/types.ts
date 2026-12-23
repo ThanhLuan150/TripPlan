@@ -340,7 +340,8 @@ export type LogAction =
   | 'clearCurrencyCache'
   | 'deleteReview'
   | 'removeComment'
-  | 'updateSettings';
+  | 'updateSettings'
+  | 'updateTravelAssistant';
 
 export interface AdminActivityLog {
   id: string;

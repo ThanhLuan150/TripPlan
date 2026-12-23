@@ -16,6 +16,7 @@ export const routes = {
   DetailTripScreen: (idTrip: string) => `/assistant/trips/${idTrip}`,
   MapScreen: (idTrip: string) => `/assistant/trips/${idTrip}/map`,
   BudgetOverviewScreen: (idTrip: string) => `/assistant/trips/${idTrip}/budget`,
+  TripCopilotScreen: (idTrip: string) => `/assistant/trips/${idTrip}/copilot`, // AI-008 Live Travel Copilot (?c=<conversation id> or ?day=<day id>)
   Explore: '/explore', // public trips of everyone
   Recommend: '/assistant/recommend', // AI destination suggestions
   PublicTrip: (id: string) => `/trip/${id}`, // public, read only view of a public trip
@@ -52,6 +53,7 @@ export const adminRoutes = {
   reviews: '/admin/reviews',
   challenges: '/admin/challenges',
   ai: '/admin/ai',
+  travelAssistant: '/admin/travel-assistant',
   videos: '/admin/videos',
   home: '/admin/home',
   notifications: '/admin/notifications',

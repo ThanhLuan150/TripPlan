@@ -59,6 +59,33 @@ describe("startChat().sendMessage", () => {
         expect(create.mock.calls[0][0]).toMatchObject({ history, config: { httpOptions: { timeout: 5 } } });
     });
 
+    it("tries the preferred model first, then the others in their usual order", async () => {
+        sendMessage.mockRejectedValueOnce(apiError("overloaded", 503)).mockResolvedValueOnce({ text: "from a" });
+
+        const result = await startChat({ maxOutputTokens: 10, preferredModel: "model-c" }).sendMessage("hi");
+
+        expect(result).toEqual({ text: "from a" });
+        expect(usedModels()).toEqual(["model-c", "model-a"]);
+    });
+
+    it("ignores a preferred model that is not one of the configured ones", async () => {
+        sendMessage.mockResolvedValueOnce({ text: "ok" });
+
+        await startChat({ maxOutputTokens: 10, preferredModel: "someone-elses-model" }).sendMessage("hi");
+
+        expect(usedModels()).toEqual(["model-a"]);
+    });
+
+    it("asks for JSON only when told to, and not otherwise", async () => {
+        sendMessage.mockResolvedValue({ text: "{}" });
+
+        await startChat({ maxOutputTokens: 10, responseMimeType: "application/json" }).sendMessage("hi");
+        await startChat({ maxOutputTokens: 10 }).sendMessage("hi");
+
+        expect(create.mock.calls[0][0].config.responseMimeType).toBe("application/json");
+        expect(create.mock.calls[1][0].config).not.toHaveProperty("responseMimeType");
+    });
+
     it("falls back to the next model when the main one is overloaded", async () => {
         sendMessage
             .mockRejectedValueOnce(apiError("The model is overloaded", 503))

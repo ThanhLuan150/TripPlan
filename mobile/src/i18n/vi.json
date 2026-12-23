@@ -31,6 +31,105 @@
     "toRecommendHint": "Muốn danh sách có sẵn để chọn?",
     "toRecommend": "Dùng Gợi ý điểm đến"
   },
+  "copilot": {
+    "title": "Trợ lý chuyến đi",
+    "open": "Trợ lý chuyến đi",
+    "askAboutDay": "Hỏi trợ lý về ngày này",
+    "tripUnavailable": "Không mở được chuyến đi này. Có thể nó đã bị xóa hoặc bạn không còn quyền truy cập.",
+    "history": "Cuộc trò chuyện",
+    "historyFailed": "Không tải được các cuộc trò chuyện.",
+    "noHistory": "Chưa có cuộc trò chuyện nào về chuyến đi này.",
+    "newConversation": "Cuộc trò chuyện mới",
+    "untitled": "Cuộc trò chuyện",
+    "messageCount_one": "{{count}} tin nhắn",
+    "messageCount_other": "{{count}} tin nhắn",
+    "loading": "Đang tải cuộc trò chuyện...",
+    "composer": "Hỏi trợ lý",
+    "placeholder": "Hỏi về chuyến đi của bạn...",
+    "message": "Tin nhắn",
+    "send": "Gửi",
+    "counter": "{{count}}/{{max}}",
+    "retry": "Thử lại",
+    "typing": "Trợ lý đang trả lời",
+    "wholeTrip": "Cả chuyến đi",
+    "dayLabel": "Ngày mà câu hỏi nói về",
+    "placeLabel": "Thêm một địa điểm vào câu hỏi",
+    "pickPlace": "Chọn một địa điểm...",
+    "dayOption": "Ngày {{number}} · {{date}}",
+    "placeOption": "Ngày {{number}} · {{name}}",
+    "pointingAt": "Địa điểm trong câu hỏi",
+    "removePlace": "Bỏ {{name}}",
+    "recommendations": "Gợi ý",
+    "why": "Vì sao:",
+    "alternative": "Phương án khác",
+    "verified": "Dựa trên kế hoạch của bạn",
+    "ungrounded": "Câu trả lời này không gắn với ngày hay địa điểm nào trong kế hoạch của bạn.",
+    "unstructured": "Câu trả lời này chưa được đối chiếu với kế hoạch của bạn.",
+    "assumptions": "Giả định của AI - chưa được xác minh",
+    "assumptionsHint": "Trợ lý không có dữ liệu trực tiếp (giờ mở cửa, giá, giao thông). Hãy kiểm tra lại với nguồn chính thức.",
+    "truncated": "Kế hoạch của bạn dài nên chỉ đọc phần gần ngày đã chọn nhất.",
+    "sources": {
+      "itinerary": "Lịch trình: {{name}}",
+      "preferences": "Sở thích du lịch của bạn",
+      "weather": "Thời tiết: {{provider}}"
+    },
+    "reference": {
+      "day": "Ngày {{number}}: {{title}}",
+      "dayShort": "Ngày {{number}}",
+      "openDay": "Mở ngày {{day}} của chuyến đi",
+      "openActivity": "Mở {{name}} (ngày {{day}}) trong chuyến đi",
+      "openDestination": "Mở trang điểm đến {{name}}"
+    },
+    "context": {
+      "title": "Chuyến đi mà trợ lý đang dựa vào",
+      "counts": "{{days}} ngày · {{activities}} địa điểm",
+      "focus": "Câu hỏi nói về:",
+      "day": "Ngày {{number}} ({{date}})",
+      "omitted": "Còn {{count}} ngày chưa được đọc",
+      "noLiveData": "Không có dữ liệu trực tiếp: giờ mở cửa, giá vé và giao thông là chưa biết. Thời tiết chỉ dùng khi nhà cung cấp dự báo trả lời."
+    },
+    "empty": {
+      "title": "Hỏi về {{name}}",
+      "text": "Trợ lý trả lời dựa trên lịch trình, ngày bạn chọn và sở thích du lịch của bạn, và nói rõ điều nào chỉ là giả định."
+    },
+    "suggestions": {
+      "waiting": "Tôi có thể làm gì gần đây trong lúc chờ?",
+      "moreTime": "Hôm nay tôi có kịp đi thêm một điểm tham quan nữa không?",
+      "prepare": "Tôi nên chuẩn bị gì cho ngày mai?",
+      "afternoon": "Hoạt động nào hợp với phần còn lại của buổi chiều?"
+    },
+    "rename": {
+      "title": "Đổi tên cuộc trò chuyện",
+      "open": "Đổi tên {{name}}",
+      "field": "Tên cuộc trò chuyện",
+      "save": "Lưu",
+      "empty": "Hãy nhập một tên.",
+      "tooLong": "Tên dài tối đa {{max}} ký tự.",
+      "failed": "Không đổi được tên cuộc trò chuyện."
+    },
+    "delete": {
+      "title": "Xóa cuộc trò chuyện này?",
+      "open": "Xóa {{name}}",
+      "text": "Toàn bộ tin nhắn trong \"{{title}}\" sẽ bị xóa và không khôi phục được.",
+      "failed": "Không xóa được cuộc trò chuyện.",
+      "done": "Đã xóa cuộc trò chuyện"
+    },
+    "errors": {
+      "rateLimited": "Bạn đã hỏi khá nhiều. Hãy thử lại sau khoảng {{minutes}} phút.",
+      "disabled": "Trợ lý chuyến đi đang tạm tắt.",
+      "accessLost": "Bạn không còn quyền truy cập chuyến đi này nên không thể tiếp tục cuộc trò chuyện. Bạn vẫn có thể đổi tên hoặc xóa nó.",
+      "timeout": "Trợ lý trả lời quá lâu. Vui lòng thử lại.",
+      "provider": "Dịch vụ AI đang tạm ngưng hoạt động. Vui lòng thử lại.",
+      "full": "Cuộc trò chuyện này đã đầy. Hãy bắt đầu một cuộc mới.",
+      "limit": "Bạn đã đạt số cuộc trò chuyện tối đa. Hãy xóa bớt một cuộc.",
+      "tooLong": "Tin nhắn quá dài (tối đa {{max}} ký tự).",
+      "empty": "Hãy nhập tin nhắn trước.",
+      "context": "Ngày hoặc địa điểm đó không còn thuộc chuyến đi này. Hãy chọn lại.",
+      "notFound": "Cuộc trò chuyện này không còn tồn tại.",
+      "generic": "Đã xảy ra lỗi. Vui lòng thử lại."
+    },
+    "options": "Chọn ngày hoặc địa điểm cho câu hỏi"
+  },
   "trips": {
     "empty": "Chưa có chuyến đi nào",
     "deleteTitle": "Xoá chuyến đi?",

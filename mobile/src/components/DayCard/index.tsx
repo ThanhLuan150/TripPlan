@@ -14,11 +14,13 @@ interface Props {
   weather?: WeatherDay;
   open: boolean;
   onToggle: () => void;
+  // AI-008: ask the Live Travel Copilot about this day (only a saved day has an id to point at)
+  onAsk?: () => void;
   children: ReactNode;
 }
 
 // A day of a saved plan: title and date; tap to open its challenges and the estimated costs.
-export default function DayCard({day, weather, open, onToggle, children}: Props) {
+export default function DayCard({day, weather, open, onToggle, onAsk, children}: Props) {
   const {t, i18n} = useTranslation();
   const cost = (label: string, value?: number) => (
     <Text style={styles.text}>{`${label}: ${money(value ?? 0)} ${t(
@@ -43,6 +45,12 @@ export default function DayCard({day, weather, open, onToggle, children}: Props)
       </TouchableOpacity>
       {open && (
         <>
+          {onAsk && (
+            <TouchableOpacity accessibilityRole="button" style={styles.ask} onPress={onAsk}>
+              <Ionicons name="sparkles-outline" size={15} color={colors.primaryDark} />
+              <Text style={styles.askText}>{t('copilot.askAboutDay')}</Text>
+            </TouchableOpacity>
+          )}
           {children}
           {cost(t('trips.transport'), day.transportCost)}
           {cost(t('trips.food'), day.foodCost)}
@@ -83,4 +91,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   text: {color: colors.body, marginTop: 2},
+  ask: {flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 10},
+  askText: {color: colors.primaryDark, fontSize: 13, fontWeight: '600'},
 });

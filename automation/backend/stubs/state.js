@@ -7,6 +7,8 @@ export const external = (globalThis.__aloca ??= {
     aiQueue: [],
     // every message sent to the AI
     prompts: [],
+    // the options of every chat the backend opened with the AI (system instruction, history, model...): what the AI was given besides the message
+    chats: [],
     // answer of the route service: an object, null (no route) or { error: "message" }
     route: null,
     // answer of the place-to-place table of a day: { distances, durations }, null (no road) or { error: "message" }
