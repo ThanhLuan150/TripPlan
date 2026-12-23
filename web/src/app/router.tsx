@@ -18,6 +18,8 @@ import BudgetOverviewPage from '@/features/trips/pages/BudgetOverviewPage';
 import TripDetailPage from '@/features/trips/pages/TripDetailPage';
 import TripMapPage from '@/features/trips/pages/TripMapPage';
 import CopilotPage from '@/features/travelAssistant/pages/CopilotPage';
+import DisruptionPage from '@/features/disruption/pages/DisruptionPage';
+import DisruptionsPage from '@/features/disruption/pages/DisruptionsPage';
 import ExplorePage from '@/features/trips/pages/ExplorePage';
 import InvitationsPage from '@/features/trips/pages/InvitationsPage';
 import SavedPostsPage from '@/features/trips/pages/SavedPostsPage';
@@ -77,6 +79,8 @@ export default function AppRouter() {
               <Route path="trips/:idTrip/map" element={<TripMapPage />} />
               <Route path="trips/:idTrip/budget" element={<BudgetOverviewPage />} />
               <Route path="trips/:idTrip/copilot" element={<CopilotPage />} />
+              <Route path="trips/:idTrip/disruptions" element={<DisruptionsPage />} />
+              <Route path="trips/:idTrip/disruptions/:disruptionId" element={<DisruptionPage />} />
             </Route>
             {/* public plans of everyone: a main tab (the old address still works) */}
             <Route path={routes.Explore} element={<ExplorePage />} />

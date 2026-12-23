@@ -73,12 +73,12 @@ cypress/
     guard.cy.ts         who may open which part of the app
     home / ranking / videos / about .cy.ts
     auth/               landing, login, register, password-reset (forgot / code / new password)
-    trips/              list, create (form + calendar), generate (AI suggestions), detail
+    trips/              list, create (form + calendar), generate (AI suggestions), detail, disruption (AI-009: report, analyze, preview, apply, undo)
     assistant/          chat.cy.ts (AI chat and its history), copilot.cy.ts (Live Travel Copilot, AI-008: the chat about a trip, history, retry, errors)
     profile/            profile, edit-profile, notifications
     admin/              one file per admin screen: dashboard, reports, users, user-details, trips,
                         challenges, ai + notifications + activity log, videos, home-content,
-                        moderation, roles + settings, travel-assistant (Copilot usage and rules, AI-008), layout (sidebar, header, menus)
+                        moderation, roles + settings, travel-assistant (Copilot usage and rules, AI-008), disruptions (AI-009 totals and rules), layout (sidebar, header, menus)
 ```
 
 One **spec file = one screen** (or a few small ones of a feature), one **`describe` = one feature**.

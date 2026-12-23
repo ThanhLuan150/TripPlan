@@ -1,6 +1,7 @@
 import type {TFunction} from 'i18next';
 import type {AdminFormat} from './hooks/useAdminFormat';
 import {logActionLabel, roleBadge, userStatusBadge} from './status';
+import type {DisruptionOverview} from './disruptions/types';
 import type {TravelAssistantOverview} from './travelAssistant/types';
 import type {AdminActivityLog, AdminAnalytics, AdminReport, AdminReportedComment, AdminUser, ReportPeriod} from './types';
 
@@ -237,6 +238,37 @@ export const travelAssistantTable = (
       [section('settings'), t('admin.travelAssistant.settings.hourlyLimit'), format.number(settings.hourlyLimit)],
       [section('settings'), t('admin.travelAssistant.settings.dailyLimit'), format.number(settings.dailyLimit)],
       [section('settings'), t('admin.travelAssistant.settings.timeoutSeconds'), format.number(settings.timeoutSeconds)],
+    ],
+  };
+};
+
+// AI-009: counts of the disruption assistant (never a description or a trip)
+export const disruptionTable = (data: DisruptionOverview, t: TFunction, format: AdminFormat, language: string): PdfTable => {
+  const {stats, settings} = data;
+  const section = (key: string) => t(`admin.export.disruptions.sections.${key}`);
+  const stat = (key: string, value: string): PdfCell[] => [section('stats'), t(`admin.disruptions.stats.${key}`), value];
+  return {
+    title: t('admin.export.disruptions.title'),
+    subtitle: t('admin.disruptions.periodDays', {count: data.period.days}),
+    lang: pdfLang(language),
+    columns: ['section', 'name', 'value'].map(key => t(`admin.export.disruptions.columns.${key}`)),
+    rows: [
+      stat('disruptions', format.number(stats.disruptions)),
+      stat('activeUsers', format.number(stats.activeUsers)),
+      stat('requests', format.number(stats.requests.total)),
+      stat('analysis', format.number(stats.requests.analysis)),
+      stat('options', format.number(stats.requests.options)),
+      stat('rateLimited', format.number(stats.requests.rateLimited)),
+      stat('failureRate', stats.failureRate === null ? '' : format.percent(stats.failureRate)),
+      stat('latency', stats.avgLatencyMs === null ? '' : `${(stats.avgLatencyMs / 1000).toFixed(1)} s`),
+      ...data.categories.map(row => [section('categories'), t(`disruption.categories.${row.category}`), format.number(row.count)]),
+      ...data.statuses.map(row => [section('statuses'), t(`disruption.status.${row.status}`), format.number(row.count)]),
+      ...data.daily.map(point => [section('daily'), format.day(point.date), format.number(point.total)]),
+      ...data.failures.map(row => [section('failures'), t(`admin.travelAssistant.codes.${row.code}`, {defaultValue: row.code}), format.number(row.count)]),
+      [section('settings'), t('admin.disruptions.settings.enabled'), t(settings.enabled ? 'admin.export.disruptions.on' : 'admin.export.disruptions.off')],
+      [section('settings'), t('admin.disruptions.settings.hourlyLimit'), format.number(settings.hourlyLimit)],
+      [section('settings'), t('admin.disruptions.settings.dailyLimit'), format.number(settings.dailyLimit)],
+      [section('settings'), t('admin.disruptions.settings.timeoutSeconds'), format.number(settings.timeoutSeconds)],
     ],
   };
 };

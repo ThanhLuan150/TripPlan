@@ -741,7 +741,9 @@
           "leaveTrip": "đã rời khỏi chuyến đi",
           "revokeInvitation": "đã thu hồi một lời mời",
           "acceptInvitation": "đã chấp nhận lời mời",
-          "declineInvitation": "đã từ chối lời mời"
+          "declineInvitation": "đã từ chối lời mời",
+          "applyRecovery": "đã áp dụng phương án khắc phục",
+          "undoRecovery": "đã hoàn tác phương án khắc phục"
         }
       },
       "sharedEmpty": "Chưa có chuyến đi nào được chia sẻ với bạn. Các chuyến đi mà người khác mời bạn tham gia sẽ hiện ở đây.",
@@ -1844,5 +1846,145 @@
       "historic": "Di tích"
     },
     "open": "Tìm kiếm"
+  },
+  "disruption": {
+    "title": "Khắc phục sự cố",
+    "open": "Gặp sự cố?",
+    "intro": "Báo một sự cố bất ngờ và so sánh các cách khắc phục lịch trình. Không có gì thay đổi cho đến khi bạn xác nhận.",
+    "unverified": "Thông tin do người dùng báo. Ứng dụng chưa xác minh với hãng bay, nhà xe hay địa điểm nào, và không đặt hay đổi vé hộ bạn.",
+    "userReported": "Người dùng báo",
+    "viewOnly": "Bạn xem được các báo cáo của chuyến đi, nhưng chỉ chủ chuyến đi hoặc người có quyền sửa mới thay đổi được.",
+    "reportTitle": "Báo sự cố",
+    "category": "Chuyện gì đã xảy ra?",
+    "categories": {
+      "flight": "Trễ hoặc hủy chuyến bay",
+      "transport": "Trục trặc di chuyển",
+      "attraction_closure": "Điểm tham quan đóng cửa",
+      "missed_reservation": "Lỡ lịch đã đặt",
+      "schedule_change": "Đổi lịch đột xuất",
+      "personal": "Lý do cá nhân",
+      "other": "Sự cố khác"
+    },
+    "customCategory": "Tên sự cố (không bắt buộc)",
+    "day": "Ngày xảy ra",
+    "noDay": "Không gắn với ngày cụ thể",
+    "dayOption": "Ngày {{number}} ({{date}})",
+    "activities": "Hoạt động bị ảnh hưởng",
+    "activitiesHint": "Không bắt buộc. Để trống nếu muốn AI tự xác định.",
+    "description": "Mô tả sự việc",
+    "descriptionPlaceholder": "Ví dụ: Chuyến bay của tôi giờ hạ cánh lúc 20h thay vì 14h",
+    "delay": "Thời gian trễ hoặc kéo dài (phút, không bắt buộc)",
+    "attachments": "Ảnh đính kèm (không bắt buộc, tối đa 3)",
+    "addPhoto": "Thêm ảnh",
+    "removePhoto": "Xóa ảnh {{number}}",
+    "photo": "Ảnh đính kèm {{number}}",
+    "submit": "Gửi báo cáo",
+    "submitting": "Đang gửi...",
+    "history": "Lịch sử khắc phục",
+    "empty": "Chuyến đi này chưa có sự cố nào được báo.",
+    "reportedBy": "{{name}} đã báo",
+    "delayValue": "Trễ: {{minutes}} phút",
+    "status": {
+      "reported": "Đã báo",
+      "analyzed": "Đã phân tích",
+      "options_ready": "Đã có phương án",
+      "applying": "Đang áp dụng",
+      "applied": "Đã áp dụng",
+      "undone": "Đã hoàn tác"
+    },
+    "analysis": {
+      "title": "Phân tích ảnh hưởng",
+      "run": "Phân tích ảnh hưởng",
+      "again": "Phân tích lại",
+      "running": "Đang phân tích...",
+      "affected": "Hoạt động bị ảnh hưởng",
+      "none": "Không có hoạt động nào bị ảnh hưởng trực tiếp.",
+      "subsequent": "Các hoạt động phía sau",
+      "dependencies": "Phụ thuộc lẫn nhau",
+      "conflicts": "Xung đột có thể xảy ra",
+      "remaining": "Thời gian còn lại",
+      "remainingDays": "Số ngày còn lại của chuyến đi: {{count}}",
+      "verify": "Bạn cần tự kiểm tra",
+      "completed": "Đã hoàn thành",
+      "impact": {
+        "blocked": "Không thực hiện được",
+        "delayed": "Bị trễ",
+        "at_risk": "Có rủi ro"
+      }
+    },
+    "options": {
+      "title": "Phương án khắc phục",
+      "run": "Đề xuất phương án",
+      "again": "Đề xuất lại",
+      "running": "Đang tìm phương án...",
+      "scenarios": {
+        "minor_adjust": "Giữ lịch trình, chỉnh nhẹ",
+        "replace": "Thay hoạt động",
+        "move": "Chuyển sang ngày khác",
+        "skip": "Bỏ hoạt động"
+      },
+      "timeImpact": "Ảnh hưởng thời gian",
+      "timeMore": "Lâu hơn khoảng {{minutes}} phút",
+      "timeLess": "Nhanh hơn khoảng {{minutes}} phút",
+      "timeSame": "Không đổi",
+      "timeUnknown": "Chưa ước tính được",
+      "cost": "Chi phí phát sinh",
+      "costUnknown": "Chưa có dữ liệu tin cậy: hãy kiểm tra giá và phí",
+      "pros": "Ưu điểm",
+      "cons": "Nhược điểm",
+      "verify": "Cần xác minh thêm",
+      "preview": "Xem trước thay đổi",
+      "previewTitle": "Thay đổi của \"{{name}}\"",
+      "noChanges": "Phương án này giữ nguyên lịch trình.",
+      "stale": "Lịch trình đã thay đổi từ khi tạo phương án này. Hãy đề xuất lại.",
+      "before": "Hiện tại",
+      "after": "Sau khi áp dụng",
+      "emptyDay": "Không có hoạt động",
+      "movedIn": "Chuyển đến",
+      "replaced": "Mới",
+      "applied": "Đã áp dụng",
+      "undone": "Đã hoàn tác",
+      "changes": "Thay đổi đề xuất",
+      "change": {
+        "move": "Dời {{name}}: ngày {{day}} → ngày {{toDay}}",
+        "skip": "Bỏ {{name}} (ngày {{day}})",
+        "replace": "Thay {{name}} bằng {{to}} (ngày {{day}})",
+        "reorder": "Đổi thứ tự tham quan ngày {{day}}"
+      }
+    },
+    "apply": {
+      "button": "Áp dụng phương án này",
+      "title": "Áp dụng phương án này?",
+      "message": "Lịch trình sẽ thay đổi như bản xem trước. Bản gốc được lưu trong lịch sử. Ứng dụng không đặt hay hủy gì giúp bạn.",
+      "confirm": "Áp dụng",
+      "done": "Đã áp dụng phương án"
+    },
+    "undo": {
+      "button": "Hoàn tác thay đổi",
+      "title": "Hoàn tác phương án này?",
+      "message": "Các ngày đã đổi sẽ trở lại như trước.",
+      "confirm": "Hoàn tác",
+      "done": "Đã hoàn tác thay đổi"
+    },
+    "changes": {
+      "title": "Lịch sử thay đổi",
+      "applied": "{{name}} áp dụng lúc {{time}}",
+      "undone": "{{name}} hoàn tác lúc {{time}}"
+    },
+    "errors": {
+      "rateLimited": "Bạn đã hết lượt. Hãy thử lại sau {{minutes}} phút.",
+      "disabled": "Trợ lý khắc phục sự cố đang tạm tắt.",
+      "timeout": "AI phản hồi quá lâu. Hãy thử lại.",
+      "provider": "AI chưa trả lời được. Hãy thử lại.",
+      "changed": "Lịch trình đã thay đổi. Hãy đề xuất lại phương án.",
+      "alreadyApplied": "Đã có phương án được áp dụng. Hãy hoàn tác trước.",
+      "undoConflict": "Lịch trình đã được sửa hoặc địa điểm mới đã hoàn thành nên không thể tự hoàn tác.",
+      "description": "Hãy mô tả sự việc (tối đa 1000 ký tự).",
+      "delay": "Nhập số phút nguyên từ 0 đến 10080.",
+      "notFound": "Không mở được sự cố này.",
+      "loadFailed": "Không tải được. Hãy thử lại.",
+      "generic": "Đã có lỗi. Hãy thử lại.",
+      "viewOnly": "Bạn chỉ có quyền xem chuyến đi này."
+    }
   }
 }

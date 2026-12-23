@@ -17,6 +17,7 @@ import {
   IoSparklesOutline,
   IoNavigateOutline,
   IoTrophyOutline,
+  IoWarningOutline,
   IoVideocamOutline,
 } from 'react-icons/io5';
 import {adminRoutes} from '@/app/routes';
@@ -52,6 +53,7 @@ export const adminNav: AdminNavGroup[] = [
       {to: adminRoutes.challenges, labelKey: 'admin.nav.challenges', icon: IoTrophyOutline},
       {to: adminRoutes.ai, labelKey: 'admin.nav.ai', icon: IoSparklesOutline},
       {to: adminRoutes.travelAssistant, labelKey: 'admin.nav.travelAssistant', icon: IoNavigateOutline},
+      {to: adminRoutes.disruptions, labelKey: 'admin.nav.disruptions', icon: IoWarningOutline},
       {to: adminRoutes.home, labelKey: 'admin.nav.home', icon: IoImagesOutline},
       {to: adminRoutes.videos, labelKey: 'admin.nav.videos', icon: IoVideocamOutline},
       {to: adminRoutes.notifications, labelKey: 'admin.nav.notifications', icon: IoNotificationsOutline},

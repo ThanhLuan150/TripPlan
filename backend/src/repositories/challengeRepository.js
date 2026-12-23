@@ -30,4 +30,7 @@ const updateById = (id, update) => Challenge.findByIdAndUpdate(id, { $set: updat
 
 const deleteByIds = (ids) => Challenge.deleteMany({ _id: { $in: ids } });
 
-export default { updateById, deleteByIds, create, setCoordinates, findById, findByTripDayId, findFirstByTripDayId, setImage };
+// puts a place back exactly as a snapshot holds it (same id, so its progress rows still belong to it)
+const restore = (doc) => Challenge.replaceOne({ _id: doc._id }, doc, { upsert: true });
+
+export default { restore, updateById, deleteByIds, create, setCoordinates, findById, findByTripDayId, findFirstByTripDayId, setImage };

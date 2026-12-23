@@ -12,6 +12,11 @@ const markCompleted = (id) =>
 
 const deleteByChallengeIds = (chaIds) => UserChallengeProgress.deleteMany({ chaId: { $in: chaIds } });
 
+const findByChallengeIds = (chaIds) => UserChallengeProgress.find({ chaId: { $in: chaIds } }).lean();
+
+// inserts removed progress rows again, as they were
+const insertRows = (rows) => UserChallengeProgress.insertMany(rows);
+
 // Sum of points of the challenges completed in the given period, per user.
 const rankingByPeriod = ($expr) =>
     UserChallengeProgress.aggregate([
@@ -55,6 +60,8 @@ export default {
     findByUserAndChallenges,
     markCompleted,
     deleteByChallengeIds,
+    findByChallengeIds,
+    insertRows,
     rankingThisMonth,
     rankingThisWeek,
 };

@@ -1033,7 +1033,9 @@
           "leaveTrip": "left the trip",
           "revokeInvitation": "revoked an invitation",
           "acceptInvitation": "accepted the invitation",
-          "declineInvitation": "declined the invitation"
+          "declineInvitation": "declined the invitation",
+          "applyRecovery": "applied a recovery plan",
+          "undoRecovery": "undid a recovery plan"
         }
       },
       "creator": "Trip creator",
@@ -1845,7 +1847,8 @@
       "settings": "Settings",
       "home": "App home page",
       "reviews": "Reviews",
-      "commentModeration": "Comment moderation"
+      "commentModeration": "Comment moderation",
+      "disruptions": "Disruption recovery"
     },
     "layout": {
       "home": "Admin",
@@ -2751,7 +2754,8 @@
         "hideComment": "Hid a comment",
         "restoreComment": "Restored a comment",
         "expireSuspension": "Suspension ended automatically",
-        "updateTravelAssistant": "Updated Travel Copilot settings"
+        "updateTravelAssistant": "Updated Travel Copilot settings",
+        "updateDisruptionAssistant": "Updated disruption assistant settings"
       }
     },
     "rolesPage": {
@@ -2988,6 +2992,24 @@
         },
         "on": "On",
         "off": "Off"
+      },
+      "disruptions": {
+        "title": "Disruption recovery report",
+        "on": "On",
+        "off": "Off",
+        "columns": {
+          "section": "Section",
+          "name": "Name",
+          "value": "Value"
+        },
+        "sections": {
+          "stats": "Totals",
+          "categories": "Categories",
+          "statuses": "Statuses",
+          "daily": "Per day",
+          "failures": "Errors",
+          "settings": "Settings"
+        }
       }
     },
     "commentModeration": {
@@ -3024,6 +3046,47 @@
       "notePlaceholder": "Why? Kept in the moderation history",
       "hidden_done": "Comment hidden",
       "restored_done": "Comment restored"
+    },
+    "disruptions": {
+      "title": "Disruption recovery",
+      "description": "AI usage, provider errors, reported categories and usage limits.",
+      "privacy": "Totals only: descriptions, trips and analyses are private and never shown here. Usage records are kept for {{days}} days.",
+      "period": "Period",
+      "periodDays_one": "Last {{count}} day",
+      "periodDays_other": "Last {{count}} days",
+      "none": "-",
+      "seconds": "{{value}} s",
+      "provider": "AI provider: {{name}} ({{status}})",
+      "ready": "set up",
+      "missing": "not set up",
+      "daily": "AI requests per day",
+      "categories": "Reported categories",
+      "category": "Category",
+      "statuses": "Where reports stand",
+      "statusColumn": "Status",
+      "failures": "AI provider errors",
+      "failureCode": "Error",
+      "count": "Count",
+      "noFailures": "No errors in this period.",
+      "stats": {
+        "disruptions": "Disruptions reported",
+        "activeUsers": "People using the AI",
+        "requests": "AI requests",
+        "failureRate": "Failure rate",
+        "analysis": "Impact analyses",
+        "options": "Option requests",
+        "rateLimited": "Refused by quota",
+        "latency": "Average time"
+      },
+      "settings": {
+        "title": "Usage limits",
+        "hint": "Changes apply at once.",
+        "enabled": "Disruption assistant switched on",
+        "hourlyLimit": "AI requests per person per hour",
+        "dailyLimit": "AI requests per person per day",
+        "timeoutSeconds": "AI time limit (seconds)",
+        "saved": "Settings saved"
+      }
     }
   },
   "route": {
@@ -3263,6 +3326,146 @@
       "clearTitle": "Clear search history?",
       "clearAction": "Clear",
       "clearText": "Every keyword you searched will be deleted. This cannot be undone."
+    }
+  },
+  "disruption": {
+    "title": "Disruption recovery",
+    "open": "Something went wrong?",
+    "intro": "Report an unexpected event and compare ways to recover your plan. Nothing changes until you confirm.",
+    "unverified": "Reported by a traveller. The app has not checked it with any airline, carrier or venue, and never books or rebooks anything.",
+    "userReported": "User reported",
+    "viewOnly": "You can read the reports of this trip, but only its owner or an editor can change anything.",
+    "reportTitle": "Report a disruption",
+    "category": "What happened?",
+    "categories": {
+      "flight": "Flight delay or cancellation",
+      "transport": "Transportation disruption",
+      "attraction_closure": "Attraction closed",
+      "missed_reservation": "Missed reservation",
+      "schedule_change": "Unexpected schedule change",
+      "personal": "Personal travel constraint",
+      "other": "Something else"
+    },
+    "customCategory": "Name it (optional)",
+    "day": "Day it happens",
+    "noDay": "Not tied to one day",
+    "dayOption": "Day {{number}} ({{date}})",
+    "activities": "Affected activities",
+    "activitiesHint": "Optional. Leave empty to let the AI work it out.",
+    "description": "Describe what happened",
+    "descriptionPlaceholder": "e.g. My flight now lands at 8 pm instead of 2 pm",
+    "delay": "Expected delay or duration (minutes, optional)",
+    "attachments": "Photos (optional, up to 3)",
+    "addPhoto": "Add a photo",
+    "removePhoto": "Remove photo {{number}}",
+    "photo": "Attached photo {{number}}",
+    "submit": "Report",
+    "submitting": "Sending...",
+    "history": "Recovery history",
+    "empty": "No disruption reported for this trip yet.",
+    "reportedBy": "Reported by {{name}}",
+    "delayValue": "Delay: {{minutes}} min",
+    "status": {
+      "reported": "Reported",
+      "analyzed": "Analysed",
+      "options_ready": "Options ready",
+      "applying": "Applying",
+      "applied": "Applied",
+      "undone": "Undone"
+    },
+    "analysis": {
+      "title": "Impact analysis",
+      "run": "Analyse the impact",
+      "again": "Analyse again",
+      "running": "Analysing...",
+      "affected": "Affected activities",
+      "none": "No activity is directly affected.",
+      "subsequent": "Comes after them",
+      "dependencies": "Depends on each other",
+      "conflicts": "Possible conflicts",
+      "remaining": "Time left",
+      "remainingDays": "Days left in the trip: {{count}}",
+      "verify": "Check yourself",
+      "completed": "Already done",
+      "impact": {
+        "blocked": "Blocked",
+        "delayed": "Delayed",
+        "at_risk": "At risk"
+      }
+    },
+    "options": {
+      "title": "Recovery options",
+      "run": "Suggest recovery options",
+      "again": "Suggest again",
+      "running": "Looking for options...",
+      "scenarios": {
+        "minor_adjust": "Keep the plan, small changes",
+        "replace": "Replace activities",
+        "move": "Move to another day",
+        "skip": "Skip activities"
+      },
+      "timeImpact": "Time impact",
+      "timeMore": "About {{minutes}} min longer",
+      "timeLess": "About {{minutes}} min shorter",
+      "timeSame": "No change",
+      "timeUnknown": "Not estimated",
+      "cost": "Additional cost",
+      "costUnknown": "No reliable data: check prices and fees",
+      "pros": "Advantages",
+      "cons": "Disadvantages",
+      "verify": "Still to verify",
+      "preview": "Preview changes",
+      "previewTitle": "Changes of \"{{name}}\"",
+      "noChanges": "This option keeps the itinerary as it is.",
+      "stale": "The itinerary changed since this option was made. Suggest again.",
+      "before": "Now",
+      "after": "After",
+      "emptyDay": "Nothing planned",
+      "movedIn": "Moved here",
+      "replaced": "New",
+      "applied": "Applied",
+      "undone": "Undone",
+      "changes": "Proposed changes",
+      "change": {
+        "move": "Move {{name}}: day {{day}} → day {{toDay}}",
+        "skip": "Skip {{name}} (day {{day}})",
+        "replace": "Replace {{name}} with {{to}} (day {{day}})",
+        "reorder": "Change the visiting order of day {{day}}"
+      }
+    },
+    "apply": {
+      "button": "Apply this plan",
+      "title": "Apply this plan?",
+      "message": "The itinerary will change as previewed. The original is kept in the history. Nothing is booked or cancelled for you.",
+      "confirm": "Apply",
+      "done": "Recovery plan applied"
+    },
+    "undo": {
+      "button": "Undo the changes",
+      "title": "Undo this plan?",
+      "message": "The changed days go back to how they were before.",
+      "confirm": "Undo",
+      "done": "Changes undone"
+    },
+    "changes": {
+      "title": "Change history",
+      "applied": "Applied by {{name}} on {{time}}",
+      "undone": "Undone by {{name}} on {{time}}"
+    },
+    "errors": {
+      "rateLimited": "You reached your limit. Try again in {{minutes}} minutes.",
+      "disabled": "The recovery assistant is switched off right now.",
+      "timeout": "The AI took too long. Try again.",
+      "provider": "The AI could not answer. Try again.",
+      "changed": "The itinerary changed. Suggest the options again.",
+      "alreadyApplied": "A plan is already applied. Undo it first.",
+      "undoConflict": "The itinerary was edited or a new place was completed, so this cannot be undone automatically.",
+      "description": "Describe what happened (up to 1000 characters).",
+      "delay": "Enter whole minutes from 0 to 10080.",
+      "notFound": "This disruption can't be opened.",
+      "loadFailed": "Couldn't load. Try again.",
+      "generic": "Something went wrong. Try again.",
+      "viewOnly": "You only have view access to this trip."
     }
   }
 }

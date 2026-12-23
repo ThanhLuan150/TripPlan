@@ -37,6 +37,8 @@ import Ranking from '../screens/Ranking';
 import Register from '../screens/Register';
 import TripBudget from '../screens/TripBudget';
 import TripCopilot from '../screens/TripCopilot';
+import Disruption from '../screens/Disruption';
+import TripDisruptions from '../screens/TripDisruptions';
 import TripDetail from '../screens/TripDetail';
 import TripMap from '../screens/TripMap';
 import PublicTrips from '../screens/PublicTrips';
@@ -62,6 +64,9 @@ export type RootStackParams = {
   TripMap: {id: string};
   // AI-008: the Live Travel Copilot of a trip (optionally about one day of it, or on a saved conversation)
   TripCopilot: {id: string; dayId?: string; conversationId?: string};
+  // AI-009: report a disruption of a trip / one report with its analysis and recovery options
+  TripDisruptions: {id: string};
+  Disruption: {tripId: string; id: string};
   TripBudget: {id: string};
   Recommend: undefined;
   PublicTripDetail: {id: string};
@@ -189,6 +194,8 @@ export default function RootNavigator() {
           <Stack.Screen name="TripDetail" component={TripDetail} />
           <Stack.Screen name="TripMap" component={TripMap} />
           <Stack.Screen name="TripCopilot" component={TripCopilot} />
+          <Stack.Screen name="TripDisruptions" component={TripDisruptions} />
+          <Stack.Screen name="Disruption" component={Disruption} />
           <Stack.Screen name="TripBudget" component={TripBudget} />
           <Stack.Screen name="Recommend" component={Recommend} />
           <Stack.Screen name="PublicTripDetail" component={PublicTripDetail} />

@@ -29,6 +29,8 @@ export const queryKeys = {
   videos: ['videos'] as const,
   ranking: (period: RankingPeriod) => ['ranking', period] as const,
   trips: ['trips'] as const,
+  disruptions: (tripId: string) => ['disruptions', tripId] as const,
+  disruption: (id: string) => ['disruption', id] as const,
   favoriteTrips: ['favoriteTrips'] as const,
   trip: (id: string) => ['trip', id] as const,
   tripShare: (id: string) => ['tripShare', id] as const,

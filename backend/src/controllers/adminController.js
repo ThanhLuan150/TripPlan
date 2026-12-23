@@ -8,6 +8,7 @@ import activityLogService from "../services/activityLogService.js";
 import commentModerationService from "../services/commentModerationService.js";
 import weatherService from "../services/weatherService.js";
 import currencyService from "../services/currencyService.js";
+import disruptionAssistantService from "../services/disruptionAssistantService.js";
 import travelAssistantAdminService from "../services/travelAssistantAdminService.js";
 import travelAssistantSettingsService from "../services/travelAssistantSettingsService.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -84,6 +85,8 @@ export default {
     getRolePermissions: ok((req) => permissionService.ofRole(req.params.role)),
     updateRolePermissions: ok((req) => permissionService.update(req.user, req.params.role, req.body?.permissions, { confirm: req.body?.confirm })),
     aiOverview: ok(() => adminService.aiOverview()),
+    disruptionOverview: ok((req) => disruptionAssistantService.overview(req.query)),
+    updateDisruptionSettings: ok((req) => disruptionAssistantService.updateSettings(req.user, req.body)),
     travelAssistantOverview: ok((req) => travelAssistantAdminService.overview(req.query)),
     updateTravelAssistantSettings: ok((req) => travelAssistantSettingsService.update(req.user, req.body)),
     reports: ok((req) => adminService.reports(req.query.period ?? "30d")),

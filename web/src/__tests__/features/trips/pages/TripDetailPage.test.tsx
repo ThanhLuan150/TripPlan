@@ -292,6 +292,14 @@ describe('TripDetailPage', () => {
     expect(await currentPath()).toBe('/assistant/trips/t1/copilot');
   });
 
+  it('opens the disruption recovery of the trip (AI-009)', async () => {
+    const user = userEvent.setup();
+    render();
+
+    await user.click(await screen.findByRole('button', {name: t('disruption.open')}));
+    expect(await currentPath()).toBe('/assistant/trips/t1/disruptions');
+  });
+
   it('asks the Copilot about one day of the trip (only a day that is saved can be pointed at)', async () => {
     vi.mocked(tripsApi.get).mockResolvedValue({
       ...trip,
