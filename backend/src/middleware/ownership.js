@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import tripPlanRepository from "../repositories/tripPlanRepository.js";
-import tripMemberRepository from "../repositories/tripMemberRepository.js";
+import tripAccessService from "../services/tripAccessService.js";
 import tripNoteRepository from "../repositories/tripNoteRepository.js";
 import tripExpenseRepository from "../repositories/tripExpenseRepository.js";
 import chatRepository from "../repositories/chatRepository.js";
@@ -18,29 +18,15 @@ import HttpError from "../utils/HttpError.js";
 // something gets 403, so a read only share can never edit through the API.
 const tripAccess = (needed) =>
     asyncHandler(async (req, res, next) => {
-        const { id } = req.params;
-        let trip = null;
-        let role = null;
-        if (mongoose.isValidObjectId(id)) {
-            trip = await tripPlanRepository.findOwnedById(id, req.user._id);
-            role = trip ? "owner" : null;
-            if (!trip) {
-                const member = await tripMemberRepository.findOne(id, req.user._id);
-                const shared = member ? await tripPlanRepository.findById(id) : null;
-                if (shared && shared.status !== "delete") {
-                    trip = shared;
-                    role = member.role;
-                }
-            }
-        }
-        if (!trip) {
+        const access = await tripAccessService.resolve(req.params.id, req.user._id);
+        if (!access) {
             throw new HttpError(404, "Data Trip not found!");
         }
-        if (needed === "edit" && role === "view") {
+        if (needed === "edit" && access.role === "view") {
             throw new HttpError(403, "You only have view access to this trip", { code: "VIEW_ONLY" });
         }
-        req.trip = trip;
-        req.tripRole = role;
+        req.trip = access.trip;
+        req.tripRole = access.role;
         next();
     });
 

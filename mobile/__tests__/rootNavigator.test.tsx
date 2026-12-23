@@ -69,6 +69,7 @@ jest.mock('../src/screens/Ranking', () => ({__esModule: true, default: () => nul
 jest.mock('../src/screens/Register', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/TripDetail', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/TripMap', () => ({__esModule: true, default: () => null}));
+jest.mock('../src/screens/TripCopilot', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/TripBudget', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/Videos', () => ({__esModule: true, default: () => null}));
 
@@ -90,7 +91,7 @@ describe('RootNavigator', () => {
   it('offers the app to a signed-in user, with five tabs', () => {
     renderApp(<RootNavigator />);
     expect(mockNames).toEqual([
-      'Tabs', 'CreateTrip', 'GenerateTrips', 'TripDetail', 'TripMap', 'TripBudget', 'Recommend', 'PublicTripDetail', 'SavedPosts', 'Invitations', 'RecentDestinations', 'DestinationReviews', 'Notifications', 'NotificationPreferences', 'ReminderSettings', 'EditProfile', 'Preferences', 'UserProfile', 'People', 'Search', 'FollowList', 'UserPosts', 'Videos', 'WhatAloca', 'Benefit',
+      'Tabs', 'CreateTrip', 'GenerateTrips', 'TripDetail', 'TripMap', 'TripCopilot', 'TripBudget', 'Recommend', 'PublicTripDetail', 'SavedPosts', 'Invitations', 'RecentDestinations', 'DestinationReviews', 'Notifications', 'NotificationPreferences', 'ReminderSettings', 'EditProfile', 'Preferences', 'UserProfile', 'People', 'Search', 'FollowList', 'UserPosts', 'Videos', 'WhatAloca', 'Benefit',
     ]);
   });
 });

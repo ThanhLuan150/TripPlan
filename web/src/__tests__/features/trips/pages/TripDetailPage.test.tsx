@@ -5,7 +5,7 @@ import {challengeApi, tripsApi} from '@/features/trips/api/tripsApi';
 import TripDetailPage from '@/features/trips/pages/TripDetailPage';
 import type {Challenge} from '@/features/trips/types';
 import {uploadImage} from '@/lib/upload';
-import {currentPath, httpError, pending, renderWithProviders, t} from '../../../utils/render';
+import {currentPath, currentSearch, httpError, pending, renderWithProviders, t} from '../../../utils/render';
 
 vi.mock('@/features/trips/api/tripsApi');
 vi.mock('@/lib/upload', async importOriginal => ({
@@ -281,6 +281,35 @@ describe('TripDetailPage', () => {
 
     await user.click(await screen.findByRole('button', {name: t('trips.detail.viewMap')}));
     expect(await currentPath()).toBe('/assistant/trips/t1/map');
+  });
+
+  it('opens the Travel Copilot of the trip (AI-008), for every role', async () => {
+    vi.mocked(tripsApi.get).mockResolvedValue({...trip, role: 'view'} as never);
+    const user = userEvent.setup();
+    render();
+
+    await user.click(await screen.findByRole('button', {name: t('copilot.open')}));
+    expect(await currentPath()).toBe('/assistant/trips/t1/copilot');
+  });
+
+  it('asks the Copilot about one day of the trip (only a day that is saved can be pointed at)', async () => {
+    vi.mocked(tripsApi.get).mockResolvedValue({
+      ...trip,
+      dataTripDays: [{...trip.dataTripDays[0], _id: 'd1'}, trip.dataTripDays[1]],
+    } as never);
+    const user = userEvent.setup();
+    render();
+
+    await user.click(await screen.findByRole('button', {name: t('copilot.askAboutDay')}));
+    expect(await currentPath()).toBe('/assistant/trips/t1/copilot');
+    expect(await currentSearch()).toBe('?day=d1');
+  });
+
+  it('offers no question about a day that has no id', async () => {
+    render();
+
+    await screen.findByRole('heading', {name: 'Lâm Đồng'});
+    expect(screen.queryByRole('button', {name: t('copilot.askAboutDay')})).toBeNull();
   });
 
   it('the back arrow returns to the list', async () => {

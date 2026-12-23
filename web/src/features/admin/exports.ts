@@ -1,6 +1,7 @@
 import type {TFunction} from 'i18next';
 import type {AdminFormat} from './hooks/useAdminFormat';
 import {logActionLabel, roleBadge, userStatusBadge} from './status';
+import type {TravelAssistantOverview} from './travelAssistant/types';
 import type {AdminActivityLog, AdminAnalytics, AdminReport, AdminReportedComment, AdminUser, ReportPeriod} from './types';
 
 // The tables the admin pages export as PDF (the backend lays them out: POST /admin/export/pdf). Every
@@ -192,6 +193,50 @@ export const analyticsTable = (
       ...counts('status', reports.byStatus, value => t(`admin.status.${value}`)),
       ...counts('reason', reports.byReason, value => t(`admin.moderation.reasons.${value}`)),
       ...counts('type', reports.byType, value => t(`admin.moderation.types.${value}`)),
+    ],
+  };
+};
+
+// Live Travel Copilot (AI-008): the numbers of the page (usage, failures by code, the people who use it most) and
+// the rules in force. Counts only, like the page: no conversation content exists here.
+export const travelAssistantTable = (
+  data: TravelAssistantOverview,
+  t: TFunction,
+  format: AdminFormat,
+  language: string,
+): PdfTable => {
+  const {stats, settings} = data;
+  const section = (key: string) => t(`admin.export.travelAssistant.sections.${key}`);
+  const stat = (key: string, value: string): PdfCell[] => [
+    section('stats'),
+    t(`admin.travelAssistant.stats.${key}`),
+    value,
+  ];
+  return {
+    title: t('admin.export.travelAssistant.title'),
+    subtitle: t('admin.travelAssistant.periodDays', {count: data.period.days}),
+    lang: pdfLang(language),
+    columns: ['section', 'name', 'value'].map(key => t(`admin.export.travelAssistant.columns.${key}`)),
+    rows: [
+      stat('conversations', format.number(stats.conversations)),
+      stat('messages', format.number(stats.messages)),
+      stat('activeUsers', format.number(stats.activeUsers)),
+      stat('requests', format.number(stats.requests.total)),
+      stat('failed', format.number(stats.requests.failed)),
+      stat('rateLimited', format.number(stats.requests.rateLimited)),
+      stat('failureRate', stats.failureRate === null ? '' : format.percent(stats.failureRate)),
+      stat('latency', stats.avgLatencyMs === null ? '' : `${(stats.avgLatencyMs / 1000).toFixed(1)} s`),
+      ...data.daily.map(point => [section('daily'), format.day(point.date), format.number(point.total)]),
+      ...data.failures.map(row => [
+        section('failures'),
+        t(`admin.travelAssistant.codes.${row.code}`, {defaultValue: row.code}),
+        format.number(row.count),
+      ]),
+      ...data.topUsers.map(row => [section('topUsers'), row.name, format.number(row.requests)]),
+      [section('settings'), t('admin.travelAssistant.settings.enabled'), t(settings.enabled ? 'admin.export.travelAssistant.on' : 'admin.export.travelAssistant.off')],
+      [section('settings'), t('admin.travelAssistant.settings.hourlyLimit'), format.number(settings.hourlyLimit)],
+      [section('settings'), t('admin.travelAssistant.settings.dailyLimit'), format.number(settings.dailyLimit)],
+      [section('settings'), t('admin.travelAssistant.settings.timeoutSeconds'), format.number(settings.timeoutSeconds)],
     ],
   };
 };

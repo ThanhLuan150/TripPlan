@@ -78,6 +78,8 @@ export const forge = (which: 'access' | 'refresh' | 'other', payload: unknown, e
 export const external = (fields: Record<string, unknown>) => post('/__test/external', undefined, fields);
 export const resetExternal = () => external({reset: true});
 export const prompts = () => get('/__test/external').then(r => r.body.prompts as string[]);
+// the options of every chat opened with the AI: the system instruction (what the AI was told), the history, the model...
+export const chats = () => get('/__test/external').then(r => r.body.chats as Record<string, any>[]);
 
 // ---- trips ----------------------------------------------------------------------------------
 

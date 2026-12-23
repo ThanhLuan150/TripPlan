@@ -228,6 +228,108 @@
     "toRecommendHint": "Muốn danh sách có sẵn để chọn?",
     "toRecommend": "Dùng Gợi ý điểm đến"
   },
+  "copilot": {
+    "title": "Trợ lý chuyến đi",
+    "open": "Trợ lý chuyến đi",
+    "askAboutDay": "Hỏi trợ lý về ngày này",
+    "backToTrip": "Quay lại chuyến đi",
+    "backToPlans": "Về danh sách kế hoạch",
+    "tripUnavailable": "Không mở được chuyến đi này. Có thể nó đã bị xóa hoặc bạn không còn quyền truy cập.",
+    "history": "Cuộc trò chuyện",
+    "historyShort": "Lịch sử",
+    "historyFailed": "Không tải được các cuộc trò chuyện.",
+    "noHistory": "Chưa có cuộc trò chuyện nào về chuyến đi này.",
+    "newConversation": "Cuộc trò chuyện mới",
+    "newShort": "Mới",
+    "untitled": "Cuộc trò chuyện",
+    "messageCount_one": "{{count}} tin nhắn",
+    "messageCount_other": "{{count}} tin nhắn",
+    "loading": "Đang tải cuộc trò chuyện...",
+    "composer": "Hỏi trợ lý",
+    "placeholder": "Hỏi về chuyến đi của bạn...",
+    "message": "Tin nhắn",
+    "send": "Gửi",
+    "counter": "{{count}}/{{max}}",
+    "retry": "Thử lại",
+    "typing": "Trợ lý đang trả lời",
+    "wholeTrip": "Cả chuyến đi",
+    "dayLabel": "Ngày mà câu hỏi nói về",
+    "placeLabel": "Thêm một địa điểm vào câu hỏi",
+    "pickPlace": "Chọn một địa điểm...",
+    "dayOption": "Ngày {{number}} · {{date}}",
+    "placeOption": "Ngày {{number}} · {{name}}",
+    "pointingAt": "Địa điểm trong câu hỏi",
+    "removePlace": "Bỏ {{name}}",
+    "recommendations": "Gợi ý",
+    "why": "Vì sao:",
+    "alternative": "Phương án khác",
+    "verified": "Dựa trên kế hoạch của bạn",
+    "ungrounded": "Câu trả lời này không gắn với ngày hay địa điểm nào trong kế hoạch của bạn.",
+    "unstructured": "Câu trả lời này chưa được đối chiếu với kế hoạch của bạn.",
+    "assumptions": "Giả định của AI - chưa được xác minh",
+    "assumptionsHint": "Trợ lý không có dữ liệu trực tiếp (giờ mở cửa, giá, giao thông). Hãy kiểm tra lại với nguồn chính thức.",
+    "truncated": "Kế hoạch của bạn dài nên chỉ đọc phần gần ngày đã chọn nhất.",
+    "sources": {
+      "itinerary": "Lịch trình: {{name}}",
+      "preferences": "Sở thích du lịch của bạn",
+      "weather": "Thời tiết: {{provider}}"
+    },
+    "reference": {
+      "day": "Ngày {{number}}: {{title}}",
+      "dayShort": "Ngày {{number}}",
+      "openDay": "Mở ngày {{day}} của chuyến đi",
+      "openActivity": "Mở {{name}} (ngày {{day}}) trong chuyến đi",
+      "openDestination": "Mở trang điểm đến {{name}}"
+    },
+    "context": {
+      "title": "Chuyến đi mà trợ lý đang dựa vào",
+      "counts": "{{days}} ngày · {{activities}} địa điểm",
+      "focus": "Câu hỏi nói về:",
+      "day": "Ngày {{number}} ({{date}})",
+      "omitted": "Còn {{count}} ngày chưa được đọc",
+      "noLiveData": "Không có dữ liệu trực tiếp: giờ mở cửa, giá vé và giao thông là chưa biết. Thời tiết chỉ dùng khi nhà cung cấp dự báo trả lời."
+    },
+    "empty": {
+      "title": "Hỏi về {{name}}",
+      "text": "Trợ lý trả lời dựa trên lịch trình, ngày bạn chọn và sở thích du lịch của bạn, và nói rõ điều nào chỉ là giả định."
+    },
+    "suggestions": {
+      "waiting": "Tôi có thể làm gì gần đây trong lúc chờ?",
+      "moreTime": "Hôm nay tôi có kịp đi thêm một điểm tham quan nữa không?",
+      "prepare": "Tôi nên chuẩn bị gì cho ngày mai?",
+      "afternoon": "Hoạt động nào hợp với phần còn lại của buổi chiều?"
+    },
+    "rename": {
+      "title": "Đổi tên cuộc trò chuyện",
+      "open": "Đổi tên {{name}}",
+      "field": "Tên cuộc trò chuyện",
+      "save": "Lưu",
+      "empty": "Hãy nhập một tên.",
+      "tooLong": "Tên dài tối đa {{max}} ký tự.",
+      "failed": "Không đổi được tên cuộc trò chuyện."
+    },
+    "delete": {
+      "title": "Xóa cuộc trò chuyện này?",
+      "open": "Xóa {{name}}",
+      "text": "Toàn bộ tin nhắn trong \"{{title}}\" sẽ bị xóa và không khôi phục được.",
+      "failed": "Không xóa được cuộc trò chuyện.",
+      "done": "Đã xóa cuộc trò chuyện"
+    },
+    "errors": {
+      "rateLimited": "Bạn đã hỏi khá nhiều. Hãy thử lại sau khoảng {{minutes}} phút.",
+      "disabled": "Trợ lý chuyến đi đang tạm tắt.",
+      "accessLost": "Bạn không còn quyền truy cập chuyến đi này nên không thể tiếp tục cuộc trò chuyện. Bạn vẫn có thể đổi tên hoặc xóa nó.",
+      "timeout": "Trợ lý trả lời quá lâu. Vui lòng thử lại.",
+      "provider": "Dịch vụ AI đang tạm ngưng hoạt động. Vui lòng thử lại.",
+      "full": "Cuộc trò chuyện này đã đầy. Hãy bắt đầu một cuộc mới.",
+      "limit": "Bạn đã đạt số cuộc trò chuyện tối đa. Hãy xóa bớt một cuộc.",
+      "tooLong": "Tin nhắn quá dài (tối đa {{max}} ký tự).",
+      "empty": "Hãy nhập tin nhắn trước.",
+      "context": "Ngày hoặc địa điểm đó không còn thuộc chuyến đi này. Hãy chọn lại.",
+      "notFound": "Cuộc trò chuyện này không còn tồn tại.",
+      "generic": "Đã xảy ra lỗi. Vui lòng thử lại."
+    }
+  },
   "trips": {
     "list": {
       "add": "Thêm mới một kế hoạch",
@@ -1727,6 +1829,7 @@
       "trips": "Chuyến đi",
       "challenges": "Thử thách",
       "ai": "Trợ lý AI",
+      "travelAssistant": "Trợ lý chuyến đi",
       "videos": "Video",
       "notifications": "Thông báo",
       "moderation": "Kiểm duyệt",
@@ -2362,6 +2465,83 @@
         "cleared_other": "Đã xóa bộ nhớ đệm tỷ giá ({{count}} bảng)"
       }
     },
+    "travelAssistant": {
+      "title": "Trợ lý chuyến đi",
+      "description": "Mức sử dụng, lỗi và quy tắc của trợ lý AI trả lời câu hỏi về một chuyến đi.",
+      "period": "Khoảng thời gian",
+      "periodDays_one": "{{count}} ngày gần nhất",
+      "periodDays_other": "{{count}} ngày gần nhất",
+      "privacy": "Chỉ hiển thị số liệu. Nội dung người dùng trao đổi với trợ lý là riêng tư và không bao giờ xuất hiện ở đây. Bản ghi yêu cầu được giữ {{days}} ngày.",
+      "none": "-",
+      "seconds": "{{value}} giây",
+      "stats": {
+        "conversations": "Cuộc trò chuyện",
+        "messages": "Tin nhắn",
+        "activeUsers": "Người đang dùng",
+        "requests": "Yêu cầu",
+        "failureRate": "Tỷ lệ lỗi",
+        "failed": "Yêu cầu bị lỗi",
+        "rateLimited": "Vượt giới hạn",
+        "latency": "Thời gian trả lời trung bình"
+      },
+      "daily": "Yêu cầu theo ngày",
+      "dailyHint": "Các yêu cầu đã trả lời và bị từ chối trong từng ngày.",
+      "failures": "Lỗi theo nguyên nhân",
+      "failuresHint": "Các yêu cầu đã tới AI nhưng không có câu trả lời.",
+      "failureCode": "Nguyên nhân",
+      "count": "Số lần",
+      "noFailures": "Không có lỗi nào trong khoảng thời gian này.",
+      "topUsers": "Người dùng nhiều nhất",
+      "topUsersHint": "Chỉ hiển thị số yêu cầu.",
+      "user": "Người dùng",
+      "unknownUser": "Tài khoản đã xóa",
+      "requests": "Yêu cầu",
+      "noUsage": "Chưa có ai dùng trợ lý trong khoảng thời gian này.",
+      "codes": {
+        "AI_TIMEOUT": "AI trả lời quá lâu",
+        "AI_ERROR": "Dịch vụ AI bị lỗi",
+        "AI_BUSY": "Dịch vụ AI đang bận",
+        "AI_QUOTA": "Đã hết hạn mức AI",
+        "AI_NO_ANSWER": "AI không đưa ra câu trả lời",
+        "AI_INVALID_RESPONSE": "Không đọc được câu trả lời",
+        "AI_KEY_INVALID": "Khóa AI không được chấp nhận",
+        "AI_KEY_SUSPENDED": "Khóa AI đã bị tạm khóa",
+        "AI_MODEL_NOT_FOUND": "Không tìm thấy mô hình AI",
+        "AI_NOT_CONFIGURED": "AI chưa được thiết lập"
+      },
+      "provider": {
+        "title": "Nhà cung cấp AI",
+        "hint": "Được thiết lập trong cấu hình của máy chủ. Khóa không bao giờ được hiển thị.",
+        "name": "Nhà cung cấp",
+        "status": "Trạng thái",
+        "ready": "Sẵn sàng",
+        "missing": "Chưa thiết lập",
+        "models": "Mô hình"
+      },
+      "settings": {
+        "title": "Quy tắc sử dụng",
+        "hint": "Thay đổi có hiệu lực từ yêu cầu tiếp theo.",
+        "enabled": "Bật trợ lý chuyến đi",
+        "enabledHint": "Khi tắt, không ai bắt đầu được cuộc trò chuyện hay đặt câu hỏi. Các cuộc trò chuyện cũ vẫn có thể đọc, đổi tên và xóa.",
+        "hourlyLimit": "Số yêu cầu mỗi giờ",
+        "hourlyLimitHint": "Cho mỗi người dùng.",
+        "dailyLimit": "Số yêu cầu mỗi ngày",
+        "dailyLimitHint": "Cho mỗi người dùng, không thấp hơn giới hạn theo giờ.",
+        "timeoutSeconds": "Thời gian chờ trả lời (giây)",
+        "timeoutSecondsHint": "Thời gian tối đa dành cho AI.",
+        "default": "Mặc định: {{value}}.",
+        "preferredModel": "Mô hình thử trước",
+        "preferredModelHint": "Chọn trong các mô hình máy chủ đã thiết lập. Các mô hình còn lại vẫn được dùng nếu mô hình này lỗi.",
+        "modelDefault": "Mô hình chính của máy chủ ({{model}})",
+        "updated": "Đổi lần cuối bởi {{by}} lúc {{time}}",
+        "neverChanged": "Chưa từng thay đổi: đang dùng giá trị mặc định.",
+        "saved": "Đã lưu cài đặt trợ lý chuyến đi"
+      },
+      "errors": {
+        "range": "Nhập một số nguyên từ {{min}} đến {{max}}.",
+        "dailyBelowHourly": "Giới hạn theo ngày không được thấp hơn giới hạn theo giờ."
+      }
+    },
     "videos": {
       "title": "Video",
       "description": "Video du lịch hiển thị trên trang chủ và trang video.",
@@ -2579,7 +2759,8 @@
         "clearCurrencyCache": "Xóa bộ nhớ đệm tỷ giá",
         "hideComment": "Ẩn một bình luận",
         "restoreComment": "Khôi phục một bình luận",
-        "expireSuspension": "Tự động hết hạn đình chỉ"
+        "expireSuspension": "Tự động hết hạn đình chỉ",
+        "updateTravelAssistant": "Cập nhật cài đặt trợ lý chuyến đi"
       }
     },
     "rolesPage": {
@@ -2800,6 +2981,23 @@
           "reason": "Báo cáo theo lý do",
           "type": "Báo cáo theo loại"
         }
+      },
+      "travelAssistant": {
+        "title": "Mức sử dụng trợ lý chuyến đi",
+        "columns": {
+          "section": "Mục",
+          "name": "Tên",
+          "value": "Giá trị"
+        },
+        "sections": {
+          "stats": "Mức sử dụng",
+          "daily": "Yêu cầu theo ngày",
+          "failures": "Lỗi",
+          "topUsers": "Người dùng nhiều nhất",
+          "settings": "Cài đặt"
+        },
+        "on": "Bật",
+        "off": "Tắt"
       }
     },
     "commentModeration": {

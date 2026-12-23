@@ -154,6 +154,14 @@ export default function TripDetail() {
         onPress={() => setManaging(true)}>
         <Ionicons name="people-outline" size={20} color="#fff" />
       </TouchableOpacity>
+      {/* AI-008: the Live Travel Copilot of this trip, for everybody who can open it */}
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('copilot.open')}
+        style={[styles.share, isOwner ? styles.copilot : styles.copilotMember]}
+        onPress={() => navigation.navigate('TripCopilot', {id})}>
+        <Ionicons name="sparkles-outline" size={20} color="#fff" />
+      </TouchableOpacity>
       {isOwner && (
         <TouchableOpacity
           accessibilityRole="button"
@@ -291,6 +299,7 @@ export default function TripDetail() {
             day={item}
             weather={weather.data?.days.find(w => w.dayId === item._id)}
             open={open.includes(index)}
+            onAsk={item._id ? () => navigation.navigate('TripCopilot', {id, dayId: item._id}) : undefined}
             onToggle={() =>
               setOpen(p =>
                 p.includes(index) ? p.filter(x => x !== index) : [...p, index],
@@ -331,6 +340,8 @@ const styles = StyleSheet.create({
   post: {top: 184},
   people: {top: 280},
   peopleMember: {top: 136},
+  copilot: {top: 328},
+  copilotMember: {top: 184},
   sharedBanner: {
     flexDirection: 'row',
     alignItems: 'center',

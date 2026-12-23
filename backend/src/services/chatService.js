@@ -1,20 +1,10 @@
 import mongoose from "mongoose";
 import chatRepository from "../repositories/chatRepository.js";
 import { startChat, getResponseText } from "../utils/gemini.js";
+import extractTitle from "../utils/conversationTitle.js";
 import { CHAT_LANGUAGE_INSTRUCTION, currentLanguage, languageName } from "../utils/requestLanguage.js";
 
 const ERROR_MESSAGE = "Đã xảy ra lỗi trong quá trình gửi tin nhắn, thử lại";
-const TITLE_LENGTH = 60;
-
-// Title of a new conversation: the start of the first message, cut on a word
-const extractTitle = (message) => {
-    const text = message.replace(/\s+/g, " ").trim();
-    if (text.length <= TITLE_LENGTH) {
-        return text;
-    }
-    const cut = text.slice(0, TITLE_LENGTH);
-    return `${cut.slice(0, cut.lastIndexOf(" ") > 20 ? cut.lastIndexOf(" ") : TITLE_LENGTH)}…`;
-};
 
 // Questions and answers of a conversation as one timeline:
 // [{ role: "user" | "model", text, createdAt }]

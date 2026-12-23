@@ -228,6 +228,108 @@
     "toRecommendHint": "Want a ready list to choose from?",
     "toRecommend": "Use Destination ideas"
   },
+  "copilot": {
+    "title": "Travel Copilot",
+    "open": "Travel Copilot",
+    "askAboutDay": "Ask the Copilot about this day",
+    "backToTrip": "Back to the trip",
+    "backToPlans": "Back to my plans",
+    "tripUnavailable": "This trip could not be opened. It may have been deleted, or you no longer have access to it.",
+    "history": "Conversations",
+    "historyShort": "History",
+    "historyFailed": "The conversations could not be loaded.",
+    "noHistory": "No conversations about this trip yet.",
+    "newConversation": "New conversation",
+    "newShort": "New",
+    "untitled": "Conversation",
+    "messageCount_one": "{{count}} message",
+    "messageCount_other": "{{count}} messages",
+    "loading": "Loading the conversation...",
+    "composer": "Ask the Copilot",
+    "placeholder": "Ask about your trip...",
+    "message": "Message",
+    "send": "Send",
+    "counter": "{{count}}/{{max}}",
+    "retry": "Try again",
+    "typing": "The Copilot is answering",
+    "wholeTrip": "Whole trip",
+    "dayLabel": "Day the question is about",
+    "placeLabel": "Add a place to the question",
+    "pickPlace": "Point at a place...",
+    "dayOption": "Day {{number}} · {{date}}",
+    "placeOption": "Day {{number}} · {{name}}",
+    "pointingAt": "Places in this question",
+    "removePlace": "Remove {{name}}",
+    "recommendations": "Recommendations",
+    "why": "Why:",
+    "alternative": "Alternative",
+    "verified": "Based on your plan",
+    "ungrounded": "This answer is not tied to any day or place of your plan.",
+    "unstructured": "This answer could not be checked against your plan.",
+    "assumptions": "AI assumptions - not verified",
+    "assumptionsHint": "The Copilot has no live data (opening hours, prices, traffic). Check these with an official source.",
+    "truncated": "Your plan is long, so only the part closest to the chosen day was read.",
+    "sources": {
+      "itinerary": "Itinerary: {{name}}",
+      "preferences": "Your travel preferences",
+      "weather": "Weather: {{provider}}"
+    },
+    "reference": {
+      "day": "Day {{number}}: {{title}}",
+      "dayShort": "Day {{number}}",
+      "openDay": "Open day {{day}} of the trip",
+      "openActivity": "Open {{name}} (day {{day}}) in the trip",
+      "openDestination": "Open the destination page of {{name}}"
+    },
+    "context": {
+      "title": "Trip the Copilot works from",
+      "counts": "{{days}} days · {{activities}} places",
+      "focus": "Questions are about:",
+      "day": "Day {{number}} ({{date}})",
+      "omitted": "{{count}} more days were not read",
+      "noLiveData": "No live data: opening hours, prices and traffic are unknown. The weather is used only when a forecast provider answers."
+    },
+    "empty": {
+      "title": "Ask about {{name}}",
+      "text": "The Copilot answers from your itinerary, the day you choose and your travel preferences, and says what it is only assuming."
+    },
+    "suggestions": {
+      "waiting": "What can I do nearby while I wait?",
+      "moreTime": "Do I have time for one more attraction today?",
+      "prepare": "What should I prepare for tomorrow?",
+      "afternoon": "Which activities suit the rest of this afternoon?"
+    },
+    "rename": {
+      "title": "Rename conversation",
+      "open": "Rename {{name}}",
+      "field": "Conversation name",
+      "save": "Save",
+      "empty": "Enter a name.",
+      "tooLong": "The name can have at most {{max}} characters.",
+      "failed": "The conversation could not be renamed."
+    },
+    "delete": {
+      "title": "Delete this conversation?",
+      "open": "Delete {{name}}",
+      "text": "All messages in \"{{title}}\" will be deleted and cannot be restored.",
+      "failed": "The conversation could not be deleted.",
+      "done": "Conversation deleted"
+    },
+    "errors": {
+      "rateLimited": "You have asked a lot. Please try again in about {{minutes}} min.",
+      "disabled": "The Copilot is switched off for now.",
+      "accessLost": "You no longer have access to this trip, so this conversation cannot be continued. You can still rename or delete it.",
+      "timeout": "The assistant took too long to answer. Please try again.",
+      "provider": "The AI service is unavailable right now. Please try again.",
+      "full": "This conversation is full. Start a new one.",
+      "limit": "You have reached the limit of conversations. Delete one first.",
+      "tooLong": "The message is too long ({{max}} characters at most).",
+      "empty": "Write a message first.",
+      "context": "That day or place is not part of this trip any more. Pick it again.",
+      "notFound": "This conversation no longer exists.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
   "trips": {
     "list": {
       "add": "Create a new plan",
@@ -1733,6 +1835,7 @@
       "trips": "Trips",
       "challenges": "Challenges",
       "ai": "AI assistant",
+      "travelAssistant": "Travel Copilot",
       "videos": "Videos",
       "notifications": "Notifications",
       "moderation": "Moderation",
@@ -2354,6 +2457,83 @@
         "cleared_other": "Rate cache cleared ({{count}} tables)"
       }
     },
+    "travelAssistant": {
+      "title": "Travel Copilot",
+      "description": "Usage, failures and rules of the AI assistant that answers questions about a trip.",
+      "period": "Period",
+      "periodDays_one": "Last {{count}} day",
+      "periodDays_other": "Last {{count}} days",
+      "privacy": "Only counts are shown. What people write to the assistant is private and never appears here. Request records are kept for {{days}} days.",
+      "none": "-",
+      "seconds": "{{value}} s",
+      "stats": {
+        "conversations": "Conversations",
+        "messages": "Messages",
+        "activeUsers": "Active people",
+        "requests": "Requests",
+        "failureRate": "Failure rate",
+        "failed": "Failed requests",
+        "rateLimited": "Over the limit",
+        "latency": "Average answer time"
+      },
+      "daily": "Requests per day",
+      "dailyHint": "Answered and refused requests of each day.",
+      "failures": "Failures by cause",
+      "failuresHint": "Requests that reached the AI and did not get an answer.",
+      "failureCode": "Cause",
+      "count": "Times",
+      "noFailures": "No failures in this period.",
+      "topUsers": "Most active people",
+      "topUsersHint": "Number of requests only.",
+      "user": "Person",
+      "unknownUser": "Deleted account",
+      "requests": "Requests",
+      "noUsage": "Nobody used the Copilot in this period.",
+      "codes": {
+        "AI_TIMEOUT": "The AI took too long",
+        "AI_ERROR": "The AI service failed",
+        "AI_BUSY": "The AI service was busy",
+        "AI_QUOTA": "The AI quota is used up",
+        "AI_NO_ANSWER": "The AI gave no answer",
+        "AI_INVALID_RESPONSE": "The answer could not be read",
+        "AI_KEY_INVALID": "The AI key is not accepted",
+        "AI_KEY_SUSPENDED": "The AI key is suspended",
+        "AI_MODEL_NOT_FOUND": "The AI model was not found",
+        "AI_NOT_CONFIGURED": "The AI is not set up"
+      },
+      "provider": {
+        "title": "AI provider",
+        "hint": "Set up in the server's configuration. The key is never shown.",
+        "name": "Provider",
+        "status": "Status",
+        "ready": "Ready",
+        "missing": "Not set up",
+        "models": "Models"
+      },
+      "settings": {
+        "title": "Rules of use",
+        "hint": "A change applies to the next request.",
+        "enabled": "The Copilot is on",
+        "enabledHint": "When off, nobody can start a conversation or ask a question. Past conversations can still be read, renamed and deleted.",
+        "hourlyLimit": "Requests per hour",
+        "hourlyLimitHint": "For each person.",
+        "dailyLimit": "Requests per day",
+        "dailyLimitHint": "For each person, never less than the hourly limit.",
+        "timeoutSeconds": "Time to answer (seconds)",
+        "timeoutSecondsHint": "How long the AI is given.",
+        "default": "Default: {{value}}.",
+        "preferredModel": "Model tried first",
+        "preferredModelHint": "Chosen among the models the server is set up with. The others are still used if it fails.",
+        "modelDefault": "The server's main model ({{model}})",
+        "updated": "Last changed by {{by}} on {{time}}",
+        "neverChanged": "Never changed: the defaults apply.",
+        "saved": "Travel Copilot settings saved"
+      },
+      "errors": {
+        "range": "Enter a whole number from {{min}} to {{max}}.",
+        "dailyBelowHourly": "The daily limit cannot be lower than the hourly limit."
+      }
+    },
     "videos": {
       "title": "Videos",
       "description": "Travel videos shown on the home and videos pages.",
@@ -2570,7 +2750,8 @@
         "clearCurrencyCache": "Cleared the exchange-rate cache",
         "hideComment": "Hid a comment",
         "restoreComment": "Restored a comment",
-        "expireSuspension": "Suspension ended automatically"
+        "expireSuspension": "Suspension ended automatically",
+        "updateTravelAssistant": "Updated Travel Copilot settings"
       }
     },
     "rolesPage": {
@@ -2790,6 +2971,23 @@
           "reason": "Reports by reason",
           "type": "Reports by type"
         }
+      },
+      "travelAssistant": {
+        "title": "Travel Copilot usage",
+        "columns": {
+          "section": "Section",
+          "name": "Name",
+          "value": "Value"
+        },
+        "sections": {
+          "stats": "Usage",
+          "daily": "Requests per day",
+          "failures": "Failures",
+          "topUsers": "Most active people",
+          "settings": "Settings"
+        },
+        "on": "On",
+        "off": "Off"
       }
     },
     "commentModeration": {

@@ -31,6 +31,105 @@
     "toRecommendHint": "Want a ready list to choose from?",
     "toRecommend": "Use Destination ideas"
   },
+  "copilot": {
+    "title": "Travel Copilot",
+    "open": "Travel Copilot",
+    "askAboutDay": "Ask the Copilot about this day",
+    "tripUnavailable": "This trip could not be opened. It may have been deleted, or you no longer have access to it.",
+    "history": "Conversations",
+    "historyFailed": "The conversations could not be loaded.",
+    "noHistory": "No conversations about this trip yet.",
+    "newConversation": "New conversation",
+    "untitled": "Conversation",
+    "messageCount_one": "{{count}} message",
+    "messageCount_other": "{{count}} messages",
+    "loading": "Loading the conversation...",
+    "composer": "Ask the Copilot",
+    "placeholder": "Ask about your trip...",
+    "message": "Message",
+    "send": "Send",
+    "counter": "{{count}}/{{max}}",
+    "retry": "Try again",
+    "typing": "The Copilot is answering",
+    "wholeTrip": "Whole trip",
+    "dayLabel": "Day the question is about",
+    "placeLabel": "Add a place to the question",
+    "pickPlace": "Point at a place...",
+    "dayOption": "Day {{number}} · {{date}}",
+    "placeOption": "Day {{number}} · {{name}}",
+    "pointingAt": "Places in this question",
+    "removePlace": "Remove {{name}}",
+    "recommendations": "Recommendations",
+    "why": "Why:",
+    "alternative": "Alternative",
+    "verified": "Based on your plan",
+    "ungrounded": "This answer is not tied to any day or place of your plan.",
+    "unstructured": "This answer could not be checked against your plan.",
+    "assumptions": "AI assumptions - not verified",
+    "assumptionsHint": "The Copilot has no live data (opening hours, prices, traffic). Check these with an official source.",
+    "truncated": "Your plan is long, so only the part closest to the chosen day was read.",
+    "sources": {
+      "itinerary": "Itinerary: {{name}}",
+      "preferences": "Your travel preferences",
+      "weather": "Weather: {{provider}}"
+    },
+    "reference": {
+      "day": "Day {{number}}: {{title}}",
+      "dayShort": "Day {{number}}",
+      "openDay": "Open day {{day}} of the trip",
+      "openActivity": "Open {{name}} (day {{day}}) in the trip",
+      "openDestination": "Open the destination page of {{name}}"
+    },
+    "context": {
+      "title": "Trip the Copilot works from",
+      "counts": "{{days}} days · {{activities}} places",
+      "focus": "Questions are about:",
+      "day": "Day {{number}} ({{date}})",
+      "omitted": "{{count}} more days were not read",
+      "noLiveData": "No live data: opening hours, prices and traffic are unknown. The weather is used only when a forecast provider answers."
+    },
+    "empty": {
+      "title": "Ask about {{name}}",
+      "text": "The Copilot answers from your itinerary, the day you choose and your travel preferences, and says what it is only assuming."
+    },
+    "suggestions": {
+      "waiting": "What can I do nearby while I wait?",
+      "moreTime": "Do I have time for one more attraction today?",
+      "prepare": "What should I prepare for tomorrow?",
+      "afternoon": "Which activities suit the rest of this afternoon?"
+    },
+    "rename": {
+      "title": "Rename conversation",
+      "open": "Rename {{name}}",
+      "field": "Conversation name",
+      "save": "Save",
+      "empty": "Enter a name.",
+      "tooLong": "The name can have at most {{max}} characters.",
+      "failed": "The conversation could not be renamed."
+    },
+    "delete": {
+      "title": "Delete this conversation?",
+      "open": "Delete {{name}}",
+      "text": "All messages in \"{{title}}\" will be deleted and cannot be restored.",
+      "failed": "The conversation could not be deleted.",
+      "done": "Conversation deleted"
+    },
+    "errors": {
+      "rateLimited": "You have asked a lot. Please try again in about {{minutes}} min.",
+      "disabled": "The Copilot is switched off for now.",
+      "accessLost": "You no longer have access to this trip, so this conversation cannot be continued. You can still rename or delete it.",
+      "timeout": "The assistant took too long to answer. Please try again.",
+      "provider": "The AI service is unavailable right now. Please try again.",
+      "full": "This conversation is full. Start a new one.",
+      "limit": "You have reached the limit of conversations. Delete one first.",
+      "tooLong": "The message is too long ({{max}} characters at most).",
+      "empty": "Write a message first.",
+      "context": "That day or place is not part of this trip any more. Pick it again.",
+      "notFound": "This conversation no longer exists.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "options": "Choose a day or a place for the question"
+  },
   "trips": {
     "empty": "No trips yet",
     "deleteTitle": "Delete this trip?",

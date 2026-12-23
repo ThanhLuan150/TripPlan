@@ -16,6 +16,7 @@ import {
   IoMap,
   IoPeopleOutline,
   IoShareSocialOutline,
+  IoSparkles,
   IoTimeOutline,
 } from 'react-icons/io5';
 import {routes} from '@/app/routes';
@@ -297,6 +298,14 @@ export default function TripDetailPage() {
             </button>
             <button
               type="button"
+              aria-label={t('copilot.open')}
+              onClick={() => navigate(routes.TripCopilotScreen(idTrip!))}
+              className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold whitespace-nowrap text-slate-800 backdrop-blur transition hover:bg-white sm:px-4">
+              <IoSparkles size={18} className="text-brand-600" />
+              <span className="hidden sm:inline">{t('copilot.open')}</span>
+            </button>
+            <button
+              type="button"
               aria-label={t('trips.detail.viewMap')}
               onClick={() => navigate(routes.MapScreen(idTrip!))}
               className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold whitespace-nowrap text-slate-800 backdrop-blur transition hover:bg-white sm:px-4">
@@ -367,6 +376,15 @@ export default function TripDetailPage() {
 
             {open && (
               <div className="space-y-3 border-t border-slate-100 p-4">
+                {idTrip && day._id && (
+                  <button
+                    type="button"
+                    onClick={() => navigate(`${routes.TripCopilotScreen(idTrip)}?day=${day._id}`)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:underline">
+                    <IoSparkles size={13} aria-hidden />
+                    {t('copilot.askAboutDay')}
+                  </button>
+                )}
                 {day.challenges.map(activity => {
                   const image = imageSource[activity._id] || activity.imageUrl;
                   const done = isDone(activity);

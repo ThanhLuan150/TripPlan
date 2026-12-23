@@ -8,7 +8,7 @@ import {nav, resetNav} from './helpers/nav';
 import Trips from '../src/screens/Trips';
 import SharedWithMeList from '../src/components/SharedWithMeList';
 import i18n from '../src/i18n';
-import {act, flush, renderApp} from './helpers/render';
+import {act, allText, flush, press, pressText, renderApp} from './helpers/render';
 
 const t = (key: string) => (i18n.t as any)(key) as string;
 
@@ -124,5 +124,39 @@ describe('Trips shared tab', () => {
     act(() => tab(t('trips.tabAll')).props.onPress());
     await flush();
     expect(tree.root.findAllByType(SharedWithMeList).length).toBe(0);
+  });
+});
+
+// AI-008: the Live Travel Copilot of the trip, for everybody who can open it
+describe('TripDetail: Live Travel Copilot', () => {
+  const open = (tree: any) =>
+    tree.root.find((n: any) => n.props.accessibilityLabel === t('copilot.open') && !!n.props.onPress);
+
+  it.each([[undefined], ['edit'], ['view']])('opens the Copilot of the trip (role %s)', async role => {
+    const tree = await mount(role);
+
+    press(open(tree));
+
+    expect(nav.navigate).toHaveBeenCalledWith('TripCopilot', {id: 'trip1'});
+  });
+
+  it('asks about a day that is saved (the day opens from a reminder), and only then', async () => {
+    resetNav({id: 'trip1', dayId: 'd1'});
+    (tripsApi.get as jest.Mock).mockResolvedValue({
+      ...detail(),
+      dataTripDays: [
+        {_id: 'd1', title: 'Day one', date: '2026-03-05', challenges: []},
+        {title: 'Day without id', date: '2026-03-06', challenges: []},
+      ],
+    });
+    const tree = renderApp(<TripDetail />);
+    await flush();
+
+    // open the day that has no id too: it has nothing to point at, so it has no such button
+    pressText(tree, 'Day without id');
+    expect(allText(tree).split(t('copilot.askAboutDay')).length - 1).toBe(1);
+    pressText(tree, t('copilot.askAboutDay'));
+
+    expect(nav.navigate).toHaveBeenCalledWith('TripCopilot', {id: 'trip1', dayId: 'd1'});
   });
 });

@@ -64,13 +64,27 @@ const classify = (err, model) => {
     return { code: "AI_ERROR", hint: text.replace(/\s+/g, " ").slice(0, 300) };
 };
 
+// Models in the order they are tried. `preferredModel` (one an admin chose) goes first, but only when it is one of
+// the configured models: nobody can make the server call a model that was not set up in .env.
+const modelOrder = (preferredModel) =>
+    preferredModel && models.includes(preferredModel) ? [preferredModel, ...models.filter((model) => model !== preferredModel)] : models;
+
 // Starts a chat session. history: [{ role: "user" | "model", parts: [{ text }] }]
 // sendMessage(text) resolves with the response of the first model that
 // answers, or throws HttpError 503 { message, code } when none does.
-const startChat = ({ maxOutputTokens, history = null, timeoutMs = 60000, systemInstruction = null, temperature = 1.5 }) => ({
+// `responseMimeType: "application/json"` asks the model for JSON only (the answer still has to be checked).
+const startChat = ({
+    maxOutputTokens,
+    history = null,
+    timeoutMs = 60000,
+    systemInstruction = null,
+    temperature = 1.5,
+    preferredModel = null,
+    responseMimeType = null,
+}) => ({
     sendMessage: async (message) => {
         let failure = classify(new Error("no model configured"), "");
-        for (const model of models) {
+        for (const model of modelOrder(preferredModel)) {
             const chat = getClient().chats.create({
                 model,
                 history: history ?? [],
@@ -81,6 +95,7 @@ const startChat = ({ maxOutputTokens, history = null, timeoutMs = 60000, systemI
                     maxOutputTokens,
                     safetySettings,
                     ...(systemInstruction && { systemInstruction }),
+                    ...(responseMimeType && { responseMimeType }),
                     httpOptions: { timeout: timeoutMs },
                 },
             });

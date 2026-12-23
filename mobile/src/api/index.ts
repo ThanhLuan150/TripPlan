@@ -1731,3 +1731,126 @@ export interface PackingGenerateResult {
   packing: PackingList;
   summary: {added: number; removed: number; kept: number};
 }
+
+// ---- AI-008 Live Travel Copilot (routes/travelAssistantRoutes.js) ----
+
+export interface CopilotTripSummary {
+  id: string;
+  name: string;
+  location: string;
+}
+export interface CopilotConversation {
+  id: string;
+  tripPlanId: string;
+  title: string;
+  // the day the questions are about ("YYYY-MM-DD"), null = the whole trip
+  selectedDate: string | null;
+  messageCount: number;
+  createdAt: string;
+  updatedAt: string;
+  // false when the person can no longer open the trip: `trip` is null and the chat cannot go on
+  tripAccessible: boolean;
+  trip: CopilotTripSummary | null;
+}
+// An item of the itinerary a question or an answer points at (the ids are the real ones of the trip)
+export interface CopilotReference {
+  type: 'day' | 'activity';
+  id: string;
+  ref: string;
+  day: number;
+  date: string | null;
+  label: string;
+  dayId?: string;
+  destination?: string | null;
+}
+export interface CopilotRecommendation {
+  title: string;
+  // why it fits this traveler
+  why: string;
+  ref: CopilotReference | null;
+  // a fallback option
+  alternative: boolean;
+}
+// What the AI was given: VERIFIED (it comes from the trip, the traveler or a provider)
+export interface CopilotSource {
+  type: 'itinerary' | 'preferences' | 'weather';
+  label?: string;
+  provider?: string;
+}
+export interface CopilotMessageMetadata {
+  date?: string | null;
+  // user messages: what the traveler pointed at
+  references?: CopilotReference[];
+  // assistant messages
+  structured?: boolean;
+  grounded?: boolean;
+  sources?: CopilotSource[];
+  recommendations?: CopilotRecommendation[];
+  // what the AI itself assumed: NOT verified
+  assumptions?: string[];
+  context?: {days?: number; activities?: number; truncated?: boolean; historyMessages?: number};
+}
+export interface CopilotMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  metadata: CopilotMessageMetadata;
+  createdAt: string;
+}
+export interface CopilotItineraryDay {
+  id: string;
+  number: number;
+  date: string | null;
+  title: string;
+  activities: {id: string; name: string; location: string | null}[];
+}
+// GET /travel-assistant/trips/:id/context: the trip and what a message can point at
+export interface CopilotTripContext {
+  trip: {id: string; name: string; location: string; startDate: string | null; endDate: string | null};
+  role: 'owner' | 'edit' | 'view';
+  itinerary: {days: CopilotItineraryDay[]; omittedDays: number};
+}
+export interface CopilotSendInput {
+  message: string;
+  // a day of the trip, null = the whole trip, undefined = keep the conversation's day
+  date?: string | null;
+  // today where the traveler is ("YYYY-MM-DD"), so "tomorrow" means what they mean
+  today?: string;
+  references?: {type: 'day' | 'activity'; id: string}[];
+}
+export interface CopilotExchange {
+  conversation: CopilotConversation;
+  userMessage: CopilotMessage;
+  assistantMessage: CopilotMessage;
+}
+// limits of the backend (a longer message / name is refused)
+export const COPILOT_MAX_MESSAGE = 1000;
+export const COPILOT_MAX_REFERENCES = 5;
+export const COPILOT_MAX_TITLE = 120;
+
+export const travelAssistantApi = {
+  tripContext: async (tripPlanId: string) =>
+    (await api.get<CopilotTripContext>(`/travel-assistant/trips/${tripPlanId}/context`)).data,
+  list: async (tripPlanId?: string) =>
+    (
+      await api.get<{conversations: CopilotConversation[]}>('/travel-assistant/conversations', {
+        params: tripPlanId ? {tripPlanId} : undefined,
+      })
+    ).data.conversations ?? [],
+  create: async (input: {tripPlanId: string; date?: string | null; title?: string}) =>
+    (await api.post<{conversation: CopilotConversation}>('/travel-assistant/conversations', input)).data.conversation,
+  get: async (id: string) =>
+    (
+      await api.get<{conversation: CopilotConversation; messages: CopilotMessage[]}>(
+        `/travel-assistant/conversations/${id}`,
+      )
+    ).data,
+  rename: async (id: string, title: string) =>
+    (await api.patch<{conversation: CopilotConversation}>(`/travel-assistant/conversations/${id}`, {title})).data
+      .conversation,
+  remove: async (id: string) => (await api.delete(`/travel-assistant/conversations/${id}`)).data,
+  send: async (id: string, input: CopilotSendInput): Promise<CopilotExchange> => {
+    const body = (await api.post<CopilotExchange>(`/travel-assistant/conversations/${id}/messages`, input)).data;
+    return {conversation: body.conversation, userMessage: body.userMessage, assistantMessage: body.assistantMessage};
+  },
+};

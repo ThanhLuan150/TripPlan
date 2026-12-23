@@ -19,6 +19,7 @@ import globalSearchRoutes from "./globalSearchRoutes.js";
 import i18nRoutes from "./i18nRoutes.js";
 import notificationRoutes from "./notificationRoutes.js";
 import currencyRoutes from "./currencyRoutes.js";
+import travelAssistantRoutes from "./travelAssistantRoutes.js";
 
 // Same base paths as before, so existing clients keep working.
 const router = Router();
@@ -27,6 +28,7 @@ router.use("/auth", authRoutes);
 router.use("/user", userRoutes);
 router.use("/chat", chatRoutes);
 router.use("/trip-plan", tripPlanRoutes);
+router.use("/travel-assistant", travelAssistantRoutes); // AI-008 Live Travel Copilot: the caller's own conversations about a trip they can open
 router.use("/i18n", i18nRoutes); // GET /i18n/:platform/:lang: app texts translated by the AI (public)
 router.use("/destinations", destinationRoutes); // POST /destinations/recommend: AI destination suggestions, nothing saved
 router.use("/destination-reviews", destinationReviewRoutes); // reviews (1-5 stars) of a destination: public read, signed-in write

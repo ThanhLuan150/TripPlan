@@ -6,6 +6,7 @@ describe('admin access', () => {
     '/admin/alerts', '/admin/ai', '/admin/reports', '/admin/reports?period=7d', '/admin/reports?period=90d',
     '/admin/analytics', '/admin/analytics?from=2026-01-01&to=2026-01-31',
     '/admin/moderation', '/admin/moderation/history', '/admin/videos', '/admin/showcase', '/admin/announcements',
+    '/admin/travel-assistant', '/admin/travel-assistant?days=30',
   ];
 
   pages.forEach(path => {
