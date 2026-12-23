@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import tripAccessService from "../../../src/services/tripAccessService.js";
 import tripPlanRepository from "../../../src/repositories/tripPlanRepository.js";
@@ -41,5 +42,25 @@ describe("tripAccessService.resolve", () => {
         await expect(tripAccessService.resolve("not-an-id", "u2")).resolves.toBeNull();
         await expect(tripAccessService.resolve(undefined, "u2")).resolves.toBeNull();
         expect(tripPlanRepository.findOwnedById).not.toHaveBeenCalled();
+    });
+
+    it("never builds a query from anything but the text of an id: an object, an array, a number or a 12-character text is no trip", async () => {
+        for (const value of [{ $ne: null }, { $gt: "" }, [TRIP], 42, true, null, "abcdefghijkl", ` ${TRIP}`, `${TRIP}0`]) {
+            await expect(tripAccessService.resolve(value, "u1")).resolves.toBeNull();
+        }
+        expect(tripPlanRepository.findOwnedById).not.toHaveBeenCalled();
+        expect(tripMemberRepository.findOne).not.toHaveBeenCalled();
+        expect(tripPlanRepository.findById).not.toHaveBeenCalled();
+    });
+
+    it("asks the repositories with the id as text, also when it is given as an ObjectId", async () => {
+        tripPlanRepository.findOwnedById.mockResolvedValue(trip);
+
+        await tripAccessService.resolve(new mongoose.Types.ObjectId(TRIP), "u1");
+        await tripAccessService.resolve(TRIP.toUpperCase(), "u1");
+
+        expect(tripPlanRepository.findOwnedById).toHaveBeenNthCalledWith(1, TRIP, "u1");
+        expect(tripPlanRepository.findOwnedById).toHaveBeenNthCalledWith(2, TRIP.toUpperCase(), "u1");
+        expect(typeof tripPlanRepository.findOwnedById.mock.calls[0][0]).toBe("string");
     });
 });

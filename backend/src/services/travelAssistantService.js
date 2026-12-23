@@ -163,7 +163,8 @@ const create = async (user, body) => {
 // The person's own conversations (optionally of one trip), latest first. Each says whether the trip can still be
 // opened; the name of a trip that cannot is not given.
 const list = async (user, { tripPlanId } = {}) => {
-    if (tripPlanId !== undefined && !mongoose.isValidObjectId(tripPlanId)) {
+    // ?tripPlanId= can arrive as an array or an object (?tripPlanId[$ne]=x): only text is an id
+    if (tripPlanId !== undefined && !(typeof tripPlanId === "string" && mongoose.isValidObjectId(tripPlanId))) {
         throw bad("tripPlanId is not a valid id", "INVALID_TRIP");
     }
     const conversations = await conversationRepository.listByUser(user._id, { tripPlanId: tripPlanId ?? null, limit: LIST_LIMIT });
@@ -189,7 +190,7 @@ const get = async (conversation, user) => {
 // message can point at (the same ones the AI is given), so a client offers only valid choices. A trip the caller
 // cannot open does not exist for them (404).
 const tripContext = async (user, tripPlanId) => {
-    if (!mongoose.isValidObjectId(tripPlanId)) {
+    if (typeof tripPlanId !== "string" || !mongoose.isValidObjectId(tripPlanId)) {
         throw bad("tripPlanId is not a valid id", "INVALID_TRIP");
     }
     const access = await tripAccessService.resolve(tripPlanId, user._id);

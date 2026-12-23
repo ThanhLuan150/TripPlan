@@ -167,6 +167,15 @@ describe("access: only the person who started a conversation, and only for a tri
         }
     });
 
+    it("an id sent as an object or an array is not a trip: 404, and no query is built from it", async () => {
+        tripPlanRepository.findOwnedById.mockClear();
+        for (const tripPlanId of [{ $ne: null }, { $gt: "" }, [TRIP_A], { _id: TRIP_A }]) {
+            const res = await send("post", base, OWNER, { tripPlanId });
+            expect(res.status).toBe(404);
+        }
+        expect(tripPlanRepository.findOwnedById).not.toHaveBeenCalled();
+    });
+
     it("a deleted trip cannot get a new conversation", async () => {
         trips[TRIP_A].status = "delete";
         tripPlanRepository.findOwnedById.mockResolvedValue(null);
@@ -212,6 +221,12 @@ describe("access: only the person who started a conversation, and only for a tri
 
     it("a bad tripPlanId filter is 400", async () => {
         expect((await send("get", `${base}?tripPlanId=nope`, OWNER)).status).toBe(400);
+    });
+
+    it("a tripPlanId filter that is an object or an array (?tripPlanId[$ne]=x) is 400, not a query", async () => {
+        for (const query of [`tripPlanId[$ne]=${TRIP_A}`, `tripPlanId=${TRIP_A}&tripPlanId=${TRIP_A}`, `tripPlanId[]=${TRIP_A}`]) {
+            expect((await send("get", `${base}?${query}`, OWNER)).status).toBe(400);
+        }
     });
 
     it("losing access to the trip closes the conversation: it cannot be read or continued, only renamed and deleted", async () => {
