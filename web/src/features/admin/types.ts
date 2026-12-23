@@ -341,7 +341,8 @@ export type LogAction =
   | 'deleteReview'
   | 'removeComment'
   | 'updateSettings'
-  | 'updateTravelAssistant';
+  | 'updateTravelAssistant'
+  | 'updateDisruptionAssistant';
 
 export interface AdminActivityLog {
   id: string;

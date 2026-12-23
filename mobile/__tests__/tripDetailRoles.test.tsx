@@ -140,6 +140,14 @@ describe('TripDetail: Live Travel Copilot', () => {
     expect(nav.navigate).toHaveBeenCalledWith('TripCopilot', {id: 'trip1'});
   });
 
+  it.each([[undefined], ['view']])('opens the disruption recovery of the trip (AI-009, role %s)', async role => {
+    const tree = await mount(role);
+
+    press(tree.root.find((n: any) => n.props.accessibilityLabel === t('disruption.open') && !!n.props.onPress));
+
+    expect(nav.navigate).toHaveBeenCalledWith('TripDisruptions', {id: 'trip1'});
+  });
+
   it('asks about a day that is saved (the day opens from a reminder), and only then', async () => {
     resetNav({id: 'trip1', dayId: 'd1'});
     (tripsApi.get as jest.Mock).mockResolvedValue({

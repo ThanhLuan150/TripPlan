@@ -17,6 +17,7 @@ import {
   IoPeopleOutline,
   IoShareSocialOutline,
   IoSparkles,
+  IoWarningOutline,
   IoTimeOutline,
 } from 'react-icons/io5';
 import {routes} from '@/app/routes';
@@ -295,6 +296,14 @@ export default function TripDetailPage() {
               <span className="hidden sm:inline">
                 {t(exporting ? 'trips.detail.exportingPdf' : 'trips.detail.exportPdf')}
               </span>
+            </button>
+            <button
+              type="button"
+              aria-label={t('disruption.open')}
+              onClick={() => navigate(routes.DisruptionsScreen(idTrip!))}
+              className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold whitespace-nowrap text-slate-800 backdrop-blur transition hover:bg-white sm:px-4">
+              <IoWarningOutline size={18} className="text-amber-600" />
+              <span className="hidden sm:inline">{t('disruption.open')}</span>
             </button>
             <button
               type="button"

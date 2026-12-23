@@ -22,6 +22,8 @@ vi.mock('@/features/trips/pages/GenerateTripsPage', () => stub('GenerateTripsPag
 vi.mock('@/features/trips/pages/TripDetailPage', () => stub('TripDetailPage'));
 vi.mock('@/features/trips/pages/TripMapPage', () => stub('TripMapPage'));
 vi.mock('@/features/travelAssistant/pages/CopilotPage', () => stub('CopilotPage'));
+vi.mock('@/features/disruption/pages/DisruptionsPage', () => stub('DisruptionsPage'));
+vi.mock('@/features/disruption/pages/DisruptionPage', () => stub('DisruptionPage'));
 vi.mock('@/features/trips/pages/ExplorePage', () => stub('ExplorePage'));
 vi.mock('@/features/trips/pages/SavedPostsPage', () => stub('SavedPostsPage'));
 vi.mock('@/features/destinations/pages/RecentDestinationsPage', () => stub('RecentDestinationsPage'));
@@ -98,6 +100,8 @@ describe('signed-in routes', () => {
     ['/assistant/trips/t1', 'TripDetailPage'],
     ['/assistant/trips/t1/map', 'TripMapPage'],
     ['/assistant/trips/t1/copilot', 'CopilotPage'],
+    ['/assistant/trips/t1/disruptions', 'DisruptionsPage'],
+    ['/assistant/trips/t1/disruptions/x1', 'DisruptionPage'],
     ['/profile/edit', 'EditProfilePage'],
     ['/notification', 'NotificationsPage'],
     ['/videos', 'VideosPage'],

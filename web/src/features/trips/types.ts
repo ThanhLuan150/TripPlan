@@ -564,6 +564,8 @@ export type TripChangeAction =
   | 'applyAiEdit'
   | 'applyRoute'
   | 'applyDayRegeneration'
+  | 'applyRecovery'
+  | 'undoRecovery'
   | 'inviteMember'
   | 'revokeInvitation'
   | 'acceptInvitation'

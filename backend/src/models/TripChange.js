@@ -6,6 +6,8 @@ export const CHANGE_ACTIONS = [
     "applyAiEdit",
     "applyRoute",
     "applyDayRegeneration",
+    "applyRecovery",
+    "undoRecovery",
     "inviteMember",
     "revokeInvitation",
     "acceptInvitation",

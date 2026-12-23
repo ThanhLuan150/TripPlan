@@ -61,6 +61,9 @@ router.get("/ai", adminController.aiOverview);
 // AI-008 Live Travel Copilot: usage and settings only. Counts, never a conversation, a message or a trip (they are private to their user)
 router.get("/travel-assistant", requirePermission("viewReports"), adminController.travelAssistantOverview); // ?days=7|14|30 — settings, provider (never the key), requests / failure rate / latency, per day, failure codes, heaviest users
 router.put("/travel-assistant/settings", requirePermission("manageSettings"), adminController.updateTravelAssistantSettings); // { enabled?, hourlyLimit?, dailyLimit?, timeoutSeconds?, preferredModel? } — the quota of each person, the switch, the provider timeout and the model tried first; logged
+// AI-009 disruption assistant: counts and settings only, never a description, a trip or an analysis
+router.get("/disruptions", requirePermission("viewReports"), adminController.disruptionOverview); // ?days=7|14|30 — requests, provider failures, categories, statuses, per day
+router.put("/disruptions/settings", requirePermission("manageSettings"), adminController.updateDisruptionSettings); // { enabled?, hourlyLimit?, dailyLimit?, timeoutSeconds? }; logged
 router.delete("/currency/cache", adminController.clearCurrencyCache);      // empties the stored exchange rates and the provider's cool down; the next conversion asks the provider again (recorded expenses keep their own rate)
 router.delete("/weather/cache", adminController.clearWeatherCache);       // empties the stored forecasts / locations and the provider's cool down; the next view asks the provider again
 router.get("/reports", adminController.reports);                       // ?period=7d|30d|90d
