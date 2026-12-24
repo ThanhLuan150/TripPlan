@@ -37,7 +37,8 @@ export default function MenuCropper({url, crop, onChange}: {url: string; crop: C
         onPointerLeave={() => {
           start.current = null;
         }}>
-        <img src={url} alt={t('food.upload.preview')} draggable={false} className="max-h-96 w-auto" />
+        {/* the address comes from a chosen file: escaped before it reaches the page (CodeQL js/xss-through-dom) */}
+        <img src={encodeURI(url)} alt={t('food.upload.preview')} draggable={false} className="max-h-96 w-auto" />
         <div
           data-testid="crop-box"
           className="pointer-events-none absolute border-2 border-white shadow-[0_0_0_999px_rgba(15,23,42,0.55)]"

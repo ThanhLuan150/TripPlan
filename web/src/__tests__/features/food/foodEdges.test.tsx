@@ -23,6 +23,11 @@ beforeEach(() => {
 });
 
 describe('food edge cases', () => {
+  it('escapes the address of the preview before it reaches the page', () => {
+    renderWithProviders(<MenuCropper url={'blob:menu"><b>'} crop={NO_CROP} onChange={vi.fn()} />);
+    expect(screen.getByRole('img', {name: t('food.upload.preview')})).toHaveAttribute('src', 'blob:menu%22%3E%3Cb%3E');
+  });
+
   it.each([
     [{code: 'FOOD_RATE_LIMITED'}, {key: 'food.errors.rateLimited', params: {minutes: 1}}],
     [{code: 'IMAGE_TOO_LARGE'}, {key: 'food.errors.imageTooLarge', params: {max: 5}}],
