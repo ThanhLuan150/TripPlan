@@ -20,7 +20,7 @@ const findFreshAssessment = (userId, destinationId, cacheKey, now) =>
         .lean();
 const findAssessmentOwned = (id, userId) => AccessibilityAssessment.findOne({ _id: { $eq: id }, userId: { $eq: userId } }).lean();
 
-const findDestination = (id) => AccessibilityDestination.findById(id).lean();
+const findDestination = (id) => AccessibilityDestination.findOne({ _id: { $eq: id } }).lean();
 const findDestinationByKey = (key) => AccessibilityDestination.findOne({ key: { $eq: key } }).lean();
 
 // creates the place of this key once, even when two requests arrive together
