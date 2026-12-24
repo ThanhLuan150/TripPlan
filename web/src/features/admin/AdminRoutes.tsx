@@ -16,6 +16,7 @@ import ReviewsPage from './pages/ReviewsPage';
 import TravelAssistantPage from './pages/TravelAssistantPage';
 import DisruptionsPage from './pages/DisruptionsPage';
 import FoodIntelligencePage from './pages/FoodIntelligencePage';
+import AccessibilityAdminPage from './pages/AccessibilityAdminPage';
 import RolesPage from './pages/RolesPage';
 import SettingsPage from './pages/SettingsPage';
 import TripsPage from './pages/TripsPage';
@@ -41,6 +42,7 @@ export default function AdminRoutes() {
         <Route path="travel-assistant" element={<TravelAssistantPage />} />
         <Route path="disruptions" element={<DisruptionsPage />} />
         <Route path="food-intelligence" element={<FoodIntelligencePage />} />
+        <Route path="accessibility" element={<AccessibilityAdminPage />} />
         <Route path="home" element={<HomeContentPage />} />
         <Route path="videos" element={<VideosPage />} />
         <Route path="notifications" element={<NotificationsPage />} />

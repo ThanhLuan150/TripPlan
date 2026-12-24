@@ -38,6 +38,11 @@ import Register from '../screens/Register';
 import TripBudget from '../screens/TripBudget';
 import TripCopilot from '../screens/TripCopilot';
 import Disruption from '../screens/Disruption';
+import Accessibility from '../screens/Accessibility';
+import AccessibilityPreferences from '../screens/AccessibilityPreferences';
+import AccessibilityPlace from '../screens/AccessibilityPlace';
+import AccessibilityResult from '../screens/AccessibilityResult';
+import AccessibilityCompare from '../screens/AccessibilityCompare';
 import FoodAnalysis from '../screens/FoodAnalysis';
 import FoodDish from '../screens/FoodDish';
 import FoodMenu from '../screens/FoodMenu';
@@ -78,6 +83,12 @@ export type RootStackParams = {
   FoodDish: {id: string};
   FoodSaved: undefined;
   FoodPreferences: undefined;
+  // AI-011: the accessibility assistant
+  Accessibility: {name?: string; province?: string} | undefined;
+  AccessibilityPreferences: undefined;
+  AccessibilityPlace: {id: string};
+  AccessibilityResult: {id: string};
+  AccessibilityCompare: {ids: string[]};
   TripBudget: {id: string};
   Recommend: undefined;
   PublicTripDetail: {id: string};
@@ -212,6 +223,11 @@ export default function RootNavigator() {
           <Stack.Screen name="FoodDish" component={FoodDish} />
           <Stack.Screen name="FoodSaved" component={FoodSaved} />
           <Stack.Screen name="FoodPreferences" component={FoodPreferences} />
+          <Stack.Screen name="Accessibility" component={Accessibility} />
+          <Stack.Screen name="AccessibilityPreferences" component={AccessibilityPreferences} />
+          <Stack.Screen name="AccessibilityPlace" component={AccessibilityPlace} />
+          <Stack.Screen name="AccessibilityResult" component={AccessibilityResult} />
+          <Stack.Screen name="AccessibilityCompare" component={AccessibilityCompare} />
           <Stack.Screen name="TripBudget" component={TripBudget} />
           <Stack.Screen name="Recommend" component={Recommend} />
           <Stack.Screen name="PublicTripDetail" component={PublicTripDetail} />

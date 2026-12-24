@@ -21,6 +21,8 @@ interface Props {
   onAddPhoto: () => void;
   // tapping a photo that is not completed yet asks to retake it
   onRetake: () => void;
+  // AI-011: only for a place that has a name
+  onCheckAccess?: () => void;
 }
 
 // A challenge: summary, scrolling place name, status and points on the left; its photo (or "Add photo") on the right.
@@ -31,6 +33,7 @@ export default function ActivityRow({
   readOnly = false,
   onAddPhoto,
   onRetake,
+  onCheckAccess,
 }: Props) {
   const { t } = useTranslation();
   return (
@@ -47,6 +50,11 @@ export default function ActivityRow({
             style={[styles.text, styles.light]}>
             {c.location}
           </Animatable.Text>
+        )}
+        {onCheckAccess && (
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('accessibility.checkPlace')} onPress={onCheckAccess}>
+            <Text style={styles.access}>{t('accessibility.checkPlace')}</Text>
+          </TouchableOpacity>
         )}
         <View style={styles.footer}>
           <Text style={[styles.light, c.completed ? styles.done : styles.todo]}>
@@ -94,6 +102,7 @@ const styles = StyleSheet.create({
   left: { flex: 2, overflow: 'hidden' },
   right: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   text: { color: colors.text },
+  access: { color: colors.primaryDark, fontWeight: '700', fontSize: 12, marginTop: 4 },
   light: { fontWeight: '300', color: colors.muted },
   footer: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
   done: { color: colors.success, fontWeight: '700' },

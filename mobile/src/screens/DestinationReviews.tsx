@@ -145,6 +145,14 @@ export default function DestinationReviews() {
         {t('reviews.title', {place: first.destination})}
       </Text>
       <Text style={styles.subtitle}>{t('reviews.subtitle')}</Text>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('accessibility.checkPlace')}
+        style={styles.small}
+        onPress={() => navigation.navigate('Accessibility', {province: first.destination})}>
+        <Ionicons name="accessibility-outline" size={16} color={colors.primary} />
+        <Text style={styles.smallText}>{t('accessibility.checkPlace')}</Text>
+      </TouchableOpacity>
       <View style={styles.summary}>
         {summary.average === null ? (
           <Text style={styles.noAverage}>{t('reviews.noAverage')}</Text>

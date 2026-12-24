@@ -3,6 +3,7 @@ import type {AdminFormat} from './hooks/useAdminFormat';
 import {logActionLabel, roleBadge, userStatusBadge} from './status';
 import type {DisruptionOverview} from './disruptions/types';
 import type {FoodOverview} from './food/types';
+import type {AccessibilityOverview} from './accessibility/types';
 import type {TravelAssistantOverview} from './travelAssistant/types';
 import type {AdminActivityLog, AdminAnalytics, AdminReport, AdminReportedComment, AdminUser, ReportPeriod} from './types';
 
@@ -299,6 +300,35 @@ export const foodTable = (data: FoodOverview, t: TFunction, format: AdminFormat,
       setting('enabled', t(settings.enabled ? 'admin.export.food.on' : 'admin.export.food.off')),
       setting('preferredModel', settings.preferredModel || t('admin.food.settings.defaultModel')),
       ...(['hourlyLimit', 'dailyLimit', 'timeoutSeconds', 'maxImageMb', 'retentionDays'] as const).map(key => setting(key, format.number(settings[key]))),
+    ],
+  };
+};
+
+export const accessibilityTable = (data: AccessibilityOverview, t: TFunction, format: AdminFormat, language: string): PdfTable => {
+  const {stats, settings} = data;
+  const section = (key: string) => t(`admin.export.accessibility.sections.${key}`);
+  const stat = (key: string, value: string): PdfCell[] => [section('stats'), t(`admin.accessibility.stats.${key}`), value];
+  const setting = (key: string, value: string): PdfCell[] => [section('settings'), t(`admin.accessibility.settings.${key}`), value];
+  const onOff = (on: boolean) => t(on ? 'admin.export.accessibility.on' : 'admin.export.accessibility.off');
+  return {
+    title: t('admin.export.accessibility.title'),
+    subtitle: t('admin.accessibility.periodDays', {count: data.period.days}),
+    lang: pdfLang(language),
+    columns: ['section', 'name', 'value'].map(key => t(`admin.export.accessibility.columns.${key}`)),
+    rows: [
+      stat('requests', format.number(stats.requests.total)),
+      stat('destinations', format.number(stats.destinations)),
+      stat('activeUsers', format.number(stats.activeUsers)),
+      stat('openDataFailures', format.number(stats.requests.openDataFailures)),
+      stat('rateLimited', format.number(stats.requests.rateLimited)),
+      stat('failureRate', stats.failureRate === null ? '' : format.percent(stats.failureRate)),
+      stat('latency', stats.avgLatencyMs === null ? '' : `${(stats.avgLatencyMs / 1000).toFixed(1)} s`),
+      ...data.daily.map(point => [section('daily'), format.day(point.date), format.number(point.total)]),
+      ...data.failures.map(row => [section('failures'), t(`admin.travelAssistant.codes.${row.code}`, {defaultValue: row.code}), format.number(row.count)]),
+      setting('enabled', onOff(settings.enabled)),
+      setting('openDataEnabled', onOff(settings.openDataEnabled)),
+      setting('preferredModel', settings.preferredModel || t('admin.accessibility.settings.defaultModel')),
+      ...(['hourlyLimit', 'dailyLimit', 'timeoutSeconds', 'cacheDays'] as const).map(key => setting(key, format.number(settings[key]))),
     ],
   };
 };

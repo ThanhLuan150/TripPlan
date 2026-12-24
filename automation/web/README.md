@@ -75,11 +75,12 @@ cypress/
     auth/               landing, login, register, password-reset (forgot / code / new password)
     trips/              list, create (form + calendar), generate (AI suggestions), detail, disruption (AI-009: report, analyze, preview, apply, undo)
     food/               menu photos (AI-010: upload, analysis, unreadable photo, saved dishes, delete)
+    accessibility/    accessibility assistant (AI-011: requirements, place check, comparison)
     assistant/          chat.cy.ts (AI chat and its history), copilot.cy.ts (Live Travel Copilot, AI-008: the chat about a trip, history, retry, errors)
     profile/            profile, edit-profile, notifications
     admin/              one file per admin screen: dashboard, reports, users, user-details, trips,
                         challenges, ai + notifications + activity log, videos, home-content,
-                        moderation, roles + settings, travel-assistant (Copilot usage and rules, AI-008), disruptions (AI-009 totals and rules), food (AI-010 usage and upload limits), layout (sidebar, header, menus)
+                        moderation, roles + settings, travel-assistant (Copilot usage and rules, AI-008), disruptions (AI-009 totals and rules), food (AI-010 usage and upload limits), accessibility (AI-011 usage and verified sources), layout (sidebar, header, menus)
 ```
 
 One **spec file = one screen** (or a few small ones of a feature), one **`describe` = one feature**.

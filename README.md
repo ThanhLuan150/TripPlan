@@ -347,6 +347,7 @@ Role là chuỗi trên User: `user` (mặc định) hoặc `admin`.
 | `/challenge/*` | user, admin; `chaId` phải thuộc kế hoạch của mình |
 | `POST|GET /trips/:id/disruptions`, `/disruptions/:id/*` | user, admin (+ quyền `planTrips`); chủ chuyến hoặc thành viên `edit` mới ghi được, `view` chỉ đọc, người khác 404 (AI-009) |
 | `/food-intelligence/*` | user, admin (+ quyền `planTrips`); dữ liệu chỉ của chính người dùng, người khác 404 (AI-010) |
+| `/accessibility/*` | user, admin (+ quyền `planTrips`); sở thích và đánh giá chỉ của chính người dùng (AI-011) |
 
 ### Sao chép chuyến đi (Duplicate Trip)
 
@@ -1260,6 +1261,33 @@ Mỗi tính năng (ticket) làm đủ các lớp trong **cùng một lượt**, 
 
 Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, Expense Tracker & AI Budget (AI-007), AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Advanced Comment System (COMMUNITY-009), Recent Destinations (UX-001), Search History (UX-002), Global Search (UX-006), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005), Trip Schedule Reminders (NOTIFICATION-001), In-app Activity Notifications (COMMUNITY-010), Editable Trip Sharing (TRIP-001), AI Packing List & Travel Checklist (TRIP-004), Trip Weather Forecast (TRIP-005), Multi-Currency & Currency Converter (TRIP-006), Live Travel Copilot (AI-008), AI Travel Disruption Recovery (AI-009), AI Food & Menu Intelligence (AI-010), Manage User Roles (ADMIN-001), Manage Permissions (ADMIN-002), Content Moderation History (ADMIN-004), Admin Analytics Dashboard (ADMIN-005), User Suspension & Account Moderation (ADMIN-006).
 
+### Trợ lý du lịch tiếp cận bằng AI (AI Accessibility Travel Assistant, AI-011)
+
+Người dùng chọn yêu cầu tiếp cận, ứng dụng đối chiếu với thông tin **đã ghi nhận** về địa điểm, giải thích bằng AI, chỉ ra thông tin còn thiếu, gợi ý địa điểm thay thế và so sánh. **Đây không phải chứng nhận**: không suy đoán tính năng khi không có dữ liệu, không hỏi chẩn đoán y tế.
+
+- **Nguồn dữ liệu (chỉ hai):** (1) thông tin admin nhập, gắn với một **nguồn đã kiểm chứng** còn hiệu lực; (2) thẻ OpenStreetMap lấy qua Overpass API, luôn ghi là dữ liệu cộng đồng chưa kiểm chứng. Trạng thái từng yêu cầu (`met`, `partial`, `not_met`, `unknown`) do luật cố định quyết định; AI chỉ giải thích và xét yêu cầu tự nhập, phải dẫn mã dữ kiện. Câu khẳng định "đạt chứng nhận / đảm bảo" bị loại bỏ. Không có dữ kiện thì không gọi AI.
+- **Model mới:** `AccessibilityPreference` { userId, requirements, customRequirements }; `AccessibilityAssessment` { userId, destinationId, preferenceSnapshot, assessment, confidence, sourceReferences, assessedAt, expiresAt }; `AccessibilityDestination`, `AccessibilitySource`, `AccessibilityCategory`, `AccessibilitySettings`, `AccessibilityUsage` (không có nội dung, tự xóa). Đánh giá được dùng lại tới khi nguồn hết hạn (tối đa `cacheDays`, mặc định 7).
+- **Ghi rõ căn cứ:** mỗi trạng thái kèm `basis` (`verified`, `open_data`, `nearby`, `ai`; `null` khi không có thông tin), bảng so sánh trả `bases`. Ước đoán của AI có nhãn riêng, không dùng chữ "đã ghi nhận".
+- **Riêng tư:** sở thích và đánh giá chỉ chủ sở hữu đọc được; địa điểm do người dùng tự gõ chỉ người đó thấy cho tới khi admin ghi nhận.
+
+| API (user, admin + quyền `planTrips`) | Việc |
+|---|---|
+| `GET /accessibility/categories` | các yêu cầu đang bật |
+| `GET\|PUT /accessibility/preferences` | `requirements`: `wheelchair`, `step_free`, `elevator`, `short_walking`, `public_transport`, `family_friendly`, `quiet`, `accessible_restroom` (và loại admin thêm); `customRequirements` (≤ 5, mỗi mục ≤ 120 ký tự) |
+| `GET /accessibility/destinations?q=&province=&features=a,b` | địa điểm có thông tin, lọc theo tính năng đã ghi nhận |
+| `GET /accessibility/destinations/:id` | tính năng, rào cản, khoảng cách, bậc thang / độ cao, giao thông, thông tin thiếu, nguồn |
+| `POST /accessibility/assessments` | `{ destinationId }` hoặc `{ name, province? }`, tùy chọn `requirements`, `customRequirements` → 201 (mức phù hợp, giải thích, độ tin cậy, nguồn, địa điểm thay thế) |
+| `GET /accessibility/assessments/:id` | chỉ của chính mình (người khác 404) |
+| `POST /accessibility/compare` | `{ destinationIds }` (2–4) → `{ assessments, criteria, best }` |
+
+Mã lỗi: `ACCESSIBILITY_DISABLED` (503), `ACCESSIBILITY_RATE_LIMITED` (429), `NO_REQUIREMENTS`, `INVALID_PLACE`, `INVALID_COMPARISON`, `INVALID_PREFERENCES`, `AI_*`.
+
+- **Web:** `/accessibility` (kiểm tra địa điểm, tìm và lọc, chọn để so sánh), `/accessibility/preferences`, `/accessibility/places/:id`, `/accessibility/assessments/:id`, `/accessibility/compare?ids=`; lối vào ở trang chủ, chi tiết kế hoạch và trang địa điểm.
+- **Mobile:** màn `Accessibility`, `AccessibilityPreferences`, `AccessibilityPlace`, `AccessibilityResult`, `AccessibilityCompare`.
+- **Quản trị (admin):** trang `/admin/accessibility`: số liệu và lỗi đánh giá (kỳ 7 / 14 / 30, xuất PDF), bật / tắt, hạn mức theo giờ (mặc định 20) và ngày (60), timeout, số ngày lưu đệm, bật / tắt dữ liệu bản đồ, mô hình thử trước; quản lý loại đánh giá, nguồn đã kiểm chứng (thu hồi nguồn làm mất hiệu lực thông tin dẫn nó) và địa điểm. Admin **chỉ thấy số tổng**, không thấy yêu cầu của ai.
+- **Cấu hình:** `OVERPASS_API_URL` (tùy chọn, mặc định `https://overpass-api.de/api/interpreter`, là máy chủ công cộng có giới hạn sử dụng); AI dùng chung cấu hình Gemini.
+- **Test:** backend `integration/accessibility.test.js`, `unit/services/accessibilityRules.test.js`, `unit/repositories/accessibilityRepositories.test.js`; web `__tests__/features/accessibility/`, `features/admin/accessibility.test.tsx`; mobile `__tests__/accessibility.test.tsx`; automation `automation/backend/cypress/e2e/accessibility.cy.ts`, `automation/web/cypress/e2e/accessibility/`, `admin/accessibility.cy.ts`.
+
 ### API quản trị — `/admin/*` (role admin)
 
 | Nhóm | Endpoint |
@@ -1267,6 +1295,7 @@ Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Shar
 | Trợ lý chuyến đi (AI-008) | `GET /travel-assistant?days=7\|14\|30` (quyền `viewReports`; cài đặt, nhà cung cấp, thống kê, lỗi, biểu đồ; không có nội dung), `PUT /travel-assistant/settings` (quyền `manageSettings`; `enabled`, `hourlyLimit`, `dailyLimit`, `timeoutSeconds`, `preferredModel`; ghi nhật ký `updateTravelAssistant`) |
 | Sự cố chuyến đi (AI-009) | `GET /disruptions?days=7\|14\|30` (quyền `viewReports`; chỉ số tổng), `PUT /disruptions/settings` (quyền `manageSettings`; `enabled`, `hourlyLimit`, `dailyLimit`, `timeoutSeconds`; ghi nhật ký `updateDisruptionAssistant`) |
 | Ẩm thực & thực đơn (AI-010) | `GET /food-intelligence?days=7\|14\|30` (quyền `viewReports`; chỉ số liệu), `PUT /food-intelligence/settings` (quyền `manageSettings`; `enabled`, `hourlyLimit`, `dailyLimit`, `timeoutSeconds`, `maxImageMb`, `retentionDays`, `preferredModel`; ghi nhật ký `updateFoodIntelligence`) |
+| Trợ lý tiếp cận (AI-011) | `GET /accessibility?days=7\|14\|30` (quyền `viewReports`; chỉ số liệu); quyền `manageSettings`: `PUT /accessibility/settings`, `GET\|POST /accessibility/categories`, `PATCH\|DELETE /accessibility/categories/:key`, `GET\|POST /accessibility/sources`, `PATCH\|DELETE /accessibility/sources/:id`, `GET\|POST /accessibility/destinations`, `PUT /accessibility/destinations/:id/facts`, `DELETE /accessibility/destinations/:id`; ghi nhật ký `updateAccessibility` |
 | Tổng quan | `GET /dashboard`, `GET /alerts`, `GET /analytics?from=&to=` (ADMIN-005), `GET /reports?period=7d\|30d\|90d`, `GET /ai`, `GET /logs`, `GET /roles`, `GET|PUT /roles/:role/permissions` |
 | Người dùng | `GET /users`, `POST /users`, `GET /users/:id`, `PATCH /users/:id` (`fullname`, `email`, `phone`, `image`, `role`, `status`, `suspendReason`, `suspendDays`, `restoreNote`), `PATCH /users/:id/role` (`role`; không đổi được của chính mình), `POST /users/:id/suspend` (`reason`, `days?`), `POST /users/:id/restore` (`note?`), `GET /users/:id/suspensions` (lịch sử kiểm duyệt, ADMIN-006), `DELETE /users/:id` (xóa mềm), `POST /users/bulk-status` (`ids`, `status`, `suspendReason`, `suspendDays`) |
 | Chuyến đi | `GET /trips` (kèm `visibility`, `likes`, `saves`), `GET /trips/:id`, `POST /trips/:id/unpublish` (gỡ bài viết), `DELETE /trips/:id` (xóa mềm) |

@@ -10,6 +10,7 @@ import weatherService from "../services/weatherService.js";
 import currencyService from "../services/currencyService.js";
 import disruptionAssistantService from "../services/disruptionAssistantService.js";
 import foodAssistantService from "../services/foodAssistantService.js";
+import accessibilityAdminService from "../services/accessibilityAdminService.js";
 import travelAssistantAdminService from "../services/travelAssistantAdminService.js";
 import travelAssistantSettingsService from "../services/travelAssistantSettingsService.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -86,6 +87,20 @@ export default {
     getRolePermissions: ok((req) => permissionService.ofRole(req.params.role)),
     updateRolePermissions: ok((req) => permissionService.update(req.user, req.params.role, req.body?.permissions, { confirm: req.body?.confirm })),
     aiOverview: ok(() => adminService.aiOverview()),
+    accessibilityOverview: ok((req) => accessibilityAdminService.overview(req.query)),
+    updateAccessibilitySettings: ok((req) => accessibilityAdminService.updateSettings(req.user, req.body)),
+    accessibilityCategories: ok(async () => ({ categories: await accessibilityAdminService.getCategories() })),
+    createAccessibilityCategory: ok((req) => accessibilityAdminService.createCategory(req.user, req.body)),
+    updateAccessibilityCategory: ok((req) => accessibilityAdminService.updateCategory(req.user, req.params.key, req.body)),
+    deleteAccessibilityCategory: ok((req) => accessibilityAdminService.removeCategory(req.user, req.params.key)),
+    accessibilitySources: ok(() => accessibilityAdminService.listSources()),
+    createAccessibilitySource: ok((req) => accessibilityAdminService.createSource(req.user, req.body)),
+    updateAccessibilitySource: ok((req) => accessibilityAdminService.updateSource(req.user, req.params.id, req.body)),
+    deleteAccessibilitySource: ok((req) => accessibilityAdminService.removeSource(req.user, req.params.id)),
+    accessibilityDestinations: ok((req) => accessibilityAdminService.listDestinations(req.query)),
+    createAccessibilityDestination: ok((req) => accessibilityAdminService.createDestination(req.user, req.body)),
+    saveAccessibilityFacts: ok((req) => accessibilityAdminService.saveFacts(req.user, req.params.id, req.body)),
+    deleteAccessibilityDestination: ok((req) => accessibilityAdminService.removeDestination(req.user, req.params.id)),
     foodOverview: ok((req) => foodAssistantService.overview(req.query)),
     updateFoodSettings: ok((req) => foodAssistantService.updateSettings(req.user, req.body)),
     disruptionOverview: ok((req) => disruptionAssistantService.overview(req.query)),

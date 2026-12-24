@@ -202,8 +202,9 @@ describe('Home sections', () => {
     pressText(tree, t('home.quickExplore'));
     pressText(tree, t('home.quickRecommend'));
     pressText(tree, t('home.quickFood'));
+    pressText(tree, t('home.quickAccessibility'));
     pressText(tree, t('home.quickSaved'));
-    expect(nav.navigate.mock.calls.map(c => c[0])).toEqual(['Explore', 'Recommend', 'FoodMenu', 'SavedPosts']);
+    expect(nav.navigate.mock.calls.map(c => c[0])).toEqual(['Explore', 'Recommend', 'FoodMenu', 'Accessibility', 'SavedPosts']);
   });
 
   it('search: matching provinces (no accents), plan and posts; the rest of the screen steps aside', async () => {

@@ -148,6 +148,14 @@ describe('TripDetail: Live Travel Copilot', () => {
     expect(nav.navigate).toHaveBeenCalledWith('FoodMenu', {tripId: 'trip1'});
   });
 
+  it.each([[undefined], ['view']])('opens the accessibility assistant for the trip (AI-011, role %s)', async role => {
+    const tree = await mount(role);
+
+    press(tree.root.find((n: any) => n.props.accessibilityLabel === t('accessibility.openFromTrip') && !!n.props.onPress));
+
+    expect(nav.navigate).toHaveBeenCalledWith('Accessibility', expect.objectContaining({}));
+  });
+
   it.each([[undefined], ['view']])('opens the disruption recovery of the trip (AI-009, role %s)', async role => {
     const tree = await mount(role);
 

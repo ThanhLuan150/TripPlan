@@ -173,6 +173,12 @@ export default function DestinationPage() {
           </Link>
         </section>
 
+        {signedIn && (
+          <Link to={`${routes.AccessibilityScreen}?province=${encodeURIComponent(data.destination)}`} className="btn btn-outline">
+            {t('accessibility.checkPlace')}
+          </Link>
+        )}
+
         {!signedIn && (
           <Link to={routes.Login} state={{from: {pathname: routes.Destination(name)}}} className="btn btn-primary">
             {t('reviews.signIn')}

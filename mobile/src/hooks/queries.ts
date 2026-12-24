@@ -29,6 +29,14 @@ export const queryKeys = {
   videos: ['videos'] as const,
   ranking: (period: RankingPeriod) => ['ranking', period] as const,
   trips: ['trips'] as const,
+  // AI-011: compatibility depends on the saved requirements, so all of it is read again after a change
+  accessibility: ['accessibility'] as const,
+  accessibilityCategories: ['accessibility', 'categories'] as const,
+  accessibilityPreferences: ['accessibility', 'preferences'] as const,
+  accessibilityPlaces: (q: string, province: string, features: string) => ['accessibility', 'places', q, province, features] as const,
+  accessibilityPlace: (id: string) => ['accessibility', 'place', id] as const,
+  accessibilityAssessment: (id: string) => ['accessibility', 'assessment', id] as const,
+  accessibilityCompare: (ids: string) => ['accessibility', 'compare', ids] as const,
   // AI-010: everything under `food` is read again after a change
   food: ['food'] as const,
   foodAnalyses: (page: number) => ['food', 'analyses', page] as const,

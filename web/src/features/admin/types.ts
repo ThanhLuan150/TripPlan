@@ -343,7 +343,8 @@ export type LogAction =
   | 'updateSettings'
   | 'updateTravelAssistant'
   | 'updateDisruptionAssistant'
-  | 'updateFoodIntelligence';
+  | 'updateFoodIntelligence'
+  | 'updateAccessibility';
 
 export interface AdminActivityLog {
   id: string;
