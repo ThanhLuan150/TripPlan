@@ -169,6 +169,13 @@ export default function Home() {
                 onPress: () => navigation.navigate('FoodMenu'),
               },
               {
+                label: t('home.quickAccessibility'),
+                icon: 'accessibility',
+                color: '#0D9488',
+                background: '#CCFBF1',
+                onPress: () => navigation.navigate('Accessibility'),
+              },
+              {
                 label: t('home.quickSaved'),
                 icon: 'bookmark',
                 color: '#059669',

@@ -27,6 +27,11 @@ vi.mock('@/features/food/pages/AnalysisPage', () => stub('AnalysisPage'));
 vi.mock('@/features/food/pages/DishPage', () => stub('DishPage'));
 vi.mock('@/features/food/pages/SavedDishesPage', () => stub('SavedDishesPage'));
 vi.mock('@/features/food/pages/FoodPreferencesPage', () => stub('FoodPreferencesPage'));
+vi.mock('@/features/accessibility/pages/AccessibilityPage', () => stub('AccessibilityPage'));
+vi.mock('@/features/accessibility/pages/AccessibilityPreferencesPage', () => stub('AccessibilityPreferencesPage'));
+vi.mock('@/features/accessibility/pages/PlacePage', () => stub('PlacePage'));
+vi.mock('@/features/accessibility/pages/AssessmentPage', () => stub('AssessmentPage'));
+vi.mock('@/features/accessibility/pages/ComparePage', () => stub('ComparePage'));
 vi.mock('@/features/disruption/pages/DisruptionsPage', () => stub('DisruptionsPage'));
 vi.mock('@/features/disruption/pages/DisruptionPage', () => stub('DisruptionPage'));
 vi.mock('@/features/trips/pages/ExplorePage', () => stub('ExplorePage'));
@@ -110,6 +115,11 @@ describe('signed-in routes', () => {
     ['/food/dishes/p1', 'DishPage'],
     ['/food/saved', 'SavedDishesPage'],
     ['/food/preferences', 'FoodPreferencesPage'],
+    ['/accessibility', 'AccessibilityPage'],
+    ['/accessibility/preferences', 'AccessibilityPreferencesPage'],
+    ['/accessibility/places/d1', 'PlacePage'],
+    ['/accessibility/assessments/a1', 'AssessmentPage'],
+    ['/accessibility/compare', 'ComparePage'],
     ['/assistant/trips/t1/disruptions', 'DisruptionsPage'],
     ['/assistant/trips/t1/disruptions/x1', 'DisruptionPage'],
     ['/profile/edit', 'EditProfilePage'],

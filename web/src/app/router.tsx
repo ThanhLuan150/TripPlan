@@ -25,6 +25,11 @@ import AnalysisPage from '@/features/food/pages/AnalysisPage';
 import DishPage from '@/features/food/pages/DishPage';
 import SavedDishesPage from '@/features/food/pages/SavedDishesPage';
 import FoodPreferencesPage from '@/features/food/pages/FoodPreferencesPage';
+import AccessibilityPage from '@/features/accessibility/pages/AccessibilityPage';
+import AccessibilityPreferencesPage from '@/features/accessibility/pages/AccessibilityPreferencesPage';
+import PlacePage from '@/features/accessibility/pages/PlacePage';
+import AssessmentPage from '@/features/accessibility/pages/AssessmentPage';
+import ComparePage from '@/features/accessibility/pages/ComparePage';
 import ExplorePage from '@/features/trips/pages/ExplorePage';
 import InvitationsPage from '@/features/trips/pages/InvitationsPage';
 import SavedPostsPage from '@/features/trips/pages/SavedPostsPage';
@@ -77,6 +82,11 @@ export default function AppRouter() {
             <Route path="/food/dishes/:dishId" element={<DishPage />} />
             <Route path={routes.FoodSaved} element={<SavedDishesPage />} />
             <Route path={routes.FoodPreferences} element={<FoodPreferencesPage />} />
+            <Route path={routes.AccessibilityScreen} element={<AccessibilityPage />} />
+            <Route path={routes.AccessibilityPreferences} element={<AccessibilityPreferencesPage />} />
+            <Route path="/accessibility/places/:placeId" element={<PlacePage />} />
+            <Route path="/accessibility/assessments/:assessmentId" element={<AssessmentPage />} />
+            <Route path={routes.AccessibilityCompare} element={<ComparePage />} />
             <Route path={routes.Assistant} element={<AssistantLayout />}>
               <Route index element={<Navigate to="chat" replace />} />
               {/* the chat is rendered by AssistantLayout so it stays mounted */}

@@ -176,6 +176,13 @@ export default function TripDetail() {
         onPress={() => navigation.navigate('FoodMenu', {tripId: id})}>
         <Ionicons name="restaurant-outline" size={20} color="#fff" />
       </TouchableOpacity>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('accessibility.openFromTrip')}
+        style={[styles.share, isOwner ? styles.accessibility : styles.accessibilityMember]}
+        onPress={() => navigation.navigate('Accessibility', {province: trip.data?.location})}>
+        <Ionicons name="accessibility-outline" size={20} color="#fff" />
+      </TouchableOpacity>
       {isOwner && (
         <TouchableOpacity
           accessibilityRole="button"
@@ -328,6 +335,11 @@ export default function TripDetail() {
                 readOnly={!isOwner}
                 onAddPhoto={() => checkIn.mutate(c._id)}
                 onRetake={() => setRetake(c._id)}
+                onCheckAccess={
+                  c.nameLocation
+                    ? () => navigation.navigate('Accessibility', {name: c.nameLocation, province: trip.data?.location})
+                    : undefined
+                }
               />
             ))}
           </DayCard>
@@ -360,6 +372,8 @@ const styles = StyleSheet.create({
   disruptionMember: {top: 232},
   food: {top: 424},
   foodMember: {top: 280},
+  accessibility: {top: 472},
+  accessibilityMember: {top: 328},
   sharedBanner: {
     flexDirection: 'row',
     alignItems: 'center',

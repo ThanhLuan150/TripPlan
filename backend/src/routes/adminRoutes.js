@@ -67,6 +67,21 @@ router.put("/disruptions/settings", requirePermission("manageSettings"), adminCo
 // AI-010 food & menu intelligence: counts and settings only, never a photo, a dish or a preference
 router.get("/food-intelligence", requirePermission("viewReports"), adminController.foodOverview); // ?days=7|14|30 — requests, errors, processing time, per day, stored photos
 router.put("/food-intelligence/settings", requirePermission("manageSettings"), adminController.updateFoodSettings); // { enabled?, hourlyLimit?, dailyLimit?, timeoutSeconds?, maxImageMb?, retentionDays?, preferredModel? }; logged
+// AI-011 accessibility assistant: counts, settings, categories, verified sources and public places; never a person's needs
+router.get("/accessibility", requirePermission("viewReports"), adminController.accessibilityOverview); // ?days=7|14|30
+router.put("/accessibility/settings", requirePermission("manageSettings"), adminController.updateAccessibilitySettings); // { enabled?, openDataEnabled?, hourlyLimit?, dailyLimit?, timeoutSeconds?, cacheDays?, preferredModel? }
+router.get("/accessibility/categories", requirePermission("manageSettings"), adminController.accessibilityCategories);
+router.post("/accessibility/categories", requirePermission("manageSettings"), adminController.createAccessibilityCategory); // { labelEn, labelVi, order? }
+router.patch("/accessibility/categories/:key", requirePermission("manageSettings"), adminController.updateAccessibilityCategory); // { enabled?, order?, labelEn?, labelVi? }
+router.delete("/accessibility/categories/:key", requirePermission("manageSettings"), adminController.deleteAccessibilityCategory); // added ones only
+router.get("/accessibility/sources", requirePermission("manageSettings"), adminController.accessibilitySources);
+router.post("/accessibility/sources", requirePermission("manageSettings"), adminController.createAccessibilitySource); // { name, publisher?, url?, validForDays? }
+router.patch("/accessibility/sources/:id", requirePermission("manageSettings"), adminController.updateAccessibilitySource); // status "revoked" stops its facts
+router.delete("/accessibility/sources/:id", requirePermission("manageSettings"), adminController.deleteAccessibilitySource); // unused ones only
+router.get("/accessibility/destinations", requirePermission("manageSettings"), adminController.accessibilityDestinations); // ?q=
+router.post("/accessibility/destinations", requirePermission("manageSettings"), adminController.createAccessibilityDestination); // { name, province? }
+router.put("/accessibility/destinations/:id/facts", requirePermission("manageSettings"), adminController.saveAccessibilityFacts); // { facts: [{ category, status, note?, sourceId, verifiedAt? }] }
+router.delete("/accessibility/destinations/:id", requirePermission("manageSettings"), adminController.deleteAccessibilityDestination);
 router.delete("/currency/cache", adminController.clearCurrencyCache);      // empties the stored exchange rates and the provider's cool down; the next conversion asks the provider again (recorded expenses keep their own rate)
 router.delete("/weather/cache", adminController.clearWeatherCache);       // empties the stored forecasts / locations and the provider's cool down; the next view asks the provider again
 router.get("/reports", adminController.reports);                       // ?period=7d|30d|90d

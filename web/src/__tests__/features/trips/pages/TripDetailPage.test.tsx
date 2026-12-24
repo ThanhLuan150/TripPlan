@@ -292,6 +292,13 @@ describe('TripDetailPage', () => {
     expect(await currentPath()).toBe('/assistant/trips/t1/copilot');
   });
 
+  it('opens the accessibility assistant for the destination (AI-011)', async () => {
+    const user = userEvent.setup();
+    render();
+    await user.click(await screen.findByRole('button', {name: t('accessibility.openFromTrip')}));
+    expect(await currentPath()).toBe('/accessibility');
+  });
+
   it('opens menu intelligence for the trip (AI-010)', async () => {
     const user = userEvent.setup();
     render();

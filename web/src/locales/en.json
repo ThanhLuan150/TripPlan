@@ -197,7 +197,8 @@
     "searchClear": "Clear search",
     "searchGlobal": "Search Aloca for “{{place}}”",
     "searchGlobalHint": "Trips, posts, people and places",
-    "quickFood": "Menu"
+    "quickFood": "Menu",
+    "quickAccessibility": "Accessibility"
   },
   "assistant": {
     "welcome1": "Hi, I'm Aloca, your travel assistant. I can help you plan a trip, suggest destinations and hotels, or answer any travel question.",
@@ -1850,7 +1851,8 @@
       "reviews": "Reviews",
       "commentModeration": "Comment moderation",
       "disruptions": "Disruption recovery",
-      "food": "Menu intelligence"
+      "food": "Menu intelligence",
+      "accessibility": "Accessibility"
     },
     "layout": {
       "home": "Admin",
@@ -2505,7 +2507,8 @@
         "AI_KEY_SUSPENDED": "The AI key is suspended",
         "AI_MODEL_NOT_FOUND": "The AI model was not found",
         "AI_NOT_CONFIGURED": "The AI is not set up",
-        "MENU_UNREADABLE": "Unreadable menu photo"
+        "MENU_UNREADABLE": "Unreadable menu photo",
+        "OPEN_DATA_UNAVAILABLE": "Map data unavailable"
       },
       "provider": {
         "title": "AI provider",
@@ -2759,7 +2762,8 @@
         "expireSuspension": "Suspension ended automatically",
         "updateTravelAssistant": "Updated Travel Copilot settings",
         "updateDisruptionAssistant": "Updated disruption assistant settings",
-        "updateFoodIntelligence": "Updated menu intelligence settings"
+        "updateFoodIntelligence": "Updated menu intelligence settings",
+        "updateAccessibility": "Changed the accessibility assistant"
       }
     },
     "rolesPage": {
@@ -3030,6 +3034,22 @@
           "failures": "Errors",
           "settings": "Settings"
         }
+      },
+      "accessibility": {
+        "title": "Accessibility assistant report",
+        "on": "On",
+        "off": "Off",
+        "columns": {
+          "section": "Section",
+          "name": "Name",
+          "value": "Value"
+        },
+        "sections": {
+          "stats": "Totals",
+          "daily": "Requests per day",
+          "failures": "Errors",
+          "settings": "Settings"
+        }
       }
     },
     "commentModeration": {
@@ -3147,6 +3167,103 @@
         "maxImageMb": "Largest photo (MB)",
         "retentionDays": "Keep photos (days)",
         "saved": "Settings saved"
+      }
+    },
+    "accessibility": {
+      "title": "Accessibility assistant",
+      "description": "Usage, failures, limits, categories and verified sources.",
+      "period": "Period",
+      "periodDays_one": "Last {{count}} day",
+      "periodDays_other": "Last {{count}} days",
+      "privacy": "Counts only: nobody's requirements or assessments are shown. Usage records are kept for {{days}} days.",
+      "stats": {
+        "requests": "Requests",
+        "destinations": "Public places",
+        "activeUsers": "People using it",
+        "failureRate": "Failure rate",
+        "openDataFailures": "Map data failures",
+        "rateLimited": "Over the limit",
+        "latency": "Average processing time"
+      },
+      "none": "-",
+      "seconds": "{{value}} s",
+      "provider": "AI provider: {{name}} ({{status}})",
+      "ready": "configured",
+      "missing": "not configured",
+      "daily": "Requests per day",
+      "failures": "Assessment failures",
+      "failureCode": "Error",
+      "count": "Count",
+      "noFailures": "No errors in this period.",
+      "delete": "Delete {{name}}",
+      "confirmDelete": "Delete",
+      "settings": {
+        "title": "AI usage limits",
+        "hint": "Applied to the next request. The list of models comes from the server settings.",
+        "enabled": "Accessibility assistant is on",
+        "openDataEnabled": "Use OpenStreetMap data",
+        "preferredModel": "AI model tried first",
+        "defaultModel": "Server default",
+        "hourlyLimit": "Assessments per person per hour",
+        "dailyLimit": "Assessments per person per day",
+        "timeoutSeconds": "AI time limit (seconds)",
+        "cacheDays": "Reuse results (days)",
+        "saved": "Settings saved"
+      },
+      "categories": {
+        "title": "Assessment categories",
+        "hint": "Switched-off categories are no longer offered or assessed.",
+        "add": "Add category",
+        "labelEn": "Name in English",
+        "labelVi": "Name in Vietnamese",
+        "deleteTitle": "Delete category",
+        "deleteText": "“{{name}}” will no longer be offered. This cannot be undone."
+      },
+      "sources": {
+        "title": "Verified information sources",
+        "hint": "Only record a source you have checked. Revoking one stops its facts being used.",
+        "empty": "No source yet.",
+        "add": "Add source",
+        "name": "Source name",
+        "publisher": "Publisher",
+        "url": "Link (https://…)",
+        "validForDays": "Valid for (days)",
+        "validity_one": "valid {{count}} day",
+        "validity_other": "valid {{count}} days",
+        "active": "Active",
+        "revoked": "Revoked",
+        "revoke": "Revoke",
+        "restore": "Restore",
+        "deleteTitle": "Delete source",
+        "deleteText": "Delete “{{name}}”? A source that places still quote cannot be deleted."
+      },
+      "places": {
+        "title": "Places and verified facts",
+        "hint": "Public places only.",
+        "search": "Search places",
+        "empty": "No place yet.",
+        "facts_one": "{{count}} verified fact",
+        "facts_other": "{{count}} verified facts",
+        "edit": "Edit facts",
+        "add": "Add place",
+        "name": "Place name",
+        "province": "Province",
+        "deleteTitle": "Delete place",
+        "deleteText": "Delete “{{name}}” with its facts and every assessment of it?"
+      },
+      "facts": {
+        "title": "Verified facts: {{name}}",
+        "hint": "Record only what the source states.",
+        "needSource": "Add an active source first.",
+        "empty": "No verified fact yet.",
+        "number": "Fact {{number}}",
+        "category": "Category",
+        "status": "Available",
+        "source": "Source",
+        "note": "Note",
+        "add": "Add fact",
+        "remove": "Remove fact {{number}}",
+        "save": "Save facts"
       }
     }
   },
@@ -3658,6 +3775,163 @@
       "provider": "The AI service could not answer. Try again.",
       "notFound": "This no longer exists.",
       "generic": "Something went wrong. Try again."
+    }
+  },
+  "accessibility": {
+    "title": "Accessibility assistant",
+    "openFromTrip": "Accessibility",
+    "checkPlace": "Check accessibility",
+    "disclaimer": "Not a certification. Results rest on recorded information that may be incomplete or out of date: confirm with the venue before you go.",
+    "categories": {
+      "wheelchair": "Wheelchair accessibility",
+      "step_free": "Step-free access",
+      "elevator": "Elevator available",
+      "short_walking": "Reduced walking distance",
+      "public_transport": "Accessible public transport",
+      "family_friendly": "Family-friendly facilities",
+      "quiet": "Quiet environment",
+      "accessible_restroom": "Accessible restrooms"
+    },
+    "status": {
+      "met": "Recorded as available",
+      "partial": "Limited",
+      "not_met": "Not available",
+      "unknown": "No information"
+    },
+    "overall": {
+      "compatible": "Matches your needs",
+      "partial": "Partly known to match",
+      "barriers": "Has barriers",
+      "unknown": "Not enough information"
+    },
+    "kind": {
+      "verified": "Verified source",
+      "open_data": "Community map, not verified"
+    },
+    "value": {
+      "yes": "yes",
+      "limited": "limited",
+      "no": "no"
+    },
+    "nearby": "about {{distance}} m away (straight line)",
+    "needs": {
+      "title": "Your requirements",
+      "edit": "Edit",
+      "none": "Nothing chosen yet. Choose what you need first."
+    },
+    "check": {
+      "title": "Check a place",
+      "name": "Place or activity name",
+      "province": "Province",
+      "anyProvince": "Any province",
+      "submit": "Check accessibility",
+      "checking": "Checking…",
+      "forMe": "Check against my requirements"
+    },
+    "places": {
+      "title": "Places with information",
+      "search": "Search places",
+      "filters": "Only places where this is recorded",
+      "empty": "No place matches.",
+      "select": "Compare {{name}}",
+      "verified": "has verified information",
+      "unverified": "not verified",
+      "barrier": "Barrier: {{name}}",
+      "compare": "Compare selected ({{count}})",
+      "unverifiedMark": "{{name}} (not verified)"
+    },
+    "preferences": {
+      "title": "Accessibility requirements",
+      "privacy": "Private to you. Choose what you need: no medical reason or diagnosis is asked.",
+      "requirements": "What you need",
+      "custom": "Other requirements",
+      "customPlaceholder": "e.g. benches to rest",
+      "add": "Add",
+      "remove": "Remove {{name}}",
+      "save": "Save requirements",
+      "saving": "Saving…",
+      "saved": "Requirements saved"
+    },
+    "analysis": {
+      "features": "Accessibility features",
+      "barriers": "Potential barriers",
+      "noFeatures": "No feature is recorded.",
+      "noBarriers": "No barrier is recorded. That does not mean there is none.",
+      "walking": "Walking distance and transport",
+      "stairs": "Stairs, elevators and elevation",
+      "missing": "Missing or unverified information",
+      "nothingMissing": "Every category has some information.",
+      "noInformation": "No information recorded.",
+      "outdated": "outdated",
+      "unverified": "Not verified: {{list}}",
+      "conflict": "Sources disagree",
+      "unnamed": "unnamed"
+    },
+    "observations": {
+      "place_steps": "{{value}} steps mapped at the place",
+      "elevation": "Elevation {{value}} m",
+      "nearest_stop": "Nearest mapped stop: {{value}}, about {{distance}} m (straight line)",
+      "steps_nearby": "Stairs mapped nearby: {{count}}, closest about {{distance}} m",
+      "elevator_nearby": "Elevators mapped nearby: {{count}}, closest about {{distance}} m"
+    },
+    "openData": {
+      "unavailable": "Map data could not be loaded right now. Try again later.",
+      "not_located": "This place could not be found on the map.",
+      "no_match": "The map has no entry with this name; only its surroundings are shown."
+    },
+    "sources": {
+      "title": "Information sources",
+      "none": "No source has information about this place."
+    },
+    "result": {
+      "title": "Compatibility",
+      "confidence": "Confidence: {{level}} ({{percent}}%)",
+      "levels": {
+        "high": "high",
+        "medium": "medium",
+        "low": "low"
+      },
+      "aiFailed": "The AI explanation is unavailable. The statuses below come from the recorded information.",
+      "assessedAt": "Assessed {{time}}",
+      "stale": "may be out of date",
+      "placeLink": "Place details",
+      "requirements": "Your requirements",
+      "difficulties": "Potential difficulties",
+      "alternatives": "Alternative places",
+      "meets": "{{met}} of {{total}} requirements recorded",
+      "compare": "Compare",
+      "aiNote": "The explanations are written by AI and are not verified.",
+      "restsOnUnverified": "Partly rests on unverified data or AI estimates."
+    },
+    "compare": {
+      "title": "Compare places",
+      "criterion": "Requirement",
+      "overall": "Overall",
+      "confidence": "Confidence",
+      "best": "Most recorded matches: {{name}}",
+      "noBest": "No place stands out on the recorded information."
+    },
+    "errors": {
+      "disabled": "The accessibility assistant is switched off right now.",
+      "noRequirements": "Choose your requirements first.",
+      "invalidPlace": "Enter the name of a place.",
+      "invalidComparison": "Choose 2 to 4 places to compare.",
+      "invalidPreferences": "Check your requirements and try again.",
+      "rateLimited": "Quota used up. Try again in {{minutes}} min.",
+      "provider": "The assistant could not answer. Try again.",
+      "notFound": "Not found.",
+      "generic": "Something went wrong. Try again."
+    },
+    "basis": {
+      "verified": "Verified source",
+      "open_data": "Community map, not verified",
+      "nearby": "A facility nearby, not verified",
+      "ai": "AI estimate, not verified"
+    },
+    "aiStatus": {
+      "met": "AI estimate: likely available",
+      "partial": "AI estimate: likely limited",
+      "not_met": "AI estimate: likely not available"
     }
   }
 }

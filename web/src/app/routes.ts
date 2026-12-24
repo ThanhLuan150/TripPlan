@@ -24,6 +24,11 @@ export const routes = {
   FoodDishScreen: (id: string) => `/food/dishes/${id}`, // AI-010 dish detail and questions
   FoodSaved: '/food/saved', // AI-010 personal food collection
   FoodPreferences: '/food/preferences', // AI-010 what the person avoids
+  AccessibilityScreen: '/accessibility', // AI-011 check a place, browse by features (?name=&province=)
+  AccessibilityPreferences: '/accessibility/preferences', // AI-011 what the person needs (private)
+  AccessibilityPlaceScreen: (id: string) => `/accessibility/places/${id}`, // AI-011 what is recorded about a place
+  AccessibilityAssessmentScreen: (id: string) => `/accessibility/assessments/${id}`, // AI-011 compatibility
+  AccessibilityCompare: '/accessibility/compare', // AI-011 comparison (?ids=a,b)
   Explore: '/explore', // public trips of everyone
   Recommend: '/assistant/recommend', // AI destination suggestions
   PublicTrip: (id: string) => `/trip/${id}`, // public, read only view of a public trip
@@ -63,6 +68,7 @@ export const adminRoutes = {
   travelAssistant: '/admin/travel-assistant',
   disruptions: '/admin/disruptions',
   foodIntelligence: '/admin/food-intelligence',
+  accessibility: '/admin/accessibility',
   videos: '/admin/videos',
   home: '/admin/home',
   notifications: '/admin/notifications',

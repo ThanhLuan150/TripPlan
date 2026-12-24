@@ -197,7 +197,8 @@
     "searchClear": "Xóa tìm kiếm",
     "searchGlobal": "Tìm “{{place}}” trên Aloca",
     "searchGlobalHint": "Chuyến đi, bài viết, người và địa điểm",
-    "quickFood": "Thực đơn"
+    "quickFood": "Thực đơn",
+    "quickAccessibility": "Tiếp cận"
   },
   "assistant": {
     "welcome1": "Xin chào, tôi là Aloca, trợ lý du lịch của bạn. Tôi có thể giúp bạn lên kế hoạch cho chuyến đi, giới thiệu điểm đến, giới thiệu khách sạn hoặc trả lời bất kỳ câu hỏi nào liên quan đến du lịch.",
@@ -1844,7 +1845,8 @@
       "reviews": "Đánh giá",
       "commentModeration": "Kiểm duyệt bình luận",
       "disruptions": "Khắc phục sự cố",
-      "food": "Đọc thực đơn"
+      "food": "Đọc thực đơn",
+      "accessibility": "Tiếp cận"
     },
     "layout": {
       "home": "Quản trị",
@@ -2513,7 +2515,8 @@
         "AI_KEY_SUSPENDED": "Khóa AI đã bị tạm khóa",
         "AI_MODEL_NOT_FOUND": "Không tìm thấy mô hình AI",
         "AI_NOT_CONFIGURED": "AI chưa được thiết lập",
-        "MENU_UNREADABLE": "Ảnh thực đơn không đọc được"
+        "MENU_UNREADABLE": "Ảnh thực đơn không đọc được",
+        "OPEN_DATA_UNAVAILABLE": "Không tải được dữ liệu bản đồ"
       },
       "provider": {
         "title": "Nhà cung cấp AI",
@@ -2768,7 +2771,8 @@
         "expireSuspension": "Tự động hết hạn đình chỉ",
         "updateTravelAssistant": "Cập nhật cài đặt trợ lý chuyến đi",
         "updateDisruptionAssistant": "Cập nhật cài đặt trợ lý sự cố",
-        "updateFoodIntelligence": "Đã cập nhật cài đặt đọc thực đơn"
+        "updateFoodIntelligence": "Đã cập nhật cài đặt đọc thực đơn",
+        "updateAccessibility": "Thay đổi trợ lý tiếp cận"
       }
     },
     "rolesPage": {
@@ -3040,6 +3044,22 @@
           "failures": "Lỗi",
           "settings": "Cài đặt"
         }
+      },
+      "accessibility": {
+        "title": "Báo cáo trợ lý tiếp cận",
+        "on": "Bật",
+        "off": "Tắt",
+        "columns": {
+          "section": "Mục",
+          "name": "Tên",
+          "value": "Giá trị"
+        },
+        "sections": {
+          "stats": "Tổng số",
+          "daily": "Yêu cầu mỗi ngày",
+          "failures": "Lỗi",
+          "settings": "Cấu hình"
+        }
       }
     },
     "commentModeration": {
@@ -3154,6 +3174,103 @@
         "maxImageMb": "Ảnh lớn nhất (MB)",
         "retentionDays": "Giữ ảnh (ngày)",
         "saved": "Đã lưu cài đặt"
+      }
+    },
+    "accessibility": {
+      "title": "Trợ lý tiếp cận",
+      "description": "Mức dùng, lỗi, giới hạn, hạng mục và nguồn đã xác minh.",
+      "period": "Khoảng thời gian",
+      "periodDays_one": "{{count}} ngày qua",
+      "periodDays_other": "{{count}} ngày qua",
+      "privacy": "Chỉ có số đếm: không hiển thị yêu cầu hay đánh giá của ai. Nhật ký sử dụng được giữ {{days}} ngày.",
+      "stats": {
+        "requests": "Yêu cầu",
+        "destinations": "Địa điểm công khai",
+        "activeUsers": "Người sử dụng",
+        "failureRate": "Tỷ lệ lỗi",
+        "openDataFailures": "Lỗi dữ liệu bản đồ",
+        "rateLimited": "Vượt giới hạn",
+        "latency": "Thời gian xử lý trung bình"
+      },
+      "none": "-",
+      "seconds": "{{value}} s",
+      "provider": "Nhà cung cấp AI: {{name}} ({{status}})",
+      "ready": "đã cấu hình",
+      "missing": "chưa cấu hình",
+      "daily": "Yêu cầu mỗi ngày",
+      "failures": "Lỗi đánh giá",
+      "failureCode": "Lỗi",
+      "count": "Số lần",
+      "noFailures": "Không có lỗi trong khoảng này.",
+      "delete": "Xóa {{name}}",
+      "confirmDelete": "Xóa",
+      "settings": {
+        "title": "Giới hạn sử dụng AI",
+        "hint": "Áp dụng cho yêu cầu tiếp theo. Danh sách mô hình lấy từ cấu hình máy chủ.",
+        "enabled": "Bật trợ lý tiếp cận",
+        "openDataEnabled": "Dùng dữ liệu OpenStreetMap",
+        "preferredModel": "Mô hình AI ưu tiên",
+        "defaultModel": "Mặc định của máy chủ",
+        "hourlyLimit": "Lượt đánh giá mỗi người mỗi giờ",
+        "dailyLimit": "Lượt đánh giá mỗi người mỗi ngày",
+        "timeoutSeconds": "Thời gian chờ AI (giây)",
+        "cacheDays": "Dùng lại kết quả (ngày)",
+        "saved": "Đã lưu cấu hình"
+      },
+      "categories": {
+        "title": "Hạng mục đánh giá",
+        "hint": "Hạng mục đã tắt sẽ không còn được chọn hay đánh giá.",
+        "add": "Thêm hạng mục",
+        "labelEn": "Tên tiếng Anh",
+        "labelVi": "Tên tiếng Việt",
+        "deleteTitle": "Xóa hạng mục",
+        "deleteText": "“{{name}}” sẽ không còn được chọn. Không thể hoàn tác."
+      },
+      "sources": {
+        "title": "Nguồn thông tin đã xác minh",
+        "hint": "Chỉ thêm nguồn bạn đã kiểm tra. Thu hồi nguồn sẽ ngừng dùng thông tin của nó.",
+        "empty": "Chưa có nguồn nào.",
+        "add": "Thêm nguồn",
+        "name": "Tên nguồn",
+        "publisher": "Đơn vị công bố",
+        "url": "Liên kết (https://…)",
+        "validForDays": "Hiệu lực (ngày)",
+        "validity_one": "hiệu lực {{count}} ngày",
+        "validity_other": "hiệu lực {{count}} ngày",
+        "active": "Đang dùng",
+        "revoked": "Đã thu hồi",
+        "revoke": "Thu hồi",
+        "restore": "Khôi phục",
+        "deleteTitle": "Xóa nguồn",
+        "deleteText": "Xóa “{{name}}”? Không thể xóa nguồn đang được địa điểm trích dẫn."
+      },
+      "places": {
+        "title": "Địa điểm và thông tin đã xác minh",
+        "hint": "Chỉ gồm địa điểm công khai.",
+        "search": "Tìm địa điểm",
+        "empty": "Chưa có địa điểm.",
+        "facts_one": "{{count}} thông tin đã xác minh",
+        "facts_other": "{{count}} thông tin đã xác minh",
+        "edit": "Sửa thông tin",
+        "add": "Thêm địa điểm",
+        "name": "Tên địa điểm",
+        "province": "Tỉnh thành",
+        "deleteTitle": "Xóa địa điểm",
+        "deleteText": "Xóa “{{name}}” cùng thông tin và mọi đánh giá của nó?"
+      },
+      "facts": {
+        "title": "Thông tin đã xác minh: {{name}}",
+        "hint": "Chỉ ghi đúng điều nguồn công bố.",
+        "needSource": "Hãy thêm một nguồn đang dùng trước.",
+        "empty": "Chưa có thông tin xác minh.",
+        "number": "Thông tin {{number}}",
+        "category": "Hạng mục",
+        "status": "Có hay không",
+        "source": "Nguồn",
+        "note": "Ghi chú",
+        "add": "Thêm thông tin",
+        "remove": "Bỏ thông tin {{number}}",
+        "save": "Lưu thông tin"
       }
     }
   },
@@ -3662,6 +3779,163 @@
       "provider": "Dịch vụ AI chưa trả lời được. Hãy thử lại.",
       "notFound": "Nội dung này không còn nữa.",
       "generic": "Có lỗi xảy ra. Hãy thử lại."
+    }
+  },
+  "accessibility": {
+    "title": "Trợ lý tiếp cận",
+    "openFromTrip": "Tiếp cận",
+    "checkPlace": "Kiểm tra khả năng tiếp cận",
+    "disclaimer": "Đây không phải chứng nhận. Kết quả dựa trên thông tin đã ghi nhận, có thể thiếu hoặc cũ: hãy hỏi lại địa điểm trước khi đi.",
+    "categories": {
+      "wheelchair": "Đi được bằng xe lăn",
+      "step_free": "Lối vào không bậc thang",
+      "elevator": "Có thang máy",
+      "short_walking": "Đi bộ ít",
+      "public_transport": "Phương tiện công cộng dễ tiếp cận",
+      "family_friendly": "Tiện ích cho gia đình",
+      "quiet": "Không gian yên tĩnh",
+      "accessible_restroom": "Nhà vệ sinh dễ tiếp cận"
+    },
+    "status": {
+      "met": "Có ghi nhận",
+      "partial": "Hạn chế",
+      "not_met": "Không có",
+      "unknown": "Chưa có thông tin"
+    },
+    "overall": {
+      "compatible": "Phù hợp với nhu cầu",
+      "partial": "Phù hợp một phần",
+      "barriers": "Có rào cản",
+      "unknown": "Chưa đủ thông tin"
+    },
+    "kind": {
+      "verified": "Nguồn đã xác minh",
+      "open_data": "Bản đồ cộng đồng, chưa xác minh"
+    },
+    "value": {
+      "yes": "có",
+      "limited": "hạn chế",
+      "no": "không"
+    },
+    "nearby": "cách khoảng {{distance}} m (đường chim bay)",
+    "needs": {
+      "title": "Yêu cầu của bạn",
+      "edit": "Sửa",
+      "none": "Chưa chọn gì. Hãy chọn điều bạn cần trước."
+    },
+    "check": {
+      "title": "Kiểm tra một địa điểm",
+      "name": "Tên địa điểm hoặc hoạt động",
+      "province": "Tỉnh thành",
+      "anyProvince": "Mọi tỉnh thành",
+      "submit": "Kiểm tra khả năng tiếp cận",
+      "checking": "Đang kiểm tra…",
+      "forMe": "Đối chiếu với yêu cầu của tôi"
+    },
+    "places": {
+      "title": "Địa điểm có thông tin",
+      "search": "Tìm địa điểm",
+      "filters": "Chỉ hiện địa điểm có ghi nhận",
+      "empty": "Không có địa điểm phù hợp.",
+      "select": "So sánh {{name}}",
+      "verified": "có thông tin đã xác minh",
+      "unverified": "chưa xác minh",
+      "barrier": "Rào cản: {{name}}",
+      "compare": "So sánh đã chọn ({{count}})",
+      "unverifiedMark": "{{name}} (chưa kiểm chứng)"
+    },
+    "preferences": {
+      "title": "Yêu cầu tiếp cận",
+      "privacy": "Chỉ bạn thấy. Chọn điều bạn cần: không hỏi lý do y tế hay chẩn đoán.",
+      "requirements": "Bạn cần gì",
+      "custom": "Yêu cầu khác",
+      "customPlaceholder": "ví dụ: ghế để nghỉ chân",
+      "add": "Thêm",
+      "remove": "Xóa {{name}}",
+      "save": "Lưu yêu cầu",
+      "saving": "Đang lưu…",
+      "saved": "Đã lưu yêu cầu"
+    },
+    "analysis": {
+      "features": "Tiện ích tiếp cận",
+      "barriers": "Rào cản có thể gặp",
+      "noFeatures": "Chưa ghi nhận tiện ích nào.",
+      "noBarriers": "Chưa ghi nhận rào cản. Không có nghĩa là không có.",
+      "walking": "Quãng đi bộ và phương tiện",
+      "stairs": "Cầu thang, thang máy và độ cao",
+      "missing": "Thông tin còn thiếu hoặc chưa xác minh",
+      "nothingMissing": "Mọi hạng mục đều có thông tin.",
+      "noInformation": "Chưa có thông tin.",
+      "outdated": "đã cũ",
+      "unverified": "Chưa xác minh: {{list}}",
+      "conflict": "Các nguồn không thống nhất",
+      "unnamed": "không tên"
+    },
+    "observations": {
+      "place_steps": "Bản đồ ghi {{value}} bậc thang tại địa điểm",
+      "elevation": "Độ cao {{value}} m",
+      "nearest_stop": "Trạm gần nhất trên bản đồ: {{value}}, khoảng {{distance}} m (đường chim bay)",
+      "steps_nearby": "Cầu thang quanh đó: {{count}}, gần nhất khoảng {{distance}} m",
+      "elevator_nearby": "Thang máy quanh đó: {{count}}, gần nhất khoảng {{distance}} m"
+    },
+    "openData": {
+      "unavailable": "Chưa tải được dữ liệu bản đồ. Hãy thử lại sau.",
+      "not_located": "Không tìm thấy địa điểm này trên bản đồ.",
+      "no_match": "Bản đồ không có mục trùng tên; chỉ hiển thị khu vực xung quanh."
+    },
+    "sources": {
+      "title": "Nguồn thông tin",
+      "none": "Chưa có nguồn nào có thông tin về địa điểm này."
+    },
+    "result": {
+      "title": "Mức độ phù hợp",
+      "confidence": "Độ tin cậy: {{level}} ({{percent}}%)",
+      "levels": {
+        "high": "cao",
+        "medium": "trung bình",
+        "low": "thấp"
+      },
+      "aiFailed": "Chưa có phần giải thích của AI. Các trạng thái dưới đây lấy từ thông tin đã ghi nhận.",
+      "assessedAt": "Đánh giá lúc {{time}}",
+      "stale": "có thể đã cũ",
+      "placeLink": "Chi tiết địa điểm",
+      "requirements": "Yêu cầu của bạn",
+      "difficulties": "Khó khăn có thể gặp",
+      "alternatives": "Địa điểm thay thế",
+      "meets": "Ghi nhận {{met}}/{{total}} yêu cầu",
+      "compare": "So sánh",
+      "aiNote": "Phần giải thích do AI viết và chưa được kiểm chứng.",
+      "restsOnUnverified": "Một phần dựa trên dữ liệu chưa kiểm chứng hoặc ước đoán của AI."
+    },
+    "compare": {
+      "title": "So sánh địa điểm",
+      "criterion": "Yêu cầu",
+      "overall": "Tổng thể",
+      "confidence": "Độ tin cậy",
+      "best": "Phù hợp nhất theo thông tin: {{name}}",
+      "noBest": "Theo thông tin hiện có, chưa nơi nào nổi trội."
+    },
+    "errors": {
+      "disabled": "Trợ lý tiếp cận đang tạm tắt.",
+      "noRequirements": "Hãy chọn yêu cầu của bạn trước.",
+      "invalidPlace": "Nhập tên địa điểm.",
+      "invalidComparison": "Chọn 2 đến 4 địa điểm để so sánh.",
+      "invalidPreferences": "Kiểm tra lại yêu cầu rồi thử lại.",
+      "rateLimited": "Đã hết lượt. Thử lại sau {{minutes}} phút.",
+      "provider": "Trợ lý chưa trả lời được. Hãy thử lại.",
+      "notFound": "Không tìm thấy.",
+      "generic": "Đã có lỗi. Hãy thử lại."
+    },
+    "basis": {
+      "verified": "Nguồn đã kiểm chứng",
+      "open_data": "Bản đồ cộng đồng, chưa kiểm chứng",
+      "nearby": "Tiện ích ở gần, chưa kiểm chứng",
+      "ai": "AI ước đoán, chưa kiểm chứng"
+    },
+    "aiStatus": {
+      "met": "AI ước đoán: có thể có",
+      "partial": "AI ước đoán: có thể hạn chế",
+      "not_met": "AI ước đoán: có thể không có"
     }
   }
 }

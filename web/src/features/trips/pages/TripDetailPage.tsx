@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
-import {useNavigate, useParams, useSearchParams} from 'react-router-dom';
+import {useNavigate, useParams, useSearchParams, Link} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {
   IoArrowBack,
@@ -19,6 +19,7 @@ import {
   IoSparkles,
   IoWarningOutline,
   IoRestaurantOutline,
+  IoAccessibilityOutline,
   IoTimeOutline,
 } from 'react-icons/io5';
 import {routes} from '@/app/routes';
@@ -316,6 +317,14 @@ export default function TripDetailPage() {
             </button>
             <button
               type="button"
+              aria-label={t('accessibility.openFromTrip')}
+              onClick={() => navigate(`${routes.AccessibilityScreen}?province=${encodeURIComponent(result.location ?? '')}`)}
+              className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold whitespace-nowrap text-slate-800 backdrop-blur transition hover:bg-white sm:px-4">
+              <IoAccessibilityOutline size={18} className="text-teal-600" />
+              <span className="hidden sm:inline">{t('accessibility.openFromTrip')}</span>
+            </button>
+            <button
+              type="button"
               aria-label={t('copilot.open')}
               onClick={() => navigate(routes.TripCopilotScreen(idTrip!))}
               className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold whitespace-nowrap text-slate-800 backdrop-blur transition hover:bg-white sm:px-4">
@@ -417,6 +426,14 @@ export default function TripDetailPage() {
                             <IoLocationOutline size={13} className="shrink-0" />
                             <span className="truncate">{activity.location}</span>
                           </p>
+                        )}
+                        {activity.nameLocation && (
+                          <Link
+                            to={`${routes.AccessibilityScreen}?name=${encodeURIComponent(activity.nameLocation)}&province=${encodeURIComponent(result.location ?? '')}`}
+                            className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline">
+                            <IoAccessibilityOutline size={13} aria-hidden />
+                            {t('accessibility.checkPlace')}
+                          </Link>
                         )}
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           <span

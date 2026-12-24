@@ -2098,3 +2098,119 @@ export const foodApi = {
   preferences: async () => (await api.get<FoodPreferences>('/food-intelligence/preferences')).data,
   savePreferences: async (input: FoodPreferences) => (await api.put<FoodPreferences>('/food-intelligence/preferences', input)).data,
 };
+
+// ---- AI-011 AI Accessibility Travel Assistant -----------------------------------------------------------------
+
+export const ACCESSIBILITY_CATEGORIES = [
+  'wheelchair',
+  'step_free',
+  'elevator',
+  'short_walking',
+  'public_transport',
+  'family_friendly',
+  'quiet',
+  'accessible_restroom',
+] as const;
+
+export interface AccessibilityCategory {
+  key: string;
+  builtin: boolean;
+  labelEn: string;
+  labelVi: string;
+}
+export interface AccessibilityPreferences {
+  requirements: string[];
+  customRequirements: string[];
+}
+export type RequirementStatus = 'met' | 'partial' | 'not_met' | 'unknown';
+export type OverallMatch = 'compatible' | 'partial' | 'barriers' | 'unknown';
+export interface AccessibilityFact {
+  id: string;
+  status: 'yes' | 'limited' | 'no';
+  kind: 'verified' | 'open_data';
+  note?: string;
+  tag?: string;
+  distanceM?: number;
+}
+export type AccessibilityBasis = 'verified' | 'open_data' | 'nearby' | 'ai' | null;
+export interface CategoryResult {
+  key: string;
+  label?: string;
+  status: RequirementStatus;
+  basis: AccessibilityBasis;
+  conflict: boolean;
+  evidence: string[];
+}
+export interface AccessibilityObservation {
+  type: 'place_steps' | 'elevation' | 'nearest_stop' | 'steps_nearby' | 'elevator_nearby';
+  value?: string;
+  distanceM?: number;
+  count?: number;
+}
+export interface AccessibilityAnalysis {
+  features: CategoryResult[];
+  barriers: CategoryResult[];
+  missing: {key: string; outdated: boolean}[];
+  unverified: string[];
+  facts: AccessibilityFact[];
+  observations: AccessibilityObservation[];
+  openDataStatus: 'found' | 'no_match' | 'unavailable' | 'not_located' | null;
+}
+export interface AccessibilitySource {
+  id: string;
+  kind: 'verified' | 'open_data';
+  name: string;
+  url: string;
+  date: string;
+}
+export interface PlaceRef {
+  id: string;
+  name: string;
+  province: string;
+  address: string;
+}
+export interface PlaceSummary extends PlaceRef {
+  features: string[];
+  barriers: string[];
+  verified: boolean;
+  unverified: string[];
+}
+export interface PlaceDetail {
+  destination: PlaceRef;
+  analysis: AccessibilityAnalysis;
+  sourceReferences: AccessibilitySource[];
+}
+export interface AccessibilityAssessment extends PlaceDetail {
+  id: string;
+  overall: OverallMatch;
+  confidence: number;
+  confidenceLevel: 'high' | 'medium' | 'low';
+  summary: string;
+  requirements: (CategoryResult & {explanation: string; difficulty: string})[];
+  custom: {text: string; status: RequirementStatus; basis: AccessibilityBasis; evidence: string[]; explanation: string}[];
+  difficulties: string[];
+  alternatives: (PlaceRef & {met: number; total: number})[];
+  aiStatus: 'used' | 'not_needed' | 'failed';
+  assessedAt: string;
+  stale: boolean;
+}
+export interface AccessibilityComparison {
+  assessments: AccessibilityAssessment[];
+  criteria: {key: string; label?: string; results: RequirementStatus[]; bases: AccessibilityBasis[]}[];
+  best: string | null;
+}
+
+export const accessibilityApi = {
+  categories: async () => (await api.get<{categories: AccessibilityCategory[]}>('/accessibility/categories')).data.categories,
+  preferences: async () => (await api.get<AccessibilityPreferences>('/accessibility/preferences')).data,
+  savePreferences: async (input: AccessibilityPreferences) =>
+    (await api.put<AccessibilityPreferences>('/accessibility/preferences', input)).data,
+  places: async (params: {q?: string; province?: string; features?: string}) =>
+    (await api.get<{destinations: PlaceSummary[]}>('/accessibility/destinations', {params})).data.destinations,
+  place: async (id: string) => (await api.get<PlaceDetail>(`/accessibility/destinations/${id}`)).data,
+  assess: async (input: {destinationId: string} | {name: string; province?: string}) =>
+    (await api.post<AccessibilityAssessment>('/accessibility/assessments', input, {timeout: AI_TIMEOUT_MS})).data,
+  assessment: async (id: string) => (await api.get<AccessibilityAssessment>(`/accessibility/assessments/${id}`)).data,
+  compare: async (destinationIds: string[]) =>
+    (await api.post<AccessibilityComparison>('/accessibility/compare', {destinationIds}, {timeout: AI_TIMEOUT_MS})).data,
+};
