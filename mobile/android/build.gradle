@@ -18,4 +18,11 @@ buildscript {
     }
 }
 
+allprojects {
+    repositories {
+        // the image cropper (react-native-image-crop-picker) takes uCrop from JitPack
+        maven { url "https://www.jitpack.io" }
+    }
+}
+
 apply plugin: "com.facebook.react.rootproject"

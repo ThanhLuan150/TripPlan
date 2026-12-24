@@ -64,6 +64,9 @@ router.put("/travel-assistant/settings", requirePermission("manageSettings"), ad
 // AI-009 disruption assistant: counts and settings only, never a description, a trip or an analysis
 router.get("/disruptions", requirePermission("viewReports"), adminController.disruptionOverview); // ?days=7|14|30 — requests, provider failures, categories, statuses, per day
 router.put("/disruptions/settings", requirePermission("manageSettings"), adminController.updateDisruptionSettings); // { enabled?, hourlyLimit?, dailyLimit?, timeoutSeconds? }; logged
+// AI-010 food & menu intelligence: counts and settings only, never a photo, a dish or a preference
+router.get("/food-intelligence", requirePermission("viewReports"), adminController.foodOverview); // ?days=7|14|30 — requests, errors, processing time, per day, stored photos
+router.put("/food-intelligence/settings", requirePermission("manageSettings"), adminController.updateFoodSettings); // { enabled?, hourlyLimit?, dailyLimit?, timeoutSeconds?, maxImageMb?, retentionDays?, preferredModel? }; logged
 router.delete("/currency/cache", adminController.clearCurrencyCache);      // empties the stored exchange rates and the provider's cool down; the next conversion asks the provider again (recorded expenses keep their own rate)
 router.delete("/weather/cache", adminController.clearWeatherCache);       // empties the stored forecasts / locations and the provider's cool down; the next view asks the provider again
 router.get("/reports", adminController.reports);                       // ?period=7d|30d|90d

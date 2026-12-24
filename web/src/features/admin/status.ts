@@ -105,6 +105,7 @@ export const logActionLabel: Record<LogAction, string> = {
   updateSettings: 'admin.activityLogs.actions.updateSettings',
   updateTravelAssistant: 'admin.activityLogs.actions.updateTravelAssistant',
   updateDisruptionAssistant: 'admin.activityLogs.actions.updateDisruptionAssistant',
+  updateFoodIntelligence: 'admin.activityLogs.actions.updateFoodIntelligence',
 };
 
 export const moderationTypeLabel: Record<ModerationType, string> = {

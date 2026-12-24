@@ -5,11 +5,14 @@ const mocks = vi.hoisted(() => ({
     listen: vi.fn((port, callback) => callback()),
     connectDatabaseWithRetry: vi.fn(),
     startReminderScheduler: vi.fn(),
+    startMenuImageRetentionScheduler: vi.fn(),
 }));
 
 vi.mock("../../src/app.js", () => ({ default: { listen: mocks.listen } }));
 vi.mock("../../src/config/db.js", () => ({ connectDatabaseWithRetry: mocks.connectDatabaseWithRetry }));
 vi.mock("../../src/services/reminderScheduler.js", () => ({ startReminderScheduler: mocks.startReminderScheduler }));
+
+vi.mock("../../src/services/menuImageRetentionScheduler.js", () => ({ startMenuImageRetentionScheduler: mocks.startMenuImageRetentionScheduler }));
 
 describe("server", () => {
     it("listens on PORT, connects to the database and starts the reminder scheduler", async () => {
@@ -22,5 +25,6 @@ describe("server", () => {
         expect(log).toHaveBeenCalledWith("Listening at 8080");
         expect(mocks.connectDatabaseWithRetry).toHaveBeenCalledOnce();
         expect(mocks.startReminderScheduler).toHaveBeenCalledOnce();
+        expect(mocks.startMenuImageRetentionScheduler).toHaveBeenCalledOnce();
     });
 });

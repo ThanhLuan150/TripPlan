@@ -1980,3 +1980,121 @@ export const disruptionApi = {
     (await api.post<DisruptionDetail>(`/disruptions/${id}/apply`, {suggestionId, confirm: true})).data,
   undo: async (id: string) => (await api.post<DisruptionDetail>(`/disruptions/${id}/undo`, {confirm: true})).data,
 };
+
+// ---- AI-010 AI Food & Menu Intelligence ------------------------------------------------------------------------
+
+export const PREFERENCE_TYPES = ['vegetarian', 'vegan', 'halal', 'gluten_free', 'dairy_free'] as const;
+export type PreferenceType = (typeof PREFERENCE_TYPES)[number];
+
+export interface FoodPreferences {
+  preferenceType: PreferenceType[];
+  excludedIngredients: string[];
+}
+
+export interface CompatibilityReason {
+  preference: PreferenceType | 'excluded';
+  term?: string;
+  ingredient: string;
+  // "menu": printed on the menu; "inferred": the AI's estimate
+  source: 'menu' | 'inferred';
+  certainty: 'likely' | 'possible' | null;
+  needsCertification?: boolean;
+}
+
+export interface FoodIngredient {
+  name: string;
+  certainty?: 'likely' | 'possible';
+}
+
+// "no_conflict_found" is not a guarantee: the app never says a dish is safe.
+export interface DishInfo {
+  name: string;
+  translatedName: string;
+  description: string;
+  category: string;
+  cookingMethod: string;
+  listedIngredients: FoodIngredient[];
+  inferredIngredients: FoodIngredient[];
+  uncertainties: string[];
+  price: {text: string} | null;
+  confidence: number;
+  compatibility: {status: 'conflict' | 'possible_conflict' | 'unknown' | 'no_conflict_found' | 'not_checked'; reasons: CompatibilityReason[]};
+}
+export interface Dish extends DishInfo {
+  id: string;
+  analysisId: string;
+  alternatives: {id: string; name: string; translatedName: string}[];
+  savedId: string | null;
+}
+export interface SavedDish extends DishInfo {
+  id: string;
+  dishId: string;
+}
+
+export interface MenuAnalysis {
+  id: string;
+  status: 'processing' | 'completed' | 'failed';
+  dishCount: number;
+  createdAt: string;
+  hasImage: boolean;
+  imageExpiresAt: string | null;
+}
+export interface AnalysisList {
+  analyses: MenuAnalysis[];
+  page: number;
+  pages: number;
+  limits: {enabled: boolean; maxImageMb: number; retentionDays: number};
+}
+export interface AnalysisDetail {
+  analysis: MenuAnalysis;
+  extractedText: string;
+  preferences: FoodPreferences;
+  dishes: Dish[];
+}
+export interface DishQuestion {
+  question: string;
+  answer: string;
+  createdAt: string;
+}
+export interface MenuPhoto {
+  uri?: string;
+  fileName?: string;
+  type?: string;
+}
+
+// reading a whole menu takes longer than the usual request timeout
+const AI_TIMEOUT_MS = 180000;
+
+export const foodApi = {
+  analyze: async (photo: MenuPhoto, tripPlanId?: string, onProgress?: (percent: number) => void) => {
+    const form = new FormData();
+    form.append('image', {uri: photo.uri, name: photo.fileName ?? 'menu.jpg', type: photo.type ?? 'image/jpeg'} as unknown as Blob);
+    if (tripPlanId) {
+      form.append('tripPlanId', tripPlanId);
+    }
+    return (
+      await api.post<AnalysisDetail>('/food-intelligence/analyze', form, {
+        headers: {'Content-Type': 'multipart/form-data'},
+        timeout: AI_TIMEOUT_MS,
+        onUploadProgress: event => event.total && onProgress?.(Math.round((event.loaded / event.total) * 100)),
+      })
+    ).data;
+  },
+  list: async (page = 1) => (await api.get<AnalysisList>('/food-intelligence/analyses', {params: {page}})).data,
+  get: async (id: string) => (await api.get<AnalysisDetail>(`/food-intelligence/analyses/${id}`)).data,
+  remove: async (id: string) => {
+    await api.delete(`/food-intelligence/analyses/${id}`);
+  },
+  dish: async (id: string) => (await api.get<{dish: Dish; questions: DishQuestion[]}>(`/food-intelligence/dishes/${id}`)).data,
+  ask: async (id: string, question: string) =>
+    (await api.post<{questions: DishQuestion[]}>(`/food-intelligence/dishes/${id}/questions`, {question}, {timeout: AI_TIMEOUT_MS})).data.questions,
+  save: async (dishId: string) => {
+    await api.post(`/food-intelligence/dishes/${dishId}/save`);
+  },
+  saved: async () => (await api.get<{dishes: SavedDish[]}>('/food-intelligence/saved-dishes')).data.dishes,
+  unsave: async (savedId: string) => {
+    await api.delete(`/food-intelligence/saved-dishes/${savedId}`);
+  },
+  preferences: async () => (await api.get<FoodPreferences>('/food-intelligence/preferences')).data,
+  savePreferences: async (input: FoodPreferences) => (await api.put<FoodPreferences>('/food-intelligence/preferences', input)).data,
+};

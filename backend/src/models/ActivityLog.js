@@ -37,6 +37,7 @@ export const LOG_ACTIONS = [
     "updateSettings",
     "updateTravelAssistant",
     "updateDisruptionAssistant",
+    "updateFoodIntelligence",
 ];
 export const LOG_LEVELS = ["info", "warning", "error"];
 

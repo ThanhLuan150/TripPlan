@@ -27,6 +27,11 @@ jest.mock('react-native-image-picker', () => ({
   launchImageLibrary: jest.fn(),
 }));
 
+jest.mock('react-native-image-crop-picker', () => ({
+  openCropper: jest.fn(),
+  clean: jest.fn(() => Promise.resolve()),
+}));
+
 jest.mock('react-native-blob-util', () => ({
   __esModule: true,
   default: {

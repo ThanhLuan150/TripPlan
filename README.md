@@ -63,6 +63,7 @@ Module admin (`web/src/features/admin`) được tải riêng, sau lớp chặn 
 | Trợ lý AI | `/admin/ai` | số cuộc trò chuyện, tin nhắn, người dùng đã chat, biểu đồ 14 ngày |
 | Trợ lý chuyến đi | `/admin/travel-assistant` | (AI-008) số yêu cầu, lỗi theo nguyên nhân, tỷ lệ lỗi, thời gian trả lời, người dùng nhiều nhất (chỉ số liệu, **không đọc được nội dung**), kỳ 7 / 14 / 30 ngày, xuất PDF; bật / tắt, hạn mức theo giờ / ngày, timeout và mô hình |
 | Sự cố chuyến đi | `/admin/disruptions` | (AI-009) số sự cố, yêu cầu AI, lỗi nhà cung cấp, loại và trạng thái (chỉ số tổng), xuất PDF; bật / tắt, hạn mức, timeout |
+| Ẩm thực & thực đơn | `/admin/food-intelligence` | (AI-010) lượt phân tích ảnh, lỗi, thời gian xử lý, ảnh đang lưu (chỉ số liệu), xuất PDF; bật / tắt, hạn mức, giới hạn tải lên, ngày giữ ảnh, mô hình |
 | Trang chủ app | `/admin/home` | quản lý ảnh trượt đầu trang và các gợi ý điểm đến (tải ảnh lên, thứ tự, đăng / ẩn) |
 | Video | `/admin/videos` | thêm / sửa / xóa; chọn video hiện ở trang chủ, đăng hoặc ẩn |
 | Thông báo | `/admin/notifications` | viết, sửa, xóa thông báo; nháp, đăng, hoặc hẹn ngày đăng |
@@ -238,7 +239,7 @@ Khác unit test (nằm trong từng project), automation test chạy sản phẩ
 | Thư mục | Kiểm thử | Công cụ | Trạng thái |
 |---|---|---|---|
 | [`automation/web`](automation/web/README.md) | web app trong trình duyệt, backend được mock | Cypress | xong: mọi màn hình, mọi feature |
-| [`automation/backend`](automation/backend/README.md) | REST API trên MongoDB thật (trong bộ nhớ), AI / email / bản đồ / thời tiết / tỷ giá được giả lập | Cypress (`cy.request`) | xong: gồm `travel-assistant.cy.ts` (AI-008), `disruption.cy.ts` (AI-009) |
+| [`automation/backend`](automation/backend/README.md) | REST API trên MongoDB thật (trong bộ nhớ), AI / email / bản đồ / thời tiết / tỷ giá được giả lập | Cypress (`cy.request`) | xong: gồm `travel-assistant.cy.ts` (AI-008), `disruption.cy.ts` (AI-009), `foodIntelligence.cy.ts` (AI-010) |
 | `automation/mobile` | app React Native | chưa chọn (Maestro / Detox) | chưa làm |
 
 ```powershell
@@ -345,6 +346,7 @@ Role là chuỗi trên User: `user` (mặc định) hoặc `admin`.
 | `POST|DELETE /public-trip/:id/save`, `GET /user/saved-posts` | user, admin; lưu / bỏ lưu bằng chính tài khoản đăng nhập, danh sách đã lưu **riêng tư** (không có tham số user id, người khác không xem được) |
 | `/challenge/*` | user, admin; `chaId` phải thuộc kế hoạch của mình |
 | `POST|GET /trips/:id/disruptions`, `/disruptions/:id/*` | user, admin (+ quyền `planTrips`); chủ chuyến hoặc thành viên `edit` mới ghi được, `view` chỉ đọc, người khác 404 (AI-009) |
+| `/food-intelligence/*` | user, admin (+ quyền `planTrips`); dữ liệu chỉ của chính người dùng, người khác 404 (AI-010) |
 
 ### Sao chép chuyến đi (Duplicate Trip)
 
@@ -884,6 +886,34 @@ Khi có sự cố ngoài dự kiến (chuyến bay trễ / hủy, sự cố di c
 - **Quản trị (admin):** trang `/admin/disruptions` (xem: `viewReports`; đổi quy tắc: `manageSettings`) chỉ hiện **số tổng**: số sự cố, người dùng, yêu cầu AI, lỗi của nhà cung cấp theo nguyên nhân, loại sự cố, trạng thái, biểu đồ theo ngày (kỳ 7 / 14 / 30), xuất PDF; bật / tắt, hạn mức mỗi người theo giờ (1–1000, mặc định 10) và theo ngày (1–10000, mặc định 40), timeout (5–90 giây, mặc định 40). Admin **không đọc được** mô tả, chuyến đi, nội dung phân tích hay ai đã báo, nên không có chức năng gỡ nội dung. Đổi quy tắc ghi nhật ký `updateDisruptionAssistant`.
 - **Test:** backend `integration/disruption.test.js`, `unit/repositories/disruptionRepositories.test.js`; web `__tests__/features/disruption/`, `features/admin/disruptions.test.tsx`; mobile `__tests__/disruption.test.tsx`, `apiDisruption.test.ts`; automation `automation/backend/cypress/e2e/disruption.cy.ts`, `automation/web/cypress/e2e/trips/disruption.cy.ts`, `admin/disruptions.cy.ts`.
 
+### Trợ lý ẩm thực và thực đơn bằng AI (AI Food & Menu Intelligence, AI-010)
+
+Chụp hoặc tải ảnh thực đơn, AI đọc chữ (nhiều ngôn ngữ) và liệt kê món, giá, nhóm món; đối chiếu với chế độ ăn của người dùng. **Một bức ảnh không bao giờ chứng minh được món ăn không chứa chất gây dị ứng**: ứng dụng không có trạng thái "an toàn", luôn hiện lời nhắc hỏi lại nhà hàng.
+
+- **Model mới (6 collection):** `MenuAnalysis` { userId, tripPlanId, imageReference, language, menuLanguage, extractedText, status, errorCode, dishCount, createdAt }; `RecognizedDish` { analysisId, userId, name, translatedName, description, category, cookingMethod, ingredients (`source`: `menu` | `inferred`), estimatedPrice, confidence, metadata }; `FoodPreference` { userId, preferenceType, excludedIngredients }; `SavedDish` (bản sao của món, tối đa 500, còn lại khi xóa lần phân tích); `FoodIntelligenceSettings`; `FoodIntelligenceUsage` (không có nội dung, tự xóa sau 90 ngày).
+
+| API (user, admin + quyền `planTrips`; chỉ của chính mình, người khác 404) | Việc |
+|---|---|
+| `POST /food-intelligence/analyze` | multipart `image` (JPEG / PNG / WEBP), `tripPlanId?` → 201 `{ analysis, extractedText, preferences, dishes }` |
+| `GET /food-intelligence/analyses?page=` | lịch sử (20 mỗi trang) và giới hạn tải lên |
+| `GET\|DELETE /food-intelligence/analyses/:id` | kết quả; xóa cả ảnh |
+| `GET /food-intelligence/analyses/:id/image` | ảnh riêng tư (`Cache-Control: private, no-store`) |
+| `GET /food-intelligence/dishes/:id` | món, các câu đã hỏi |
+| `POST /food-intelligence/dishes/:id/questions` | `{ question }` (1–300 ký tự) → 201 |
+| `POST /food-intelligence/dishes/:id/save` | lưu vào bộ sưu tập |
+| `GET /food-intelligence/saved-dishes`, `DELETE .../:id` | bộ sưu tập |
+| `GET\|PUT /food-intelligence/preferences` | `preferenceType`: `vegetarian`, `vegan`, `halal`, `gluten_free`, `dairy_free`; `excludedIngredients` (≤ 30, mỗi mục ≤ 40 ký tự) |
+
+Mã lỗi: `IMAGE_MISSING`, `IMAGE_TYPE`, `IMAGE_TOO_LARGE` (413), `UPLOAD_ERROR`, `MENU_UNREADABLE` (422), `AI_INVALID_RESPONSE` (502), `AI_*`, `FOOD_DISABLED` (503), `FOOD_RATE_LIMITED` (429), `INVALID_PREFERENCES`, `INVALID_QUESTION`, `COLLECTION_FULL` (409).
+
+- **Đã ghi và AI đoán:** nguyên liệu chỉ được coi là "ghi trên thực đơn" khi đúng những chữ đó có trong tên hoặc mô tả món; còn lại là ước đoán, kèm mức độ chắc chắn. Câu AI khẳng định món an toàn bị loại bỏ.
+- **Độ phù hợp:** tính ở server mỗi lần đọc (đổi sở thích áp dụng cả cho kết quả cũ): `conflict`, `possible_conflict`, `unknown`, `no_conflict_found`, `not_checked`; nêu lý do, nguồn và món thay thế. Halal: thịt, gia cầm cần hỏi về chứng nhận.
+- **Bảo vệ ảnh:** bucket GridFS riêng `menuImages`, chỉ chủ ảnh đọc được; ảnh không đọc được bị xóa ngay; tác vụ mỗi giờ xóa ảnh quá hạn (mặc định 30 ngày), kết quả món vẫn giữ.
+- **Web:** `/food` (chụp / chọn ảnh, xem trước và cắt ảnh, tiến trình, lịch sử), `/food/analyses/:id`, `/food/dishes/:id`, `/food/saved`, `/food/preferences`; lối vào ở trang chủ và chi tiết kế hoạch.
+- **Mobile:** màn hình `FoodMenu`, `FoodAnalysis`, `FoodDish`, `FoodSaved`, `FoodPreferences` (máy ảnh và thư viện). xem trước và cắt ảnh bằng `react-native-image-crop-picker` (sau khi kéo code: `npm install`, build lại app; iOS chạy `pod install`).
+- **Quản trị (admin):** trang `/admin/food-intelligence` (xem: `viewReports`; đổi quy tắc: `manageSettings`): số lần phân tích và câu hỏi, lỗi theo nguyên nhân, thời gian xử lý, số ảnh đang lưu, xuất PDF; bật / tắt, hạn mức theo giờ (mặc định 20) và ngày (60), timeout (10–120 giây), ảnh lớn nhất (1–10 MB, mặc định 5), số ngày giữ ảnh, mô hình thử trước (Google Gemini, dùng chung cấu hình AI, không cần biến môi trường mới). Admin **không xem được** ảnh hay món của người dùng.
+- **Test:** backend `integration/foodIntelligence.test.js`, `unit/services/foodRules.test.js`, `unit/repositories/foodRepositories.test.js`; web `__tests__/features/food/`, `features/admin/foodIntelligence.test.tsx`; mobile `__tests__/foodIntelligence.test.tsx`; automation `automation/backend/cypress/e2e/foodIntelligence.cy.ts`, `automation/web/cypress/e2e/food/food.cy.ts`, `admin/food.cy.ts`.
+
 ### Quản lý vai trò người dùng (Manage User Roles, ADMIN-001)
 
 Admin đổi vai trò của tài khoản. **Hệ thống role đã có sẵn và được giữ nguyên**: `User.role` ∈ `ROLES = ["user", "admin"]` (`backend/src/models/User.js`), mặc định `user`; **không thêm role mới** (xác minh trong source: `requireRole("user", "admin")` và `requireRole("admin")` chỉ biết hai role này). Ticket chỉ thêm route riêng và siết quy tắc.
@@ -1228,7 +1258,7 @@ Mỗi tính năng (ticket) làm đủ các lớp trong **cùng một lượt**, 
 6. **Quản trị (admin):** xem tính năng có cần admin quản lý không và làm luôn trong cùng lượt nếu cần: nội dung người khác thấy thì admin phải gỡ được; báo cáo thì xử lý phải có tác dụng thật; số liệu đáng theo dõi thì thêm vào Dashboard / Báo cáo / chi tiết người dùng; link hay quyền thì admin thu hồi được. Dữ liệu riêng tư của từng người dùng chỉ hiện số tổng. Route `/admin/*`, hành động ghi nhật ký (thêm vào `LOG_ACTIONS` và nhãn web), trang / cột / nút ở `web/src/features/admin`, i18n vi + en, test và Cypress; xuất dữ liệu dùng PDF (`POST /admin/export/pdf`). Nếu không cần thì ghi rõ lý do khi báo xong.
 7. **Cập nhật README này:** thêm mục mô tả tính năng (endpoint, quyền, giới hạn, hành vi khi lỗi, nơi hiển thị trên web / mobile) và cập nhật danh sách model / bảng phân quyền.
 
-Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, Expense Tracker & AI Budget (AI-007), AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Advanced Comment System (COMMUNITY-009), Recent Destinations (UX-001), Search History (UX-002), Global Search (UX-006), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005), Trip Schedule Reminders (NOTIFICATION-001), In-app Activity Notifications (COMMUNITY-010), Editable Trip Sharing (TRIP-001), AI Packing List & Travel Checklist (TRIP-004), Trip Weather Forecast (TRIP-005), Multi-Currency & Currency Converter (TRIP-006), Live Travel Copilot (AI-008), AI Travel Disruption Recovery (AI-009), Manage User Roles (ADMIN-001), Manage Permissions (ADMIN-002), Content Moderation History (ADMIN-004), Admin Analytics Dashboard (ADMIN-005), User Suspension & Account Moderation (ADMIN-006).
+Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, Expense Tracker & AI Budget (AI-007), AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Advanced Comment System (COMMUNITY-009), Recent Destinations (UX-001), Search History (UX-002), Global Search (UX-006), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005), Trip Schedule Reminders (NOTIFICATION-001), In-app Activity Notifications (COMMUNITY-010), Editable Trip Sharing (TRIP-001), AI Packing List & Travel Checklist (TRIP-004), Trip Weather Forecast (TRIP-005), Multi-Currency & Currency Converter (TRIP-006), Live Travel Copilot (AI-008), AI Travel Disruption Recovery (AI-009), AI Food & Menu Intelligence (AI-010), Manage User Roles (ADMIN-001), Manage Permissions (ADMIN-002), Content Moderation History (ADMIN-004), Admin Analytics Dashboard (ADMIN-005), User Suspension & Account Moderation (ADMIN-006).
 
 ### API quản trị — `/admin/*` (role admin)
 
@@ -1236,6 +1266,7 @@ Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Shar
 | --- | --- |
 | Trợ lý chuyến đi (AI-008) | `GET /travel-assistant?days=7\|14\|30` (quyền `viewReports`; cài đặt, nhà cung cấp, thống kê, lỗi, biểu đồ; không có nội dung), `PUT /travel-assistant/settings` (quyền `manageSettings`; `enabled`, `hourlyLimit`, `dailyLimit`, `timeoutSeconds`, `preferredModel`; ghi nhật ký `updateTravelAssistant`) |
 | Sự cố chuyến đi (AI-009) | `GET /disruptions?days=7\|14\|30` (quyền `viewReports`; chỉ số tổng), `PUT /disruptions/settings` (quyền `manageSettings`; `enabled`, `hourlyLimit`, `dailyLimit`, `timeoutSeconds`; ghi nhật ký `updateDisruptionAssistant`) |
+| Ẩm thực & thực đơn (AI-010) | `GET /food-intelligence?days=7\|14\|30` (quyền `viewReports`; chỉ số liệu), `PUT /food-intelligence/settings` (quyền `manageSettings`; `enabled`, `hourlyLimit`, `dailyLimit`, `timeoutSeconds`, `maxImageMb`, `retentionDays`, `preferredModel`; ghi nhật ký `updateFoodIntelligence`) |
 | Tổng quan | `GET /dashboard`, `GET /alerts`, `GET /analytics?from=&to=` (ADMIN-005), `GET /reports?period=7d\|30d\|90d`, `GET /ai`, `GET /logs`, `GET /roles`, `GET|PUT /roles/:role/permissions` |
 | Người dùng | `GET /users`, `POST /users`, `GET /users/:id`, `PATCH /users/:id` (`fullname`, `email`, `phone`, `image`, `role`, `status`, `suspendReason`, `suspendDays`, `restoreNote`), `PATCH /users/:id/role` (`role`; không đổi được của chính mình), `POST /users/:id/suspend` (`reason`, `days?`), `POST /users/:id/restore` (`note?`), `GET /users/:id/suspensions` (lịch sử kiểm duyệt, ADMIN-006), `DELETE /users/:id` (xóa mềm), `POST /users/bulk-status` (`ids`, `status`, `suspendReason`, `suspendDays`) |
 | Chuyến đi | `GET /trips` (kèm `visibility`, `likes`, `saves`), `GET /trips/:id`, `POST /trips/:id/unpublish` (gỡ bài viết), `DELETE /trips/:id` (xóa mềm) |

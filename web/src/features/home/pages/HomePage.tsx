@@ -6,6 +6,7 @@ import {
   IoBookmark,
   IoChatbubbles,
   IoCompass,
+  IoRestaurant,
   IoSparkles,
   IoNotificationsOutline,
   IoTrophy,
@@ -35,6 +36,7 @@ const quickActions = [
   {to: routes.Explore, labelKey: 'home.quickExplore', icon: IoCompass, tone: 'bg-violet-50 text-violet-600'},
   {to: routes.Recommend, labelKey: 'home.quickRecommend', icon: IoSparkles, tone: 'bg-rose-50 text-rose-600'},
   {to: routes.SavedPosts, labelKey: 'home.quickSaved', icon: IoBookmark, tone: 'bg-emerald-50 text-emerald-600'},
+  {to: routes.FoodScreen, labelKey: 'home.quickFood', icon: IoRestaurant, tone: 'bg-orange-50 text-orange-600'},
 ];
 
 const rankRing = ['ring-amber-400', 'ring-slate-300', 'ring-orange-300'];
