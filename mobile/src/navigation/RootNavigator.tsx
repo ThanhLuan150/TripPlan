@@ -38,6 +38,11 @@ import Register from '../screens/Register';
 import TripBudget from '../screens/TripBudget';
 import TripCopilot from '../screens/TripCopilot';
 import Disruption from '../screens/Disruption';
+import FoodAnalysis from '../screens/FoodAnalysis';
+import FoodDish from '../screens/FoodDish';
+import FoodMenu from '../screens/FoodMenu';
+import FoodPreferences from '../screens/FoodPreferences';
+import FoodSaved from '../screens/FoodSaved';
 import TripDisruptions from '../screens/TripDisruptions';
 import TripDetail from '../screens/TripDetail';
 import TripMap from '../screens/TripMap';
@@ -67,6 +72,12 @@ export type RootStackParams = {
   // AI-009: report a disruption of a trip / one report with its analysis and recovery options
   TripDisruptions: {id: string};
   Disruption: {tripId: string; id: string};
+  // AI-010: menu photo analysis, its dishes, the collection and the food preferences
+  FoodMenu: {tripId?: string} | undefined;
+  FoodAnalysis: {id: string};
+  FoodDish: {id: string};
+  FoodSaved: undefined;
+  FoodPreferences: undefined;
   TripBudget: {id: string};
   Recommend: undefined;
   PublicTripDetail: {id: string};
@@ -196,6 +207,11 @@ export default function RootNavigator() {
           <Stack.Screen name="TripCopilot" component={TripCopilot} />
           <Stack.Screen name="TripDisruptions" component={TripDisruptions} />
           <Stack.Screen name="Disruption" component={Disruption} />
+          <Stack.Screen name="FoodMenu" component={FoodMenu} />
+          <Stack.Screen name="FoodAnalysis" component={FoodAnalysis} />
+          <Stack.Screen name="FoodDish" component={FoodDish} />
+          <Stack.Screen name="FoodSaved" component={FoodSaved} />
+          <Stack.Screen name="FoodPreferences" component={FoodPreferences} />
           <Stack.Screen name="TripBudget" component={TripBudget} />
           <Stack.Screen name="Recommend" component={Recommend} />
           <Stack.Screen name="PublicTripDetail" component={PublicTripDetail} />

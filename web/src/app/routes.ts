@@ -19,6 +19,11 @@ export const routes = {
   TripCopilotScreen: (idTrip: string) => `/assistant/trips/${idTrip}/copilot`, // AI-008 Live Travel Copilot (?c=<conversation id> or ?day=<day id>)
   DisruptionsScreen: (idTrip: string) => `/assistant/trips/${idTrip}/disruptions`, // AI-009 report a disruption, recovery history
   DisruptionScreen: (idTrip: string, id: string) => `/assistant/trips/${idTrip}/disruptions/${id}`, // AI-009 analysis, options, apply, undo
+  FoodScreen: '/food', // AI-010 analyse a menu photo, history (?trip=<id>)
+  FoodAnalysisScreen: (id: string) => `/food/analyses/${id}`, // AI-010 dishes of one menu
+  FoodDishScreen: (id: string) => `/food/dishes/${id}`, // AI-010 dish detail and questions
+  FoodSaved: '/food/saved', // AI-010 personal food collection
+  FoodPreferences: '/food/preferences', // AI-010 what the person avoids
   Explore: '/explore', // public trips of everyone
   Recommend: '/assistant/recommend', // AI destination suggestions
   PublicTrip: (id: string) => `/trip/${id}`, // public, read only view of a public trip
@@ -57,6 +62,7 @@ export const adminRoutes = {
   ai: '/admin/ai',
   travelAssistant: '/admin/travel-assistant',
   disruptions: '/admin/disruptions',
+  foodIntelligence: '/admin/food-intelligence',
   videos: '/admin/videos',
   home: '/admin/home',
   notifications: '/admin/notifications',

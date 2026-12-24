@@ -169,6 +169,13 @@ export default function TripDetail() {
         onPress={() => navigation.navigate('TripDisruptions', {id})}>
         <Ionicons name="warning-outline" size={20} color="#fff" />
       </TouchableOpacity>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('food.openFromTrip')}
+        style={[styles.share, isOwner ? styles.food : styles.foodMember]}
+        onPress={() => navigation.navigate('FoodMenu', {tripId: id})}>
+        <Ionicons name="restaurant-outline" size={20} color="#fff" />
+      </TouchableOpacity>
       {isOwner && (
         <TouchableOpacity
           accessibilityRole="button"
@@ -351,6 +358,8 @@ const styles = StyleSheet.create({
   copilotMember: {top: 184},
   disruption: {top: 376},
   disruptionMember: {top: 232},
+  food: {top: 424},
+  foodMember: {top: 280},
   sharedBanner: {
     flexDirection: 'row',
     alignItems: 'center',

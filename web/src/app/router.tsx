@@ -20,6 +20,11 @@ import TripMapPage from '@/features/trips/pages/TripMapPage';
 import CopilotPage from '@/features/travelAssistant/pages/CopilotPage';
 import DisruptionPage from '@/features/disruption/pages/DisruptionPage';
 import DisruptionsPage from '@/features/disruption/pages/DisruptionsPage';
+import FoodPage from '@/features/food/pages/FoodPage';
+import AnalysisPage from '@/features/food/pages/AnalysisPage';
+import DishPage from '@/features/food/pages/DishPage';
+import SavedDishesPage from '@/features/food/pages/SavedDishesPage';
+import FoodPreferencesPage from '@/features/food/pages/FoodPreferencesPage';
 import ExplorePage from '@/features/trips/pages/ExplorePage';
 import InvitationsPage from '@/features/trips/pages/InvitationsPage';
 import SavedPostsPage from '@/features/trips/pages/SavedPostsPage';
@@ -67,6 +72,11 @@ export default function AppRouter() {
         <Route element={<RequireAuth />}>
           <Route element={<MainLayout />}>
             <Route path={routes.Home} element={<HomePage />} />
+            <Route path={routes.FoodScreen} element={<FoodPage />} />
+            <Route path="/food/analyses/:analysisId" element={<AnalysisPage />} />
+            <Route path="/food/dishes/:dishId" element={<DishPage />} />
+            <Route path={routes.FoodSaved} element={<SavedDishesPage />} />
+            <Route path={routes.FoodPreferences} element={<FoodPreferencesPage />} />
             <Route path={routes.Assistant} element={<AssistantLayout />}>
               <Route index element={<Navigate to="chat" replace />} />
               {/* the chat is rendered by AssistantLayout so it stays mounted */}

@@ -196,7 +196,8 @@
     "searchPostsHint": "Trips shared by the community",
     "searchClear": "Clear search",
     "searchGlobal": "Search Aloca for “{{place}}”",
-    "searchGlobalHint": "Trips, posts, people and places"
+    "searchGlobalHint": "Trips, posts, people and places",
+    "quickFood": "Menu"
   },
   "assistant": {
     "welcome1": "Hi, I'm Aloca, your travel assistant. I can help you plan a trip, suggest destinations and hotels, or answer any travel question.",
@@ -1848,7 +1849,8 @@
       "home": "App home page",
       "reviews": "Reviews",
       "commentModeration": "Comment moderation",
-      "disruptions": "Disruption recovery"
+      "disruptions": "Disruption recovery",
+      "food": "Menu intelligence"
     },
     "layout": {
       "home": "Admin",
@@ -2502,7 +2504,8 @@
         "AI_KEY_INVALID": "The AI key is not accepted",
         "AI_KEY_SUSPENDED": "The AI key is suspended",
         "AI_MODEL_NOT_FOUND": "The AI model was not found",
-        "AI_NOT_CONFIGURED": "The AI is not set up"
+        "AI_NOT_CONFIGURED": "The AI is not set up",
+        "MENU_UNREADABLE": "Unreadable menu photo"
       },
       "provider": {
         "title": "AI provider",
@@ -2755,7 +2758,8 @@
         "restoreComment": "Restored a comment",
         "expireSuspension": "Suspension ended automatically",
         "updateTravelAssistant": "Updated Travel Copilot settings",
-        "updateDisruptionAssistant": "Updated disruption assistant settings"
+        "updateDisruptionAssistant": "Updated disruption assistant settings",
+        "updateFoodIntelligence": "Updated menu intelligence settings"
       }
     },
     "rolesPage": {
@@ -3010,6 +3014,22 @@
           "failures": "Errors",
           "settings": "Settings"
         }
+      },
+      "food": {
+        "title": "Menu intelligence report",
+        "on": "On",
+        "off": "Off",
+        "columns": {
+          "section": "Section",
+          "name": "Name",
+          "value": "Value"
+        },
+        "sections": {
+          "stats": "Figures",
+          "daily": "Per day",
+          "failures": "Errors",
+          "settings": "Settings"
+        }
       }
     },
     "commentModeration": {
@@ -3085,6 +3105,47 @@
         "hourlyLimit": "AI requests per person per hour",
         "dailyLimit": "AI requests per person per day",
         "timeoutSeconds": "AI time limit (seconds)",
+        "saved": "Settings saved"
+      }
+    },
+    "food": {
+      "title": "Menu intelligence",
+      "description": "Usage, errors, upload limits and AI model of menu photo analysis.",
+      "period": "Period",
+      "periodDays_one": "Last {{count}} day",
+      "periodDays_other": "Last {{count}} days",
+      "privacy": "Counts only: no photo, dish or preference is shown. Usage records are kept for {{days}} days.",
+      "stats": {
+        "analyses": "Menu analyses",
+        "questions": "Dish questions",
+        "activeUsers": "People using it",
+        "storedImages": "Photos stored",
+        "failureRate": "Failure rate",
+        "unreadable": "Unreadable photos",
+        "rateLimited": "Over the limit",
+        "latency": "Average processing time"
+      },
+      "none": "-",
+      "seconds": "{{value}} s",
+      "provider": "AI provider: {{name}} ({{status}})",
+      "ready": "configured",
+      "missing": "not configured",
+      "daily": "Requests per day",
+      "failures": "Errors",
+      "failureCode": "Error",
+      "count": "Count",
+      "noFailures": "No errors in this period.",
+      "settings": {
+        "title": "Limits and AI model",
+        "hint": "Applied to the next request. The list of models comes from the server settings.",
+        "enabled": "Menu intelligence is on",
+        "preferredModel": "AI model tried first",
+        "defaultModel": "Server default",
+        "hourlyLimit": "Requests per person per hour",
+        "dailyLimit": "Requests per person per day",
+        "timeoutSeconds": "AI time limit (seconds)",
+        "maxImageMb": "Largest photo (MB)",
+        "retentionDays": "Keep photos (days)",
         "saved": "Settings saved"
       }
     }
@@ -3466,6 +3527,137 @@
       "loadFailed": "Couldn't load. Try again.",
       "generic": "Something went wrong. Try again.",
       "viewOnly": "You only have view access to this trip."
+    }
+  },
+  "food": {
+    "title": "Menu intelligence",
+    "openFromTrip": "Menu",
+    "intro": "Photograph a menu to see its dishes, likely ingredients and what may not suit your diet.",
+    "disclaimer": "AI estimates can be wrong. A photo cannot show that a dish is free of an allergen or ingredient: always confirm with the restaurant.",
+    "retry": "Try again",
+    "upload": {
+      "title": "Analyse a menu",
+      "camera": "Take a photo",
+      "choose": "Choose a photo",
+      "preview": "Menu photo to be analysed",
+      "cropHint": "Drag on the photo, or use the sliders, to keep only the part with the dishes.",
+      "resetCrop": "Reset crop",
+      "sides": {
+        "top": "Cut top",
+        "bottom": "Cut bottom",
+        "left": "Cut left",
+        "right": "Cut right"
+      },
+      "rules": "JPEG, PNG or WEBP up to {{max}} MB. Your photo is private and deleted after {{days}} days.",
+      "analyze": "Analyse menu",
+      "analyzing": "Analysing…",
+      "uploading": "Uploading {{percent}}%",
+      "reading": "Reading the menu…",
+      "progress": "Analysis progress"
+    },
+    "history": {
+      "title": "Earlier menus",
+      "empty": "No menu analysed yet.",
+      "dishes_one": "{{count}} dish",
+      "dishes_other": "{{count}} dishes",
+      "failed": "Analysis failed",
+      "processing": "Still analysing",
+      "completed": "Analysed",
+      "delete": "Delete the menu of {{date}}",
+      "deleteTitle": "Delete this menu?",
+      "deleteConfirm": "Delete",
+      "deleteText": "The photo and its dishes are deleted. Dishes you saved stay in your collection.",
+      "newer": "Newer",
+      "older": "Older"
+    },
+    "results": {
+      "title": "Menu results",
+      "photo": "Analysed menu",
+      "photoUntil": "Photo kept until {{date}}.",
+      "photoDeleted": "The photo is no longer stored.",
+      "setPreferences": "Set your food preferences to check these dishes",
+      "otherCategory": "Other dishes",
+      "text": "Text read on the menu"
+    },
+    "dish": {
+      "noPrice": "No price",
+      "menuSays": "Menu:",
+      "cooking": "Cooking:",
+      "listed": "Listed on the menu",
+      "inferred": "AI estimate, not confirmed",
+      "none": "None",
+      "certainty": {
+        "likely": "likely",
+        "possible": "possible"
+      },
+      "ask": "Ask the restaurant",
+      "confidence": "AI confidence: {{level}} ({{percent}}%)",
+      "levels": {
+        "high": "high",
+        "medium": "medium",
+        "low": "low"
+      },
+      "save": "Save dish",
+      "savedMark": "Saved",
+      "details": "Details and questions",
+      "alternatives": "You could order instead",
+      "alternativesHint": "No conflict was found in these, which is not a guarantee. Confirm with the restaurant.",
+      "category": "Category:"
+    },
+    "compatibility": {
+      "conflict": "Does not match",
+      "possible_conflict": "May not match",
+      "unknown": "Not enough information",
+      "no_conflict_found": "No conflict found (confirm)"
+    },
+    "reasons": {
+      "menu": "{{preference}}: the menu lists {{ingredient}}.",
+      "inferred": "{{preference}}: may contain {{ingredient}} (AI estimate).",
+      "certification": "{{preference}}: {{ingredient}} needs confirmed halal certification.",
+      "excluded": "You avoid {{term}}"
+    },
+    "preferences": {
+      "title": "Food preferences",
+      "diet": "Diet",
+      "excluded": "Ingredients to avoid",
+      "excludedPlaceholder": "e.g. peanut",
+      "add": "Add",
+      "remove": "Remove {{name}}",
+      "save": "Save preferences",
+      "saving": "Saving…",
+      "saved": "Preferences saved.",
+      "types": {
+        "vegetarian": "Vegetarian",
+        "vegan": "Vegan",
+        "halal": "Halal",
+        "gluten_free": "Gluten-free",
+        "dairy_free": "Dairy-free"
+      }
+    },
+    "saved": {
+      "title": "My food collection",
+      "empty": "No saved dish yet.",
+      "remove": "Remove from collection"
+    },
+    "questions": {
+      "title": "Ask about this dish",
+      "label": "Your question",
+      "placeholder": "e.g. Is the broth made with pork?",
+      "send": "Ask",
+      "asking": "Asking…"
+    },
+    "errors": {
+      "disabled": "Menu intelligence is switched off right now.",
+      "unreadable": "No menu could be read on this photo. Try a sharper, straighter one.",
+      "imageType": "Only JPEG, PNG or WEBP photos can be analysed.",
+      "imageMissing": "Choose a photo first.",
+      "imageTooLarge": "The photo is larger than {{max}} MB.",
+      "timeout": "The AI took too long. Try again.",
+      "collectionFull": "Your collection is full. Remove a dish first.",
+      "rateLimited": "You reached the limit. Try again in about {{minutes}} minutes.",
+      "provider": "The AI service could not answer. Try again.",
+      "notFound": "This no longer exists.",
+      "generic": "Something went wrong. Try again."
     }
   }
 }

@@ -29,6 +29,13 @@ export const queryKeys = {
   videos: ['videos'] as const,
   ranking: (period: RankingPeriod) => ['ranking', period] as const,
   trips: ['trips'] as const,
+  // AI-010: everything under `food` is read again after a change
+  food: ['food'] as const,
+  foodAnalyses: (page: number) => ['food', 'analyses', page] as const,
+  foodAnalysis: (id: string) => ['food', 'analysis', id] as const,
+  foodDish: (id: string) => ['food', 'dish', id] as const,
+  foodSaved: ['food', 'saved'] as const,
+  foodPreferences: ['food', 'preferences'] as const,
   disruptions: (tripId: string) => ['disruptions', tripId] as const,
   disruption: (id: string) => ['disruption', id] as const,
   favoriteTrips: ['favoriteTrips'] as const,

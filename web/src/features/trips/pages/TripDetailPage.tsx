@@ -18,6 +18,7 @@ import {
   IoShareSocialOutline,
   IoSparkles,
   IoWarningOutline,
+  IoRestaurantOutline,
   IoTimeOutline,
 } from 'react-icons/io5';
 import {routes} from '@/app/routes';
@@ -304,6 +305,14 @@ export default function TripDetailPage() {
               className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold whitespace-nowrap text-slate-800 backdrop-blur transition hover:bg-white sm:px-4">
               <IoWarningOutline size={18} className="text-amber-600" />
               <span className="hidden sm:inline">{t('disruption.open')}</span>
+            </button>
+            <button
+              type="button"
+              aria-label={t('food.openFromTrip')}
+              onClick={() => navigate(`${routes.FoodScreen}?trip=${idTrip}`)}
+              className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold whitespace-nowrap text-slate-800 backdrop-blur transition hover:bg-white sm:px-4">
+              <IoRestaurantOutline size={18} className="text-orange-600" />
+              <span className="hidden sm:inline">{t('food.openFromTrip')}</span>
             </button>
             <button
               type="button"

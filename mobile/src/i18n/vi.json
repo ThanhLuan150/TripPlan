@@ -1307,7 +1307,8 @@
     "searchPostsHint": "Chuyến đi của cộng đồng",
     "searchClear": "Xóa tìm kiếm",
     "searchGlobal": "Tìm “{{place}}” trên Aloca",
-    "searchGlobalHint": "Chuyến đi, bài viết, người và địa điểm"
+    "searchGlobalHint": "Chuyến đi, bài viết, người và địa điểm",
+    "quickFood": "Thực đơn"
   },
   "ranking": {
     "title": "Chào mừng bạn đến với cuộc đua của Aloca",
@@ -1985,6 +1986,140 @@
       "loadFailed": "Không tải được. Hãy thử lại.",
       "generic": "Đã có lỗi. Hãy thử lại.",
       "viewOnly": "Bạn chỉ có quyền xem chuyến đi này."
+    }
+  },
+  "food": {
+    "title": "Đọc thực đơn thông minh",
+    "openFromTrip": "Thực đơn",
+    "intro": "Chụp thực đơn để xem các món, nguyên liệu có thể có và món nào có thể không hợp chế độ ăn của bạn.",
+    "disclaimer": "Ước đoán của AI có thể sai. Ảnh chụp không thể chứng minh món ăn không có chất gây dị ứng hay một nguyên liệu nào: luôn hỏi lại nhà hàng.",
+    "retry": "Thử lại",
+    "upload": {
+      "title": "Phân tích thực đơn",
+      "camera": "Chụp ảnh",
+      "choose": "Chọn ảnh",
+      "preview": "Ảnh thực đơn sẽ được phân tích",
+      "cropHint": "Kéo trên ảnh hoặc dùng thanh trượt để chỉ giữ phần có món ăn.",
+      "resetCrop": "Bỏ cắt",
+      "sides": {
+        "top": "Cắt trên",
+        "bottom": "Cắt dưới",
+        "left": "Cắt trái",
+        "right": "Cắt phải"
+      },
+      "rules": "Ảnh JPEG, PNG hoặc WEBP tối đa {{max}} MB. Ảnh của bạn là riêng tư và bị xóa sau {{days}} ngày.",
+      "analyze": "Phân tích thực đơn",
+      "analyzing": "Đang phân tích…",
+      "uploading": "Đang tải lên {{percent}}%",
+      "reading": "Đang đọc thực đơn…",
+      "progress": "Tiến độ phân tích",
+      "crop": "Cắt ảnh",
+      "cropDone": "Xong",
+      "cropCancel": "Hủy"
+    },
+    "history": {
+      "title": "Thực đơn đã phân tích",
+      "empty": "Chưa phân tích thực đơn nào.",
+      "dishes_one": "{{count}} món",
+      "dishes_other": "{{count}} món",
+      "failed": "Phân tích không thành công",
+      "processing": "Đang phân tích",
+      "completed": "Đã phân tích",
+      "delete": "Xóa thực đơn ngày {{date}}",
+      "deleteTitle": "Xóa thực đơn này?",
+      "deleteConfirm": "Xóa",
+      "deleteText": "Ảnh và các món sẽ bị xóa. Món đã lưu vẫn nằm trong bộ sưu tập.",
+      "newer": "Mới hơn",
+      "older": "Cũ hơn"
+    },
+    "results": {
+      "title": "Kết quả thực đơn",
+      "photo": "Thực đơn đã phân tích",
+      "photoUntil": "Ảnh được giữ đến {{date}}.",
+      "photoDeleted": "Ảnh không còn được lưu.",
+      "setPreferences": "Đặt sở thích ăn uống để kiểm tra các món này",
+      "otherCategory": "Món khác",
+      "text": "Chữ đọc được trên thực đơn"
+    },
+    "dish": {
+      "noPrice": "Không có giá",
+      "menuSays": "Thực đơn ghi:",
+      "cooking": "Cách chế biến:",
+      "listed": "Ghi trên thực đơn",
+      "inferred": "AI ước đoán, chưa xác nhận",
+      "none": "Không có",
+      "certainty": {
+        "likely": "nhiều khả năng",
+        "possible": "có thể"
+      },
+      "ask": "Nên hỏi nhà hàng",
+      "confidence": "Độ tin cậy của AI: {{level}} ({{percent}}%)",
+      "levels": {
+        "high": "cao",
+        "medium": "trung bình",
+        "low": "thấp"
+      },
+      "save": "Lưu món",
+      "savedMark": "Đã lưu",
+      "details": "Chi tiết và hỏi thêm",
+      "alternatives": "Bạn có thể gọi thay thế",
+      "alternativesHint": "Chưa thấy điểm không phù hợp ở các món này, nhưng đó không phải bảo đảm. Hãy hỏi lại nhà hàng.",
+      "category": "Loại món:"
+    },
+    "compatibility": {
+      "conflict": "Không phù hợp",
+      "possible_conflict": "Có thể không phù hợp",
+      "unknown": "Chưa đủ thông tin",
+      "no_conflict_found": "Chưa thấy xung đột (cần hỏi lại)"
+    },
+    "reasons": {
+      "menu": "{{preference}}: thực đơn có ghi {{ingredient}}.",
+      "inferred": "{{preference}}: có thể có {{ingredient}} (AI ước đoán).",
+      "certification": "{{preference}}: {{ingredient}} cần được xác nhận chứng nhận halal.",
+      "excluded": "Bạn tránh {{term}}"
+    },
+    "preferences": {
+      "title": "Sở thích ăn uống",
+      "diet": "Chế độ ăn",
+      "excluded": "Nguyên liệu cần tránh",
+      "excludedPlaceholder": "ví dụ: đậu phộng",
+      "add": "Thêm",
+      "remove": "Bỏ {{name}}",
+      "save": "Lưu sở thích",
+      "saving": "Đang lưu…",
+      "saved": "Đã lưu sở thích.",
+      "types": {
+        "vegetarian": "Ăn chay có trứng sữa",
+        "vegan": "Thuần chay",
+        "halal": "Halal",
+        "gluten_free": "Không gluten",
+        "dairy_free": "Không sữa"
+      }
+    },
+    "saved": {
+      "title": "Bộ sưu tập món ăn",
+      "empty": "Chưa lưu món nào.",
+      "remove": "Bỏ khỏi bộ sưu tập"
+    },
+    "questions": {
+      "title": "Hỏi về món này",
+      "label": "Câu hỏi của bạn",
+      "placeholder": "ví dụ: Nước dùng có nấu từ thịt heo không?",
+      "send": "Hỏi",
+      "asking": "Đang hỏi…"
+    },
+    "errors": {
+      "disabled": "Tính năng đọc thực đơn đang tạm tắt.",
+      "unreadable": "Không đọc được thực đơn trong ảnh. Hãy thử ảnh rõ và thẳng hơn.",
+      "imageType": "Chỉ phân tích được ảnh JPEG, PNG hoặc WEBP.",
+      "imageMissing": "Hãy chọn ảnh trước.",
+      "imageTooLarge": "Ảnh lớn hơn {{max}} MB.",
+      "timeout": "AI xử lý quá lâu. Hãy thử lại.",
+      "collectionFull": "Bộ sưu tập đã đầy. Hãy bỏ bớt món.",
+      "rateLimited": "Bạn đã dùng hết lượt. Thử lại sau khoảng {{minutes}} phút.",
+      "provider": "Dịch vụ AI chưa trả lời được. Hãy thử lại.",
+      "notFound": "Nội dung này không còn nữa.",
+      "generic": "Có lỗi xảy ra. Hãy thử lại."
     }
   }
 }
