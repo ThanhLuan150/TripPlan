@@ -347,6 +347,7 @@ Role là chuỗi trên User: `user` (mặc định) hoặc `admin`.
 | `/challenge/*` | user, admin; `chaId` phải thuộc kế hoạch của mình |
 | `POST|GET /trips/:id/disruptions`, `/disruptions/:id/*` | user, admin (+ quyền `planTrips`); chủ chuyến hoặc thành viên `edit` mới ghi được, `view` chỉ đọc, người khác 404 (AI-009) |
 | `/food-intelligence/*` | user, admin (+ quyền `planTrips`); dữ liệu chỉ của chính người dùng, người khác 404 (AI-010) |
+| `/cultural-intelligence/*` | user, admin (+ quyền `planTrips`); cẩm nang và câu hỏi chỉ của chính người dùng (AI-012) |
 | `/accessibility/*` | user, admin (+ quyền `planTrips`); sở thích và đánh giá chỉ của chính người dùng (AI-011) |
 
 ### Sao chép chuyến đi (Duplicate Trip)
@@ -1288,6 +1289,37 @@ Mã lỗi: `ACCESSIBILITY_DISABLED` (503), `ACCESSIBILITY_RATE_LIMITED` (429), `
 - **Cấu hình:** `OVERPASS_API_URL` (tùy chọn, mặc định `https://overpass-api.de/api/interpreter`, là máy chủ công cộng có giới hạn sử dụng); AI dùng chung cấu hình Gemini.
 - **Test:** backend `integration/accessibility.test.js`, `unit/services/accessibilityRules.test.js`, `unit/repositories/accessibilityRepositories.test.js`; web `__tests__/features/accessibility/`, `features/admin/accessibility.test.tsx`; mobile `__tests__/accessibility.test.tsx`; automation `automation/backend/cypress/e2e/accessibility.cy.ts`, `automation/web/cypress/e2e/accessibility/`, `admin/accessibility.cy.ts`.
 
+### Trợ lý văn hóa du lịch bằng AI (AI Cultural Intelligence, AI-012)
+
+Cẩm nang văn hóa và hỏi đáp theo điểm đến: chào hỏi, ăn uống, tiền boa, trang phục, nơi thờ tự, hành xử nơi công cộng, chụp ảnh, kỳ vọng xã hội, cùng các tình huống (đến nhà người dân, ăn quán địa phương, đi chùa / đền, trò chuyện, phương tiện công cộng, chợ truyền thống).
+
+- **Nguồn:** AI được cung cấp **ghi chú nguồn do admin duyệt** (không tự tìm trên web). Câu nào không dẫn nguồn được gắn nhãn là kiến thức chung của AI, chưa kiểm chứng. Chưa có nguồn nào được tạo sẵn: trước khi admin thêm, mọi nội dung đều mang nhãn này.
+- **Quy định và tập quán:** mỗi mục có `type` (`law`, `custom`, `recommendation`). Mục chỉ được là `law` khi dẫn một nguồn `official` còn hiệu lực (nguồn `official` bắt buộc có `url`); nếu không sẽ hạ xuống `recommendation` kèm lời nhắc kiểm tra lại tại chỗ. Nhãn được tính lại mỗi lần đọc nên thu hồi nguồn có hiệu lực ngay.
+- **Tránh rập khuôn:** prompt yêu cầu không khái quát hóa; thêm bộ lọc loại câu kiểu "tất cả người dân đều…" (chỉ tiếng Anh và tiếng Việt, ngôn ngữ khác dựa vào prompt).
+- **Model mới:** `CulturalGuide` { userId, destinationId, countryCode, language, content, sourceReferences, saved, generatedAt, expiresAt, status, flags }; `CulturalQuery` { userId, tripPlanId, question, answer, destinationId, createdAt }; `CulturalSource`, `CulturalSettings`, `CulturalUsage` (không có nội dung).
+- **Riêng tư:** cẩm nang và câu hỏi chỉ chủ sở hữu đọc được (người khác 404). Cẩm nang cùng yêu cầu được dùng lại tới khi hết hạn (mặc định 30 ngày).
+
+| API (user, admin + quyền `planTrips`) | Việc |
+|---|---|
+| `GET /cultural-intelligence/options` | loại nội dung, tình huống, quốc gia, ngôn ngữ |
+| `GET /cultural-intelligence/trips/:id/context` | điểm đến, ngày đi, địa điểm của chuyến đi được phép xem |
+| `GET /cultural-intelligence/guides?saved=true` | cẩm nang của tôi |
+| `GET /cultural-intelligence/guides/:id` | một cẩm nang |
+| `POST /cultural-intelligence/guides/generate` | `{ destination, countryCode?, language?, tripPlanId?, startDate?, endDate?, activities?, pointsOfInterest? }` → 201 (`destination` 2–120 ký tự; mỗi danh sách ≤ 15 mục; `countryCode` mặc định `VN`) |
+| `PATCH /cultural-intelligence/guides/:id` | `{ saved }` |
+| `DELETE /cultural-intelligence/guides/:id` | xóa cẩm nang |
+| `POST /cultural-intelligence/questions` | `{ question, destination, countryCode?, language?, tripPlanId? }` → 201 (`question` 3–500 ký tự) |
+| `GET /cultural-intelligence/history?page=` | lịch sử hỏi đáp, 20 mỗi trang |
+| `DELETE /cultural-intelligence/history/:id` | xóa một câu hỏi |
+
+Mã lỗi: `CULTURAL_DISABLED` (503), `CULTURAL_RATE_LIMITED` (429), `INVALID_DESTINATION`, `INVALID_COUNTRY`, `INVALID_LANGUAGE`, `INVALID_DATES`, `INVALID_LIST`, `INVALID_QUESTION`, `INVALID_BODY`, `AI_*`.
+
+- **Web:** `/culture` (tạo cẩm nang, danh sách đã lưu), `/culture/guides/:id` (thẻ theo loại và tình huống), `/culture/ask` (hỏi đáp, lịch sử); lối vào ở trang chủ, chi tiết kế hoạch và trang địa điểm.
+- **Mobile:** màn `Culture`, `CultureGuide`, `CultureAsk`.
+- **Quản trị (admin):** trang `/admin/cultural`: số liệu và lỗi nhà cung cấp (xuất PDF), bật / tắt, hạn mức giờ (20) và ngày (60), timeout, số ngày lưu đệm, ẩn nội dung không dẫn nguồn, từ chặn; quản lý nguồn đã duyệt (thêm, sửa, thu hồi, xóa); đọc, ẩn, xóa cẩm nang AI tạo và xóa câu trả lời bị gắn cờ. Admin không thấy ai tạo và họ đã nhập gì.
+- **Cấu hình:** dùng chung cấu hình Gemini, không thêm biến môi trường.
+- **Test:** backend `integration/cultural.test.js`, `unit/repositories/culturalRepositories.test.js`; web `__tests__/features/cultural/`, `features/admin/cultural.test.tsx`; mobile `__tests__/cultural.test.tsx`; automation `automation/backend/cypress/e2e/cultural.cy.ts`, `automation/web/cypress/e2e/cultural.cy.ts`, `admin/cultural.cy.ts`.
+
 ### API quản trị — `/admin/*` (role admin)
 
 | Nhóm | Endpoint |
@@ -1296,6 +1328,7 @@ Mã lỗi: `ACCESSIBILITY_DISABLED` (503), `ACCESSIBILITY_RATE_LIMITED` (429), `
 | Sự cố chuyến đi (AI-009) | `GET /disruptions?days=7\|14\|30` (quyền `viewReports`; chỉ số tổng), `PUT /disruptions/settings` (quyền `manageSettings`; `enabled`, `hourlyLimit`, `dailyLimit`, `timeoutSeconds`; ghi nhật ký `updateDisruptionAssistant`) |
 | Ẩm thực & thực đơn (AI-010) | `GET /food-intelligence?days=7\|14\|30` (quyền `viewReports`; chỉ số liệu), `PUT /food-intelligence/settings` (quyền `manageSettings`; `enabled`, `hourlyLimit`, `dailyLimit`, `timeoutSeconds`, `maxImageMb`, `retentionDays`, `preferredModel`; ghi nhật ký `updateFoodIntelligence`) |
 | Trợ lý tiếp cận (AI-011) | `GET /accessibility?days=7\|14\|30` (quyền `viewReports`; chỉ số liệu); quyền `manageSettings`: `PUT /accessibility/settings`, `GET\|POST /accessibility/categories`, `PATCH\|DELETE /accessibility/categories/:key`, `GET\|POST /accessibility/sources`, `PATCH\|DELETE /accessibility/sources/:id`, `GET\|POST /accessibility/destinations`, `PUT /accessibility/destinations/:id/facts`, `DELETE /accessibility/destinations/:id`; ghi nhật ký `updateAccessibility` |
+| Văn hóa du lịch (AI-012) | `GET /cultural?days=7\|14\|30` (quyền `viewReports`; chỉ số liệu); quyền `manageSettings`: `PUT /cultural/settings`, `GET\|POST /cultural/sources`, `PATCH\|DELETE /cultural/sources/:id`; quyền `moderate`: `GET /cultural/content?filter=all\|flagged\|hidden`, `GET\|PATCH\|DELETE /cultural/guides/:id` (`status`: `visible` / `hidden`), `DELETE /cultural/answers/:id`; ghi nhật ký `updateCultural` |
 | Tổng quan | `GET /dashboard`, `GET /alerts`, `GET /analytics?from=&to=` (ADMIN-005), `GET /reports?period=7d\|30d\|90d`, `GET /ai`, `GET /logs`, `GET /roles`, `GET|PUT /roles/:role/permissions` |
 | Người dùng | `GET /users`, `POST /users`, `GET /users/:id`, `PATCH /users/:id` (`fullname`, `email`, `phone`, `image`, `role`, `status`, `suspendReason`, `suspendDays`, `restoreNote`), `PATCH /users/:id/role` (`role`; không đổi được của chính mình), `POST /users/:id/suspend` (`reason`, `days?`), `POST /users/:id/restore` (`note?`), `GET /users/:id/suspensions` (lịch sử kiểm duyệt, ADMIN-006), `DELETE /users/:id` (xóa mềm), `POST /users/bulk-status` (`ids`, `status`, `suspendReason`, `suspendDays`) |
 | Chuyến đi | `GET /trips` (kèm `visibility`, `likes`, `saves`), `GET /trips/:id`, `POST /trips/:id/unpublish` (gỡ bài viết), `DELETE /trips/:id` (xóa mềm) |

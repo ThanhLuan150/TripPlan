@@ -183,6 +183,13 @@ export default function TripDetail() {
         onPress={() => navigation.navigate('Accessibility', {province: trip.data?.location})}>
         <Ionicons name="accessibility-outline" size={20} color="#fff" />
       </TouchableOpacity>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('cultural.openFromTrip')}
+        style={[styles.share, isOwner ? styles.culture : styles.cultureMember]}
+        onPress={() => navigation.navigate('Culture', {tripId: id})}>
+        <Ionicons name="earth-outline" size={20} color="#fff" />
+      </TouchableOpacity>
       {isOwner && (
         <TouchableOpacity
           accessibilityRole="button"
@@ -374,6 +381,8 @@ const styles = StyleSheet.create({
   foodMember: {top: 280},
   accessibility: {top: 472},
   accessibilityMember: {top: 328},
+  culture: {top: 520},
+  cultureMember: {top: 376},
   sharedBanner: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -29,6 +29,14 @@ export const queryKeys = {
   videos: ['videos'] as const,
   ranking: (period: RankingPeriod) => ['ranking', period] as const,
   trips: ['trips'] as const,
+  // AI-012: cultural guides, questions and history
+  culturalOptions: ['cultural', 'options'] as const,
+  culturalTrip: (id: string) => ['cultural', 'trip', id] as const,
+  culturalGuides: ['cultural', 'guides'] as const,
+  culturalGuideList: (saved: boolean) => ['cultural', 'guides', saved] as const,
+  culturalGuide: (id: string) => ['cultural', 'guide', id] as const,
+  culturalHistory: ['cultural', 'history'] as const,
+  culturalHistoryPage: (page: number) => ['cultural', 'history', page] as const,
   // AI-011: compatibility depends on the saved requirements, so all of it is read again after a change
   accessibility: ['accessibility'] as const,
   accessibilityCategories: ['accessibility', 'categories'] as const,

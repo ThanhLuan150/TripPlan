@@ -43,6 +43,9 @@ import AccessibilityPreferences from '../screens/AccessibilityPreferences';
 import AccessibilityPlace from '../screens/AccessibilityPlace';
 import AccessibilityResult from '../screens/AccessibilityResult';
 import AccessibilityCompare from '../screens/AccessibilityCompare';
+import Culture from '../screens/Culture';
+import CultureGuide from '../screens/CultureGuide';
+import CultureAsk from '../screens/CultureAsk';
 import FoodAnalysis from '../screens/FoodAnalysis';
 import FoodDish from '../screens/FoodDish';
 import FoodMenu from '../screens/FoodMenu';
@@ -89,6 +92,10 @@ export type RootStackParams = {
   AccessibilityPlace: {id: string};
   AccessibilityResult: {id: string};
   AccessibilityCompare: {ids: string[]};
+  // AI-012: the cultural guide
+  Culture: {tripId?: string; destination?: string} | undefined;
+  CultureGuide: {id: string};
+  CultureAsk: {tripId?: string; destination?: string; countryCode?: string} | undefined;
   TripBudget: {id: string};
   Recommend: undefined;
   PublicTripDetail: {id: string};
@@ -228,6 +235,9 @@ export default function RootNavigator() {
           <Stack.Screen name="AccessibilityPlace" component={AccessibilityPlace} />
           <Stack.Screen name="AccessibilityResult" component={AccessibilityResult} />
           <Stack.Screen name="AccessibilityCompare" component={AccessibilityCompare} />
+          <Stack.Screen name="Culture" component={Culture} />
+          <Stack.Screen name="CultureGuide" component={CultureGuide} />
+          <Stack.Screen name="CultureAsk" component={CultureAsk} />
           <Stack.Screen name="TripBudget" component={TripBudget} />
           <Stack.Screen name="Recommend" component={Recommend} />
           <Stack.Screen name="PublicTripDetail" component={PublicTripDetail} />

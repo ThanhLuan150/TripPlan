@@ -4,6 +4,7 @@ import {logActionLabel, roleBadge, userStatusBadge} from './status';
 import type {DisruptionOverview} from './disruptions/types';
 import type {FoodOverview} from './food/types';
 import type {AccessibilityOverview} from './accessibility/types';
+import type {CulturalOverview} from './cultural/types';
 import type {TravelAssistantOverview} from './travelAssistant/types';
 import type {AdminActivityLog, AdminAnalytics, AdminReport, AdminReportedComment, AdminUser, ReportPeriod} from './types';
 
@@ -328,6 +329,40 @@ export const accessibilityTable = (data: AccessibilityOverview, t: TFunction, fo
       setting('enabled', onOff(settings.enabled)),
       setting('openDataEnabled', onOff(settings.openDataEnabled)),
       setting('preferredModel', settings.preferredModel || t('admin.accessibility.settings.defaultModel')),
+      ...(['hourlyLimit', 'dailyLimit', 'timeoutSeconds', 'cacheDays'] as const).map(key => setting(key, format.number(settings[key]))),
+    ],
+  };
+};
+
+// AI-012: counts and settings of the cultural guide (never a question or who asked)
+export const culturalTable = (data: CulturalOverview, t: TFunction, format: AdminFormat, language: string): PdfTable => {
+  const {stats, settings} = data;
+  const section = (key: string) => t(`admin.export.cultural.sections.${key}`);
+  const stat = (key: string, value: string): PdfCell[] => [section('stats'), t(`admin.cultural.stats.${key}`), value];
+  const setting = (key: string, value: string): PdfCell[] => [section('settings'), t(`admin.cultural.settings.${key}`), value];
+  const onOff = (on: boolean) => t(on ? 'admin.export.cultural.on' : 'admin.export.cultural.off');
+  return {
+    title: t('admin.export.cultural.title'),
+    subtitle: t('admin.cultural.periodDays', {count: data.period.days}),
+    lang: pdfLang(language),
+    columns: ['section', 'name', 'value'].map(key => t(`admin.export.cultural.columns.${key}`)),
+    rows: [
+      stat('requests', format.number(stats.requests.total)),
+      stat('guides', format.number(stats.guides)),
+      stat('savedGuides', format.number(stats.savedGuides)),
+      stat('questions', format.number(stats.questions)),
+      stat('flagged', format.number(stats.flaggedGuides + stats.flaggedAnswers)),
+      stat('hidden', format.number(stats.hiddenGuides)),
+      stat('activeUsers', format.number(stats.activeUsers)),
+      stat('rateLimited', format.number(stats.requests.rateLimited)),
+      stat('failureRate', stats.failureRate === null ? '' : format.percent(stats.failureRate)),
+      stat('latency', stats.avgLatencyMs === null ? '' : `${(stats.avgLatencyMs / 1000).toFixed(1)} s`),
+      ...data.daily.map(point => [section('daily'), format.day(point.date), format.number(point.total)]),
+      ...data.failures.map(row => [section('failures'), t(`admin.travelAssistant.codes.${row.code}`, {defaultValue: row.code}), format.number(row.count)]),
+      setting('enabled', onOff(settings.enabled)),
+      setting('showUnsourced', onOff(settings.showUnsourced)),
+      setting('blockedTerms', settings.blockedTerms.join(', ')),
+      setting('preferredModel', settings.preferredModel || t('admin.cultural.settings.defaultModel')),
       ...(['hourlyLimit', 'dailyLimit', 'timeoutSeconds', 'cacheDays'] as const).map(key => setting(key, format.number(settings[key]))),
     ],
   };

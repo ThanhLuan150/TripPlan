@@ -178,6 +178,11 @@ export default function DestinationPage() {
             {t('accessibility.checkPlace')}
           </Link>
         )}
+        {signedIn && (
+          <Link to={`${routes.CulturalScreen}?destination=${encodeURIComponent(data.destination)}`} className="btn btn-outline">
+            {t('cultural.openFromDestination')}
+          </Link>
+        )}
 
         {!signedIn && (
           <Link to={routes.Login} state={{from: {pathname: routes.Destination(name)}}} className="btn btn-primary">

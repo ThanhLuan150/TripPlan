@@ -1309,7 +1309,8 @@
     "searchGlobal": "Tìm “{{place}}” trên Aloca",
     "searchGlobalHint": "Chuyến đi, bài viết, người và địa điểm",
     "quickFood": "Thực đơn",
-    "quickAccessibility": "Tiếp cận"
+    "quickAccessibility": "Tiếp cận",
+    "quickCulture": "Văn hóa"
   },
   "ranking": {
     "title": "Chào mừng bạn đến với cuộc đua của Aloca",
@@ -2280,5 +2281,113 @@
       "partial": "AI ước đoán: có thể hạn chế",
       "not_met": "AI ước đoán: có thể không có"
     }
+  },
+  "cultural": {
+    "title": "Cẩm nang văn hóa",
+    "openFromTrip": "Văn hóa",
+    "openFromDestination": "Phong tục và ứng xử",
+    "disclaimer": "Hướng dẫn văn hóa mang tính tham khảo, một phần do AI viết. Phong tục khác nhau theo nơi và theo người, đây không phải tư vấn pháp lý.",
+    "verifyLocally": "Hãy kiểm tra quy định hiện hành tại địa phương",
+    "types": {
+      "law": "Quy định pháp luật",
+      "custom": "Phong tục xã hội",
+      "recommendation": "Lời khuyên"
+    },
+    "basis": {
+      "official": "Nguồn chính thức",
+      "reputable": "Nguồn đã duyệt",
+      "ai": "Kiến thức chung của AI, chưa kiểm chứng"
+    },
+    "categories": {
+      "greetings": "Chào hỏi",
+      "dining": "Ứng xử khi ăn uống",
+      "tipping": "Tiền boa",
+      "dress": "Trang phục",
+      "religious": "Nơi thờ tự",
+      "behavior": "Hành vi nơi công cộng",
+      "photography": "Chụp ảnh",
+      "social": "Chuẩn mực giao tiếp"
+    },
+    "scenarios": {
+      "home_visit": "Đến thăm nhà người khác",
+      "restaurant": "Ăn ở quán địa phương",
+      "religious_site": "Đến nơi thờ tự",
+      "locals": "Trò chuyện với người địa phương",
+      "public_transport": "Đi phương tiện công cộng",
+      "market": "Mua sắm ở chợ truyền thống"
+    },
+    "form": {
+      "title": "Tạo cẩm nang",
+      "destination": "Điểm đến (thành phố, tỉnh hoặc địa danh)",
+      "country": "Quốc gia",
+      "language": "Ngôn ngữ cẩm nang",
+      "withDates": "Thêm ngày đi",
+      "from": "Từ ngày",
+      "to": "Đến ngày",
+      "tripPlaces": "Địa điểm trong chuyến đi",
+      "activities": "Hoạt động dự định, cách nhau bằng dấu phẩy",
+      "points": "Địa điểm khác, cách nhau bằng dấu phẩy",
+      "submit": "Tạo cẩm nang",
+      "generating": "Đang tạo..."
+    },
+    "guides": {
+      "title": "Cẩm nang của tôi",
+      "showAll": "Xem tất cả",
+      "showSaved": "Chỉ đã lưu",
+      "empty": "Chưa có cẩm nang nào.",
+      "stale": "có thể đã cũ",
+      "delete": "Xóa cẩm nang {{name}}",
+      "deleteTitle": "Xóa cẩm nang này?",
+      "confirmDelete": "Xóa"
+    },
+    "guide": {
+      "save": "Lưu cẩm nang",
+      "saved": "Đã lưu",
+      "stale": "Cẩm nang này có thể đã cũ. Hãy tạo lại để có bản mới.",
+      "personal": "Dành cho chuyến đi của bạn",
+      "categories": "Theo chủ đề",
+      "scenarios": "Tình huống thường gặp",
+      "mistakes": "Lỗi thường mắc",
+      "tips": "{{count}} gợi ý"
+    },
+    "sources": {
+      "title": "Nguồn tham khảo",
+      "none": "Chưa có nguồn đã duyệt cho nội dung này: hãy xem là chưa kiểm chứng."
+    },
+    "ask": {
+      "open": "Đặt câu hỏi",
+      "title": "Hỏi về phong tục",
+      "question": "Câu hỏi của bạn",
+      "submit": "Hỏi",
+      "asking": "Đang hỏi...",
+      "answer": "Trả lời",
+      "suggestions": {
+        "temple": "Tôi cần biết gì trước khi vào chùa?",
+        "tipping": "Ở đây có cần boa không?",
+        "wear": "Tôi nên mặc gì khi đến đây?",
+        "photos": "Có được chụp ảnh không?",
+        "mistakes": "Du khách thường mắc lỗi ứng xử nào?"
+      }
+    },
+    "history": {
+      "title": "Câu hỏi trước đây",
+      "empty": "Bạn chưa hỏi gì.",
+      "delete": "Xóa câu hỏi \"{{question}}\"",
+      "deleteTitle": "Xóa câu hỏi này?",
+      "newer": "Mới hơn",
+      "older": "Cũ hơn"
+    },
+    "errors": {
+      "disabled": "Cẩm nang văn hóa đang tạm tắt.",
+      "rateLimited": "Bạn đã hết lượt. Hãy thử lại sau khoảng {{minutes}} phút.",
+      "provider": "AI chưa trả lời được. Vui lòng thử lại.",
+      "invalidDestination": "Nhập điểm đến từ 2 đến 120 ký tự.",
+      "invalidQuestion": "Viết câu hỏi từ 3 đến 500 ký tự.",
+      "invalidDates": "Hãy kiểm tra ngày đi.",
+      "invalidList": "Tối đa 15 mục, mỗi mục 120 ký tự.",
+      "notFound": "Nội dung này không còn tồn tại.",
+      "generic": "Đã có lỗi. Vui lòng thử lại."
+    },
+    "retry": "Thử lại"
   }
 }

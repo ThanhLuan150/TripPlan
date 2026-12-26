@@ -2214,3 +2214,125 @@ export const accessibilityApi = {
   compare: async (destinationIds: string[]) =>
     (await api.post<AccessibilityComparison>('/accessibility/compare', {destinationIds}, {timeout: AI_TIMEOUT_MS})).data,
 };
+
+// AI-012 AI Cultural Intelligence
+export type CulturalItemType = 'law' | 'custom' | 'recommendation';
+export type CulturalBasis = 'official' | 'reputable' | 'ai';
+
+export interface CulturalItem {
+  text: string;
+  type: CulturalItemType;
+  basis: CulturalBasis;
+  sourceIds: string[];
+  verifyLocally: boolean;
+}
+
+export interface CulturalSection {
+  key: string;
+  items: CulturalItem[];
+}
+
+export interface CulturalSource {
+  id: string;
+  name: string;
+  publisher: string;
+  url: string;
+  kind: 'official' | 'reputable';
+}
+
+export interface CulturalOptions {
+  categories: string[];
+  scenarios: string[];
+  countries: {code: string; name: string}[];
+  languages: {code: string; name: string}[];
+}
+
+export interface CulturalTripContext {
+  tripPlanId: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  pointsOfInterest: string[];
+}
+
+export interface CulturalGuideHead {
+  id: string;
+  destinationName: string;
+  countryCode: string;
+  language: string;
+  startDate: string;
+  endDate: string;
+  saved: boolean;
+  generatedAt: string;
+  stale: boolean;
+}
+
+export interface CulturalGuide extends CulturalGuideHead {
+  activities: string[];
+  pointsOfInterest: string[];
+  content: {
+    overview: string;
+    categories: CulturalSection[];
+    scenarios: CulturalSection[];
+    mistakes: CulturalItem[];
+    personal: CulturalItem[];
+  };
+  sourceReferences: CulturalSource[];
+}
+
+export interface CulturalGenerateInput {
+  destination: string;
+  countryCode: string;
+  language: string;
+  tripPlanId?: string;
+  startDate?: string;
+  endDate?: string;
+  activities?: string[];
+  pointsOfInterest?: string[];
+}
+
+export interface CulturalQuestionInput {
+  question: string;
+  destination: string;
+  countryCode: string;
+  language: string;
+  tripPlanId?: string;
+}
+
+export interface CulturalAnswer {
+  id: string;
+  question: string;
+  answer: string;
+  items: CulturalItem[];
+  verifyLocally: boolean;
+  sourceReferences: CulturalSource[];
+  destinationName: string;
+  createdAt: string;
+}
+
+export interface CulturalHistory {
+  queries: CulturalAnswer[];
+  page: number;
+  total: number;
+  hasMore: boolean;
+}
+
+const CULTURAL = '/cultural-intelligence';
+
+export const culturalApi = {
+  options: async () => (await api.get<CulturalOptions>(`${CULTURAL}/options`)).data,
+  tripContext: async (id: string) => (await api.get<CulturalTripContext>(`${CULTURAL}/trips/${id}/context`)).data,
+  guides: async (saved: boolean) => (await api.get<{guides: CulturalGuideHead[]}>(`${CULTURAL}/guides`, {params: {saved}})).data.guides,
+  guide: async (id: string) => (await api.get<CulturalGuide>(`${CULTURAL}/guides/${id}`)).data,
+  generate: async (input: CulturalGenerateInput) =>
+    (await api.post<CulturalGuide>(`${CULTURAL}/guides/generate`, input, {timeout: AI_TIMEOUT_MS})).data,
+  save: async (id: string, saved: boolean) => (await api.patch<CulturalGuide>(`${CULTURAL}/guides/${id}`, {saved})).data,
+  removeGuide: async (id: string) => {
+    await api.delete(`${CULTURAL}/guides/${id}`);
+  },
+  ask: async (input: CulturalQuestionInput) => (await api.post<CulturalAnswer>(`${CULTURAL}/questions`, input, {timeout: AI_TIMEOUT_MS})).data,
+  history: async (page: number) => (await api.get<CulturalHistory>(`${CULTURAL}/history`, {params: {page}})).data,
+  removeQuery: async (id: string) => {
+    await api.delete(`${CULTURAL}/history/${id}`);
+  },
+};

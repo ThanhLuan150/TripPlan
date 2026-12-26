@@ -69,6 +69,14 @@ describe('AccessibilityPage', () => {
     expect(container.querySelector('select')).toBeNull();
   });
 
+  it('marks what nobody verified in the list of places', async () => {
+    api.places.mockResolvedValue([{...places[0], features: ['wheelchair'], barriers: ['quiet'], unverified: ['wheelchair']}]);
+    home();
+    const feature = t('accessibility.categories.wheelchair');
+    expect(await screen.findByText(t('accessibility.places.unverifiedMark', {name: feature}))).toBeInTheDocument();
+    expect(screen.getByText(t('accessibility.places.barrier', {name: t('accessibility.categories.quiet')}))).toBeInTheDocument();
+  });
+
   it('filters places by recorded features and compares the selected ones', async () => {
     const user = userEvent.setup();
     home();

@@ -198,7 +198,8 @@
     "searchGlobal": "Tìm “{{place}}” trên Aloca",
     "searchGlobalHint": "Chuyến đi, bài viết, người và địa điểm",
     "quickFood": "Thực đơn",
-    "quickAccessibility": "Tiếp cận"
+    "quickAccessibility": "Tiếp cận",
+    "quickCulture": "Văn hóa"
   },
   "assistant": {
     "welcome1": "Xin chào, tôi là Aloca, trợ lý du lịch của bạn. Tôi có thể giúp bạn lên kế hoạch cho chuyến đi, giới thiệu điểm đến, giới thiệu khách sạn hoặc trả lời bất kỳ câu hỏi nào liên quan đến du lịch.",
@@ -1846,7 +1847,8 @@
       "commentModeration": "Kiểm duyệt bình luận",
       "disruptions": "Khắc phục sự cố",
       "food": "Đọc thực đơn",
-      "accessibility": "Tiếp cận"
+      "accessibility": "Tiếp cận",
+      "cultural": "Cẩm nang văn hóa"
     },
     "layout": {
       "home": "Quản trị",
@@ -2772,7 +2774,8 @@
         "updateTravelAssistant": "Cập nhật cài đặt trợ lý chuyến đi",
         "updateDisruptionAssistant": "Cập nhật cài đặt trợ lý sự cố",
         "updateFoodIntelligence": "Đã cập nhật cài đặt đọc thực đơn",
-        "updateAccessibility": "Thay đổi trợ lý tiếp cận"
+        "updateAccessibility": "Thay đổi trợ lý tiếp cận",
+        "updateCultural": "Thay đổi cẩm nang văn hóa"
       }
     },
     "rolesPage": {
@@ -3060,6 +3063,22 @@
           "failures": "Lỗi",
           "settings": "Cấu hình"
         }
+      },
+      "cultural": {
+        "title": "Báo cáo cẩm nang văn hóa",
+        "on": "Bật",
+        "off": "Tắt",
+        "columns": {
+          "section": "Phần",
+          "name": "Tên",
+          "value": "Giá trị"
+        },
+        "sections": {
+          "stats": "Tổng quan",
+          "daily": "Theo ngày",
+          "failures": "Lỗi",
+          "settings": "Cài đặt"
+        }
       }
     },
     "commentModeration": {
@@ -3272,6 +3291,101 @@
         "remove": "Bỏ thông tin {{number}}",
         "save": "Lưu thông tin"
       }
+    },
+    "cultural": {
+      "title": "Trí tuệ văn hóa",
+      "description": "Lượt dùng, lỗi nhà cung cấp, kiểm duyệt, nguồn đã duyệt và nội dung AI.",
+      "period": "Khoảng thời gian",
+      "periodDays": "{{count}} ngày",
+      "privacy": "Chỉ có số liệu và nội dung được tạo, không có người hỏi. Dữ liệu lượt dùng bị xóa sau {{days}} ngày.",
+      "stats": {
+        "requests": "Lượt yêu cầu",
+        "guides": "Cẩm nang",
+        "savedGuides": "Cẩm nang đã lưu",
+        "questions": "Câu hỏi",
+        "flagged": "Nội dung bị gắn cờ",
+        "hidden": "Cẩm nang bị ẩn",
+        "activeUsers": "Người dùng",
+        "failureRate": "Tỷ lệ lỗi",
+        "rateLimited": "Bị từ chối do hết lượt",
+        "latency": "Thời gian trung bình"
+      },
+      "none": "Chưa có",
+      "seconds": "{{value}} giây",
+      "provider": "Nhà cung cấp: {{name}} — {{status}}",
+      "ready": "đã cấu hình",
+      "missing": "chưa cấu hình",
+      "daily": "Yêu cầu theo ngày",
+      "failures": "Lỗi nhà cung cấp",
+      "failureCode": "Lỗi",
+      "count": "Số lần",
+      "noFailures": "Không có lỗi trong khoảng này.",
+      "settings": {
+        "title": "Giới hạn và kiểm duyệt",
+        "hint": "Áp dụng từ yêu cầu tiếp theo.",
+        "saved": "Đã lưu cài đặt",
+        "enabled": "Bật cẩm nang văn hóa",
+        "showUnsourced": "Hiện nội dung không dẫn nguồn đã duyệt",
+        "blockedTerms": "Từ hoặc cụm từ bị chặn",
+        "blockedTermsHint": "Cách nhau bằng dấu phẩy. Câu chứa từ này sẽ bị loại.",
+        "preferredModel": "Mô hình ưu tiên",
+        "defaultModel": "Theo thứ tự mặc định",
+        "hourlyLimit": "Lượt mỗi giờ",
+        "dailyLimit": "Lượt mỗi ngày",
+        "timeoutSeconds": "Thời gian chờ (giây)",
+        "cacheDays": "Cẩm nang còn mới trong (ngày)"
+      },
+      "sources": {
+        "title": "Nguồn đã duyệt",
+        "hint": "AI dựa trên thông tin này. Chỉ nguồn chính thức mới làm căn cứ cho quy định pháp luật.",
+        "empty": "Chưa có nguồn: mọi nội dung được ghi là kiến thức AI chưa kiểm chứng.",
+        "name": "Tên nguồn",
+        "publisher": "Đơn vị phát hành",
+        "url": "Đường dẫn",
+        "kind": "Loại nguồn",
+        "country": "Quốc gia",
+        "anyCountry": "Mọi quốc gia",
+        "categories": "Chủ đề (không chọn = tất cả)",
+        "information": "Thông tin đã duyệt",
+        "add": "Thêm nguồn",
+        "active": "Đang dùng",
+        "revoked": "Đã thu hồi",
+        "revoke": "Thu hồi",
+        "restore": "Khôi phục",
+        "deleteTitle": "Xóa nguồn?",
+        "deleteText": "\"{{name}}\" sẽ không còn làm căn cứ cho cẩm nang nào.",
+        "editNamed": "Sửa {{name}}",
+        "editTitle": "Sửa nguồn",
+        "save": "Lưu thay đổi"
+      },
+      "content": {
+        "title": "Nội dung do AI tạo",
+        "hint": "Cẩm nang mới nhất. Cẩm nang bị ẩn sẽ biến mất với chủ sở hữu.",
+        "filter": "Hiển thị",
+        "filters": {
+          "all": "Tất cả",
+          "flagged": "Bị gắn cờ",
+          "hidden": "Đã ẩn"
+        },
+        "empty": "Không có gì để hiển thị.",
+        "view": "Xem",
+        "close": "Đóng",
+        "hide": "Ẩn",
+        "show": "Hiện lại",
+        "hidden": "Đã ẩn",
+        "answers": "Câu trả lời bị gắn cờ",
+        "deleteAnswer": "Xóa câu trả lời về {{name}}",
+        "deleteTitle": "Xóa nội dung này?",
+        "deleteText": "Nội dung về {{name}} sẽ bị xóa vĩnh viễn."
+      },
+      "flags": {
+        "stereotype_removed": "đã loại câu khái quát hóa",
+        "blocked_term_removed": "đã loại từ bị chặn",
+        "law_downgraded": "khẳng định pháp lý không có căn cứ",
+        "unsourced_removed": "đã loại nội dung không nguồn"
+      },
+      "delete": "Xóa {{name}}",
+      "confirmDelete": "Xóa"
     }
   },
   "route": {
@@ -3936,6 +4050,113 @@
       "met": "AI ước đoán: có thể có",
       "partial": "AI ước đoán: có thể hạn chế",
       "not_met": "AI ước đoán: có thể không có"
+    }
+  },
+  "cultural": {
+    "title": "Cẩm nang văn hóa",
+    "openFromTrip": "Văn hóa",
+    "openFromDestination": "Phong tục và ứng xử",
+    "disclaimer": "Hướng dẫn văn hóa mang tính tham khảo, một phần do AI viết. Phong tục khác nhau theo nơi và theo người, đây không phải tư vấn pháp lý.",
+    "verifyLocally": "Hãy kiểm tra quy định hiện hành tại địa phương",
+    "types": {
+      "law": "Quy định pháp luật",
+      "custom": "Phong tục xã hội",
+      "recommendation": "Lời khuyên"
+    },
+    "basis": {
+      "official": "Nguồn chính thức",
+      "reputable": "Nguồn đã duyệt",
+      "ai": "Kiến thức chung của AI, chưa kiểm chứng"
+    },
+    "categories": {
+      "greetings": "Chào hỏi",
+      "dining": "Ứng xử khi ăn uống",
+      "tipping": "Tiền boa",
+      "dress": "Trang phục",
+      "religious": "Nơi thờ tự",
+      "behavior": "Hành vi nơi công cộng",
+      "photography": "Chụp ảnh",
+      "social": "Chuẩn mực giao tiếp"
+    },
+    "scenarios": {
+      "home_visit": "Đến thăm nhà người khác",
+      "restaurant": "Ăn ở quán địa phương",
+      "religious_site": "Đến nơi thờ tự",
+      "locals": "Trò chuyện với người địa phương",
+      "public_transport": "Đi phương tiện công cộng",
+      "market": "Mua sắm ở chợ truyền thống"
+    },
+    "form": {
+      "title": "Tạo cẩm nang",
+      "destination": "Điểm đến (thành phố, tỉnh hoặc địa danh)",
+      "country": "Quốc gia",
+      "language": "Ngôn ngữ cẩm nang",
+      "withDates": "Thêm ngày đi",
+      "from": "Từ ngày",
+      "to": "Đến ngày",
+      "tripPlaces": "Địa điểm trong chuyến đi",
+      "activities": "Hoạt động dự định, cách nhau bằng dấu phẩy",
+      "points": "Địa điểm khác, cách nhau bằng dấu phẩy",
+      "submit": "Tạo cẩm nang",
+      "generating": "Đang tạo..."
+    },
+    "guides": {
+      "title": "Cẩm nang của tôi",
+      "showAll": "Xem tất cả",
+      "showSaved": "Chỉ đã lưu",
+      "empty": "Chưa có cẩm nang nào.",
+      "stale": "có thể đã cũ",
+      "delete": "Xóa cẩm nang {{name}}",
+      "deleteTitle": "Xóa cẩm nang này?",
+      "confirmDelete": "Xóa"
+    },
+    "guide": {
+      "save": "Lưu cẩm nang",
+      "saved": "Đã lưu",
+      "stale": "Cẩm nang này có thể đã cũ. Hãy tạo lại để có bản mới.",
+      "personal": "Dành cho chuyến đi của bạn",
+      "categories": "Theo chủ đề",
+      "scenarios": "Tình huống thường gặp",
+      "mistakes": "Lỗi thường mắc",
+      "tips": "{{count}} gợi ý"
+    },
+    "sources": {
+      "title": "Nguồn tham khảo",
+      "none": "Chưa có nguồn đã duyệt cho nội dung này: hãy xem là chưa kiểm chứng."
+    },
+    "ask": {
+      "open": "Đặt câu hỏi",
+      "title": "Hỏi về phong tục",
+      "question": "Câu hỏi của bạn",
+      "submit": "Hỏi",
+      "asking": "Đang hỏi...",
+      "answer": "Trả lời",
+      "suggestions": {
+        "temple": "Tôi cần biết gì trước khi vào chùa?",
+        "tipping": "Ở đây có cần boa không?",
+        "wear": "Tôi nên mặc gì khi đến đây?",
+        "photos": "Có được chụp ảnh không?",
+        "mistakes": "Du khách thường mắc lỗi ứng xử nào?"
+      }
+    },
+    "history": {
+      "title": "Câu hỏi trước đây",
+      "empty": "Bạn chưa hỏi gì.",
+      "delete": "Xóa câu hỏi \"{{question}}\"",
+      "deleteTitle": "Xóa câu hỏi này?",
+      "newer": "Mới hơn",
+      "older": "Cũ hơn"
+    },
+    "errors": {
+      "disabled": "Cẩm nang văn hóa đang tạm tắt.",
+      "rateLimited": "Bạn đã hết lượt. Hãy thử lại sau khoảng {{minutes}} phút.",
+      "provider": "AI chưa trả lời được. Vui lòng thử lại.",
+      "invalidDestination": "Nhập điểm đến từ 2 đến 120 ký tự.",
+      "invalidQuestion": "Viết câu hỏi từ 3 đến 500 ký tự.",
+      "invalidDates": "Hãy kiểm tra ngày đi.",
+      "invalidList": "Tối đa 15 mục, mỗi mục 120 ký tự.",
+      "notFound": "Nội dung này không còn tồn tại.",
+      "generic": "Đã có lỗi. Vui lòng thử lại."
     }
   }
 }

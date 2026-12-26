@@ -11,6 +11,7 @@ import currencyService from "../services/currencyService.js";
 import disruptionAssistantService from "../services/disruptionAssistantService.js";
 import foodAssistantService from "../services/foodAssistantService.js";
 import accessibilityAdminService from "../services/accessibilityAdminService.js";
+import culturalAdminService from "../services/culturalAdminService.js";
 import travelAssistantAdminService from "../services/travelAssistantAdminService.js";
 import travelAssistantSettingsService from "../services/travelAssistantSettingsService.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -87,6 +88,17 @@ export default {
     getRolePermissions: ok((req) => permissionService.ofRole(req.params.role)),
     updateRolePermissions: ok((req) => permissionService.update(req.user, req.params.role, req.body?.permissions, { confirm: req.body?.confirm })),
     aiOverview: ok(() => adminService.aiOverview()),
+    culturalOverview: ok((req) => culturalAdminService.overview(req.query)),
+    updateCulturalSettings: ok((req) => culturalAdminService.updateSettings(req.user, req.body)),
+    culturalSources: ok(() => culturalAdminService.listSources()),
+    createCulturalSource: ok((req) => culturalAdminService.createSource(req.user, req.body)),
+    updateCulturalSource: ok((req) => culturalAdminService.updateSource(req.user, req.params.id, req.body)),
+    deleteCulturalSource: ok((req) => culturalAdminService.removeSource(req.user, req.params.id)),
+    culturalContent: ok((req) => culturalAdminService.listContent(req.query)),
+    culturalGuide: ok((req) => culturalAdminService.getGuide(req.params.id)),
+    moderateCulturalGuide: ok((req) => culturalAdminService.setGuideStatus(req.user, req.params.id, req.body)),
+    deleteCulturalGuide: ok((req) => culturalAdminService.removeGuide(req.user, req.params.id)),
+    deleteCulturalAnswer: ok((req) => culturalAdminService.removeAnswer(req.user, req.params.id)),
     accessibilityOverview: ok((req) => accessibilityAdminService.overview(req.query)),
     updateAccessibilitySettings: ok((req) => accessibilityAdminService.updateSettings(req.user, req.body)),
     accessibilityCategories: ok(async () => ({ categories: await accessibilityAdminService.getCategories() })),

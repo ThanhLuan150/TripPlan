@@ -325,6 +325,14 @@ export default function TripDetailPage() {
             </button>
             <button
               type="button"
+              aria-label={t('cultural.openFromTrip')}
+              onClick={() => navigate(`${routes.CulturalScreen}?trip=${idTrip}`)}
+              className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold whitespace-nowrap text-slate-800 backdrop-blur transition hover:bg-white sm:px-4">
+              <IoEarthOutline size={18} className="text-indigo-600" />
+              <span className="hidden sm:inline">{t('cultural.openFromTrip')}</span>
+            </button>
+            <button
+              type="button"
               aria-label={t('copilot.open')}
               onClick={() => navigate(routes.TripCopilotScreen(idTrip!))}
               className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold whitespace-nowrap text-slate-800 backdrop-blur transition hover:bg-white sm:px-4">
