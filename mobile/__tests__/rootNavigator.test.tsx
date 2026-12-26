@@ -80,6 +80,9 @@ jest.mock('../src/screens/AccessibilityCompare', () => ({__esModule: true, defau
 jest.mock('../src/screens/Culture', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/CultureGuide', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/CultureAsk', () => ({__esModule: true, default: () => null}));
+jest.mock('../src/screens/LanguageCoach', () => ({__esModule: true, default: () => null}));
+jest.mock('../src/screens/LanguageSession', () => ({__esModule: true, default: () => null}));
+jest.mock('../src/screens/LanguageProgress', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/FoodMenu', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/FoodAnalysis', () => ({__esModule: true, default: () => null}));
 jest.mock('../src/screens/FoodDish', () => ({__esModule: true, default: () => null}));
@@ -106,7 +109,7 @@ describe('RootNavigator', () => {
   it('offers the app to a signed-in user, with five tabs', () => {
     renderApp(<RootNavigator />);
     expect(mockNames).toEqual([
-      'Tabs', 'CreateTrip', 'GenerateTrips', 'TripDetail', 'TripMap', 'TripCopilot', 'TripDisruptions', 'Disruption', 'FoodMenu', 'FoodAnalysis', 'FoodDish', 'FoodSaved', 'FoodPreferences', 'Accessibility', 'AccessibilityPreferences', 'AccessibilityPlace', 'AccessibilityResult', 'AccessibilityCompare', 'Culture', 'CultureGuide', 'CultureAsk', 'TripBudget', 'Recommend', 'PublicTripDetail', 'SavedPosts', 'Invitations', 'RecentDestinations', 'DestinationReviews', 'Notifications', 'NotificationPreferences', 'ReminderSettings', 'EditProfile', 'Preferences', 'UserProfile', 'People', 'Search', 'FollowList', 'UserPosts', 'Videos', 'WhatAloca', 'Benefit',
+      'Tabs', 'CreateTrip', 'GenerateTrips', 'TripDetail', 'TripMap', 'TripCopilot', 'TripDisruptions', 'Disruption', 'FoodMenu', 'FoodAnalysis', 'FoodDish', 'FoodSaved', 'FoodPreferences', 'Accessibility', 'AccessibilityPreferences', 'AccessibilityPlace', 'AccessibilityResult', 'AccessibilityCompare', 'Culture', 'CultureGuide', 'CultureAsk', 'LanguageCoach', 'LanguageSession', 'LanguageProgress', 'TripBudget', 'Recommend', 'PublicTripDetail', 'SavedPosts', 'Invitations', 'RecentDestinations', 'DestinationReviews', 'Notifications', 'NotificationPreferences', 'ReminderSettings', 'EditProfile', 'Preferences', 'UserProfile', 'People', 'Search', 'FollowList', 'UserPosts', 'Videos', 'WhatAloca', 'Benefit',
     ]);
   });
 });
