@@ -30,6 +30,9 @@ import AccessibilityPreferencesPage from '@/features/accessibility/pages/Accessi
 import PlacePage from '@/features/accessibility/pages/PlacePage';
 import AssessmentPage from '@/features/accessibility/pages/AssessmentPage';
 import ComparePage from '@/features/accessibility/pages/ComparePage';
+import CulturalPage from '@/features/cultural/pages/CulturalPage';
+import GuidePage from '@/features/cultural/pages/GuidePage';
+import AskPage from '@/features/cultural/pages/AskPage';
 import ExplorePage from '@/features/trips/pages/ExplorePage';
 import InvitationsPage from '@/features/trips/pages/InvitationsPage';
 import SavedPostsPage from '@/features/trips/pages/SavedPostsPage';
@@ -87,6 +90,9 @@ export default function AppRouter() {
             <Route path="/accessibility/places/:placeId" element={<PlacePage />} />
             <Route path="/accessibility/assessments/:assessmentId" element={<AssessmentPage />} />
             <Route path={routes.AccessibilityCompare} element={<ComparePage />} />
+            <Route path={routes.CulturalScreen} element={<CulturalPage />} />
+            <Route path="/culture/guides/:guideId" element={<GuidePage />} />
+            <Route path={routes.CulturalAsk} element={<AskPage />} />
             <Route path={routes.Assistant} element={<AssistantLayout />}>
               <Route index element={<Navigate to="chat" replace />} />
               {/* the chat is rendered by AssistantLayout so it stays mounted */}

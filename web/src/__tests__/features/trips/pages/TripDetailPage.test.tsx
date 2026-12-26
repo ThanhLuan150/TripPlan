@@ -299,6 +299,13 @@ describe('TripDetailPage', () => {
     expect(await currentPath()).toBe('/accessibility');
   });
 
+  it('opens the culture guide for the trip (AI-012)', async () => {
+    const user = userEvent.setup();
+    render();
+    await user.click(await screen.findByRole('button', {name: t('cultural.openFromTrip')}));
+    expect(await currentPath()).toBe('/culture');
+  });
+
   it('opens menu intelligence for the trip (AI-010)', async () => {
     const user = userEvent.setup();
     render();

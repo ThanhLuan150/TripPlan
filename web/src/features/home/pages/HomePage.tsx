@@ -8,6 +8,7 @@ import {
   IoCompass,
   IoRestaurant,
   IoAccessibility,
+  IoEarth,
   IoSparkles,
   IoNotificationsOutline,
   IoTrophy,
@@ -39,6 +40,7 @@ const quickActions = [
   {to: routes.SavedPosts, labelKey: 'home.quickSaved', icon: IoBookmark, tone: 'bg-emerald-50 text-emerald-600'},
   {to: routes.FoodScreen, labelKey: 'home.quickFood', icon: IoRestaurant, tone: 'bg-orange-50 text-orange-600'},
   {to: routes.AccessibilityScreen, labelKey: 'home.quickAccessibility', icon: IoAccessibility, tone: 'bg-teal-50 text-teal-600'},
+  {to: routes.CulturalScreen, labelKey: 'home.quickCulture', icon: IoEarth, tone: 'bg-indigo-50 text-indigo-600'},
 ];
 
 const rankRing = ['ring-amber-400', 'ring-slate-300', 'ring-orange-300'];

@@ -32,6 +32,9 @@ vi.mock('@/features/accessibility/pages/AccessibilityPreferencesPage', () => stu
 vi.mock('@/features/accessibility/pages/PlacePage', () => stub('PlacePage'));
 vi.mock('@/features/accessibility/pages/AssessmentPage', () => stub('AssessmentPage'));
 vi.mock('@/features/accessibility/pages/ComparePage', () => stub('ComparePage'));
+vi.mock('@/features/cultural/pages/CulturalPage', () => stub('CulturalPage'));
+vi.mock('@/features/cultural/pages/GuidePage', () => stub('GuidePage'));
+vi.mock('@/features/cultural/pages/AskPage', () => stub('AskPage'));
 vi.mock('@/features/disruption/pages/DisruptionsPage', () => stub('DisruptionsPage'));
 vi.mock('@/features/disruption/pages/DisruptionPage', () => stub('DisruptionPage'));
 vi.mock('@/features/trips/pages/ExplorePage', () => stub('ExplorePage'));
@@ -120,6 +123,9 @@ describe('signed-in routes', () => {
     ['/accessibility/places/d1', 'PlacePage'],
     ['/accessibility/assessments/a1', 'AssessmentPage'],
     ['/accessibility/compare', 'ComparePage'],
+    ['/culture', 'CulturalPage'],
+    ['/culture/guides/g1', 'GuidePage'],
+    ['/culture/ask', 'AskPage'],
     ['/assistant/trips/t1/disruptions', 'DisruptionsPage'],
     ['/assistant/trips/t1/disruptions/x1', 'DisruptionPage'],
     ['/profile/edit', 'EditProfilePage'],

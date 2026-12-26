@@ -153,6 +153,14 @@ export default function DestinationReviews() {
         <Ionicons name="accessibility-outline" size={16} color={colors.primary} />
         <Text style={styles.smallText}>{t('accessibility.checkPlace')}</Text>
       </TouchableOpacity>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('cultural.openFromDestination')}
+        style={styles.small}
+        onPress={() => navigation.navigate('Culture', {destination: first.destination})}>
+        <Ionicons name="earth-outline" size={16} color={colors.primary} />
+        <Text style={styles.smallText}>{t('cultural.openFromDestination')}</Text>
+      </TouchableOpacity>
       <View style={styles.summary}>
         {summary.average === null ? (
           <Text style={styles.noAverage}>{t('reviews.noAverage')}</Text>

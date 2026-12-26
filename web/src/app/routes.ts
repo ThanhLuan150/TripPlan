@@ -29,6 +29,9 @@ export const routes = {
   AccessibilityPlaceScreen: (id: string) => `/accessibility/places/${id}`, // AI-011 what is recorded about a place
   AccessibilityAssessmentScreen: (id: string) => `/accessibility/assessments/${id}`, // AI-011 compatibility
   AccessibilityCompare: '/accessibility/compare', // AI-011 comparison (?ids=a,b)
+  CulturalScreen: '/culture', // AI-012 cultural guide of a destination (?destination= or ?trip=)
+  CulturalGuideScreen: (id: string) => `/culture/guides/${id}`, // AI-012 one guide
+  CulturalAsk: '/culture/ask', // AI-012 questions and history
   Explore: '/explore', // public trips of everyone
   Recommend: '/assistant/recommend', // AI destination suggestions
   PublicTrip: (id: string) => `/trip/${id}`, // public, read only view of a public trip
@@ -69,6 +72,7 @@ export const adminRoutes = {
   disruptions: '/admin/disruptions',
   foodIntelligence: '/admin/food-intelligence',
   accessibility: '/admin/accessibility',
+  cultural: '/admin/cultural',
   videos: '/admin/videos',
   home: '/admin/home',
   notifications: '/admin/notifications',

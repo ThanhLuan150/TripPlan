@@ -198,7 +198,8 @@
     "searchGlobal": "Search Aloca for “{{place}}”",
     "searchGlobalHint": "Trips, posts, people and places",
     "quickFood": "Menu",
-    "quickAccessibility": "Accessibility"
+    "quickAccessibility": "Accessibility",
+    "quickCulture": "Culture"
   },
   "assistant": {
     "welcome1": "Hi, I'm Aloca, your travel assistant. I can help you plan a trip, suggest destinations and hotels, or answer any travel question.",
@@ -1852,7 +1853,8 @@
       "commentModeration": "Comment moderation",
       "disruptions": "Disruption recovery",
       "food": "Menu intelligence",
-      "accessibility": "Accessibility"
+      "accessibility": "Accessibility",
+      "cultural": "Culture guide"
     },
     "layout": {
       "home": "Admin",
@@ -2763,7 +2765,8 @@
         "updateTravelAssistant": "Updated Travel Copilot settings",
         "updateDisruptionAssistant": "Updated disruption assistant settings",
         "updateFoodIntelligence": "Updated menu intelligence settings",
-        "updateAccessibility": "Changed the accessibility assistant"
+        "updateAccessibility": "Changed the accessibility assistant",
+        "updateCultural": "Changed the culture guide"
       }
     },
     "rolesPage": {
@@ -3050,6 +3053,22 @@
           "failures": "Errors",
           "settings": "Settings"
         }
+      },
+      "cultural": {
+        "title": "Cultural intelligence report",
+        "on": "On",
+        "off": "Off",
+        "columns": {
+          "section": "Section",
+          "name": "Name",
+          "value": "Value"
+        },
+        "sections": {
+          "stats": "Overview",
+          "daily": "Per day",
+          "failures": "Errors",
+          "settings": "Settings"
+        }
       }
     },
     "commentModeration": {
@@ -3265,6 +3284,102 @@
         "remove": "Remove fact {{number}}",
         "save": "Save facts"
       }
+    },
+    "cultural": {
+      "title": "Cultural intelligence",
+      "description": "Usage, provider errors, moderation, approved sources and AI content.",
+      "period": "Period",
+      "periodDays_one": "{{count}} day",
+      "periodDays_other": "{{count}} days",
+      "privacy": "Counts and generated text only, never who asked. Usage rows are deleted after {{days}} days.",
+      "stats": {
+        "requests": "Requests",
+        "guides": "Guides",
+        "savedGuides": "Saved guides",
+        "questions": "Questions",
+        "flagged": "Flagged content",
+        "hidden": "Hidden guides",
+        "activeUsers": "People using it",
+        "failureRate": "Failure rate",
+        "rateLimited": "Refused by limit",
+        "latency": "Average time"
+      },
+      "none": "No data",
+      "seconds": "{{value}} s",
+      "provider": "Provider: {{name}} — {{status}}",
+      "ready": "configured",
+      "missing": "not configured",
+      "daily": "Requests per day",
+      "failures": "Provider errors",
+      "failureCode": "Error",
+      "count": "Count",
+      "noFailures": "No errors in this period.",
+      "settings": {
+        "title": "Limits and moderation",
+        "hint": "Applied to the next request.",
+        "saved": "Settings saved",
+        "enabled": "Culture guide switched on",
+        "showUnsourced": "Show statements that cite no approved source",
+        "blockedTerms": "Blocked words or phrases",
+        "blockedTermsHint": "Separated by commas. A statement containing one is removed.",
+        "preferredModel": "Preferred model",
+        "defaultModel": "Default order",
+        "hourlyLimit": "Requests per hour",
+        "dailyLimit": "Requests per day",
+        "timeoutSeconds": "Timeout (seconds)",
+        "cacheDays": "A guide stays current (days)"
+      },
+      "sources": {
+        "title": "Approved sources",
+        "hint": "The AI is grounded on this information. Only an official source can back a legal rule.",
+        "empty": "No source yet: everything is labelled as unverified AI knowledge.",
+        "name": "Source name",
+        "publisher": "Publisher",
+        "url": "Link",
+        "kind": "Kind of source",
+        "country": "Country",
+        "anyCountry": "Every country",
+        "categories": "Topics (none = all)",
+        "information": "Approved information",
+        "add": "Add source",
+        "active": "Active",
+        "revoked": "Revoked",
+        "revoke": "Revoke",
+        "restore": "Restore",
+        "deleteTitle": "Delete source?",
+        "deleteText": "\"{{name}}\" will stop backing any guide.",
+        "editNamed": "Edit {{name}}",
+        "editTitle": "Edit source",
+        "save": "Save changes"
+      },
+      "content": {
+        "title": "AI-generated content",
+        "hint": "Latest guides. A hidden guide disappears for its owner.",
+        "filter": "Show",
+        "filters": {
+          "all": "All",
+          "flagged": "Flagged",
+          "hidden": "Hidden"
+        },
+        "empty": "Nothing to show.",
+        "view": "View",
+        "close": "Close",
+        "hide": "Hide",
+        "show": "Unhide",
+        "hidden": "Hidden",
+        "answers": "Flagged answers",
+        "deleteAnswer": "Delete the answer about {{name}}",
+        "deleteTitle": "Delete this content?",
+        "deleteText": "The content about {{name}} will be removed for good."
+      },
+      "flags": {
+        "stereotype_removed": "generalisation removed",
+        "blocked_term_removed": "blocked term removed",
+        "law_downgraded": "unsupported legal claim",
+        "unsourced_removed": "unsourced removed"
+      },
+      "delete": "Delete {{name}}",
+      "confirmDelete": "Delete"
     }
   },
   "route": {
@@ -3932,6 +4047,114 @@
       "met": "AI estimate: likely available",
       "partial": "AI estimate: likely limited",
       "not_met": "AI estimate: likely not available"
+    }
+  },
+  "cultural": {
+    "title": "Culture guide",
+    "openFromTrip": "Culture",
+    "openFromDestination": "Customs and etiquette",
+    "disclaimer": "General cultural guidance, partly written by AI. Customs differ between places and people, and this is not legal advice.",
+    "verifyLocally": "Check the current rule locally",
+    "types": {
+      "law": "Legal rule",
+      "custom": "Social custom",
+      "recommendation": "Advice"
+    },
+    "basis": {
+      "official": "Official source",
+      "reputable": "Approved source",
+      "ai": "AI general knowledge, not verified"
+    },
+    "categories": {
+      "greetings": "Greetings",
+      "dining": "Dining etiquette",
+      "tipping": "Tipping",
+      "dress": "Dress code",
+      "religious": "Religious sites",
+      "behavior": "Public behaviour",
+      "photography": "Photography",
+      "social": "Social expectations"
+    },
+    "scenarios": {
+      "home_visit": "Visiting someone's home",
+      "restaurant": "Eating at a local restaurant",
+      "religious_site": "Visiting a religious place",
+      "locals": "Talking with local people",
+      "public_transport": "Using public transport",
+      "market": "Shopping at a market"
+    },
+    "form": {
+      "title": "Build a guide",
+      "destination": "Destination (city, province or site)",
+      "country": "Country",
+      "language": "Language of the guide",
+      "withDates": "Add travel dates",
+      "from": "From",
+      "to": "To",
+      "tripPlaces": "Places of your trip",
+      "activities": "Planned activities, separated by commas",
+      "points": "Other places, separated by commas",
+      "submit": "Create guide",
+      "generating": "Creating..."
+    },
+    "guides": {
+      "title": "My guides",
+      "showAll": "Show all",
+      "showSaved": "Saved only",
+      "empty": "No guide here yet.",
+      "stale": "may be out of date",
+      "delete": "Delete the guide for {{name}}",
+      "deleteTitle": "Delete this guide?",
+      "confirmDelete": "Delete"
+    },
+    "guide": {
+      "save": "Save guide",
+      "saved": "Saved",
+      "stale": "This guide may be out of date. Create it again for a current one.",
+      "personal": "For your trip",
+      "categories": "By topic",
+      "scenarios": "Everyday situations",
+      "mistakes": "Common mistakes",
+      "tips_one": "{{count}} tip",
+      "tips_other": "{{count}} tips"
+    },
+    "sources": {
+      "title": "Sources",
+      "none": "No approved source covers this yet: treat it as unverified."
+    },
+    "ask": {
+      "open": "Ask a question",
+      "title": "Ask about customs",
+      "question": "Your question",
+      "submit": "Ask",
+      "asking": "Asking...",
+      "answer": "Answer",
+      "suggestions": {
+        "temple": "What should I know before visiting a temple?",
+        "tipping": "Is tipping expected here?",
+        "wear": "What should I wear when visiting?",
+        "photos": "Is taking photographs allowed?",
+        "mistakes": "What etiquette mistakes do visitors often make?"
+      }
+    },
+    "history": {
+      "title": "Earlier questions",
+      "empty": "You have not asked anything yet.",
+      "delete": "Delete the question \"{{question}}\"",
+      "deleteTitle": "Delete this question?",
+      "newer": "Newer",
+      "older": "Older"
+    },
+    "errors": {
+      "disabled": "The culture guide is switched off right now.",
+      "rateLimited": "You have reached your limit. Try again in about {{minutes}} minutes.",
+      "provider": "The AI could not answer. Please try again.",
+      "invalidDestination": "Enter a destination of 2 to 120 characters.",
+      "invalidQuestion": "Write a question of 3 to 500 characters.",
+      "invalidDates": "Check the travel dates.",
+      "invalidList": "At most 15 items of 120 characters each.",
+      "notFound": "This no longer exists.",
+      "generic": "Something went wrong. Please try again."
     }
   }
 }

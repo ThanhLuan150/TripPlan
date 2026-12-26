@@ -176,6 +176,13 @@ export default function Home() {
                 onPress: () => navigation.navigate('Accessibility'),
               },
               {
+                label: t('home.quickCulture'),
+                icon: 'earth',
+                color: '#4F46E5',
+                background: '#E0E7FF',
+                onPress: () => navigation.navigate('Culture'),
+              },
+              {
                 label: t('home.quickSaved'),
                 icon: 'bookmark',
                 color: '#059669',

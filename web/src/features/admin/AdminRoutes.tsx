@@ -4,6 +4,7 @@ import AdminLayout from './components/layout/AdminLayout';
 import ActivityLogsPage from './pages/ActivityLogsPage';
 import AiPage from './pages/AiPage';
 import ChallengesPage from './pages/ChallengesPage';
+import CulturalAdminPage from './pages/CulturalAdminPage';
 import DashboardPage from './pages/DashboardPage';
 import HomeContentPage from './pages/HomeContentPage';
 import CommentModerationPage from './pages/CommentModerationPage';
@@ -43,6 +44,7 @@ export default function AdminRoutes() {
         <Route path="disruptions" element={<DisruptionsPage />} />
         <Route path="food-intelligence" element={<FoodIntelligencePage />} />
         <Route path="accessibility" element={<AccessibilityAdminPage />} />
+        <Route path="cultural" element={<CulturalAdminPage />} />
         <Route path="home" element={<HomeContentPage />} />
         <Route path="videos" element={<VideosPage />} />
         <Route path="notifications" element={<NotificationsPage />} />

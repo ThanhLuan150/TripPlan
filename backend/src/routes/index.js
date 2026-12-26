@@ -23,6 +23,7 @@ import travelAssistantRoutes from "./travelAssistantRoutes.js";
 import { disruptionRouter, tripDisruptionRouter } from "./disruptionRoutes.js";
 import foodIntelligenceRoutes from "./foodIntelligenceRoutes.js";
 import accessibilityRoutes from "./accessibilityRoutes.js";
+import culturalRoutes from "./culturalRoutes.js";
 
 // Same base paths as before, so existing clients keep working.
 const router = Router();
@@ -36,6 +37,7 @@ router.use("/trips", tripDisruptionRouter); // AI-009 POST/GET /trips/:id/disrup
 router.use("/disruptions", disruptionRouter); // AI-009 analyze, recovery options, apply, undo
 router.use("/food-intelligence", foodIntelligenceRoutes); // AI-010 menu photo analysis, dishes, food preferences, saved dishes (private)
 router.use("/accessibility", accessibilityRoutes); // AI-011 accessibility preferences, place analysis, assessments, comparison (private)
+router.use("/cultural-intelligence", culturalRoutes); // AI-012 cultural guides, questions and history (private)
 router.use("/i18n", i18nRoutes); // GET /i18n/:platform/:lang: app texts translated by the AI (public)
 router.use("/destinations", destinationRoutes); // POST /destinations/recommend: AI destination suggestions, nothing saved
 router.use("/destination-reviews", destinationReviewRoutes); // reviews (1-5 stars) of a destination: public read, signed-in write

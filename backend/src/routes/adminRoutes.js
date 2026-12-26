@@ -67,6 +67,18 @@ router.put("/disruptions/settings", requirePermission("manageSettings"), adminCo
 // AI-010 food & menu intelligence: counts and settings only, never a photo, a dish or a preference
 router.get("/food-intelligence", requirePermission("viewReports"), adminController.foodOverview); // ?days=7|14|30 — requests, errors, processing time, per day, stored photos
 router.put("/food-intelligence/settings", requirePermission("manageSettings"), adminController.updateFoodSettings); // { enabled?, hourlyLimit?, dailyLimit?, timeoutSeconds?, maxImageMb?, retentionDays?, preferredModel? }; logged
+// AI-012 cultural intelligence: approved sources, moderation settings, generated content and counts; never whose it is
+router.get("/cultural", requirePermission("viewReports"), adminController.culturalOverview); // ?days=7|14|30
+router.put("/cultural/settings", requirePermission("manageSettings"), adminController.updateCulturalSettings); // { enabled?, showUnsourced?, blockedTerms?, hourlyLimit?, dailyLimit?, timeoutSeconds?, cacheDays?, preferredModel? }
+router.get("/cultural/sources", requirePermission("manageSettings"), adminController.culturalSources);
+router.post("/cultural/sources", requirePermission("manageSettings"), adminController.createCulturalSource); // { name, information, kind?, url?, publisher?, countryCode?, categories? }
+router.patch("/cultural/sources/:id", requirePermission("manageSettings"), adminController.updateCulturalSource); // status "revoked" stops backing statements
+router.delete("/cultural/sources/:id", requirePermission("manageSettings"), adminController.deleteCulturalSource);
+router.get("/cultural/content", requirePermission("moderate"), adminController.culturalContent); // ?filter=all|flagged|hidden
+router.get("/cultural/guides/:id", requirePermission("moderate"), adminController.culturalGuide);
+router.patch("/cultural/guides/:id", requirePermission("moderate"), adminController.moderateCulturalGuide); // { status: "visible"|"hidden" }
+router.delete("/cultural/guides/:id", requirePermission("moderate"), adminController.deleteCulturalGuide);
+router.delete("/cultural/answers/:id", requirePermission("moderate"), adminController.deleteCulturalAnswer);
 // AI-011 accessibility assistant: counts, settings, categories, verified sources and public places; never a person's needs
 router.get("/accessibility", requirePermission("viewReports"), adminController.accessibilityOverview); // ?days=7|14|30
 router.put("/accessibility/settings", requirePermission("manageSettings"), adminController.updateAccessibilitySettings); // { enabled?, openDataEnabled?, hourlyLimit?, dailyLimit?, timeoutSeconds?, cacheDays?, preferredModel? }

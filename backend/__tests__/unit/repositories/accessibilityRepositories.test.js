@@ -54,8 +54,7 @@ it("reads and writes a person's data by owner", async () => {
 });
 
 it("keeps typed places to their viewers", async () => {
-    spy(Destination, "findById", "d");
-    spy(Destination, "findOne", "k");
+    const one = spy(Destination, "findOne", "k").mockReturnValueOnce(query("d"));
     spy(Destination, "findOneAndUpdate", "made");
     spy(Destination, "findByIdAndUpdate", "updated");
     const viewer = vi.spyOn(Destination, "updateOne").mockResolvedValue({});
@@ -74,6 +73,7 @@ it("keeps typed places to their viewers", async () => {
     await repository.removeDestination("1");
     expect(await repository.countFactsOfSource("s")).toBe(2);
     expect(await repository.countListed()).toBe(2);
+    expect(one.mock.calls.map(([filter]) => filter)).toEqual([{ _id: { $eq: "1" } }, { key: { $eq: "x" } }]);
     expect(viewer).toHaveBeenCalledWith({ _id: { $eq: "1" } }, { $addToSet: { viewers: "u" } });
     expect(find.mock.calls[0][0]).toMatchObject({ province: { $eq: "Huế" }, $or: [{ listed: true }, { viewers: "u" }] });
     expect(find.mock.calls[1][0]).toEqual({ listed: true });
