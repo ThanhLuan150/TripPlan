@@ -1,15 +1,17 @@
 // Admin: language coach (AI-013): counts, settings, levels, scenarios and prompt templates.
-import {screen, waitFor, within} from '@testing-library/react';
+import {fireEvent, screen, waitFor, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {languageCoachTable} from '@/features/admin/exports';
 import * as adminApi from '@/features/admin/language/api';
 import LanguageCoachAdminPage from '@/features/admin/pages/LanguageCoachAdminPage';
 import i18n from '@/lib/i18n';
+import * as pdf from '@/features/admin/pdf';
 import {httpError, renderWithProviders, t} from '../../utils/render';
 import {adminScenarios, coachOverview} from '../../fixtures/language';
 
 vi.mock('@/features/admin/language/api');
+vi.mock('@/features/admin/pdf', () => ({downloadPdf: vi.fn()}));
 
 const api = vi.mocked(adminApi);
 
@@ -98,6 +100,54 @@ describe('admin language coach', () => {
     await waitFor(() => expect(api.deleteScenario).toHaveBeenCalled());
     expect(api.deleteScenario.mock.calls[0][0]).toBe('sc2');
   }, 30000);
+
+  it('exports from the page, and says when there is no data yet or no provider', async () => {
+    const user = userEvent.setup();
+    const download = vi.mocked(pdf.downloadPdf).mockResolvedValue();
+    api.fetchCoachOverview.mockResolvedValue({
+      ...coachOverview,
+      provider: {...coachOverview.provider, configured: false},
+      stats: {...coachOverview.stats, failureRate: null, avgLatencyMs: null},
+    });
+    page();
+    expect(await screen.findByText(t('admin.languageCoach.missing'), {exact: false})).toBeInTheDocument();
+    expect(screen.getAllByText(t('admin.languageCoach.none'))).toHaveLength(2);
+    await user.click(button('admin.common.export'));
+    expect(download).toHaveBeenCalled();
+  });
+
+  it('unchecks a language, keeps an untouched form, and names who saved last', async () => {
+    const user = userEvent.setup();
+    api.fetchCoachOverview.mockResolvedValue({
+      ...coachOverview,
+      settings: {...coachOverview.settings, updatedAt: '2026-12-20T10:00:00.000Z', updatedBy: 'Lan'},
+    });
+    api.putCoachSettings.mockRejectedValue(httpError(500));
+    page();
+    const form = await screen.findByRole('form', {name: t('admin.languageCoach.settings.title')});
+    expect(form).toHaveTextContent('Lan');
+    fireEvent.submit(form);
+    expect(api.putCoachSettings).not.toHaveBeenCalled();
+    await user.click(within(form).getByRole('checkbox', {name: 'Japanese'}));
+    await user.click(within(form).getByRole('button', {name: t('admin.settings.save')}));
+    expect(await within(form).findByRole('alert')).toHaveTextContent(t('admin.common.tryAgain'));
+    expect(api.putCoachSettings.mock.calls[0][0]).toMatchObject({targetLanguages: ['en']});
+  });
+
+  it('shows a dash for an unnamed last editor, and deletes a scenario that is not being edited', async () => {
+    const user = userEvent.setup();
+    api.fetchCoachOverview.mockResolvedValue({
+      ...coachOverview,
+      settings: {...coachOverview.settings, updatedAt: '2026-12-20T10:00:00.000Z', updatedBy: ''},
+    });
+    page();
+    const settings = await screen.findByRole('form', {name: t('admin.languageCoach.settings.title')});
+    expect(settings).toHaveTextContent('-');
+    await screen.findByText('Pharmacy');
+    await user.click(button('admin.languageCoach.scenarios.delete', {name: 'Pharmacy'}));
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', {name: t('admin.languageCoach.confirmDelete')}));
+    await waitFor(() => expect(api.deleteScenario).toHaveBeenCalled());
+  });
 
   it('shows a failed load', async () => {
     api.fetchCoachOverview.mockRejectedValue(httpError(500));

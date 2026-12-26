@@ -38,7 +38,7 @@ it("models check what they keep", () => {
 it("keeps scenarios, adding only the missing predefined ones", async () => {
     const bulk = vi.spyOn(Scenario, "bulkWrite").mockResolvedValue({});
     const find = spy(Scenario, "find", []);
-    spy(Scenario, "findById", "one");
+    const one = spy(Scenario, "findOne", "one");
     spy(Scenario, "findByIdAndUpdate", "updated");
     const remove = spy(Scenario, "deleteOne", {});
     created(Scenario);
@@ -50,6 +50,7 @@ it("keeps scenarios, adding only the missing predefined ones", async () => {
     await repository.listScenarios();
     expect(find).toHaveBeenLastCalledWith({});
     expect(await repository.findScenario("id")).toBe("one");
+    expect(one).toHaveBeenCalledWith({ _id: { $eq: "id" } });
     expect(await repository.createScenario({})).toBe("row");
     expect(await repository.updateScenario("id", { name: "x" })).toBe("updated");
     await repository.removeScenario("id");

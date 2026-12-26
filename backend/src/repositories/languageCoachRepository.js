@@ -8,7 +8,7 @@ import LanguagePracticeMessage from "../models/LanguagePracticeMessage.js";
 const insertMissingScenarios = (rows) =>
     LanguageScenario.bulkWrite(rows.map((row) => ({ updateOne: { filter: { key: row.key }, update: { $setOnInsert: row }, upsert: true } })));
 const listScenarios = ({ activeOnly = false } = {}) => LanguageScenario.find(activeOnly ? { isActive: true } : {}).sort({ createdAt: 1, _id: 1 }).lean();
-const findScenario = (id) => LanguageScenario.findById(id).lean();
+const findScenario = (id) => LanguageScenario.findOne({ _id: { $eq: id } }).lean();
 const createScenario = async (data) => (await LanguageScenario.create(data)).toObject();
 const updateScenario = (id, data) => LanguageScenario.findByIdAndUpdate(id, { $set: { ...data, updatedAt: new Date() } }, { new: true }).lean();
 const removeScenario = (id) => LanguageScenario.deleteOne({ _id: { $eq: id } });
