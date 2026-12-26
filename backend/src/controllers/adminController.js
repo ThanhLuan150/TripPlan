@@ -12,6 +12,7 @@ import disruptionAssistantService from "../services/disruptionAssistantService.j
 import foodAssistantService from "../services/foodAssistantService.js";
 import accessibilityAdminService from "../services/accessibilityAdminService.js";
 import culturalAdminService from "../services/culturalAdminService.js";
+import languageCoachAdminService from "../services/languageCoachAdminService.js";
 import travelAssistantAdminService from "../services/travelAssistantAdminService.js";
 import travelAssistantSettingsService from "../services/travelAssistantSettingsService.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -88,6 +89,12 @@ export default {
     getRolePermissions: ok((req) => permissionService.ofRole(req.params.role)),
     updateRolePermissions: ok((req) => permissionService.update(req.user, req.params.role, req.body?.permissions, { confirm: req.body?.confirm })),
     aiOverview: ok(() => adminService.aiOverview()),
+    languageOverview: ok((req) => languageCoachAdminService.overview(req.query)),
+    updateLanguageSettings: ok((req) => languageCoachAdminService.updateSettings(req.user, req.body)),
+    languageScenarios: ok(() => languageCoachAdminService.listScenarios()),
+    createLanguageScenario: ok((req) => languageCoachAdminService.createScenario(req.user, req.body)),
+    updateLanguageScenario: ok((req) => languageCoachAdminService.updateScenario(req.user, req.params.id, req.body)),
+    deleteLanguageScenario: ok((req) => languageCoachAdminService.removeScenario(req.user, req.params.id)),
     culturalOverview: ok((req) => culturalAdminService.overview(req.query)),
     updateCulturalSettings: ok((req) => culturalAdminService.updateSettings(req.user, req.body)),
     culturalSources: ok(() => culturalAdminService.listSources()),

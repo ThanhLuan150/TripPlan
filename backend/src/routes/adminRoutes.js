@@ -67,6 +67,13 @@ router.put("/disruptions/settings", requirePermission("manageSettings"), adminCo
 // AI-010 food & menu intelligence: counts and settings only, never a photo, a dish or a preference
 router.get("/food-intelligence", requirePermission("viewReports"), adminController.foodOverview); // ?days=7|14|30 — requests, errors, processing time, per day, stored photos
 router.put("/food-intelligence/settings", requirePermission("manageSettings"), adminController.updateFoodSettings); // { enabled?, hourlyLimit?, dailyLimit?, timeoutSeconds?, maxImageMb?, retentionDays?, preferredModel? }; logged
+// AI-013 language coach: scenarios, languages, levels, limits and counts; never a conversation
+router.get("/language-coach", requirePermission("viewReports"), adminController.languageOverview); // ?days=7|14|30
+router.put("/language-coach/settings", requirePermission("manageSettings"), adminController.updateLanguageSettings); // { enabled?, targetLanguages?, levels?, hourlyLimit?, dailyLimit?, timeoutSeconds?, maxTurns?, preferredModel? }
+router.get("/language-coach/scenarios", requirePermission("manageSettings"), adminController.languageScenarios);
+router.post("/language-coach/scenarios", requirePermission("manageSettings"), adminController.createLanguageScenario); // { name, category, promptTemplate, difficulty?, supportedLanguages?, nameVi?, description?, descriptionVi?, isActive? }
+router.patch("/language-coach/scenarios/:id", requirePermission("manageSettings"), adminController.updateLanguageScenario);
+router.delete("/language-coach/scenarios/:id", requirePermission("manageSettings"), adminController.deleteLanguageScenario); // added ones only
 // AI-012 cultural intelligence: approved sources, moderation settings, generated content and counts; never whose it is
 router.get("/cultural", requirePermission("viewReports"), adminController.culturalOverview); // ?days=7|14|30
 router.put("/cultural/settings", requirePermission("manageSettings"), adminController.updateCulturalSettings); // { enabled?, showUnsourced?, blockedTerms?, hourlyLimit?, dailyLimit?, timeoutSeconds?, cacheDays?, preferredModel? }
