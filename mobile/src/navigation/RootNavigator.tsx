@@ -46,6 +46,9 @@ import AccessibilityCompare from '../screens/AccessibilityCompare';
 import Culture from '../screens/Culture';
 import CultureGuide from '../screens/CultureGuide';
 import CultureAsk from '../screens/CultureAsk';
+import LanguageCoach from '../screens/LanguageCoach';
+import LanguageSession from '../screens/LanguageSession';
+import LanguageProgress from '../screens/LanguageProgress';
 import FoodAnalysis from '../screens/FoodAnalysis';
 import FoodDish from '../screens/FoodDish';
 import FoodMenu from '../screens/FoodMenu';
@@ -92,6 +95,10 @@ export type RootStackParams = {
   AccessibilityPlace: {id: string};
   AccessibilityResult: {id: string};
   AccessibilityCompare: {ids: string[]};
+  // AI-013: the language coach
+  LanguageCoach: {scenarioId?: string; targetLanguage?: string; level?: 'beginner' | 'intermediate' | 'advanced'} | undefined;
+  LanguageSession: {id: string};
+  LanguageProgress: undefined;
   // AI-012: the cultural guide
   Culture: {tripId?: string; destination?: string} | undefined;
   CultureGuide: {id: string};
@@ -238,6 +245,9 @@ export default function RootNavigator() {
           <Stack.Screen name="Culture" component={Culture} />
           <Stack.Screen name="CultureGuide" component={CultureGuide} />
           <Stack.Screen name="CultureAsk" component={CultureAsk} />
+          <Stack.Screen name="LanguageCoach" component={LanguageCoach} />
+          <Stack.Screen name="LanguageSession" component={LanguageSession} />
+          <Stack.Screen name="LanguageProgress" component={LanguageProgress} />
           <Stack.Screen name="TripBudget" component={TripBudget} />
           <Stack.Screen name="Recommend" component={Recommend} />
           <Stack.Screen name="PublicTripDetail" component={PublicTripDetail} />

@@ -199,7 +199,8 @@
     "searchGlobalHint": "Chuyến đi, bài viết, người và địa điểm",
     "quickFood": "Thực đơn",
     "quickAccessibility": "Tiếp cận",
-    "quickCulture": "Văn hóa"
+    "quickCulture": "Văn hóa",
+    "quickLanguage": "Giao tiếp"
   },
   "assistant": {
     "welcome1": "Xin chào, tôi là Aloca, trợ lý du lịch của bạn. Tôi có thể giúp bạn lên kế hoạch cho chuyến đi, giới thiệu điểm đến, giới thiệu khách sạn hoặc trả lời bất kỳ câu hỏi nào liên quan đến du lịch.",
@@ -1848,7 +1849,8 @@
       "disruptions": "Khắc phục sự cố",
       "food": "Đọc thực đơn",
       "accessibility": "Tiếp cận",
-      "cultural": "Cẩm nang văn hóa"
+      "cultural": "Cẩm nang văn hóa",
+      "languageCoach": "Luyện giao tiếp AI"
     },
     "layout": {
       "home": "Quản trị",
@@ -2775,7 +2777,8 @@
         "updateDisruptionAssistant": "Cập nhật cài đặt trợ lý sự cố",
         "updateFoodIntelligence": "Đã cập nhật cài đặt đọc thực đơn",
         "updateAccessibility": "Thay đổi trợ lý tiếp cận",
-        "updateCultural": "Thay đổi cẩm nang văn hóa"
+        "updateCultural": "Thay đổi cẩm nang văn hóa",
+        "updateLanguageCoach": "Cập nhật luyện giao tiếp AI"
       }
     },
     "rolesPage": {
@@ -3078,6 +3081,22 @@
           "daily": "Theo ngày",
           "failures": "Lỗi",
           "settings": "Cài đặt"
+        }
+      },
+      "languageCoach": {
+        "title": "Báo cáo luyện giao tiếp AI",
+        "on": "Bật",
+        "off": "Tắt",
+        "sections": {
+          "stats": "Thống kê",
+          "daily": "Theo ngày",
+          "failures": "Lỗi",
+          "settings": "Cài đặt"
+        },
+        "columns": {
+          "section": "Mục",
+          "name": "Tên",
+          "value": "Giá trị"
         }
       }
     },
@@ -3386,6 +3405,86 @@
       },
       "delete": "Xóa {{name}}",
       "confirmDelete": "Xóa"
+    },
+    "languageCoach": {
+      "title": "Luyện giao tiếp AI",
+      "description": "Tình huống, câu lệnh, ngôn ngữ, giới hạn và mức dùng AI (AI-013).",
+      "period": "Khoảng thời gian",
+      "periodDays": "{{count}} ngày qua",
+      "privacy": "Hội thoại là riêng tư và không hiển thị ở đây. Dữ liệu sử dụng được giữ {{days}} ngày.",
+      "stats": {
+        "requests": "Lượt gọi AI",
+        "sessions": "Buổi luyện",
+        "completedSessions": "Buổi đã hoàn thành",
+        "answers": "Câu trả lời đã chấm",
+        "activeUsers": "Người đang luyện",
+        "failureRate": "Tỷ lệ lỗi",
+        "rateLimited": "Từ chối do hết lượt",
+        "latency": "Thời gian phản hồi trung bình"
+      },
+      "none": "Chưa có",
+      "seconds": "{{value}} giây",
+      "provider": "Nhà cung cấp AI: {{name}} ({{status}})",
+      "ready": "đã cấu hình",
+      "missing": "chưa cấu hình",
+      "daily": "Lượt gọi AI theo ngày",
+      "failures": "Lỗi AI",
+      "noFailures": "Không có lỗi trong khoảng này.",
+      "failureCode": "Lỗi",
+      "count": "Số lượng",
+      "confirmDelete": "Xóa",
+      "categories": {
+        "airport": "Sân bay",
+        "hotel": "Khách sạn",
+        "dining": "Ăn uống",
+        "shopping": "Mua sắm",
+        "directions": "Hỏi đường",
+        "transport": "Đi lại",
+        "emergency": "Khẩn cấp",
+        "social": "Giao lưu"
+      },
+      "settings": {
+        "title": "Cài đặt luyện giao tiếp",
+        "hint": "Ngôn ngữ, mức độ khó, giới hạn và mô hình.",
+        "saved": "Đã lưu cài đặt",
+        "enabled": "Bật tính năng luyện giao tiếp",
+        "targetLanguages": "Ngôn ngữ luyện tập",
+        "levels": "Mức độ khó",
+        "instruction": "Chỉ dẫn AI cho mức {{level}}",
+        "preferredModel": "Mô hình ưu tiên",
+        "defaultModel": "Mặc định của máy chủ",
+        "hourlyLimit": "Lượt AI mỗi giờ",
+        "dailyLimit": "Lượt AI mỗi ngày",
+        "timeoutSeconds": "Thời gian chờ (giây)",
+        "maxTurns": "Số lượt mỗi buổi"
+      },
+      "scenarios": {
+        "title": "Tình huống",
+        "hint": "Tình huống có sẵn có thể sửa hoặc tắt, không xóa được.",
+        "form": "Biểu mẫu tình huống",
+        "addTitle": "Tình huống mới",
+        "editTitle": "Sửa tình huống",
+        "add": "Thêm tình huống",
+        "name": "Tên",
+        "nameVi": "Tên (tiếng Việt)",
+        "description": "Mô tả",
+        "descriptionVi": "Mô tả (tiếng Việt)",
+        "category": "Nhóm",
+        "difficulty": "Độ khó",
+        "languages": "Ngôn ngữ hỗ trợ (không chọn = tất cả)",
+        "allLanguages": "Mọi ngôn ngữ",
+        "promptTemplate": "Mẫu câu lệnh",
+        "promptHint": "Mô tả vai AI đóng và tình huống (20 đến 2000 ký tự).",
+        "usage": "{{sessions}} buổi, {{completed}} hoàn thành",
+        "active": "Đang bật",
+        "off": "Đang tắt",
+        "switchOn": "Bật",
+        "switchOff": "Tắt",
+        "edit": "Sửa {{name}}",
+        "delete": "Xóa {{name}}",
+        "deleteTitle": "Xóa tình huống này?",
+        "deleteText": "Xóa \"{{name}}\". Các buổi đã luyện vẫn còn trong lịch sử người học."
+      }
     }
   },
   "route": {
@@ -4156,6 +4255,97 @@
       "invalidDates": "Hãy kiểm tra ngày đi.",
       "invalidList": "Tối đa 15 mục, mỗi mục 120 ký tự.",
       "notFound": "Nội dung này không còn tồn tại.",
+      "generic": "Đã có lỗi. Vui lòng thử lại."
+    }
+  },
+  "languageCoach": {
+    "title": "Luyện giao tiếp",
+    "disclaimer": "Nhận xét luyện tập của AI có thể sai. Đây không phải chứng chỉ hay điểm năng lực ngoại ngữ chính thức.",
+    "emergencyNote": "Đây chỉ là luyện tập: khi khẩn cấp thật, hãy gọi số khẩn cấp của địa phương.",
+    "levels": {
+      "beginner": "Cơ bản",
+      "intermediate": "Trung cấp",
+      "advanced": "Nâng cao"
+    },
+    "setup": {
+      "title": "Thiết lập buổi luyện",
+      "scenario": "Chọn tình huống",
+      "source": "Ngôn ngữ của bạn",
+      "target": "Ngôn ngữ luyện tập",
+      "level": "Độ khó",
+      "start": "Bắt đầu luyện",
+      "starting": "Đang bắt đầu…",
+      "empty": "Hiện chưa có tình huống nào."
+    },
+    "session": {
+      "conversation": "Hội thoại",
+      "reply": "Câu trả lời của bạn",
+      "answer": "Trả lời bằng ngôn ngữ đang luyện",
+      "send": "Gửi",
+      "checking": "Đang kiểm tra…",
+      "hint": "Gợi ý",
+      "turns": "Đã trả lời {{count}}/{{max}} lượt",
+      "finish": "Kết thúc buổi luyện",
+      "completed": "Đã hoàn thành buổi luyện. Làm tốt lắm!",
+      "restart": "Làm lại",
+      "restartTitle": "Làm lại tình huống này?",
+      "restartActive": "Cuộc hội thoại đang dở sẽ bị xóa và bắt đầu cuộc mới.",
+      "restartDone": "Một cuộc hội thoại mới sẽ bắt đầu. Cuộc này vẫn ở trong lịch sử.",
+      "showTranslation": "Xem bản dịch",
+      "hideTranslation": "Ẩn bản dịch",
+      "vocabulary": "Từ vựng trong buổi này"
+    },
+    "feedback": {
+      "title": "Nhận xét",
+      "grammar": "Ngữ pháp",
+      "noMistakes": "Không phát hiện lỗi ngữ pháp.",
+      "natural": "Cách nói tự nhiên hơn",
+      "alternatives": "Bạn cũng có thể nói",
+      "vocabulary": "Từ vựng",
+      "pronunciation": "Phát âm"
+    },
+    "progress": {
+      "open": "Lịch sử & tiến độ",
+      "title": "Tiến độ học",
+      "completedSessions": "Đã hoàn thành",
+      "practiceDays": "Ngày luyện (30 ngày)",
+      "streak": "Chuỗi ngày",
+      "frequency": "30 ngày qua",
+      "day": "{{date}}: {{count}} câu trả lời",
+      "scenarios": "Tình huống đã hoàn thành",
+      "noScenarios": "Chưa hoàn thành tình huống nào.",
+      "times": "{{count}} lần",
+      "repeat": "Luyện lại",
+      "vocabulary": "Từ vựng đã học",
+      "noVocabulary": "Từ vựng từ các buổi luyện sẽ hiện ở đây."
+    },
+    "history": {
+      "title": "Lịch sử luyện tập",
+      "empty": "Chưa có buổi luyện nào.",
+      "active": "Đang luyện",
+      "completed": "Đã hoàn thành",
+      "continue": "Tiếp tục",
+      "review": "Xem lại",
+      "delete": "Xóa buổi luyện {{name}}",
+      "deleteTitle": "Xóa buổi luyện này?",
+      "confirmDelete": "Xóa",
+      "newer": "Mới hơn",
+      "older": "Cũ hơn"
+    },
+    "errors": {
+      "disabled": "Tính năng luyện giao tiếp đang tạm tắt.",
+      "rateLimited": "Bạn đã hết lượt luyện. Thử lại sau {{minutes}} phút.",
+      "provider": "AI chưa trả lời được. Nội dung của bạn vẫn còn, hãy thử lại.",
+      "invalidMessage": "Hãy viết từ 1 đến 500 ký tự.",
+      "invalidLanguage": "Tình huống này không hỗ trợ ngôn ngữ đó.",
+      "sameLanguage": "Hãy chọn ngôn ngữ khác ngôn ngữ của bạn.",
+      "invalidLevel": "Độ khó này hiện không có.",
+      "completed": "Buổi luyện này đã kết thúc.",
+      "full": "Buổi luyện đã hết lượt. Hãy kết thúc hoặc làm lại.",
+      "busy": "Câu trả lời trước vẫn đang được kiểm tra.",
+      "scenarioUnavailable": "Tình huống này không còn nữa.",
+      "nothingToComplete": "Hãy trả lời ít nhất một lần trước khi kết thúc.",
+      "notFound": "Không tìm thấy buổi luyện này.",
       "generic": "Đã có lỗi. Vui lòng thử lại."
     }
   }

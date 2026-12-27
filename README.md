@@ -347,6 +347,7 @@ Role là chuỗi trên User: `user` (mặc định) hoặc `admin`.
 | `/challenge/*` | user, admin; `chaId` phải thuộc kế hoạch của mình |
 | `POST|GET /trips/:id/disruptions`, `/disruptions/:id/*` | user, admin (+ quyền `planTrips`); chủ chuyến hoặc thành viên `edit` mới ghi được, `view` chỉ đọc, người khác 404 (AI-009) |
 | `/food-intelligence/*` | user, admin (+ quyền `planTrips`); dữ liệu chỉ của chính người dùng, người khác 404 (AI-010) |
+| `/language-coach/*` | user, admin (+ quyền `planTrips`); buổi luyện chỉ của chính người dùng (AI-013) |
 | `/cultural-intelligence/*` | user, admin (+ quyền `planTrips`); cẩm nang và câu hỏi chỉ của chính người dùng (AI-012) |
 | `/accessibility/*` | user, admin (+ quyền `planTrips`); sở thích và đánh giá chỉ của chính người dùng (AI-011) |
 
@@ -1260,7 +1261,7 @@ Mỗi tính năng (ticket) làm đủ các lớp trong **cùng một lượt**, 
 6. **Quản trị (admin):** xem tính năng có cần admin quản lý không và làm luôn trong cùng lượt nếu cần: nội dung người khác thấy thì admin phải gỡ được; báo cáo thì xử lý phải có tác dụng thật; số liệu đáng theo dõi thì thêm vào Dashboard / Báo cáo / chi tiết người dùng; link hay quyền thì admin thu hồi được. Dữ liệu riêng tư của từng người dùng chỉ hiện số tổng. Route `/admin/*`, hành động ghi nhật ký (thêm vào `LOG_ACTIONS` và nhãn web), trang / cột / nút ở `web/src/features/admin`, i18n vi + en, test và Cypress; xuất dữ liệu dùng PDF (`POST /admin/export/pdf`). Nếu không cần thì ghi rõ lý do khi báo xong.
 7. **Cập nhật README này:** thêm mục mô tả tính năng (endpoint, quyền, giới hạn, hành vi khi lỗi, nơi hiển thị trên web / mobile) và cập nhật danh sách model / bảng phân quyền.
 
-Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, Expense Tracker & AI Budget (AI-007), AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Advanced Comment System (COMMUNITY-009), Recent Destinations (UX-001), Search History (UX-002), Global Search (UX-006), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005), Trip Schedule Reminders (NOTIFICATION-001), In-app Activity Notifications (COMMUNITY-010), Editable Trip Sharing (TRIP-001), AI Packing List & Travel Checklist (TRIP-004), Trip Weather Forecast (TRIP-005), Multi-Currency & Currency Converter (TRIP-006), Live Travel Copilot (AI-008), AI Travel Disruption Recovery (AI-009), AI Food & Menu Intelligence (AI-010), Manage User Roles (ADMIN-001), Manage Permissions (ADMIN-002), Content Moderation History (ADMIN-004), Admin Analytics Dashboard (ADMIN-005), User Suspension & Account Moderation (ADMIN-006).
+Các tính năng đã làm: Duplicate Trip, Favorite Trip, Export PDF, Trip Sharing, Trip Visibility, Trip Notes, Expense Tracker & AI Budget (AI-007), AI Itinerary Editing, AI Destination Recommendation (AI-002, gồm tạo kế hoạch từ gợi ý, thêm gợi ý vào chuyến đi có sẵn, lịch sử gợi ý và tự lưu bản nháp), AI Travel Preferences (AI-006), Follow User (COMMUNITY-001), Unfollow User (COMMUNITY-002), Like Post (COMMUNITY-003), Save Post (COMMUNITY-004), Search Posts (COMMUNITY-005), Destination Review (COMMUNITY-006), Share Trip as Post (COMMUNITY-007), Report Post (COMMUNITY-008), Advanced Comment System (COMMUNITY-009), Recent Destinations (UX-001), Search History (UX-002), Global Search (UX-006), User Preferences (UX-003), Profile Statistics (UX-004), Notification Preferences (UX-005), Trip Schedule Reminders (NOTIFICATION-001), In-app Activity Notifications (COMMUNITY-010), Editable Trip Sharing (TRIP-001), AI Packing List & Travel Checklist (TRIP-004), Trip Weather Forecast (TRIP-005), Multi-Currency & Currency Converter (TRIP-006), Live Travel Copilot (AI-008), AI Travel Disruption Recovery (AI-009), AI Food & Menu Intelligence (AI-010), AI Language Roleplay Coach (AI-013), Manage User Roles (ADMIN-001), Manage Permissions (ADMIN-002), Content Moderation History (ADMIN-004), Admin Analytics Dashboard (ADMIN-005), User Suspension & Account Moderation (ADMIN-006).
 
 ### Trợ lý du lịch tiếp cận bằng AI (AI Accessibility Travel Assistant, AI-011)
 
@@ -1320,6 +1321,38 @@ Mã lỗi: `CULTURAL_DISABLED` (503), `CULTURAL_RATE_LIMITED` (429), `INVALID_DE
 - **Cấu hình:** dùng chung cấu hình Gemini, không thêm biến môi trường.
 - **Test:** backend `integration/cultural.test.js`, `unit/repositories/culturalRepositories.test.js`; web `__tests__/features/cultural/`, `features/admin/cultural.test.tsx`; mobile `__tests__/cultural.test.tsx`; automation `automation/backend/cypress/e2e/cultural.cy.ts`, `automation/web/cypress/e2e/cultural.cy.ts`, `admin/cultural.cy.ts`.
 
+### Huấn luyện viên nhập vai ngôn ngữ bằng AI (AI Language Roleplay Coach, AI-013)
+
+Luyện giao tiếp du lịch bằng hội thoại mô phỏng (khác công cụ dịch): AI đóng vai người đối thoại, người học trả lời bằng ngôn ngữ đích và nhận nhận xét sau mỗi câu. **Không có điểm số và không phải chứng chỉ ngoại ngữ** (giao diện luôn hiện lời nhắc; mọi trường điểm / trình độ AI tự thêm đều bị bỏ). Chỉ dùng văn bản, không cần dịch vụ giọng nói trả phí; hướng dẫn phát âm là phiên âm do AI ghi khi phù hợp.
+
+- **8 tình huống có sẵn:** làm thủ tục sân bay, nhận phòng khách sạn, gọi món, mua sắm, hỏi đường, taxi và đi lại, khẩn cấp, trò chuyện với người bản địa. Được thêm tự động ở lần gọi đầu; admin sửa hoặc tắt được nhưng không xóa được. Tình huống khẩn cấp ghi rõ chỉ là luyện tập.
+- **Lựa chọn:** ngôn ngữ của bạn, ngôn ngữ luyện (mặc định `en, vi, zh, ja, ko, fr, es, de, th, it`), mức `beginner` / `intermediate` / `advanced` (mỗi mức một chỉ dẫn riêng cho AI).
+- **Buổi luyện:** AI mở lời; mỗi lượt trả về câu đáp, bản dịch, gợi ý (nút "Gợi ý" khi bí) và nhận xét: lỗi ngữ pháp, cách nói tự nhiên hơn, câu thay thế, từ vựng, phát âm. AI nhận tối đa 30 dòng gần nhất **của chính buổi đó** làm ngữ cảnh. Kết thúc cần ít nhất một câu trả lời; "Làm lại" mở buổi mới cùng thiết lập (buổi đang dở bị xóa, buổi đã xong được giữ).
+- **Tiến độ:** số buổi hoàn thành, tình huống đã xong, số ngày luyện và chuỗi ngày trong 30 ngày (theo ngày UTC), từ vựng đã học (tối đa 300), lịch sử để xem lại hoặc luyện lại.
+- **Model mới (5 collection):** `LanguageScenario` { key, name, nameVi, description, descriptionVi, category, difficulty, supportedLanguages (trống = tất cả), promptTemplate, isActive }; `LanguagePracticeSession` { userId, scenarioId, scenarioName, sourceLanguage, targetLanguage, proficiencyLevel, status `active` / `completed`, turnCount, vocabulary, startedAt, completedAt }; `LanguagePracticeMessage` { sessionId, userId, role, content, translation, hint, feedback, createdAt }; `LanguageCoachSettings`; `LanguageCoachUsage` (không có nội dung, tự xóa sau 90 ngày).
+- **Riêng tư:** buổi luyện chỉ chủ sở hữu đọc và xóa được (người khác 404); xóa buổi xóa luôn tin nhắn. Admin không đọc được hội thoại.
+- **Lỗi AI:** không lưu gì, người học gửi lại được câu đang gõ. Hai lần gửi cùng lúc trên một buổi bị chặn.
+
+| API (user, admin + quyền `planTrips`) | Việc |
+|---|---|
+| `GET /language-coach/scenarios` | tình huống đang bật (không kèm prompt), ngôn ngữ, mức, giới hạn |
+| `GET /language-coach/scenarios/:id` | một tình huống |
+| `POST /language-coach/sessions` | `{ scenarioId, targetLanguage, sourceLanguage?, proficiencyLevel? }` → 201 (mặc định: ngôn ngữ app và độ khó của tình huống) |
+| `GET /language-coach/sessions?page=&status=` | lịch sử, 20 mỗi trang |
+| `GET /language-coach/sessions/:id` | một buổi kèm tin nhắn |
+| `POST /language-coach/sessions/:id/messages` | `{ content }` (1–500 ký tự) → 201 |
+| `POST /language-coach/sessions/:id/complete` | kết thúc buổi (gọi lại không đổi gì) |
+| `DELETE /language-coach/sessions/:id` | xóa buổi và tin nhắn |
+| `GET /language-coach/progress` | tiến độ và từ vựng |
+
+Mã lỗi: `LANGUAGE_COACH_DISABLED` (503), `LANGUAGE_RATE_LIMITED` (429, kèm `scope`, `limit`, `retryAfterSeconds`), `INVALID_TARGET_LANGUAGE`, `INVALID_SOURCE_LANGUAGE`, `SAME_LANGUAGE`, `INVALID_LEVEL`, `INVALID_MESSAGE`, `INVALID_STATUS` (400), `SESSION_COMPLETED`, `SESSION_FULL`, `SESSION_BUSY`, `SCENARIO_UNAVAILABLE`, `NOTHING_TO_COMPLETE` (409), `AI_INVALID_RESPONSE` (502), `AI_*` (503).
+
+- **Web:** `/language-coach` (chọn tình huống, ngôn ngữ, độ khó), `/language-coach/sessions/:id` (hội thoại và nhận xét), `/language-coach/progress`; lối vào ở trang chủ.
+- **Mobile:** màn `LanguageCoach`, `LanguageSession`, `LanguageProgress`.
+- **Quản trị (admin):** trang `/admin/language-coach`: số liệu và lỗi AI (xuất PDF); bật / tắt, ngôn ngữ luyện, mức độ và chỉ dẫn từng mức, hạn mức giờ (60) và ngày (200) mỗi người, timeout (60 s), số lượt mỗi buổi (20, từ 3 đến 50), mô hình ưu tiên; thêm / sửa / tắt / xóa tình huống và mẫu prompt.
+- **Cấu hình:** dùng chung cấu hình Gemini, không thêm biến môi trường.
+- **Test:** backend `integration/languageCoach.test.js`, `unit/repositories/languageCoachRepositories.test.js`; web `__tests__/features/language/`, `features/admin/languageCoach.test.tsx`; mobile `__tests__/languageCoach.test.tsx`; automation `automation/backend/cypress/e2e/languageCoach.cy.ts`, `automation/web/cypress/e2e/languageCoach.cy.ts`, `admin/languageCoach.cy.ts`.
+
 ### API quản trị — `/admin/*` (role admin)
 
 | Nhóm | Endpoint |
@@ -1329,6 +1362,7 @@ Mã lỗi: `CULTURAL_DISABLED` (503), `CULTURAL_RATE_LIMITED` (429), `INVALID_DE
 | Ẩm thực & thực đơn (AI-010) | `GET /food-intelligence?days=7\|14\|30` (quyền `viewReports`; chỉ số liệu), `PUT /food-intelligence/settings` (quyền `manageSettings`; `enabled`, `hourlyLimit`, `dailyLimit`, `timeoutSeconds`, `maxImageMb`, `retentionDays`, `preferredModel`; ghi nhật ký `updateFoodIntelligence`) |
 | Trợ lý tiếp cận (AI-011) | `GET /accessibility?days=7\|14\|30` (quyền `viewReports`; chỉ số liệu); quyền `manageSettings`: `PUT /accessibility/settings`, `GET\|POST /accessibility/categories`, `PATCH\|DELETE /accessibility/categories/:key`, `GET\|POST /accessibility/sources`, `PATCH\|DELETE /accessibility/sources/:id`, `GET\|POST /accessibility/destinations`, `PUT /accessibility/destinations/:id/facts`, `DELETE /accessibility/destinations/:id`; ghi nhật ký `updateAccessibility` |
 | Văn hóa du lịch (AI-012) | `GET /cultural?days=7\|14\|30` (quyền `viewReports`; chỉ số liệu); quyền `manageSettings`: `PUT /cultural/settings`, `GET\|POST /cultural/sources`, `PATCH\|DELETE /cultural/sources/:id`; quyền `moderate`: `GET /cultural/content?filter=all\|flagged\|hidden`, `GET\|PATCH\|DELETE /cultural/guides/:id` (`status`: `visible` / `hidden`), `DELETE /cultural/answers/:id`; ghi nhật ký `updateCultural` |
+| Luyện giao tiếp (AI-013) | `GET /language-coach?days=7\|14\|30` (quyền `viewReports`; chỉ số liệu); quyền `manageSettings`: `PUT /language-coach/settings`, `GET\|POST /language-coach/scenarios`, `PATCH\|DELETE /language-coach/scenarios/:id`; ghi nhật ký `updateLanguageCoach` |
 | Tổng quan | `GET /dashboard`, `GET /alerts`, `GET /analytics?from=&to=` (ADMIN-005), `GET /reports?period=7d\|30d\|90d`, `GET /ai`, `GET /logs`, `GET /roles`, `GET|PUT /roles/:role/permissions` |
 | Người dùng | `GET /users`, `POST /users`, `GET /users/:id`, `PATCH /users/:id` (`fullname`, `email`, `phone`, `image`, `role`, `status`, `suspendReason`, `suspendDays`, `restoreNote`), `PATCH /users/:id/role` (`role`; không đổi được của chính mình), `POST /users/:id/suspend` (`reason`, `days?`), `POST /users/:id/restore` (`note?`), `GET /users/:id/suspensions` (lịch sử kiểm duyệt, ADMIN-006), `DELETE /users/:id` (xóa mềm), `POST /users/bulk-status` (`ids`, `status`, `suspendReason`, `suspendDays`) |
 | Chuyến đi | `GET /trips` (kèm `visibility`, `likes`, `saves`), `GET /trips/:id`, `POST /trips/:id/unpublish` (gỡ bài viết), `DELETE /trips/:id` (xóa mềm) |

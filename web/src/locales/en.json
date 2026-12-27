@@ -199,7 +199,8 @@
     "searchGlobalHint": "Trips, posts, people and places",
     "quickFood": "Menu",
     "quickAccessibility": "Accessibility",
-    "quickCulture": "Culture"
+    "quickCulture": "Culture",
+    "quickLanguage": "Speak"
   },
   "assistant": {
     "welcome1": "Hi, I'm Aloca, your travel assistant. I can help you plan a trip, suggest destinations and hotels, or answer any travel question.",
@@ -1854,7 +1855,8 @@
       "disruptions": "Disruption recovery",
       "food": "Menu intelligence",
       "accessibility": "Accessibility",
-      "cultural": "Culture guide"
+      "cultural": "Culture guide",
+      "languageCoach": "Language coach"
     },
     "layout": {
       "home": "Admin",
@@ -2766,7 +2768,8 @@
         "updateDisruptionAssistant": "Updated disruption assistant settings",
         "updateFoodIntelligence": "Updated menu intelligence settings",
         "updateAccessibility": "Changed the accessibility assistant",
-        "updateCultural": "Changed the culture guide"
+        "updateCultural": "Changed the culture guide",
+        "updateLanguageCoach": "Updated language coach"
       }
     },
     "rolesPage": {
@@ -3068,6 +3071,22 @@
           "daily": "Per day",
           "failures": "Errors",
           "settings": "Settings"
+        }
+      },
+      "languageCoach": {
+        "title": "Language coach report",
+        "on": "On",
+        "off": "Off",
+        "sections": {
+          "stats": "Statistics",
+          "daily": "Per day",
+          "failures": "Errors",
+          "settings": "Settings"
+        },
+        "columns": {
+          "section": "Section",
+          "name": "Name",
+          "value": "Value"
         }
       }
     },
@@ -3380,6 +3399,86 @@
       },
       "delete": "Delete {{name}}",
       "confirmDelete": "Delete"
+    },
+    "languageCoach": {
+      "title": "Language coach",
+      "description": "Scenarios, prompts, languages, limits and AI usage (AI-013).",
+      "period": "Period",
+      "periodDays": "Last {{count}} days",
+      "privacy": "Conversations are private and never shown here. Usage rows are kept for {{days}} days.",
+      "stats": {
+        "requests": "AI requests",
+        "sessions": "Sessions",
+        "completedSessions": "Completed sessions",
+        "answers": "Answers checked",
+        "activeUsers": "Active learners",
+        "failureRate": "Failure rate",
+        "rateLimited": "Quota refusals",
+        "latency": "Average response time"
+      },
+      "none": "No data",
+      "seconds": "{{value}} s",
+      "provider": "AI provider: {{name}} ({{status}})",
+      "ready": "configured",
+      "missing": "not configured",
+      "daily": "AI requests per day",
+      "failures": "AI errors",
+      "noFailures": "No errors in this period.",
+      "failureCode": "Error",
+      "count": "Count",
+      "confirmDelete": "Delete",
+      "categories": {
+        "airport": "Airport",
+        "hotel": "Hotel",
+        "dining": "Dining",
+        "shopping": "Shopping",
+        "directions": "Directions",
+        "transport": "Transport",
+        "emergency": "Emergency",
+        "social": "Social"
+      },
+      "settings": {
+        "title": "Coach settings",
+        "hint": "Languages, difficulty levels, limits and model.",
+        "saved": "Settings saved",
+        "enabled": "Language coach switched on",
+        "targetLanguages": "Practice languages",
+        "levels": "Difficulty levels",
+        "instruction": "AI instruction for {{level}}",
+        "preferredModel": "Preferred model",
+        "defaultModel": "Server default",
+        "hourlyLimit": "AI requests per hour",
+        "dailyLimit": "AI requests per day",
+        "timeoutSeconds": "Timeout (seconds)",
+        "maxTurns": "Answers per session"
+      },
+      "scenarios": {
+        "title": "Scenarios",
+        "hint": "Predefined scenarios can be edited or switched off, not deleted.",
+        "form": "Scenario form",
+        "addTitle": "New scenario",
+        "editTitle": "Edit scenario",
+        "add": "Add scenario",
+        "name": "Name",
+        "nameVi": "Name (Vietnamese)",
+        "description": "Description",
+        "descriptionVi": "Description (Vietnamese)",
+        "category": "Category",
+        "difficulty": "Difficulty",
+        "languages": "Supported languages (none = all)",
+        "allLanguages": "All languages",
+        "promptTemplate": "Prompt template",
+        "promptHint": "Describe the role the AI plays and the situation (20 to 2000 characters).",
+        "usage": "{{sessions}} sessions, {{completed}} completed",
+        "active": "On",
+        "off": "Off",
+        "switchOn": "Switch on",
+        "switchOff": "Switch off",
+        "edit": "Edit {{name}}",
+        "delete": "Delete {{name}}",
+        "deleteTitle": "Delete this scenario?",
+        "deleteText": "\"{{name}}\" is removed. Past sessions stay in learners' history."
+      }
     }
   },
   "route": {
@@ -4154,6 +4253,97 @@
       "invalidDates": "Check the travel dates.",
       "invalidList": "At most 15 items of 120 characters each.",
       "notFound": "This no longer exists.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "languageCoach": {
+    "title": "Language coach",
+    "disclaimer": "AI practice feedback can be wrong. It is not an official language certificate or proficiency score.",
+    "emergencyNote": "This is practice only: in a real emergency, call the local emergency number.",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "setup": {
+      "title": "Set up a practice",
+      "scenario": "Choose a situation",
+      "source": "Your language",
+      "target": "Language to practise",
+      "level": "Difficulty",
+      "start": "Start practising",
+      "starting": "Starting…",
+      "empty": "No scenario is available right now."
+    },
+    "session": {
+      "conversation": "Conversation",
+      "reply": "Your reply",
+      "answer": "Answer in the language you practise",
+      "send": "Send",
+      "checking": "Checking…",
+      "hint": "Hint",
+      "turns": "{{count}} of {{max}} answers",
+      "finish": "End session",
+      "completed": "Session completed. Well done!",
+      "restart": "Restart",
+      "restartTitle": "Restart this scenario?",
+      "restartActive": "This unfinished conversation will be deleted and a new one started.",
+      "restartDone": "A new conversation starts. This one stays in your history.",
+      "showTranslation": "Show translation",
+      "hideTranslation": "Hide translation",
+      "vocabulary": "Words from this session"
+    },
+    "feedback": {
+      "title": "Feedback",
+      "grammar": "Grammar",
+      "noMistakes": "No grammar mistake found.",
+      "natural": "More natural",
+      "alternatives": "You could also say",
+      "vocabulary": "Vocabulary",
+      "pronunciation": "Pronunciation"
+    },
+    "progress": {
+      "open": "History & progress",
+      "title": "Learning progress",
+      "completedSessions": "Completed",
+      "practiceDays": "Practice days (30d)",
+      "streak": "Day streak",
+      "frequency": "Last 30 days",
+      "day": "{{date}}: {{count}} answers",
+      "scenarios": "Completed scenarios",
+      "noScenarios": "Nothing completed yet.",
+      "times": "{{count}} times",
+      "repeat": "Practise again",
+      "vocabulary": "Vocabulary learned",
+      "noVocabulary": "Words from your sessions appear here."
+    },
+    "history": {
+      "title": "Practice history",
+      "empty": "No session yet.",
+      "active": "In progress",
+      "completed": "Completed",
+      "continue": "Continue",
+      "review": "Review",
+      "delete": "Delete the {{name}} session",
+      "deleteTitle": "Delete this session?",
+      "confirmDelete": "Delete",
+      "newer": "Newer",
+      "older": "Older"
+    },
+    "errors": {
+      "disabled": "The language coach is switched off right now.",
+      "rateLimited": "You have used up your practice quota. Try again in {{minutes}} minutes.",
+      "provider": "The AI could not answer. Your text is kept, please try again.",
+      "invalidMessage": "Write between 1 and 500 characters.",
+      "invalidLanguage": "This language is not offered for the scenario.",
+      "sameLanguage": "Choose a language other than your own.",
+      "invalidLevel": "This difficulty is not offered.",
+      "completed": "This session has ended.",
+      "full": "This session reached its last turn. End it or restart.",
+      "busy": "Your previous answer is still being checked.",
+      "scenarioUnavailable": "This scenario is no longer available.",
+      "nothingToComplete": "Answer at least once before ending the session.",
+      "notFound": "This session does not exist.",
       "generic": "Something went wrong. Please try again."
     }
   }

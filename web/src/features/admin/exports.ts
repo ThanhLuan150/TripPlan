@@ -5,6 +5,7 @@ import type {DisruptionOverview} from './disruptions/types';
 import type {FoodOverview} from './food/types';
 import type {AccessibilityOverview} from './accessibility/types';
 import type {CulturalOverview} from './cultural/types';
+import type {CoachOverview} from './language/types';
 import type {TravelAssistantOverview} from './travelAssistant/types';
 import type {AdminActivityLog, AdminAnalytics, AdminReport, AdminReportedComment, AdminUser, ReportPeriod} from './types';
 
@@ -364,6 +365,37 @@ export const culturalTable = (data: CulturalOverview, t: TFunction, format: Admi
       setting('blockedTerms', settings.blockedTerms.join(', ')),
       setting('preferredModel', settings.preferredModel || t('admin.cultural.settings.defaultModel')),
       ...(['hourlyLimit', 'dailyLimit', 'timeoutSeconds', 'cacheDays'] as const).map(key => setting(key, format.number(settings[key]))),
+    ],
+  };
+};
+
+// AI-013: counts and settings of the language coach (never a conversation or who practised)
+export const languageCoachTable = (data: CoachOverview, t: TFunction, format: AdminFormat, language: string): PdfTable => {
+  const {stats, settings} = data;
+  const section = (key: string) => t(`admin.export.languageCoach.sections.${key}`);
+  const stat = (key: string, value: string): PdfCell[] => [section('stats'), t(`admin.languageCoach.stats.${key}`), value];
+  const setting = (key: string, value: string): PdfCell[] => [section('settings'), t(`admin.languageCoach.settings.${key}`), value];
+  return {
+    title: t('admin.export.languageCoach.title'),
+    subtitle: t('admin.languageCoach.periodDays', {count: data.period.days}),
+    lang: pdfLang(language),
+    columns: ['section', 'name', 'value'].map(key => t(`admin.export.languageCoach.columns.${key}`)),
+    rows: [
+      stat('requests', format.number(stats.requests.total)),
+      stat('sessions', format.number(stats.sessions)),
+      stat('completedSessions', format.number(stats.completedSessions)),
+      stat('answers', format.number(stats.answers)),
+      stat('activeUsers', format.number(stats.activeUsers)),
+      stat('rateLimited', format.number(stats.requests.rateLimited)),
+      stat('failureRate', stats.failureRate === null ? '' : format.percent(stats.failureRate)),
+      stat('latency', stats.avgLatencyMs === null ? '' : `${(stats.avgLatencyMs / 1000).toFixed(1)} s`),
+      ...data.daily.map(point => [section('daily'), format.day(point.date), format.number(point.total)]),
+      ...data.failures.map(row => [section('failures'), t(`admin.travelAssistant.codes.${row.code}`, {defaultValue: row.code}), format.number(row.count)]),
+      setting('enabled', t(settings.enabled ? 'admin.export.languageCoach.on' : 'admin.export.languageCoach.off')),
+      setting('targetLanguages', settings.targetLanguages.join(', ')),
+      setting('levels', settings.levels.filter(level => level.enabled).map(level => t(`languageCoach.levels.${level.key}`)).join(', ')),
+      setting('preferredModel', settings.preferredModel || t('admin.languageCoach.settings.defaultModel')),
+      ...(['hourlyLimit', 'dailyLimit', 'timeoutSeconds', 'maxTurns'] as const).map(key => setting(key, format.number(settings[key]))),
     ],
   };
 };

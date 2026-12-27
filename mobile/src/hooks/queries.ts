@@ -29,6 +29,12 @@ export const queryKeys = {
   videos: ['videos'] as const,
   ranking: (period: RankingPeriod) => ['ranking', period] as const,
   trips: ['trips'] as const,
+  // AI-013: language coach
+  coachCatalogue: ['coach', 'catalogue'] as const,
+  coachSession: (id: string) => ['coach', 'session', id] as const,
+  coachHistory: ['coach', 'history'] as const,
+  coachHistoryPage: (page: number) => ['coach', 'history', page] as const,
+  coachProgress: ['coach', 'progress'] as const,
   // AI-012: cultural guides, questions and history
   culturalOptions: ['cultural', 'options'] as const,
   culturalTrip: (id: string) => ['cultural', 'trip', id] as const,

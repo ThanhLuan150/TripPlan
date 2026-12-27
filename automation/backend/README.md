@@ -35,6 +35,7 @@ set the AI answer, switch the rate limits on, take the database away.
 | `disruption.cy.ts` | travel disruption recovery (AI-009) on the real database with the AI stubbed: report and its validation, impact analysis (invented places dropped), only applicable scenarios with previews, apply / undo only with `confirm: true`, history, stale options (`ITINERARY_CHANGED`), isolation from strangers and admins, admin totals without content, hourly quota and switch off |
 | `foodIntelligence.cy.ts` | food and menu intelligence (AI-010) on the real database and file storage with the AI stubbed: upload and analysis, missing / non-image / unreadable photo, guessed ingredients never shown as printed, private photo, preferences and incompatibilities, questions, saved dishes, admin totals, hourly quota and switch off |
 | `cultural.cy.ts` | cultural guide (AI-012) with the AI stubbed: source attribution, no "law" without an official source, saved guides, private history, revoking a source, switch off |
+| `languageCoach.cy.ts` | language coach (AI-013) with the AI stubbed: start, answer, complete, review, privacy, progress, admin scenarios and switch off |
 | `accessibility.cy.ts` | accessibility assistant (AI-011) with the AI stubbed and map data off: private preferences, facts from verified sources only, unknown places, comparison, switch off, admin counts |
 | `errors.cy.ts` | error format, CORS, the database going down |
 | `limits.cy.ts` | the 429 rate limit of the sign-in routes |

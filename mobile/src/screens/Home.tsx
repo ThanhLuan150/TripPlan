@@ -183,6 +183,13 @@ export default function Home() {
                 onPress: () => navigation.navigate('Culture'),
               },
               {
+                label: t('home.quickLanguage'),
+                icon: 'language',
+                color: '#C026D3',
+                background: '#FAE8FF',
+                onPress: () => navigation.navigate('LanguageCoach'),
+              },
+              {
                 label: t('home.quickSaved'),
                 icon: 'bookmark',
                 color: '#059669',

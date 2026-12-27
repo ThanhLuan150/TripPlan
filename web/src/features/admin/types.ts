@@ -345,7 +345,8 @@ export type LogAction =
   | 'updateDisruptionAssistant'
   | 'updateFoodIntelligence'
   | 'updateAccessibility'
-  | 'updateCultural';
+  | 'updateCultural'
+  | 'updateLanguageCoach';
 
 export interface AdminActivityLog {
   id: string;

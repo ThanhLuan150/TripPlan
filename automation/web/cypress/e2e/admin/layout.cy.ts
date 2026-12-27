@@ -16,6 +16,7 @@ const pages: [string, string][] = [
   ['/admin/roles', 'admin.rolesPage.title'],
   ['/admin/disruptions', 'admin.disruptions.title'],
   ['/admin/cultural', 'admin.cultural.title'],
+  ['/admin/language-coach', 'admin.languageCoach.title'],
   ['/admin/settings', 'admin.settings.title'],
 ];
 

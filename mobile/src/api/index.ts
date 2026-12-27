@@ -2336,3 +2336,107 @@ export const culturalApi = {
     await api.delete(`${CULTURAL}/history/${id}`);
   },
 };
+
+// AI-013 AI Language Roleplay Coach
+export type CoachLevel = 'beginner' | 'intermediate' | 'advanced';
+
+export interface CoachScenario {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  difficulty: CoachLevel;
+  supportedLanguages: string[];
+}
+
+export interface CoachCatalogue {
+  enabled: boolean;
+  scenarios: CoachScenario[];
+  targetLanguages: {code: string; name: string}[];
+  sourceLanguages: {code: string; name: string}[];
+  levels: CoachLevel[];
+  limits: {maxMessage: number; maxTurns: number};
+}
+
+export interface CoachWord {
+  term: string;
+  meaning: string;
+  example: string;
+}
+
+export interface CoachFeedback {
+  comment: string;
+  grammar: {original: string; correction: string; explanation: string}[];
+  natural: string[];
+  alternatives: string[];
+  vocabulary: CoachWord[];
+  pronunciation: {term: string; guide: string}[];
+}
+
+export interface CoachMessage {
+  id: string;
+  role: 'assistant' | 'user';
+  content: string;
+  translation: string;
+  hint: string;
+  feedback: CoachFeedback | null;
+}
+
+export interface CoachSessionHead {
+  id: string;
+  scenarioId: string;
+  scenarioName: string;
+  category: string;
+  sourceLanguage: string;
+  targetLanguage: string;
+  proficiencyLevel: CoachLevel;
+  status: 'active' | 'completed';
+  turnCount: number;
+  startedAt: string;
+}
+
+export interface CoachSession extends CoachSessionHead {
+  maxTurns: number;
+  vocabulary: CoachWord[];
+  messages: CoachMessage[];
+}
+
+export interface CoachProgress {
+  completedSessions: number;
+  practiceDays: number;
+  streak: number;
+  scenarios: {scenarioId: string; name: string; count: number}[];
+  calendar: {date: string; answers: number}[];
+  vocabulary: (CoachWord & {language: string})[];
+}
+
+export interface CoachStartInput {
+  scenarioId: string;
+  targetLanguage: string;
+  sourceLanguage: string;
+  proficiencyLevel: CoachLevel;
+}
+
+const COACH = '/language-coach';
+
+export const coachApi = {
+  catalogue: async () => (await api.get<CoachCatalogue>(`${COACH}/scenarios`)).data,
+  start: async (input: CoachStartInput) =>
+    (await api.post<{session: CoachSession}>(`${COACH}/sessions`, input, {timeout: AI_TIMEOUT_MS})).data.session,
+  session: async (id: string) => (await api.get<{session: CoachSession}>(`${COACH}/sessions/${id}`)).data.session,
+  sessions: async (page: number) =>
+    (await api.get<{sessions: CoachSessionHead[]; hasMore: boolean}>(`${COACH}/sessions`, {params: {page}})).data,
+  send: async (id: string, content: string) =>
+    (
+      await api.post<{messages: CoachMessage[]; session: Omit<CoachSession, 'messages'>}>(
+        `${COACH}/sessions/${id}/messages`,
+        {content},
+        {timeout: AI_TIMEOUT_MS},
+      )
+    ).data,
+  complete: async (id: string) => (await api.post<{session: CoachSession}>(`${COACH}/sessions/${id}/complete`)).data.session,
+  remove: async (id: string) => {
+    await api.delete(`${COACH}/sessions/${id}`);
+  },
+  progress: async () => (await api.get<CoachProgress>(`${COACH}/progress`)).data,
+};

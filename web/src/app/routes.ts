@@ -32,6 +32,9 @@ export const routes = {
   CulturalScreen: '/culture', // AI-012 cultural guide of a destination (?destination= or ?trip=)
   CulturalGuideScreen: (id: string) => `/culture/guides/${id}`, // AI-012 one guide
   CulturalAsk: '/culture/ask', // AI-012 questions and history
+  LanguageCoach: '/language-coach', // AI-013 pick a roleplay (?scenario=&target=&level=)
+  LanguageCoachSession: (id: string) => `/language-coach/sessions/${id}`, // AI-013 one conversation
+  LanguageCoachProgress: '/language-coach/progress', // AI-013 history, progress, vocabulary
   Explore: '/explore', // public trips of everyone
   Recommend: '/assistant/recommend', // AI destination suggestions
   PublicTrip: (id: string) => `/trip/${id}`, // public, read only view of a public trip
@@ -73,6 +76,7 @@ export const adminRoutes = {
   foodIntelligence: '/admin/food-intelligence',
   accessibility: '/admin/accessibility',
   cultural: '/admin/cultural',
+  languageCoach: '/admin/language-coach',
   videos: '/admin/videos',
   home: '/admin/home',
   notifications: '/admin/notifications',
