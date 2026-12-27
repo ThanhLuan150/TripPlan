@@ -176,6 +176,13 @@ export default function Home() {
                 onPress: () => navigation.navigate('Accessibility'),
               },
               {
+                label: t('home.quickLandmark'),
+                icon: 'camera',
+                color: '#DB2777',
+                background: '#FCE7F3',
+                onPress: () => navigation.navigate('Landmarks'),
+              },
+              {
                 label: t('home.quickCulture'),
                 icon: 'earth',
                 color: '#4F46E5',

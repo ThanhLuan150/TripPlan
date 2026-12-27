@@ -200,7 +200,8 @@
     "quickFood": "Thực đơn",
     "quickAccessibility": "Tiếp cận",
     "quickCulture": "Văn hóa",
-    "quickLanguage": "Giao tiếp"
+    "quickLanguage": "Giao tiếp",
+    "quickLandmark": "Địa danh"
   },
   "assistant": {
     "welcome1": "Xin chào, tôi là Aloca, trợ lý du lịch của bạn. Tôi có thể giúp bạn lên kế hoạch cho chuyến đi, giới thiệu điểm đến, giới thiệu khách sạn hoặc trả lời bất kỳ câu hỏi nào liên quan đến du lịch.",
@@ -1850,7 +1851,8 @@
       "food": "Đọc thực đơn",
       "accessibility": "Tiếp cận",
       "cultural": "Cẩm nang văn hóa",
-      "languageCoach": "Luyện giao tiếp AI"
+      "languageCoach": "Luyện giao tiếp AI",
+      "landmarks": "Địa danh"
     },
     "layout": {
       "home": "Quản trị",
@@ -2778,7 +2780,8 @@
         "updateFoodIntelligence": "Đã cập nhật cài đặt đọc thực đơn",
         "updateAccessibility": "Thay đổi trợ lý tiếp cận",
         "updateCultural": "Thay đổi cẩm nang văn hóa",
-        "updateLanguageCoach": "Cập nhật luyện giao tiếp AI"
+        "updateLanguageCoach": "Cập nhật luyện giao tiếp AI",
+        "updateLandmarks": "Thay đổi nhận diện địa danh"
       }
     },
     "rolesPage": {
@@ -3098,6 +3101,22 @@
           "name": "Tên",
           "value": "Giá trị"
         }
+      },
+      "landmarks": {
+        "title": "Nhận diện địa danh",
+        "sections": {
+          "stats": "Sử dụng",
+          "daily": "Theo ngày",
+          "failures": "Lỗi",
+          "settings": "Cài đặt"
+        },
+        "columns": {
+          "section": "Phần",
+          "name": "Tên",
+          "value": "Giá trị"
+        },
+        "on": "Bật",
+        "off": "Tắt"
       }
     },
     "commentModeration": {
@@ -3484,6 +3503,77 @@
         "delete": "Xóa {{name}}",
         "deleteTitle": "Xóa tình huống này?",
         "deleteText": "Xóa \"{{name}}\". Các buổi đã luyện vẫn còn trong lịch sử người học."
+      }
+    },
+    "landmarks": {
+      "title": "Nhận diện địa danh",
+      "description": "Mức sử dụng, yêu cầu lỗi, nhà cung cấp AI, giới hạn và nguồn đáng tin cậy.",
+      "period": "Khoảng thời gian",
+      "periodDays": "{{count}} ngày qua",
+      "privacy": "Chỉ có số liệu và mã lỗi, không có ảnh, địa danh hay người dùng. Số liệu được giữ {{days}} ngày.",
+      "provider": "Nhà cung cấp AI: {{name}} ({{status}})",
+      "ready": "sẵn sàng",
+      "missing": "chưa cấu hình",
+      "none": "—",
+      "seconds": "{{value}} giây",
+      "daily": "Yêu cầu mỗi ngày",
+      "failures": "Lỗi theo nguyên nhân",
+      "failureCode": "Nguyên nhân",
+      "count": "Số lượng",
+      "noFailures": "Không có yêu cầu lỗi.",
+      "recent": "Yêu cầu lỗi gần đây",
+      "time": "Thời gian",
+      "kind": "Loại yêu cầu",
+      "kinds": {
+        "analyze": "Nhận diện",
+        "question": "Câu hỏi"
+      },
+      "stats": {
+        "analyses": "Lượt nhận diện",
+        "questions": "Câu hỏi",
+        "activeUsers": "Người dùng",
+        "storedImages": "Ảnh đang lưu",
+        "failureRate": "Tỉ lệ lỗi",
+        "unknown": "Không nhận ra",
+        "rateLimited": "Vượt giới hạn",
+        "latency": "Thời gian trung bình"
+      },
+      "settings": {
+        "title": "Nhà cung cấp và giới hạn",
+        "hint": "Thay đổi áp dụng từ yêu cầu tiếp theo.",
+        "enabled": "Bật nhận diện địa danh",
+        "wikipediaEnabled": "Dùng Wikipedia làm nguồn tham khảo",
+        "preferredModel": "Mô hình AI ưu tiên",
+        "defaultModel": "Mặc định của máy chủ",
+        "hourlyLimit": "Yêu cầu mỗi người mỗi giờ",
+        "dailyLimit": "Yêu cầu mỗi người mỗi ngày",
+        "timeoutSeconds": "Thời gian chờ AI (giây)",
+        "maxImageMb": "Ảnh lớn nhất (MB)",
+        "retentionDays": "Giữ ảnh (ngày)",
+        "maxCandidates": "Số kết quả tối đa mỗi ảnh",
+        "saved": "Đã lưu cài đặt"
+      },
+      "sources": {
+        "title": "Nguồn đáng tin cậy",
+        "hint": "Thông tin đã kiểm duyệt mà AI được phép nêu về các địa danh đã chỉ định. Thu hồi nguồn sẽ gỡ các nội dung dựa vào nó.",
+        "empty": "Chưa có nguồn nào.",
+        "name": "Tên nguồn",
+        "publisher": "Đơn vị phát hành",
+        "url": "Liên kết (http…)",
+        "landmarks": "Tên địa danh, mỗi dòng một tên",
+        "information": "Thông tin được duyệt",
+        "add": "Thêm nguồn",
+        "save": "Lưu thay đổi",
+        "editTitle": "Sửa nguồn",
+        "editNamed": "Sửa {{name}}",
+        "deleteNamed": "Xóa {{name}}",
+        "active": "Đang dùng",
+        "revoked": "Đã thu hồi",
+        "revoke": "Thu hồi",
+        "restore": "Khôi phục",
+        "deleteTitle": "Xóa nguồn?",
+        "deleteText": "{{name}} và các nội dung dựa vào nó sẽ không còn hiển thị.",
+        "confirmDelete": "Xóa"
       }
     }
   },
@@ -4348,5 +4438,105 @@
       "notFound": "Không tìm thấy buổi luyện này.",
       "generic": "Đã có lỗi. Vui lòng thử lại."
     }
+  },
+  "landmarks": {
+    "title": "Địa danh",
+    "openFromTrip": "Địa danh",
+    "intro": "Chụp hoặc tải ảnh lên để biết đó là địa danh nào và tìm hiểu về nó.",
+    "disclaimer": "Nhận diện bằng AI có thể sai. Hãy xem nguồn và kiểm tra giờ mở cửa, quy định với nơi tham quan.",
+    "confidence": "Độ tin cậy {{level}} ({{percent}}%)",
+    "levels": {
+      "high": "cao",
+      "medium": "trung bình",
+      "low": "thấp"
+    },
+    "retry": "Thử lại",
+    "noDetails": "Không tìm thấy thông tin đáng tin cậy về nơi này nên không có phần mô tả.",
+    "sections": {
+      "historicalBackground": "Lịch sử",
+      "culturalSignificance": "Ý nghĩa văn hóa",
+      "architecture": "Kiến trúc",
+      "interestingFacts": "Điều thú vị",
+      "visitorInfo": "Thông tin tham quan"
+    },
+    "nearby": "Địa điểm lân cận",
+    "meters": "{{count}} m",
+    "sources": "Nguồn tham khảo",
+    "upload": {
+      "title": "Nhận diện địa danh",
+      "camera": "Chụp ảnh",
+      "choose": "Chọn ảnh",
+      "preview": "Xem trước ảnh",
+      "rules": "JPEG, PNG hoặc WEBP tối đa {{max}} MB. Ảnh chỉ mình bạn xem được và bị xóa sau {{days}} ngày.",
+      "uploading": "Đang tải lên… {{percent}}%",
+      "recognising": "Đang tìm địa danh và nguồn thông tin…",
+      "progress": "Tiến trình nhận diện",
+      "analyze": "Nhận diện",
+      "analyzing": "Đang nhận diện…"
+    },
+    "history": {
+      "title": "Lịch sử nhận diện",
+      "empty": "Chưa nhận diện ảnh nào.",
+      "likely": "{{name}}",
+      "possibly": "Có thể là {{name}}",
+      "completed": "Đã nhận diện",
+      "unknown": "Không nhận ra địa danh",
+      "failed": "Nhận diện thất bại",
+      "processing": "Đang xử lý",
+      "delete": "Xóa lần nhận diện ngày {{date}}",
+      "deleteTitle": "Xóa lần nhận diện này?",
+      "deleteText": "Ảnh, kết quả và các câu hỏi sẽ bị xóa. Địa danh đã lưu vẫn còn.",
+      "deleteConfirm": "Xóa",
+      "newer": "Mới hơn",
+      "older": "Cũ hơn"
+    },
+    "result": {
+      "title": "Kết quả",
+      "photo": "Ảnh của bạn",
+      "certain": "Đây có vẻ là",
+      "unsure": "Có thể là — chúng tôi chưa chắc chắn",
+      "several": "Có thể là một trong những nơi sau",
+      "possible": "Đây là kết quả có khả năng, chưa phải xác nhận chắc chắn.",
+      "unknown": "Không nhận ra địa danh nào trong ảnh. Hãy thử góc khác hoặc chụp rộng hơn.",
+      "failed": "Không phân tích được ảnh này.",
+      "another": "Thử ảnh khác"
+    },
+    "chat": {
+      "title": "Hỏi về nơi này",
+      "label": "Câu hỏi của bạn",
+      "send": "Hỏi",
+      "thinking": "Đang tra cứu nguồn…",
+      "notFound": "Nguồn đáng tin cậy không có câu trả lời cho câu hỏi này.",
+      "suggestions": {
+        "built": "Công trình này được xây khi nào?",
+        "famous": "Vì sao nơi này nổi tiếng?",
+        "events": "Nơi đây từng diễn ra sự kiện lịch sử nào?",
+        "nearby": "Gần đây còn gì để tham quan?",
+        "visit": "Cần biết gì trước khi đến?"
+      }
+    },
+    "saved": {
+      "title": "Địa danh đã lưu",
+      "add": "Lưu vào bộ sưu tập",
+      "remove": "Bỏ khỏi bộ sưu tập",
+      "empty": "Chưa lưu địa danh nào.",
+      "removeNamed": "Xóa {{name}}",
+      "removeTitle": "Xóa khỏi bộ sưu tập?",
+      "removeText": "{{name}} sẽ không còn được lưu.",
+      "removeConfirm": "Xóa"
+    },
+    "errors": {
+      "disabled": "Tính năng nhận diện địa danh đang tạm tắt.",
+      "imageType": "Chỉ nhận ảnh JPEG, PNG hoặc WEBP.",
+      "imageMissing": "Hãy chọn ảnh trước.",
+      "imageTooLarge": "Ảnh lớn hơn {{max}} MB.",
+      "timeout": "AI phản hồi quá lâu, hãy thử lại.",
+      "provider": "Dịch vụ AI chưa trả lời được, hãy thử lại sau giây lát.",
+      "rateLimited": "Bạn đã đạt giới hạn. Thử lại sau {{minutes}} phút.",
+      "collectionFull": "Bộ sưu tập đã đầy.",
+      "notFound": "Mục này không còn tồn tại.",
+      "generic": "Có lỗi xảy ra, hãy thử lại."
+    },
+    "clue": "AI quan sát từ ảnh: {{clue}}"
   }
 }

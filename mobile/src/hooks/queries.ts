@@ -35,6 +35,11 @@ export const queryKeys = {
   coachHistory: ['coach', 'history'] as const,
   coachHistoryPage: (page: number) => ['coach', 'history', page] as const,
   coachProgress: ['coach', 'progress'] as const,
+  // AI-014: everything under `landmarks` is read again after a change
+  landmarks: ['landmarks'] as const,
+  landmarkHistory: (page: number) => ['landmarks', 'history', page] as const,
+  landmarkRecognition: (id: string) => ['landmarks', 'recognition', id] as const,
+  landmarkSaved: ['landmarks', 'saved'] as const,
   // AI-012: cultural guides, questions and history
   culturalOptions: ['cultural', 'options'] as const,
   culturalTrip: (id: string) => ['cultural', 'trip', id] as const,

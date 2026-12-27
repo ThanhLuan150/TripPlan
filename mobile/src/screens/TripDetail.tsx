@@ -190,6 +190,13 @@ export default function TripDetail() {
         onPress={() => navigation.navigate('Culture', {tripId: id})}>
         <Ionicons name="earth-outline" size={20} color="#fff" />
       </TouchableOpacity>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={t('landmarks.openFromTrip')}
+        style={[styles.share, isOwner ? styles.landmark : styles.landmarkMember]}
+        onPress={() => navigation.navigate('Landmarks', {tripId: id})}>
+        <Ionicons name="camera-outline" size={20} color="#fff" />
+      </TouchableOpacity>
       {isOwner && (
         <TouchableOpacity
           accessibilityRole="button"
@@ -383,6 +390,8 @@ const styles = StyleSheet.create({
   accessibilityMember: {top: 328},
   culture: {top: 520},
   cultureMember: {top: 376},
+  landmark: {top: 568},
+  landmarkMember: {top: 424},
   sharedBanner: {
     flexDirection: 'row',
     alignItems: 'center',

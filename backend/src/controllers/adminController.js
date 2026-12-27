@@ -13,6 +13,7 @@ import foodAssistantService from "../services/foodAssistantService.js";
 import accessibilityAdminService from "../services/accessibilityAdminService.js";
 import culturalAdminService from "../services/culturalAdminService.js";
 import languageCoachAdminService from "../services/languageCoachAdminService.js";
+import landmarkAdminService from "../services/landmarkAdminService.js";
 import travelAssistantAdminService from "../services/travelAssistantAdminService.js";
 import travelAssistantSettingsService from "../services/travelAssistantSettingsService.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -95,6 +96,12 @@ export default {
     createLanguageScenario: ok((req) => languageCoachAdminService.createScenario(req.user, req.body)),
     updateLanguageScenario: ok((req) => languageCoachAdminService.updateScenario(req.user, req.params.id, req.body)),
     deleteLanguageScenario: ok((req) => languageCoachAdminService.removeScenario(req.user, req.params.id)),
+    landmarkOverview: ok((req) => landmarkAdminService.overview(req.query)),
+    updateLandmarkSettings: ok((req) => landmarkAdminService.updateSettings(req.user, req.body)),
+    landmarkSources: ok(() => landmarkAdminService.listSources()),
+    createLandmarkSource: ok((req) => landmarkAdminService.createSource(req.user, req.body)),
+    updateLandmarkSource: ok((req) => landmarkAdminService.updateSource(req.user, req.params.id, req.body)),
+    deleteLandmarkSource: ok((req) => landmarkAdminService.removeSource(req.user, req.params.id)),
     culturalOverview: ok((req) => culturalAdminService.overview(req.query)),
     updateCulturalSettings: ok((req) => culturalAdminService.updateSettings(req.user, req.body)),
     culturalSources: ok(() => culturalAdminService.listSources()),

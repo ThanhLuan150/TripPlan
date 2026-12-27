@@ -12,6 +12,7 @@ vi.mock("../../src/app.js", () => ({ default: { listen: mocks.listen } }));
 vi.mock("../../src/config/db.js", () => ({ connectDatabaseWithRetry: mocks.connectDatabaseWithRetry }));
 vi.mock("../../src/services/reminderScheduler.js", () => ({ startReminderScheduler: mocks.startReminderScheduler }));
 
+vi.mock("../../src/services/landmarkImageRetentionScheduler.js", () => ({ startLandmarkImageRetentionScheduler: vi.fn() }));
 vi.mock("../../src/services/menuImageRetentionScheduler.js", () => ({ startMenuImageRetentionScheduler: mocks.startMenuImageRetentionScheduler }));
 
 describe("server", () => {

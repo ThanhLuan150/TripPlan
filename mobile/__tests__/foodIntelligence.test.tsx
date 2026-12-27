@@ -1,5 +1,5 @@
 // AI-010: capture or pick a menu, the results, dish detail and questions, saved dishes and food preferences.
-import {Image, Platform, TextInput, TouchableOpacity} from 'react-native';
+import {Image, PermissionsAndroid, Platform, TextInput, TouchableOpacity} from 'react-native';
 import ImageCropPicker from 'react-native-image-crop-picker';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import {Dish, foodApi} from '../src/api';
@@ -169,6 +169,21 @@ describe('FoodMenu', () => {
     await act(async () => fail(httpError(422, {code: 'MENU_UNREADABLE'})));
     await flush();
     expect(alerts.at(-1).title).toBe(t('food.errors.unreadable'));
+  });
+
+  it('asks for the camera on Android and opens it only once allowed', async () => {
+    const os = Platform.OS;
+    Platform.OS = 'android';
+    const ask = jest.spyOn(PermissionsAndroid, 'request').mockResolvedValueOnce('denied').mockResolvedValueOnce('granted');
+    (launchCamera as jest.Mock).mockReset().mockResolvedValue({assets: [asset]});
+    const tree = await mount(<FoodMenu />);
+    await tap(tree, 'food.upload.camera');
+    expect(alerts.at(-1).title).toBe(t('food.errors.cameraDenied'));
+    expect(launchCamera).not.toHaveBeenCalled();
+    await tap(tree, 'food.upload.camera');
+    expect(ask).toHaveBeenCalledWith(PermissionsAndroid.PERMISSIONS.CAMERA);
+    expect(images(tree, 'food.upload.preview')[0].props.source).toEqual({uri: asset.uri});
+    Platform.OS = os;
   });
 
   it('ignores a cancelled choice and reports a picker error', async () => {

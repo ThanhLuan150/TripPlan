@@ -107,6 +107,14 @@ describe("analysing a menu photo", () => {
         expect(activityLogService.record).toHaveBeenCalledWith(expect.objectContaining({ action: "useAi", target: "menu analysis" }));
     });
 
+    it("asks the AI for, and records, the language of the person's app", async () => {
+        const res = await upload().set("Accept-Language", "ja-JP,ja;q=0.9");
+        expect(res.status).toBe(201);
+        expect(sendMessage.mock.calls[0][0][1].text).toContain('"translatedName" in Japanese');
+        expect(res.body.analysis.language).toBe("ja");
+        expect(store.state.analyses).toMatchObject([{ language: "ja" }]);
+    });
+
     it("can be linked to a trip the person may open, and only such a trip", async () => {
         expect((await upload(OWNER, JPEG, { tripPlanId: TRIP })).body.analysis.tripPlanId).toBe(TRIP);
         expect((await upload(OTHER, JPEG, { tripPlanId: TRIP })).status).toBe(404);

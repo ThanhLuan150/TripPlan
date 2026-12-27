@@ -2440,3 +2440,90 @@ export const coachApi = {
   },
   progress: async () => (await api.get<CoachProgress>(`${COACH}/progress`)).data,
 };
+
+// ---- AI-014 AI Landmark Recognition ----------------------------------------------------------------------------
+
+export const LANDMARK_SECTIONS = ['historicalBackground', 'culturalSignificance', 'architecture', 'interestingFacts', 'visitorInfo'] as const;
+
+export interface Landmark {
+  landmarkName: string;
+  location: string;
+  confidence: number;
+  confidenceLevel: 'high' | 'medium' | 'low';
+  description: string;
+  details: Record<(typeof LANDMARK_SECTIONS)[number], {text: string; sourceIds: string[]}[]>;
+  hasDetails: boolean;
+  nearby: {name: string; distanceM: number; url: string}[];
+  sourceReferences: {id: string; name: string; publisher: string; url: string}[];
+}
+
+export interface LandmarkCandidate extends Landmark {
+  id: string;
+  savedId: string | null;
+}
+
+export interface SavedLandmark extends Landmark {
+  id: string;
+  candidateId: string;
+}
+
+export interface LandmarkRecognition {
+  id: string;
+  status: 'processing' | 'completed' | 'unknown' | 'failed';
+  createdAt: string;
+  hasImage: boolean;
+}
+
+export interface LandmarkTurn {
+  id: string;
+  candidateId: string;
+  question: string;
+  answer: string;
+  grounded: boolean;
+}
+
+export interface LandmarkDetailResult {
+  recognition: LandmarkRecognition;
+  // false = never say the photo IS this landmark
+  certain: boolean;
+  candidates: LandmarkCandidate[];
+  conversation: LandmarkTurn[];
+}
+
+export interface LandmarkHistory {
+  recognitions: (LandmarkRecognition & {top: {landmarkName: string; confidence: number; certain: boolean} | null})[];
+  page: number;
+  pages: number;
+  limits: {enabled: boolean; maxImageMb: number; retentionDays: number};
+}
+
+export const landmarkApi = {
+  analyze: async (photo: MenuPhoto, tripPlanId?: string, onProgress?: (percent: number) => void) => {
+    const form = new FormData();
+    form.append('image', {uri: photo.uri, name: photo.fileName ?? 'landmark.jpg', type: photo.type ?? 'image/jpeg'} as unknown as Blob);
+    if (tripPlanId) {
+      form.append('tripPlanId', tripPlanId);
+    }
+    return (
+      await api.post<LandmarkDetailResult>('/landmark-recognition/analyze', form, {
+        headers: {'Content-Type': 'multipart/form-data'},
+        timeout: AI_TIMEOUT_MS,
+        onUploadProgress: event => event.total && onProgress?.(Math.round((event.loaded / event.total) * 100)),
+      })
+    ).data;
+  },
+  history: async (page = 1) => (await api.get<LandmarkHistory>('/landmark-recognition/history', {params: {page}})).data,
+  get: async (id: string) => (await api.get<LandmarkDetailResult>(`/landmark-recognition/${id}`)).data,
+  remove: async (id: string) => {
+    await api.delete(`/landmark-recognition/${id}`);
+  },
+  ask: async (id: string, candidateId: string, question: string) =>
+    (await api.post<{turn: LandmarkTurn}>(`/landmark-recognition/${id}/questions`, {candidateId, question}, {timeout: AI_TIMEOUT_MS})).data.turn,
+  save: async (id: string, candidateId: string) => {
+    await api.post(`/landmark-recognition/${id}/save`, {candidateId});
+  },
+  saved: async () => (await api.get<{landmarks: SavedLandmark[]}>('/landmark-recognition/saved')).data.landmarks,
+  unsave: async (savedId: string) => {
+    await api.delete(`/landmark-recognition/saved/${savedId}`);
+  },
+};

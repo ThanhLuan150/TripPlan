@@ -43,6 +43,10 @@ import AccessibilityPreferences from '../screens/AccessibilityPreferences';
 import AccessibilityPlace from '../screens/AccessibilityPlace';
 import AccessibilityResult from '../screens/AccessibilityResult';
 import AccessibilityCompare from '../screens/AccessibilityCompare';
+import Landmarks from '../screens/Landmarks';
+import LandmarkResult from '../screens/LandmarkResult';
+import LandmarkDetail from '../screens/LandmarkDetail';
+import LandmarkSaved from '../screens/LandmarkSaved';
 import Culture from '../screens/Culture';
 import CultureGuide from '../screens/CultureGuide';
 import CultureAsk from '../screens/CultureAsk';
@@ -99,6 +103,11 @@ export type RootStackParams = {
   LanguageCoach: {scenarioId?: string; targetLanguage?: string; level?: 'beginner' | 'intermediate' | 'advanced'} | undefined;
   LanguageSession: {id: string};
   LanguageProgress: undefined;
+  // AI-014: landmark recognition, its candidates, one landmark and the collection
+  Landmarks: {tripId?: string} | undefined;
+  LandmarkResult: {id: string};
+  LandmarkDetail: {id: string; candidateId: string};
+  LandmarkSaved: undefined;
   // AI-012: the cultural guide
   Culture: {tripId?: string; destination?: string} | undefined;
   CultureGuide: {id: string};
@@ -242,6 +251,10 @@ export default function RootNavigator() {
           <Stack.Screen name="AccessibilityPlace" component={AccessibilityPlace} />
           <Stack.Screen name="AccessibilityResult" component={AccessibilityResult} />
           <Stack.Screen name="AccessibilityCompare" component={AccessibilityCompare} />
+          <Stack.Screen name="Landmarks" component={Landmarks} />
+          <Stack.Screen name="LandmarkResult" component={LandmarkResult} />
+          <Stack.Screen name="LandmarkDetail" component={LandmarkDetail} />
+          <Stack.Screen name="LandmarkSaved" component={LandmarkSaved} />
           <Stack.Screen name="Culture" component={Culture} />
           <Stack.Screen name="CultureGuide" component={CultureGuide} />
           <Stack.Screen name="CultureAsk" component={CultureAsk} />

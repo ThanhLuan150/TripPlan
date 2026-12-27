@@ -299,6 +299,13 @@ describe('TripDetailPage', () => {
     expect(await currentPath()).toBe('/accessibility');
   });
 
+  it('opens landmark recognition for the trip (AI-014)', async () => {
+    const user = userEvent.setup();
+    render();
+    await user.click(await screen.findByRole('button', {name: t('landmarks.openFromTrip')}));
+    expect(await currentPath()).toBe('/landmarks');
+  });
+
   it('opens the culture guide for the trip (AI-012)', async () => {
     const user = userEvent.setup();
     render();

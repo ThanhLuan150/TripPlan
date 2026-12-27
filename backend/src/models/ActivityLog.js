@@ -41,6 +41,7 @@ export const LOG_ACTIONS = [
     "updateAccessibility",
     "updateCultural",
     "updateLanguageCoach",
+    "updateLandmarks",
 ];
 export const LOG_LEVELS = ["info", "warning", "error"];
 

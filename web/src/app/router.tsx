@@ -30,6 +30,11 @@ import AccessibilityPreferencesPage from '@/features/accessibility/pages/Accessi
 import PlacePage from '@/features/accessibility/pages/PlacePage';
 import AssessmentPage from '@/features/accessibility/pages/AssessmentPage';
 import ComparePage from '@/features/accessibility/pages/ComparePage';
+import LandmarksPage from '@/features/landmarks/pages/LandmarksPage';
+import RecognitionPage from '@/features/landmarks/pages/RecognitionPage';
+import LandmarkDetailPage from '@/features/landmarks/pages/LandmarkDetailPage';
+import SavedLandmarksPage from '@/features/landmarks/pages/SavedLandmarksPage';
+import SavedLandmarkPage from '@/features/landmarks/pages/SavedLandmarkPage';
 import CulturalPage from '@/features/cultural/pages/CulturalPage';
 import GuidePage from '@/features/cultural/pages/GuidePage';
 import AskPage from '@/features/cultural/pages/AskPage';
@@ -93,6 +98,11 @@ export default function AppRouter() {
             <Route path="/accessibility/places/:placeId" element={<PlacePage />} />
             <Route path="/accessibility/assessments/:assessmentId" element={<AssessmentPage />} />
             <Route path={routes.AccessibilityCompare} element={<ComparePage />} />
+            <Route path={routes.LandmarkScreen} element={<LandmarksPage />} />
+            <Route path={routes.LandmarkSaved} element={<SavedLandmarksPage />} />
+            <Route path="/landmarks/saved/:savedId" element={<SavedLandmarkPage />} />
+            <Route path="/landmarks/:recognitionId" element={<RecognitionPage />} />
+            <Route path="/landmarks/:recognitionId/:candidateId" element={<LandmarkDetailPage />} />
             <Route path={routes.CulturalScreen} element={<CulturalPage />} />
             <Route path="/culture/guides/:guideId" element={<GuidePage />} />
             <Route path={routes.CulturalAsk} element={<AskPage />} />
