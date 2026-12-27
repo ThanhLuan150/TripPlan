@@ -9,6 +9,7 @@ import {
   IoCheckmarkCircle,
   IoChevronDown,
   IoDocumentTextOutline,
+  IoCameraOutline,
   IoEarthOutline,
   IoHeart,
   IoHeartOutline,
@@ -322,6 +323,14 @@ export default function TripDetailPage() {
               className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold whitespace-nowrap text-slate-800 backdrop-blur transition hover:bg-white sm:px-4">
               <IoAccessibilityOutline size={18} className="text-teal-600" />
               <span className="hidden sm:inline">{t('accessibility.openFromTrip')}</span>
+            </button>
+            <button
+              type="button"
+              aria-label={t('landmarks.openFromTrip')}
+              onClick={() => navigate(`${routes.LandmarkScreen}?trip=${idTrip}`)}
+              className="flex h-10 items-center gap-2 rounded-full bg-white/90 px-3 text-sm font-semibold whitespace-nowrap text-slate-800 backdrop-blur transition hover:bg-white sm:px-4">
+              <IoCameraOutline size={18} className="text-rose-600" />
+              <span className="hidden sm:inline">{t('landmarks.openFromTrip')}</span>
             </button>
             <button
               type="button"

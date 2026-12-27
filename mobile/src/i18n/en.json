@@ -226,6 +226,7 @@
     "tooFar": "You are about {{distance}} m from the place. Get within 250 m and try again.",
     "locationDenied": "Allow location access to check in",
     "photoFailed": "Could not open the camera / photo library.",
+    "cameraDenied": "Allow camera access in the phone settings to take a photo, or choose one from your library.",
     "photoCamera": "Take photo",
     "photoGallery": "Upload photo",
     "photoChoose": "Add a photo",
@@ -1314,7 +1315,8 @@
     "quickFood": "Menu",
     "quickAccessibility": "Accessibility",
     "quickCulture": "Culture",
-    "quickLanguage": "Speak"
+    "quickLanguage": "Speak",
+    "quickLandmark": "Landmarks"
   },
   "ranking": {
     "title": "Welcome to the Aloca race",
@@ -2121,6 +2123,7 @@
       "asking": "Asking…"
     },
     "errors": {
+      "cameraDenied": "Allow camera access in the phone settings to take a photo, or choose one from your library.",
       "disabled": "Menu intelligence is switched off right now.",
       "unreadable": "No menu could be read on this photo. Try a sharper, straighter one.",
       "imageType": "Only JPEG, PNG or WEBP photos can be analysed.",
@@ -2492,5 +2495,106 @@
       "generic": "Something went wrong. Please try again."
     },
     "retry": "Try again"
+  },
+  "landmarks": {
+    "title": "Landmarks",
+    "openFromTrip": "Landmarks",
+    "intro": "Take or upload a photo to find out which landmark it shows and learn about it.",
+    "disclaimer": "Recognition by AI can be wrong. Check the sources, and confirm opening hours and rules with the site.",
+    "confidence": "{{level}} confidence ({{percent}}%)",
+    "levels": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "retry": "Try again",
+    "noDetails": "No trusted information was found for this place, so nothing is described here.",
+    "sections": {
+      "historicalBackground": "Historical background",
+      "culturalSignificance": "Cultural significance",
+      "architecture": "Architecture",
+      "interestingFacts": "Interesting facts",
+      "visitorInfo": "Visitor information"
+    },
+    "nearby": "Nearby places",
+    "meters": "{{count}} m",
+    "sources": "Sources",
+    "upload": {
+      "title": "Identify a landmark",
+      "camera": "Take a photo",
+      "choose": "Choose a photo",
+      "preview": "Photo preview",
+      "rules": "JPEG, PNG or WEBP up to {{max}} MB. The photo is private and deleted after {{days}} days.",
+      "uploading": "Uploading… {{percent}}%",
+      "recognising": "Looking for the landmark and its sources…",
+      "progress": "Recognition progress",
+      "analyze": "Recognise",
+      "analyzing": "Recognising…"
+    },
+    "history": {
+      "title": "Recognition history",
+      "empty": "No photo recognised yet.",
+      "likely": "{{name}}",
+      "possibly": "Possibly {{name}}",
+      "completed": "Recognised",
+      "unknown": "Unknown landmark",
+      "failed": "Recognition failed",
+      "processing": "Processing",
+      "delete": "Delete the recognition of {{date}}",
+      "deleteTitle": "Delete this recognition?",
+      "deleteText": "The photo, the result and its questions are removed. Saved landmarks stay.",
+      "deleteConfirm": "Delete",
+      "newer": "Newer",
+      "older": "Older"
+    },
+    "result": {
+      "title": "Result",
+      "photo": "Your photo",
+      "certain": "This looks like",
+      "unsure": "This may be — we are not sure",
+      "several": "It could be one of these",
+      "possible": "A possible match, not a confirmed identification.",
+      "unknown": "No landmark could be recognised in this photo. Try another angle or a wider shot.",
+      "failed": "This photo could not be analysed.",
+      "another": "Try another photo"
+    },
+    "chat": {
+      "title": "Ask about this place",
+      "label": "Your question",
+      "send": "Ask",
+      "thinking": "Checking the sources…",
+      "notFound": "The trusted sources do not answer this question.",
+      "suggestions": {
+        "built": "When was this landmark built?",
+        "famous": "Why is it famous?",
+        "events": "What historical events happened here?",
+        "nearby": "What else can I visit nearby?",
+        "visit": "What should I know before visiting?"
+      }
+    },
+    "saved": {
+      "title": "Saved landmarks",
+      "add": "Save to my collection",
+      "remove": "Remove from my collection",
+      "empty": "Nothing saved yet.",
+      "removeNamed": "Remove {{name}}",
+      "removeTitle": "Remove from collection?",
+      "removeText": "{{name}} will no longer be saved.",
+      "removeConfirm": "Remove"
+    },
+    "errors": {
+      "disabled": "Landmark recognition is switched off right now.",
+      "imageType": "Only JPEG, PNG or WEBP photos.",
+      "imageMissing": "Choose a photo first.",
+      "imageTooLarge": "The photo is larger than {{max}} MB.",
+      "timeout": "The AI took too long, try again.",
+      "provider": "The AI service could not answer, try again in a moment.",
+      "rateLimited": "You have reached the limit. Try again in {{minutes}} min.",
+      "collectionFull": "Your collection is full.",
+      "notFound": "This no longer exists.",
+      "generic": "Something went wrong, try again.",
+      "cameraDenied": "Allow camera access in the phone settings to take a photo, or choose one from your library."
+    },
+    "clue": "AI observation from the photo: {{clue}}"
   }
 }

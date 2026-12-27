@@ -108,6 +108,7 @@ export const logActionLabel: Record<LogAction, string> = {
   updateFoodIntelligence: 'admin.activityLogs.actions.updateFoodIntelligence',
   updateAccessibility: 'admin.activityLogs.actions.updateAccessibility',
   updateCultural: 'admin.activityLogs.actions.updateCultural',
+  updateLandmarks: 'admin.activityLogs.actions.updateLandmarks',
   updateLanguageCoach: 'admin.activityLogs.actions.updateLanguageCoach',
 };
 

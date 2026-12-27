@@ -1,3 +1,4 @@
+import { AsyncResource } from "node:async_hooks";
 import multer from "multer";
 import HttpError from "../utils/HttpError.js";
 import { FOOD_BOUNDS } from "../models/FoodIntelligenceSettings.js";
@@ -10,7 +11,8 @@ const upload = multer({
 }).single("image");
 
 export const uploadMenuImage = (req, res, next) => {
-    upload(req, res, (err) => {
+    // multer calls back outside the request's async context, which would lose the person's language (see requestLanguage)
+    const done = (err) => {
         if (!err) return next();
         if (err instanceof multer.MulterError) {
             if (err.code === "LIMIT_FILE_SIZE") {
@@ -19,5 +21,6 @@ export const uploadMenuImage = (req, res, next) => {
             return next(new HttpError(400, `Upload error: ${err.code}`, { code: "UPLOAD_ERROR" }));
         }
         next(err);
-    });
+    };
+    upload(req, res, AsyncResource.bind(done));
 };

@@ -1,4 +1,4 @@
-import {Alert} from 'react-native';
+import {Alert, PermissionsAndroid, Platform} from 'react-native';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import {challengeApi} from '../src/api';
 import {CheckInError, MAX_DISTANCE_METERS, checkIn} from '../src/lib/checkIn';
@@ -71,6 +71,41 @@ describe('checkIn', () => {
     gallery.mockResolvedValue({assets: [photo]});
     await expect(checkIn('c1')).resolves.toBe(true);
     expect(gallery).toHaveBeenCalled();
+  });
+
+  describe('camera permission on Android', () => {
+    const os = Platform.OS;
+    beforeEach(() => {
+      Platform.OS = 'android';
+    });
+    afterEach(() => {
+      Platform.OS = os;
+    });
+
+    it('asks for the camera and takes the photo once allowed', async () => {
+      choose(0);
+      const ask = jest.spyOn(PermissionsAndroid, 'request').mockResolvedValue('granted');
+      camera.mockResolvedValue({assets: [photo]});
+      await expect(checkIn('c1')).resolves.toBe(true);
+      expect(ask).toHaveBeenCalledWith(PermissionsAndroid.PERMISSIONS.CAMERA);
+      expect(camera).toHaveBeenCalled();
+    });
+
+    it.each(['denied', 'never_ask_again'] as const)('does not open the camera when the answer is %s', async answer => {
+      choose(0);
+      jest.spyOn(PermissionsAndroid, 'request').mockResolvedValue(answer);
+      await expect(checkIn('c1')).rejects.toMatchObject({key: 'cameraDenied'});
+      expect(camera).not.toHaveBeenCalled();
+      expect(complete).not.toHaveBeenCalled();
+    });
+
+    it('does not ask for the camera to upload from the gallery', async () => {
+      choose(1);
+      const ask = jest.spyOn(PermissionsAndroid, 'request');
+      gallery.mockResolvedValue({assets: [photo]});
+      await expect(checkIn('c1')).resolves.toBe(true);
+      expect(ask).not.toHaveBeenCalled();
+    });
   });
 
   it('returns false when the user cancels the dialog', async () => {

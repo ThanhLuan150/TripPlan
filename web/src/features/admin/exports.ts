@@ -5,6 +5,7 @@ import type {DisruptionOverview} from './disruptions/types';
 import type {FoodOverview} from './food/types';
 import type {AccessibilityOverview} from './accessibility/types';
 import type {CulturalOverview} from './cultural/types';
+import type {LandmarkOverview} from './landmarks/types';
 import type {CoachOverview} from './language/types';
 import type {TravelAssistantOverview} from './travelAssistant/types';
 import type {AdminActivityLog, AdminAnalytics, AdminReport, AdminReportedComment, AdminUser, ReportPeriod} from './types';
@@ -396,6 +397,39 @@ export const languageCoachTable = (data: CoachOverview, t: TFunction, format: Ad
       setting('levels', settings.levels.filter(level => level.enabled).map(level => t(`languageCoach.levels.${level.key}`)).join(', ')),
       setting('preferredModel', settings.preferredModel || t('admin.languageCoach.settings.defaultModel')),
       ...(['hourlyLimit', 'dailyLimit', 'timeoutSeconds', 'maxTurns'] as const).map(key => setting(key, format.number(settings[key]))),
+    ],
+  };
+};
+
+// AI-014: counts, settings and error codes of landmark recognition (never a photo or who asked)
+export const landmarkTable = (data: LandmarkOverview, t: TFunction, format: AdminFormat, language: string): PdfTable => {
+  const {stats, settings} = data;
+  const section = (key: string) => t(`admin.export.landmarks.sections.${key}`);
+  const stat = (key: string, value: string): PdfCell[] => [section('stats'), t(`admin.landmarks.stats.${key}`), value];
+  const setting = (key: string, value: string): PdfCell[] => [section('settings'), t(`admin.landmarks.settings.${key}`), value];
+  const onOff = (on: boolean) => t(on ? 'admin.export.landmarks.on' : 'admin.export.landmarks.off');
+  return {
+    title: t('admin.export.landmarks.title'),
+    subtitle: t('admin.landmarks.periodDays', {count: data.period.days}),
+    lang: pdfLang(language),
+    columns: ['section', 'name', 'value'].map(key => t(`admin.export.landmarks.columns.${key}`)),
+    rows: [
+      stat('analyses', format.number(stats.requests.analyses)),
+      stat('questions', format.number(stats.requests.questions)),
+      stat('activeUsers', format.number(stats.activeUsers)),
+      stat('storedImages', format.number(stats.storedImages)),
+      stat('unknown', format.number(stats.requests.unknown)),
+      stat('rateLimited', format.number(stats.requests.rateLimited)),
+      stat('failureRate', stats.failureRate === null ? '' : format.percent(stats.failureRate)),
+      stat('latency', stats.avgLatencyMs === null ? '' : `${(stats.avgLatencyMs / 1000).toFixed(1)} s`),
+      ...data.daily.map(point => [section('daily'), format.day(point.date), format.number(point.total)]),
+      ...data.failures.map(row => [section('failures'), t(`admin.travelAssistant.codes.${row.code}`, {defaultValue: row.code}), format.number(row.count)]),
+      setting('enabled', onOff(settings.enabled)),
+      setting('wikipediaEnabled', onOff(settings.wikipediaEnabled)),
+      setting('preferredModel', settings.preferredModel || t('admin.landmarks.settings.defaultModel')),
+      ...(['hourlyLimit', 'dailyLimit', 'timeoutSeconds', 'maxImageMb', 'retentionDays', 'maxCandidates'] as const).map(key =>
+        setting(key, format.number(settings[key])),
+      ),
     ],
   };
 };

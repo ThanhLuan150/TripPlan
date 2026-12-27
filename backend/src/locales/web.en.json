@@ -200,7 +200,8 @@
     "quickFood": "Menu",
     "quickAccessibility": "Accessibility",
     "quickCulture": "Culture",
-    "quickLanguage": "Speak"
+    "quickLanguage": "Speak",
+    "quickLandmark": "Landmarks"
   },
   "assistant": {
     "welcome1": "Hi, I'm Aloca, your travel assistant. I can help you plan a trip, suggest destinations and hotels, or answer any travel question.",
@@ -1856,7 +1857,8 @@
       "food": "Menu intelligence",
       "accessibility": "Accessibility",
       "cultural": "Culture guide",
-      "languageCoach": "Language coach"
+      "languageCoach": "Language coach",
+      "landmarks": "Landmarks"
     },
     "layout": {
       "home": "Admin",
@@ -2769,7 +2771,8 @@
         "updateFoodIntelligence": "Updated menu intelligence settings",
         "updateAccessibility": "Changed the accessibility assistant",
         "updateCultural": "Changed the culture guide",
-        "updateLanguageCoach": "Updated language coach"
+        "updateLanguageCoach": "Updated language coach",
+        "updateLandmarks": "Changed landmark recognition"
       }
     },
     "rolesPage": {
@@ -3088,6 +3091,22 @@
           "name": "Name",
           "value": "Value"
         }
+      },
+      "landmarks": {
+        "title": "Landmark recognition",
+        "sections": {
+          "stats": "Usage",
+          "daily": "Per day",
+          "failures": "Failures",
+          "settings": "Settings"
+        },
+        "columns": {
+          "section": "Section",
+          "name": "Name",
+          "value": "Value"
+        },
+        "on": "On",
+        "off": "Off"
       }
     },
     "commentModeration": {
@@ -3478,6 +3497,77 @@
         "delete": "Delete {{name}}",
         "deleteTitle": "Delete this scenario?",
         "deleteText": "\"{{name}}\" is removed. Past sessions stay in learners' history."
+      }
+    },
+    "landmarks": {
+      "title": "Landmark recognition",
+      "description": "Usage, failed requests, the AI provider, limits and trusted sources.",
+      "period": "Period",
+      "periodDays": "Last {{count}} days",
+      "privacy": "Counts and error codes only, never a photo, a landmark or who asked. Usage is kept {{days}} days.",
+      "provider": "AI provider: {{name}} ({{status}})",
+      "ready": "ready",
+      "missing": "not configured",
+      "none": "—",
+      "seconds": "{{value}} s",
+      "daily": "Requests per day",
+      "failures": "Failures by reason",
+      "failureCode": "Reason",
+      "count": "Count",
+      "noFailures": "No failed requests.",
+      "recent": "Latest failed requests",
+      "time": "Time",
+      "kind": "Request",
+      "kinds": {
+        "analyze": "Recognition",
+        "question": "Question"
+      },
+      "stats": {
+        "analyses": "Recognitions",
+        "questions": "Questions",
+        "activeUsers": "Active users",
+        "storedImages": "Stored photos",
+        "failureRate": "Failure rate",
+        "unknown": "Unknown landmarks",
+        "rateLimited": "Over the limit",
+        "latency": "Average time"
+      },
+      "settings": {
+        "title": "Provider and limits",
+        "hint": "Changes apply to the next request.",
+        "enabled": "Landmark recognition is on",
+        "wikipediaEnabled": "Use Wikipedia as a reference source",
+        "preferredModel": "Preferred AI model",
+        "defaultModel": "Server default",
+        "hourlyLimit": "Requests per user per hour",
+        "dailyLimit": "Requests per user per day",
+        "timeoutSeconds": "AI timeout (seconds)",
+        "maxImageMb": "Largest photo (MB)",
+        "retentionDays": "Keep photos (days)",
+        "maxCandidates": "Most candidates per photo",
+        "saved": "Settings saved"
+      },
+      "sources": {
+        "title": "Trusted sources",
+        "hint": "Checked information the AI may state about the landmarks named. Revoking a source removes its statements.",
+        "empty": "No source added yet.",
+        "name": "Source name",
+        "publisher": "Publisher",
+        "url": "Link (http…)",
+        "landmarks": "Landmark names, one per line",
+        "information": "Approved information",
+        "add": "Add source",
+        "save": "Save changes",
+        "editTitle": "Edit source",
+        "editNamed": "Edit {{name}}",
+        "deleteNamed": "Delete {{name}}",
+        "active": "Active",
+        "revoked": "Revoked",
+        "revoke": "Revoke",
+        "restore": "Restore",
+        "deleteTitle": "Delete source?",
+        "deleteText": "{{name}} and the statements it backs will no longer be shown.",
+        "confirmDelete": "Delete"
       }
     }
   },
@@ -4346,5 +4436,105 @@
       "notFound": "This session does not exist.",
       "generic": "Something went wrong. Please try again."
     }
+  },
+  "landmarks": {
+    "title": "Landmarks",
+    "openFromTrip": "Landmarks",
+    "intro": "Take or upload a photo to find out which landmark it shows and learn about it.",
+    "disclaimer": "Recognition by AI can be wrong. Check the sources, and confirm opening hours and rules with the site.",
+    "confidence": "{{level}} confidence ({{percent}}%)",
+    "levels": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "retry": "Try again",
+    "noDetails": "No trusted information was found for this place, so nothing is described here.",
+    "sections": {
+      "historicalBackground": "Historical background",
+      "culturalSignificance": "Cultural significance",
+      "architecture": "Architecture",
+      "interestingFacts": "Interesting facts",
+      "visitorInfo": "Visitor information"
+    },
+    "nearby": "Nearby places",
+    "meters": "{{count}} m",
+    "sources": "Sources",
+    "upload": {
+      "title": "Identify a landmark",
+      "camera": "Take a photo",
+      "choose": "Choose a photo",
+      "preview": "Photo preview",
+      "rules": "JPEG, PNG or WEBP up to {{max}} MB. The photo is private and deleted after {{days}} days.",
+      "uploading": "Uploading… {{percent}}%",
+      "recognising": "Looking for the landmark and its sources…",
+      "progress": "Recognition progress",
+      "analyze": "Recognise",
+      "analyzing": "Recognising…"
+    },
+    "history": {
+      "title": "Recognition history",
+      "empty": "No photo recognised yet.",
+      "likely": "{{name}}",
+      "possibly": "Possibly {{name}}",
+      "completed": "Recognised",
+      "unknown": "Unknown landmark",
+      "failed": "Recognition failed",
+      "processing": "Processing",
+      "delete": "Delete the recognition of {{date}}",
+      "deleteTitle": "Delete this recognition?",
+      "deleteText": "The photo, the result and its questions are removed. Saved landmarks stay.",
+      "deleteConfirm": "Delete",
+      "newer": "Newer",
+      "older": "Older"
+    },
+    "result": {
+      "title": "Result",
+      "photo": "Your photo",
+      "certain": "This looks like",
+      "unsure": "This may be — we are not sure",
+      "several": "It could be one of these",
+      "possible": "A possible match, not a confirmed identification.",
+      "unknown": "No landmark could be recognised in this photo. Try another angle or a wider shot.",
+      "failed": "This photo could not be analysed.",
+      "another": "Try another photo"
+    },
+    "chat": {
+      "title": "Ask about this place",
+      "label": "Your question",
+      "send": "Ask",
+      "thinking": "Checking the sources…",
+      "notFound": "The trusted sources do not answer this question.",
+      "suggestions": {
+        "built": "When was this landmark built?",
+        "famous": "Why is it famous?",
+        "events": "What historical events happened here?",
+        "nearby": "What else can I visit nearby?",
+        "visit": "What should I know before visiting?"
+      }
+    },
+    "saved": {
+      "title": "Saved landmarks",
+      "add": "Save to my collection",
+      "remove": "Remove from my collection",
+      "empty": "Nothing saved yet.",
+      "removeNamed": "Remove {{name}}",
+      "removeTitle": "Remove from collection?",
+      "removeText": "{{name}} will no longer be saved.",
+      "removeConfirm": "Remove"
+    },
+    "errors": {
+      "disabled": "Landmark recognition is switched off right now.",
+      "imageType": "Only JPEG, PNG or WEBP photos.",
+      "imageMissing": "Choose a photo first.",
+      "imageTooLarge": "The photo is larger than {{max}} MB.",
+      "timeout": "The AI took too long, try again.",
+      "provider": "The AI service could not answer, try again in a moment.",
+      "rateLimited": "You have reached the limit. Try again in {{minutes}} min.",
+      "collectionFull": "Your collection is full.",
+      "notFound": "This no longer exists.",
+      "generic": "Something went wrong, try again."
+    },
+    "clue": "AI observation from the photo: {{clue}}"
   }
 }

@@ -1,0 +1,131 @@
+// AI-014: the repositories always name the owner, ids never become operators, and the models keep only what they should.
+import mongoose from "mongoose";
+import { beforeEach, expect, it, vi } from "vitest";
+import Recognition from "../../../src/models/LandmarkRecognition.js";
+import Candidate from "../../../src/models/LandmarkCandidate.js";
+import Conversation from "../../../src/models/LandmarkConversation.js";
+import Saved from "../../../src/models/SavedLandmark.js";
+import Source from "../../../src/models/LandmarkSource.js";
+import Settings from "../../../src/models/LandmarkSettings.js";
+import Usage from "../../../src/models/LandmarkUsage.js";
+import { LOG_ACTIONS } from "../../../src/models/ActivityLog.js";
+import repository from "../../../src/repositories/landmarkRepository.js";
+import admin from "../../../src/repositories/landmarkAdminRepository.js";
+
+const query = (result) => {
+    const q = {};
+    for (const method of ["sort", "skip", "limit", "select", "lean"]) q[method] = vi.fn(() => q);
+    q.then = (resolve, reject) => Promise.resolve(result).then(resolve, reject);
+    return q;
+};
+const spy = (model, method, result) => vi.spyOn(model, method).mockReturnValue(query(result));
+const created = (model) => vi.spyOn(model, "create").mockResolvedValue({ toObject: () => "row" });
+const from = new Date("2026-12-01T00:00:00Z");
+const to = new Date("2026-12-08T00:00:00Z");
+const mine = { _id: { $eq: "id" }, userId: { $eq: "u" } };
+
+beforeEach(() => vi.restoreAllMocks());
+
+it("models check what they keep", () => {
+    const userId = new mongoose.Types.ObjectId();
+    expect(new Recognition({ userId })).toMatchObject({ status: "processing", imageReference: null });
+    expect(new Candidate({ userId, confidence: 2 }).validateSync().errors).toHaveProperty("confidence");
+    expect(new Conversation({ question: "x".repeat(301) }).validateSync().errors).toHaveProperty("question");
+    expect(new Saved({ userId }).validateSync().errors).toHaveProperty("landmarkName");
+    expect(new Source({ name: "s" }).validateSync().errors).toHaveProperty("information");
+    expect(new Settings({})).toMatchObject({ key: "landmark", enabled: true, wikipediaEnabled: true, maxCandidates: 3, retentionDays: 30 });
+    expect(new Usage({ userId, kind: "analyze", status: "unknown" }).validateSync()).toBeUndefined();
+    expect(LOG_ACTIONS).toContain("updateLandmarks");
+});
+
+it("reads and writes a person's data by owner", async () => {
+    created(Recognition);
+    created(Conversation);
+    vi.spyOn(Candidate, "insertMany").mockResolvedValue([{ toObject: () => "c" }]);
+    const findOne = spy(Recognition, "findOne", "one");
+    const find = spy(Recognition, "find", []);
+    const update = spy(Recognition, "findByIdAndUpdate", "u");
+    const count = spy(Recognition, "countDocuments", 2);
+    const removed = [spy(Conversation, "deleteMany", {}), spy(Candidate, "deleteMany", {}), spy(Recognition, "deleteOne", {})];
+    const candidates = spy(Candidate, "find", []);
+    const turns = spy(Conversation, "find", []);
+    const saved = spy(Saved, "find", []);
+    spy(Saved, "countDocuments", 1);
+    const upsert = spy(Saved, "findOneAndUpdate", "s");
+    const savedOne = spy(Saved, "findOne", "s");
+    const savedRemove = spy(Saved, "deleteOne", { deletedCount: 1 });
+
+    expect(await repository.create({})).toBe("row");
+    expect(await repository.addConversation({})).toBe("row");
+    expect(await repository.createCandidates([{}])).toEqual(["c"]);
+    await repository.update("id", { status: "completed" });
+    expect(update).toHaveBeenCalledWith("id", { $set: { status: "completed" } }, { new: true });
+    await repository.findOwned("id", "u");
+    expect(findOne).toHaveBeenLastCalledWith(mine);
+    await repository.listByUser("u", { skip: 0, limit: 5 });
+    expect(find).toHaveBeenLastCalledWith({ userId: { $eq: "u" } });
+    expect(await repository.countByUser("u")).toBe(2);
+    await repository.remove("r");
+    for (const call of removed) expect(call).toHaveBeenCalled();
+    await repository.listImagesOlderThan(from, 5);
+    expect(find).toHaveBeenLastCalledWith({ imageReference: { $ne: null }, createdAt: { $lt: from } });
+    await repository.countImages();
+    expect(count).toHaveBeenLastCalledWith({ imageReference: { $ne: null } });
+    await repository.listCandidates("r");
+    expect(candidates).toHaveBeenLastCalledWith({ recognitionId: { $eq: "r" } });
+    await repository.listTopCandidates(["r"]);
+    expect(candidates).toHaveBeenLastCalledWith({ recognitionId: { $in: ["r"] }, position: { $in: [0, 1] } });
+    await repository.listConversations("r", "u");
+    expect(turns).toHaveBeenLastCalledWith({ recognitionId: { $eq: "r" }, userId: { $eq: "u" } });
+    await repository.listSaved("u");
+    await repository.findSavedByCandidates("u", ["c"]);
+    expect(saved).toHaveBeenLastCalledWith({ userId: { $eq: "u" }, candidateId: { $in: ["c"] } });
+    expect(await repository.countSaved("u")).toBe(1);
+    await repository.save("u", "c", { landmarkName: "x" });
+    expect(upsert.mock.calls[0][0]).toEqual({ userId: { $eq: "u" }, candidateId: { $eq: "c" } });
+    await repository.findSavedOwned("id", "u");
+    expect(savedOne).toHaveBeenLastCalledWith(mine);
+    expect(await repository.removeSavedOwned("id", "u")).toBe(true);
+    expect(savedRemove).toHaveBeenLastCalledWith(mine);
+});
+
+it("reads and writes settings, usage and sources", async () => {
+    const settings = spy(Settings, "findOne", null);
+    const save = spy(Settings, "findOneAndUpdate", {});
+    const record = vi.spyOn(Usage, "create").mockResolvedValue({});
+    const usage = spy(Usage, "find", [{ createdAt: from }]);
+    const aggregate = vi.spyOn(Usage, "aggregate").mockResolvedValue([]);
+    const distinct = vi.spyOn(Usage, "distinct").mockResolvedValue([]);
+    const sources = spy(Source, "find", []);
+    const one = spy(Source, "findOne", "s");
+    created(Source);
+    const change = spy(Source, "findByIdAndUpdate", "s");
+    const remove = spy(Source, "deleteOne", {});
+
+    await admin.getSettings();
+    expect(settings).toHaveBeenCalledWith({ key: "landmark" });
+    await admin.saveSettings({ enabled: false });
+    expect(save.mock.calls[0][2]).toEqual({ new: true, upsert: true });
+    await admin.recordUsage({});
+    expect(record).toHaveBeenCalled();
+    expect(await admin.latestCountedSince("u", from, 3)).toEqual([from]);
+    expect(usage.mock.calls[0][0]).toMatchObject({ status: { $in: ["ok", "unknown"] } });
+    await admin.countUsage(from, to);
+    await admin.countByDay(from, to);
+    await admin.countFailures(from, to);
+    expect(aggregate).toHaveBeenCalledTimes(3);
+    await admin.distinctUsers(from, to);
+    expect(distinct).toHaveBeenCalledWith("userId", { createdAt: { $gte: from, $lt: to } });
+    await admin.listRecentFailures(5);
+    expect(usage).toHaveBeenLastCalledWith({ status: { $in: ["failed", "blocked"] } });
+    await admin.listSources();
+    await admin.findActiveSources();
+    expect(sources).toHaveBeenLastCalledWith({ status: "active" });
+    await admin.findSource("s");
+    expect(one).toHaveBeenCalledWith({ _id: { $eq: "s" } });
+    expect(await admin.createSource({})).toBe("row");
+    await admin.updateSource("s", { name: "n" });
+    expect(change.mock.calls[0][1].$set.name).toBe("n");
+    await admin.removeSource("s");
+    expect(remove).toHaveBeenCalledWith({ _id: { $eq: "s" } });
+});

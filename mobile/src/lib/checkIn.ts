@@ -6,6 +6,7 @@ import {
 import {Alert} from 'react-native';
 import i18n from '../i18n';
 import {challengeApi} from '../api';
+import {allowCamera} from './camera';
 import {getCurrentPosition} from './location';
 import {uploadImage} from './upload';
 
@@ -48,6 +49,7 @@ const takePhoto = async (): Promise<Asset | undefined> => {
     maxWidth: 1600,
     maxHeight: 1600,
   };
+  if (source === 'camera' && !(await allowCamera())) {throw new CheckInError('cameraDenied');}
   let result =
     source === 'camera'
       ? await launchCamera(options)

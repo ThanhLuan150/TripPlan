@@ -5,6 +5,7 @@ import ActivityLogsPage from './pages/ActivityLogsPage';
 import AiPage from './pages/AiPage';
 import ChallengesPage from './pages/ChallengesPage';
 import CulturalAdminPage from './pages/CulturalAdminPage';
+import LandmarkAdminPage from './pages/LandmarkAdminPage';
 import LanguageCoachAdminPage from './pages/LanguageCoachAdminPage';
 import DashboardPage from './pages/DashboardPage';
 import HomeContentPage from './pages/HomeContentPage';
@@ -45,6 +46,7 @@ export default function AdminRoutes() {
         <Route path="disruptions" element={<DisruptionsPage />} />
         <Route path="food-intelligence" element={<FoodIntelligencePage />} />
         <Route path="accessibility" element={<AccessibilityAdminPage />} />
+        <Route path="landmarks" element={<LandmarkAdminPage />} />
         <Route path="cultural" element={<CulturalAdminPage />} />
         <Route path="language-coach" element={<LanguageCoachAdminPage />} />
         <Route path="home" element={<HomeContentPage />} />

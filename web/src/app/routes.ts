@@ -29,6 +29,11 @@ export const routes = {
   AccessibilityPlaceScreen: (id: string) => `/accessibility/places/${id}`, // AI-011 what is recorded about a place
   AccessibilityAssessmentScreen: (id: string) => `/accessibility/assessments/${id}`, // AI-011 compatibility
   AccessibilityCompare: '/accessibility/compare', // AI-011 comparison (?ids=a,b)
+  LandmarkScreen: '/landmarks', // AI-014 recognise a landmark from a photo, history (?trip=<id>)
+  LandmarkRecognitionScreen: (id: string) => `/landmarks/${id}`, // AI-014 candidates of one photo
+  LandmarkDetailScreen: (id: string, candidateId: string) => `/landmarks/${id}/${candidateId}`, // AI-014 one landmark and questions
+  LandmarkSaved: '/landmarks/saved', // AI-014 personal landmark collection
+  LandmarkSavedDetail: (id: string) => `/landmarks/saved/${id}`,
   CulturalScreen: '/culture', // AI-012 cultural guide of a destination (?destination= or ?trip=)
   CulturalGuideScreen: (id: string) => `/culture/guides/${id}`, // AI-012 one guide
   CulturalAsk: '/culture/ask', // AI-012 questions and history
@@ -76,6 +81,7 @@ export const adminRoutes = {
   foodIntelligence: '/admin/food-intelligence',
   accessibility: '/admin/accessibility',
   cultural: '/admin/cultural',
+  landmarks: '/admin/landmarks',
   languageCoach: '/admin/language-coach',
   videos: '/admin/videos',
   home: '/admin/home',

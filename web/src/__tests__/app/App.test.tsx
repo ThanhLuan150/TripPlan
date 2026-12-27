@@ -32,6 +32,11 @@ vi.mock('@/features/accessibility/pages/AccessibilityPreferencesPage', () => stu
 vi.mock('@/features/accessibility/pages/PlacePage', () => stub('PlacePage'));
 vi.mock('@/features/accessibility/pages/AssessmentPage', () => stub('AssessmentPage'));
 vi.mock('@/features/accessibility/pages/ComparePage', () => stub('ComparePage'));
+vi.mock('@/features/landmarks/pages/LandmarksPage', () => stub('LandmarksPage'));
+vi.mock('@/features/landmarks/pages/RecognitionPage', () => stub('RecognitionPage'));
+vi.mock('@/features/landmarks/pages/LandmarkDetailPage', () => stub('LandmarkDetailPage'));
+vi.mock('@/features/landmarks/pages/SavedLandmarksPage', () => stub('SavedLandmarksPage'));
+vi.mock('@/features/landmarks/pages/SavedLandmarkPage', () => stub('SavedLandmarkPage'));
 vi.mock('@/features/cultural/pages/CulturalPage', () => stub('CulturalPage'));
 vi.mock('@/features/cultural/pages/GuidePage', () => stub('GuidePage'));
 vi.mock('@/features/cultural/pages/AskPage', () => stub('AskPage'));
@@ -126,6 +131,11 @@ describe('signed-in routes', () => {
     ['/accessibility/places/d1', 'PlacePage'],
     ['/accessibility/assessments/a1', 'AssessmentPage'],
     ['/accessibility/compare', 'ComparePage'],
+    ['/landmarks', 'LandmarksPage'],
+    ['/landmarks/r1', 'RecognitionPage'],
+    ['/landmarks/r1/c1', 'LandmarkDetailPage'],
+    ['/landmarks/saved', 'SavedLandmarksPage'],
+    ['/landmarks/saved/v1', 'SavedLandmarkPage'],
     ['/culture', 'CulturalPage'],
     ['/culture/guides/g1', 'GuidePage'],
     ['/culture/ask', 'AskPage'],

@@ -13,6 +13,7 @@ import {Disclaimer, LinkRow} from '../components/FoodParts';
 import {queryKeys} from '../hooks/queries';
 import {useApiMutation} from '../hooks/useApiMutation';
 import {alert} from '../lib/alert';
+import {allowCamera} from '../lib/camera';
 import {formatDate} from '../lib/date';
 import {foodError} from '../lib/food';
 import {colors, radius, shadow} from '../lib/theme';
@@ -55,6 +56,10 @@ export default function FoodMenu() {
   const remove = useApiMutation((id: string) => foodApi.remove(id), {onSuccess: refresh, onError: fail});
 
   const pick = async (source: (options: typeof PICK) => Promise<ImagePickerResponse>) => {
+    if (source === launchCamera && !(await allowCamera())) {
+      alert.error(t('food.errors.cameraDenied'));
+      return;
+    }
     let result = await source(PICK);
     // no camera (an emulator): the gallery instead
     if (result.errorCode === 'camera_unavailable') {

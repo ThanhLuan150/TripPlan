@@ -44,6 +44,9 @@ const env = {
     // open accessibility data of OpenStreetMap (AI-011): Overpass API, no key
     overpassUrl: process.env.OVERPASS_API_URL || "https://overpass-api.de/api/interpreter",
 
+    // reference texts about landmarks (AI-014): Wikipedia API, no key. {lang} is replaced by "en" or "vi"
+    wikipediaUrl: (process.env.WIKIPEDIA_API_URL || "https://{lang}.wikipedia.org").replace(/\/+$/, ""),
+
     // weather forecast (TRIP-005): Open-Meteo. The free endpoint needs no key; a paid plan sets WEATHER_API_KEY
     // (and then the "customer" endpoint is used unless WEATHER_API_URL says otherwise).
     weather: {

@@ -74,6 +74,13 @@ router.get("/language-coach/scenarios", requirePermission("manageSettings"), adm
 router.post("/language-coach/scenarios", requirePermission("manageSettings"), adminController.createLanguageScenario); // { name, category, promptTemplate, difficulty?, supportedLanguages?, nameVi?, description?, descriptionVi?, isActive? }
 router.patch("/language-coach/scenarios/:id", requirePermission("manageSettings"), adminController.updateLanguageScenario);
 router.delete("/language-coach/scenarios/:id", requirePermission("manageSettings"), adminController.deleteLanguageScenario); // added ones only
+// AI-014 landmark recognition: provider, limits, trusted sources, counts and error codes; never a photo or who asked
+router.get("/landmarks", requirePermission("viewReports"), adminController.landmarkOverview); // ?days=7|14|30
+router.put("/landmarks/settings", requirePermission("manageSettings"), adminController.updateLandmarkSettings); // { enabled?, wikipediaEnabled?, hourlyLimit?, dailyLimit?, timeoutSeconds?, maxImageMb?, retentionDays?, maxCandidates?, preferredModel? }
+router.get("/landmarks/sources", requirePermission("manageSettings"), adminController.landmarkSources);
+router.post("/landmarks/sources", requirePermission("manageSettings"), adminController.createLandmarkSource); // { name, landmarks[], information, url?, publisher? }
+router.patch("/landmarks/sources/:id", requirePermission("manageSettings"), adminController.updateLandmarkSource); // status "revoked" stops backing statements
+router.delete("/landmarks/sources/:id", requirePermission("manageSettings"), adminController.deleteLandmarkSource);
 // AI-012 cultural intelligence: approved sources, moderation settings, generated content and counts; never whose it is
 router.get("/cultural", requirePermission("viewReports"), adminController.culturalOverview); // ?days=7|14|30
 router.put("/cultural/settings", requirePermission("manageSettings"), adminController.updateCulturalSettings); // { enabled?, showUnsourced?, blockedTerms?, hourlyLimit?, dailyLimit?, timeoutSeconds?, cacheDays?, preferredModel? }
