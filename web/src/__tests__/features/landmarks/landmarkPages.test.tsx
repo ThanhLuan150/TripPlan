@@ -60,6 +60,14 @@ describe('LandmarksPage', () => {
     expect(native).not.toHaveBeenCalled();
   });
 
+  it('escapes the address of the preview before it reaches the page', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:photo"><b>');
+    const user = userEvent.setup();
+    home();
+    await user.upload(screen.getByLabelText(t('landmarks.upload.choose')), photo);
+    expect(screen.getByRole('img', {name: t('landmarks.upload.preview')})).toHaveAttribute('src', 'blob:photo%22%3E%3Cb%3E');
+  });
+
   it('shows the progress of the recognition', async () => {
     const user = userEvent.setup();
     api.analyze.mockImplementation((_file, _trip, onProgress) => {

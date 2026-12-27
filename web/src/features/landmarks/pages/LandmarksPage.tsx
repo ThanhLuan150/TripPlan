@@ -115,7 +115,8 @@ export default function LandmarksPage() {
             {picker('landmarks.upload.choose', IoImageOutline, false)}
           </div>
           {limits && <p className="text-xs text-slate-500">{t('landmarks.upload.rules', {max: limits.maxImageMb, days: limits.retentionDays})}</p>}
-          {url && <img src={url} alt={t('landmarks.upload.preview')} className="max-h-80 w-full rounded-xl object-contain" />}
+          {/* the address comes from a chosen file: escaped before it reaches the page (CodeQL js/xss-through-dom) */}
+          {url && <img src={encodeURI(url)} alt={t('landmarks.upload.preview')} className="max-h-80 w-full rounded-xl object-contain" />}
           {busy && (
             <div role="status" className="space-y-1">
               <div className="flex items-center gap-2 text-sm text-slate-700">
